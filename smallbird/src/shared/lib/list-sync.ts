@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
 
-// 무한 스크롤 목록을 다시 읽어야 하는지 판단하는 목록별 버전. 이 앱 밖에서도 바뀌는 목록은 바뀐 것을 알 수 없으므로,
+// 무한 스크롤 목록을 다시 읽어야 하는지 판단하는 목록별 버전. 외부 변경이 있는 목록은 바뀐 것을 알 수 없으므로,
 // 화면을 떠났거나 다시 읽기를 요청했을 때 버전을 올리고 목록은 다시 보일 때 버전을 맞춤.
 // 목록 이름(`list`)은 쓰는 슬라이스가 정하고, 서로 다른 목록끼리 겹치지 않게 슬라이스 이름을 앞에 붙임.
 const versions = new Map<string, number>();
@@ -37,7 +37,7 @@ function takeSync(syncKey: string, version: number, hasData: boolean) {
 
 /**
  * 목록이 보일 때(마운트·조건 변경·폭 전환으로 켜질 때)와 버전이 오를 때 버전을 맞추고, 낡았으면 `reload`로 다시 읽음.
- * `useInfinitePages`는 쪽 경계가 밀리지 않게 스스로 다시 읽지 않고, 전역 `mutate`로는 이어 읽은 쪽을 다시 읽지 못해 여기서 `reload`를 부름.
+ * `useInfinitePages`는 페이지 경계가 밀려 항목이 빠지지 않게 스스로 다시 읽지 않고, 전역 `mutate`로는 이어 읽은 페이지를 다시 읽지 못해 여기서 `reload`를 부름.
  * `listKey`는 같은 목록의 조건(검색·필터)을 구분함. 같은 목록 이름에 묶인 다른 캐시(필터 선택지 등)도 이 훅으로 같은 시점에 다시 읽을 수 있음.
  */
 export function useListSync(

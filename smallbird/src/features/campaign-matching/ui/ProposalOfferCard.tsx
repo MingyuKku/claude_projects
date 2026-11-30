@@ -1,5 +1,6 @@
 import { ChatSuggestionCard } from "@/shared/components/chat-message";
 import { formatNumber, useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 
 import { useProposalFormat } from "../lib/use-proposal-format";
 
@@ -47,6 +48,8 @@ export function ProposalOfferCard({
   return (
     <ChatSuggestionCard
       size={size}
+      // 작은 카드(MO)는 시안상 금액→진행 내용 간격 8(공통 카드는 12).
+      className={cn(size === "sm" && "[&>div:has(>dl)]:gap-2")}
       badge={{
         label: badgeKey ? t(`offer.badge.${badgeKey}`) : "-",
         variant: badgeKey ? BADGE_VARIANT[badgeKey] : "gray",

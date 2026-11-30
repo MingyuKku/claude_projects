@@ -134,5 +134,9 @@
     "memo": "备忘",
     "memoPlaceholder": "为该创作者留下备忘。",
     "memoFailed": "备忘保存失败，请稍后重新输入。"
+  },
+  "tab": {
+    "status": "提案概况",
+    "list": "创作者列表"
   }
 }

@@ -5,8 +5,9 @@ export const DEFAULT_PAGE_SIZE = PAGE_SIZE_OPTIONS[0];
 export const QUERY = {
   keyword: "q",
   status: "status",
-  page: "page",
   size: "size",
+  /** TAB·MO 탭. `list`면 크리에이터 리스트, 없으면 제안 현황. */
+  tab: "tab",
 } as const;
 
 /** 검색어 최대 글자 수. */

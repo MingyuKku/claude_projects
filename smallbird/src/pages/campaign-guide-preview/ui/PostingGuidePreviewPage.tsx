@@ -6,8 +6,9 @@ import { SubHeader } from "@/shared/components/app-header";
 import { Inform } from "@/shared/components/inform";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { SkeletonGroup } from "@/shared/components/skeleton-presets";
+import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import { NotFoundError } from "@/shared/lib";
+import { NotFoundError, useMediaQuery } from "@/shared/lib";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import {
@@ -21,6 +22,7 @@ import {
 export function PostingGuidePreviewPage() {
   const { t } = useTranslation("pages/campaign-guide-preview");
   const params = useParams();
+  const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   const campaignIdx = parseCampaignIdx(params.campaignIdx);
   if (campaignIdx === null) throw new NotFoundError();
 
@@ -32,9 +34,12 @@ export function PostingGuidePreviewPage() {
         title={<h1 className="truncate">{t("title")}</h1>}
       />
       <ScrollPanel className="flex-1">
-        <main className="mx-auto flex min-h-full w-full max-w-296 flex-col gap-5 bg-background px-4 py-4 tablet:ds-p-5">
+        <main className="mx-auto flex min-h-full w-full flex-col gap-5 bg-background px-4 py-4 tablet:max-w-144 tablet:ds-p-5 desktop:max-w-296">
           <Inform
-            items={[{ id: "notice", text: t("notice") }]}
+            // MO 시안은 짧은 안내 문구.
+            items={[
+              { id: "notice", text: t(isTabletUp ? "notice" : "noticeShort") },
+            ]}
             className="w-full"
           />
           <PreviewBody campaignIdx={campaignIdx} />

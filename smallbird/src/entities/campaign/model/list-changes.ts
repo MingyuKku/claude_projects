@@ -1,4 +1,4 @@
-// 이 앱에서 캠페인을 바꾼 기록. 목록 캐시(조건·쪽별)가 다시 보일 때 마지막으로 맞춘 뒤의 변경만 반영하려고 순번으로 남김.
+// 캠페인의 직접 변경 기록. 목록 캐시(조건·페이지별)가 다시 보일 때 마지막으로 맞춘 뒤의 변경만 반영하려고 순번으로 남김.
 // campaignIdx가 있으면 그 캠페인의 내용만 바뀐 것(순서·탭·건수 그대로), null이면 목록 구성이 바뀐 것(생성·삭제·상태 변경).
 interface CampaignChange {
   seq: number;
@@ -22,7 +22,7 @@ export function markCampaignListChanged() {
 }
 
 export interface PendingCampaignChanges {
-  /** 목록 구성이 바뀌어 쪽 경계가 밀렸을 수 있음(읽어 둔 쪽을 모두 다시 읽어야 함). */
+  /** 목록 구성이 바뀌어 페이지 경계가 밀렸을 수 있음(읽어 둔 페이지를 모두 다시 읽어야 함). */
   isStructural: boolean;
   /** 내용만 바뀐 캠페인. */
   campaignIdxs: ReadonlySet<number>;

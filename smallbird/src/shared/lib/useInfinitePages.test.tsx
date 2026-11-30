@@ -32,7 +32,7 @@ function createServer() {
   return { server, fetchPage };
 }
 
-describe("useInfinitePages 첫 쪽 재확인을 켠 경우", () => {
+describe("useInfinitePages 첫 페이지 재확인을 켠 경우", () => {
   // 테스트마다 새 캐시를 쓰고, 다시 마운트해도 같은 캐시를 보게 함.
   function createWrapper() {
     const cache = new Map();
@@ -43,7 +43,7 @@ describe("useInfinitePages 첫 쪽 재확인을 켠 경우", () => {
     );
   }
 
-  it("다시 마운트되면(화면 복귀) 캐시를 먼저 보이고 첫 쪽을 다시 읽는다", async () => {
+  it("다시 마운트되면(화면 복귀) 캐시를 먼저 보이고 첫 페이지를 다시 읽는다", async () => {
     const wrap = createWrapper();
     const { server, fetchPage } = createServer();
     const first = render(wrap(<List fetchPage={fetchPage} />));
@@ -57,7 +57,7 @@ describe("useInfinitePages 첫 쪽 재확인을 켠 경우", () => {
     expect(await screen.findByText("NEW,A")).toBeInTheDocument();
   });
 
-  it("꺼져 있다가 다시 켜지면(PC → MO 전환) 첫 쪽을 다시 읽는다", async () => {
+  it("꺼져 있다가 다시 켜지면(PC → MO 전환) 첫 페이지를 다시 읽는다", async () => {
     const wrap = createWrapper();
     const { server, fetchPage } = createServer();
     const view = render(wrap(<List fetchPage={fetchPage} />));
@@ -72,7 +72,7 @@ describe("useInfinitePages 첫 쪽 재확인을 켠 경우", () => {
   });
 });
 
-describe("useInfinitePages 기본값(첫 쪽 재확인 끔)과 고른 쪽만 다시 읽기", () => {
+describe("useInfinitePages 기본값(첫 페이지 재확인 끔)과 고른 페이지만 다시 읽기", () => {
   type Pages = Record<number, string[]>;
 
   function TwoPageList({
@@ -92,7 +92,7 @@ describe("useInfinitePages 기본값(첫 쪽 재확인 끔)과 고른 쪽만 다
     );
   }
 
-  // 2쪽까지 읽은 뒤 화면을 떠났다가 다시 그림.
+  // 2페이지까지 읽은 뒤 화면을 떠났다가 다시 그림.
   async function renderAfterLeaving(pages: Pages) {
     const cache = new Map();
     const fetchPage = vi.fn(async (page: number) => ({
@@ -134,7 +134,7 @@ describe("useInfinitePages 기본값(첫 쪽 재확인 끔)과 고른 쪽만 다
     expect(fetchPage).not.toHaveBeenCalled();
   });
 
-  it("고른 쪽만 다시 읽는다", async () => {
+  it("고른 페이지만 다시 읽는다", async () => {
     const pages: Pages = { 1: ["A"], 2: ["B"] };
     const { fetchPage, getList } = await renderAfterLeaving(pages);
     pages[2] = ["B-edited"];

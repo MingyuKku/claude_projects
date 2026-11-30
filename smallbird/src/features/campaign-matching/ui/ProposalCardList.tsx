@@ -21,7 +21,7 @@ interface ProposalCardListProps extends ProposalRowActions {
   now: number;
 }
 
-// TAB·MO 카드 목록. TAB은 두 열.
+// TAB·MO 카드 목록(한 열, 시안).
 export function ProposalCardList({
   proposals,
   selection,
@@ -32,10 +32,7 @@ export function ProposalCardList({
   const { formatWon, formatDateTime, formatRemaining } = useProposalFormat(now);
 
   return (
-    <ul
-      aria-label={t("list.label")}
-      className="grid grid-cols-1 gap-4 tablet:grid-cols-2"
-    >
+    <ul aria-label={t("list.label")} className="flex flex-col gap-4">
       {proposals.map((proposal) => {
         const name = getProposalName(proposal);
         return (

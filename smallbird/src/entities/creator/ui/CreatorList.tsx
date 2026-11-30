@@ -41,6 +41,10 @@ interface CreatorListProps {
   /** 둘 다 있으면 표 머리글로 정렬함. */
   sort?: SearchSort;
   onClickSort?: (key: SearchSortKey) => void;
+  /** 정렬할 수 있는 칸. 없으면 모든 칸(캠페인 진행 탐색은 팔로워 수만, API). */
+  sortableKeys?: readonly SearchSortKey[];
+  /** 그리지 않을 칸 id(캠페인 진행 TAB은 사이드바 때문에 폭이 좁아 공구 지수를 뺌). */
+  hiddenColumnIds?: readonly string[];
 }
 
 const SKELETON_ROW_COUNT = 8;
@@ -64,6 +68,8 @@ export function CreatorList({
   platformCode,
   sort,
   onClickSort,
+  sortableKeys,
+  hiddenColumnIds,
 }: CreatorListProps) {
   const { t } = useTranslation("entities/creator");
   const { t: tCommon } = useTranslation();
@@ -72,7 +78,7 @@ export function CreatorList({
   const columns = useCreatorColumns(
     isDesktop ? "desktop" : "tablet",
     platformCode,
-  );
+  ).filter((column) => !hiddenColumnIds?.includes(column.id));
 
   if (list.isLoading) {
     if (isTable) {
@@ -143,6 +149,7 @@ export function CreatorList({
         footer={footer}
         sort={sort}
         onClickSort={onClickSort}
+        sortableKeys={sortableKeys}
       />
     );
   }

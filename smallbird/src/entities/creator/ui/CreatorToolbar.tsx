@@ -20,6 +20,8 @@ interface CreatorToolbarProps {
   onClickBasicFilter?: () => void;
   /** 없으면 `상세 필터` 버튼은 비활성. */
   onClickDetailFilter?: () => void;
+  /** TAB에서 새로고침·상세 필터를 검색 줄에 두고 선택은 다음 줄에 둠(캠페인 진행 탐색 시안). */
+  isTabletActionsOnSearchRow?: boolean;
 }
 
 export function CreatorToolbar({
@@ -31,6 +33,7 @@ export function CreatorToolbar({
   filterSelects,
   onClickBasicFilter,
   onClickDetailFilter,
+  isTabletActionsOnSearchRow = false,
 }: CreatorToolbarProps) {
   const { t } = useTranslation("entities/creator");
   const { term } = useCreatorTerms();
@@ -40,7 +43,7 @@ export function CreatorToolbar({
     <CreatorKeywordSearch
       keyword={keyword}
       onSubmitKeyword={onSubmitKeyword}
-      className={isDesktop ? "w-71.75 shrink-0" : "w-full"}
+      className={isDesktop ? "w-65 shrink-0" : "w-full"}
     />
   );
 
@@ -101,6 +104,19 @@ export function CreatorToolbar({
         {filterSelects}
         {refreshButton}
         {detailFilterButton}
+      </div>
+    );
+  }
+
+  if (isTabletActionsOnSearchRow) {
+    return (
+      <div className="flex flex-col ds-gap-3">
+        <div className="flex items-center ds-gap-3">
+          <div className="min-w-0 flex-1">{search}</div>
+          {refreshButton}
+          {detailFilterButton}
+        </div>
+        <div className="flex ds-gap-2">{filterSelects}</div>
       </div>
     );
   }

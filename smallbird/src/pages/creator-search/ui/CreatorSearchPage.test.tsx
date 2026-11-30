@@ -389,11 +389,11 @@ describe("CreatorSearchPage", () => {
     await waitFor(() => expect(lastSearchParams().keyword).toBe("haru"));
   });
 
-  it("AI 예측비용을 고르면 그 값으로 다시 읽는다", async () => {
+  it("AI 예측 비용을 고르면 그 값으로 다시 읽는다", async () => {
     const user = setup();
     await screen.findByText("하루뷰티");
 
-    await user.click(screen.getByRole("button", { name: "AI 예측비용" }));
+    await user.click(screen.getByRole("button", { name: "AI 예측 비용" }));
     const [minInput] = await screen.findAllByRole("textbox", { name: /최소/ });
     await user.type(minInput!, "50000");
     await user.keyboard("{Escape}");
@@ -418,7 +418,7 @@ describe("CreatorSearchPage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("PC 표는 브랜드 지수·공구 지수·팔로워 수·예상 비용·희망비용 칸을 보이고 희망비용은 -로 둔다", async () => {
+  it("PC 표는 브랜드 지수·공구 지수·팔로워 수·예상 비용·희망 비용 칸을 보이고 희망 비용은 -로 둔다", async () => {
     setup();
 
     await screen.findByText("하루뷰티");

@@ -114,7 +114,8 @@ export function BasicConditionSection({
           }
         />
       </div>
-      <dl className="flex flex-col">
+      {/* 시안 기본 조건 칸은 카드·행 사이가 모두 16. */}
+      <dl className="flex flex-col gap-4">
         <DetailRow label={t("basic.keywords")}>
           <ChipList items={basicCondition.requiredKeywords} />
         </DetailRow>

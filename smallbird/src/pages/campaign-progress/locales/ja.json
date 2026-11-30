@@ -17,5 +17,14 @@
   },
   "overview": {
     "title": "基本情報"
+  },
+  "search": {
+    "tab": {
+      "all": "すべて",
+      "bookmark": "お気に入り"
+    },
+    "empty": {
+      "title": "該当するクリエイターがいません。"
+    }
   }
 }

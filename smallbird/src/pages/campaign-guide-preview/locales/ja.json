@@ -24,5 +24,6 @@
   "examples": {
     "title": "例の画像/動画",
     "contentGuide": "コンテンツ概要"
-  }
+  },
+  "noticeShort": "選択したクリエイターに届くガイドです。"
 }

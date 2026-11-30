@@ -56,7 +56,7 @@ export function useCreatorColumns(
     header: term("platform"),
     className: COLUMN_CLASS_NAMES.platform,
     render: (creator) => (
-      <div className="flex items-center justify-center">
+      <div className="flex items-center">
         <CreatorPlatform platform={findPlatform(creator.platformIdx)} />
       </div>
     ),

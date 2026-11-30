@@ -194,7 +194,7 @@ function PostingGuideEditor({
             if (isGuideMethod(value)) form.setMethod(value);
           }}
           disabled={isLocked}
-          className="gap-4 desktop:grid-cols-[repeat(2,--spacing(90.375))]"
+          className="auto-rows-fr gap-4 desktop:grid-cols-[repeat(2,--spacing(90.375))]"
           options={[
             {
               value: "AI",

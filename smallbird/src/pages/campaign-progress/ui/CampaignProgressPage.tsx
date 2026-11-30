@@ -19,6 +19,7 @@ import { FocusShell } from "@/widgets/app-shell";
 
 import { ProgressMobileHeader } from "./ProgressMobileHeader";
 import { ProgressStepNav } from "./ProgressStepNav";
+import { CreatorSearchStep } from "./search/CreatorSearchStep";
 
 import type { SessionViewModel } from "@/entities/session";
 
@@ -71,7 +72,19 @@ export function CampaignProgressPage() {
       >
         {detail && (
           <div className="flex min-h-0 flex-1 flex-col">
-            {currentStep === "matching" ? (
+            {currentStep === "search" ? (
+              <CreatorSearchStep
+                campaignIdx={detail.campaignIdx}
+                userName={session.displayName}
+                mobileHeader={
+                  <ProgressMobileHeader
+                    detail={detail}
+                    currentStep={currentStep}
+                    title={stepTitle}
+                  />
+                }
+              />
+            ) : currentStep === "matching" ? (
               <MatchingStep
                 campaignIdx={detail.campaignIdx}
                 myName={session.displayName}
@@ -110,7 +123,8 @@ export function CampaignProgressPage() {
                 <ProgressMobileHeader
                   detail={detail}
                   currentStep={currentStep}
-                  title={stepTitle}
+                  // MO 서브헤더는 메뉴 이름(시안 "기본정보"), TAB·PC 본문 제목은 "기본 정보".
+                  title={currentStep ? stepTitle : t("step.overview")}
                 />
                 {currentStep === null ? (
                   <ScrollPanel

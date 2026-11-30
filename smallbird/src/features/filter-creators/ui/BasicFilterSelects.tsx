@@ -9,14 +9,15 @@ import type { CostFilterValue } from "../model/cost-filter";
 import type { MatchingCategory, MatchingPlatform } from "@/entities/creator";
 
 interface BasicFilterSelectsProps {
-  platforms: MatchingPlatform[];
-  platformIdx: number | undefined;
+  /** 없으면 플랫폼 선택을 그리지 않음(캠페인 진행 탐색은 서버가 캠페인 플랫폼으로 고정). */
+  platforms?: MatchingPlatform[];
+  platformIdx?: number;
   categories: MatchingCategory[];
   categoryIdxs: number[];
   allCategoryName: string | undefined;
   cost: CostFilterValue;
   isDisabled: boolean;
-  onChangePlatform: (platform: MatchingPlatform | undefined) => void;
+  onChangePlatform?: (platform: MatchingPlatform | undefined) => void;
   onChangeCategoryIdxs: (categoryIdxs: number[]) => void;
   onChangeCost: (cost: CostFilterValue) => void;
 }
@@ -38,12 +39,14 @@ export function BasicFilterSelects({
 
   return (
     <>
-      <PlatformSelect
-        platforms={platforms}
-        platformIdx={platformIdx}
-        isDisabled={isDisabled}
-        onChangePlatform={onChangePlatform}
-      />
+      {platforms && onChangePlatform && (
+        <PlatformSelect
+          platforms={platforms}
+          platformIdx={platformIdx}
+          isDisabled={isDisabled}
+          onChangePlatform={onChangePlatform}
+        />
+      )}
       <CategorySelect
         categories={categories}
         allLabel={allCategoryName}

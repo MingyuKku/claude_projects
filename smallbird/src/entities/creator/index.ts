@@ -10,6 +10,7 @@ export {
   useBookmarkFolderMembership,
   useBookmarkFolders,
   useBookmarkList,
+  useCampaignCreatorSearch,
   useCreatorDetail,
   useCreatorFeed,
   useCreatorFeedComments,

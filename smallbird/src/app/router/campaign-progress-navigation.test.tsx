@@ -129,7 +129,7 @@ describe("캠페인 진행", () => {
     );
     // 주소가 바뀐 뒤 화면이 다시 그려질 때까지 기다림(CI가 느림).
     expect(
-      await screen.findByText("준비 중인 기능입니다."),
+      await screen.findByRole("tab", { name: "전체" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /크리에이터 탐색/ }),

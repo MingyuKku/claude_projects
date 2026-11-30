@@ -17,5 +17,14 @@
   },
   "overview": {
     "title": "基本信息"
+  },
+  "search": {
+    "tab": {
+      "all": "全部",
+      "bookmark": "收藏"
+    },
+    "empty": {
+      "title": "没有符合的创作者。"
+    }
   }
 }

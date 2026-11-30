@@ -118,7 +118,7 @@ function TabsTrigger({
       }}
       className={cn(
         "relative z-10 inline-flex min-w-14 flex-1 items-center justify-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 data-pointer-focus:focus-visible:ring-0 data-pointer-focus:focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:px-3 group-data-[variant=default]/tabs-list:py-1.5 group-data-[variant=default]/tabs-list:leading-5 group-data-[variant=default]/tabs-list:font-medium",
+        "group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:px-3 group-data-[variant=default]/tabs-list:py-1.5 group-data-[variant=default]/tabs-list:ds-text-sm-5-medium",
         // 밑줄 탭은 목록이 가로 스크롤 래퍼 안에 있는 경우가 많아 바깥 링이 위아래로 잘림. 링을 탭 안쪽에 그림.
         "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-4 group-data-[variant=line]/tabs-list:pt-2 group-data-[variant=line]/tabs-list:pb-3 group-data-[variant=line]/tabs-list:leading-none group-data-[variant=line]/tabs-list:font-semibold group-data-[variant=line]/tabs-list:focus-visible:ring-inset group-data-[variant=line]/tabs-list:focus-visible:ring-offset-0",
         className

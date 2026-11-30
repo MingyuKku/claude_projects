@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 
@@ -172,6 +172,8 @@ const INFO = {
 
 const listRequests: unknown[] = [];
 let shouldListFail = false;
+let isListEmpty = false;
+let listData: unknown[] | null = null;
 
 beforeEach(() => {
   // jsdom에는 없음. 상세 대화창이 열 때 맨 아래로 내림.
@@ -179,15 +181,22 @@ beforeEach(() => {
   resetSession(session);
   listRequests.length = 0;
   shouldListFail = false;
+  isListEmpty = false;
+  listData = null;
   const fake = createCampaignServerFake();
   fake.seed(createFilledDetailResponse(20, { ...PAID, status: "IN_PROGRESS" }));
   fake.seed(createFilledDetailResponse(23, { ...PAID, status: "ENDED" }));
   mockV3Get((path, config) => {
     if (path === "/matching/influencer/proposal") {
       listRequests.push(config);
-      return shouldListFail
-        ? Promise.reject(new Error("network"))
-        : Promise.resolve(LIST);
+      if (shouldListFail) return Promise.reject(new Error("network"));
+      return Promise.resolve(
+        isListEmpty
+          ? { ...LIST, data: [] }
+          : listData
+            ? { ...LIST, data: listData }
+            : LIST,
+      );
     }
     if (path === "/matching/influencer/proposal/1/messages")
       return Promise.resolve(MESSAGES);
@@ -201,12 +210,17 @@ beforeEach(() => {
   vi.mocked(toast).mockClear();
 });
 
+// 테스트가 중간에 실패해도 IntersectionObserver 대역이 다음 테스트로 새지 않게 함.
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("크리에이터 매칭", () => {
   it("집계와 목록을 보이고, 결제 대기만 골라 개수를 센다", async () => {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/matching");
+    await renderRoute("/campaign/20/progress/matching?tab=list");
 
-    expect(await screen.findByText("128")).toBeInTheDocument();
+    expect((await screen.findAllByText("초록숲")).length).toBeGreaterThan(0);
     expect(listRequests[0]).toEqual({ params: { campaignIdx: 20 } });
     expect(screen.getAllByText("재협상 요청").length).toBeGreaterThan(0);
 
@@ -232,19 +246,56 @@ describe("크리에이터 매칭", () => {
     expect(toast).toHaveBeenCalledWith("준비 중인 기능입니다.");
   });
 
-  it("상태 필터를 주소에 두고 서버에 함께 보낸다", async () => {
-    await renderRoute("/campaign/20/progress/matching?status=ACCEPTED&q=초록");
+  it("N개씩 보이고 목록 끝이 보이면 N개를 더 붙인다(무한 스크롤)", async () => {
+    listData = Array.from({ length: 25 }, (_, i) =>
+      proposal(i + 1, "ACCEPTED", `크리에이터${i + 1}`),
+    );
+    // jsdom에는 없음. 목록 끝 표식이 보였다고 알리는 함수만 모아 둠.
+    const reach: Array<() => void> = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          reach.push(() =>
+            callback(
+              [{ isIntersecting: true } as IntersectionObserverEntry],
+              this as unknown as IntersectionObserver,
+            ),
+          );
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    await renderRoute("/campaign/20/progress/matching?tab=list");
 
-    await screen.findByText("128");
+    await screen.findAllByText("크리에이터10");
+    expect(screen.queryByText("크리에이터11")).toBeNull();
+    expect(screen.queryByRole("navigation", { name: /페이지/ })).toBeNull();
+
+    act(() => reach.at(-1)?.());
+    await screen.findAllByText("크리에이터20");
+    expect(screen.queryByText("크리에이터21")).toBeNull();
+
+    act(() => reach.at(-1)?.());
+    await screen.findAllByText("크리에이터25");
+  });
+
+  it("상태 필터를 주소에 두고 서버에 함께 보낸다", async () => {
+    await renderRoute(
+      "/campaign/20/progress/matching?tab=list&status=ACCEPTED&q=초록",
+    );
+
+    await screen.findAllByText("초록숲");
     expect(listRequests.at(-1)).toEqual({
       params: { campaignIdx: 20, status: "ACCEPTED", keyword: "초록" },
     });
   });
 
   it("종료된 캠페인은 결제를 막는다", async () => {
-    await renderRoute("/campaign/23/progress/matching");
+    await renderRoute("/campaign/23/progress/matching?tab=list");
 
-    await screen.findByText("128");
+    await screen.findAllByText("초록숲");
     for (const button of screen.getAllByRole("button", { name: "결제하기" }))
       expect(button).toBeDisabled();
     const list = screen.getAllByLabelText(
@@ -261,23 +312,52 @@ describe("크리에이터 매칭", () => {
   });
 
   it("받은 목록이 있으면 다시 읽기가 실패해도 목록을 그대로 둔다", async () => {
-    const router = await renderRoute("/campaign/20/progress/matching");
-    await screen.findByText("128");
+    const router = await renderRoute("/campaign/20/progress/matching?tab=list");
+    await screen.findAllByText("초록숲");
 
     shouldListFail = true;
-    await router.navigate("/campaign/20/progress/matching?status=PAID");
+    await router.navigate(
+      "/campaign/20/progress/matching?tab=list&status=PAID",
+    );
 
     await waitFor(() => expect(listRequests.length).toBeGreaterThan(1));
-    expect(screen.getByText("128")).toBeInTheDocument();
     expect(screen.getAllByText("초록숲").length).toBeGreaterThan(0);
+  });
+
+  it("TAB·MO는 제안 현황 탭에 집계를, 크리에이터 리스트 탭에 목록과 선택 바를 둔다", async () => {
+    const user = userEvent.setup();
+    await renderRoute("/campaign/20/progress/matching");
+
+    expect(await screen.findByText("128")).toBeInTheDocument();
+    expect(screen.queryByText("초록숲")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "선택된 크리에이터 결제하기" }),
+    ).toBeNull();
+
+    await user.click(screen.getByRole("tab", { name: "크리에이터 리스트" }));
+    expect((await screen.findAllByText("초록숲")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("128")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "선택된 크리에이터 결제하기" }),
+    ).toBeInTheDocument();
+  });
+
+  it("MO 빈 목록은 표가 아니라 안내만 보인다", async () => {
+    isListEmpty = true;
+    await renderRoute("/campaign/20/progress/matching?tab=list");
+
+    expect(
+      await screen.findByText("아직 제안한 크리에이터가 없습니다."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });
 
 describe("매칭 상세보기", () => {
   async function openDetail() {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/matching");
-    await screen.findByText("128");
+    await renderRoute("/campaign/20/progress/matching?tab=list");
+    await screen.findAllByText("초록숲");
     await user.click(
       screen.getAllByRole("button", {
         name: "하루뷰티 매칭 내역 보기",

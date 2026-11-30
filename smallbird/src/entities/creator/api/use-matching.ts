@@ -1,6 +1,7 @@
 import { unique } from "radash";
 import useSWR, { unstable_serialize, useSWRConfig } from "swr";
 
+import { fetchCampaignCreatorSearchPage } from "./campaign-search-api";
 import {
   COMMENT_PAGE_SIZE,
   CREATOR_PAGE_SIZE,
@@ -103,6 +104,39 @@ export function useCreatorSearch(
     },
   );
   // 여러 카테고리·플랫폼을 합친 검색은 같은 크리에이터가 카테고리마다 따로 와서 첫 행만 남김.
+  return { ...pages, items: unique(pages.items, (item) => item.key) };
+}
+
+/** 캠페인 진행 탐색. 키가 매칭 검색과 같은 앞부분이라 즐겨찾기 저장·해제 뒤 같이 다시 읽힘. */
+export function useCampaignCreatorSearch(
+  campaignIdx: number,
+  filters: CreatorSearchFilters | null,
+  allCategoryIdx: number | undefined,
+) {
+  const pages = useOffsetPages(
+    filters === null || allCategoryIdx === undefined
+      ? null
+      : [
+          MATCHING_KEY,
+          "search",
+          "campaign",
+          campaignIdx,
+          JSON.stringify(filters),
+          allCategoryIdx,
+        ],
+    CREATOR_PAGE_SIZE,
+    (offset) => {
+      if (filters === null || allCategoryIdx === undefined) {
+        throw new Error("search conditions are not ready");
+      }
+      return fetchCampaignCreatorSearchPage(
+        campaignIdx,
+        filters,
+        allCategoryIdx,
+        offset,
+      );
+    },
+  );
   return { ...pages, items: unique(pages.items, (item) => item.key) };
 }
 

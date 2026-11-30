@@ -110,19 +110,21 @@ export function DetailSections({
         number={number}
         title={t("detail.section.info")}
         onClickEdit={editHandler("info")}
+        // 시안 순서(한 줄): 명·유형·기간·코드·브랜드·이미지. PC는 왼쪽 3·오른쪽 3.
+        columnRows={3}
       >
         <DetailRow label={t("detail.info.name")}>{info.name || "-"}</DetailRow>
-        <DetailRow label={t("detail.info.code")}>
-          {detail.campaignCode}
-        </DetailRow>
         <DetailRow label={t("detail.info.type")}>{typeLabel}</DetailRow>
-        <DetailRow label={t("detail.info.brand")}>
-          {detail.brand?.name ?? "-"}
-        </DetailRow>
         <DetailRow label={t("detail.info.period")}>
           {info.startDate
             ? `${formatDateText(info.startDate)} - ${formatDateText(detail.endDate)}`
             : "-"}
+        </DetailRow>
+        <DetailRow label={t("detail.info.code")}>
+          {detail.campaignCode}
+        </DetailRow>
+        <DetailRow label={t("detail.info.brand")}>
+          {detail.brand?.name ?? "-"}
         </DetailRow>
         <DetailRow label={t("detail.info.brandImage")}>
           {detail.brand?.logoUrl ? (

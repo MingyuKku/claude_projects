@@ -17,7 +17,7 @@ export interface ProposalSelection {
 
 /**
  * 결제 대기 행만 고를 수 있음(결제 API는 하나라도 결제 대기가 아니면 전체 실패, 스펙 §3).
- * 목록이 바뀌어 결제 대기가 아니게 된 행은 선택에서 빠짐. "전체"는 지금 보이는 쪽 기준.
+ * 목록이 바뀌어 결제 대기가 아니게 된 행은 선택에서 빠짐. "전체"는 지금까지 보인 줄 기준(무한 스크롤).
  */
 export function useProposalSelection(
   visible: CampaignProposal[],

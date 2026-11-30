@@ -77,7 +77,7 @@ export function ProposalDetail({
         <Tabs
           value={tab}
           onValueChange={(value) => setTab(value === "info" ? "info" : "chat")}
-          className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4 tablet:gap-5 tablet:p-5"
+          className="flex min-h-0 flex-1 flex-col gap-4 px-4 pt-2 pb-4 tablet:gap-5 tablet:p-5"
         >
           <TabsList variant="line" className="w-full justify-start">
             <TabsTrigger value="chat" className="flex-none">

@@ -45,7 +45,13 @@ export function ProposalTable({
   const { formatWon, formatDateTime, formatRemaining } = useProposalFormat(now);
 
   return (
-    <Table headerTone="gray" size="xs" aria-label={t("list.label")}>
+    <Table
+      headerTone="gray"
+      size="xs"
+      // 시안 머리글 행 높이 48(체크박스 머리글의 공통 여백보다 낮음).
+      className="[&_th]:h-12 [&_th]:py-0!"
+      aria-label={t("list.label")}
+    >
       <TableHeader>
         <TableRow>
           <TableHead className="w-12">

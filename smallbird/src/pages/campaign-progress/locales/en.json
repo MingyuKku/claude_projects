@@ -17,5 +17,14 @@
   },
   "overview": {
     "title": "Overview"
+  },
+  "search": {
+    "tab": {
+      "all": "All",
+      "bookmark": "Saved"
+    },
+    "empty": {
+      "title": "No matching creators."
+    }
   }
 }

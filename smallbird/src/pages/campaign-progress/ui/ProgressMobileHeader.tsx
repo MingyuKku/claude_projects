@@ -60,7 +60,7 @@ export function ProgressMobileHeader({
         >
           <SheetTitle className="sr-only">{t("nav.label")}</SheetTitle>
           <div className="flex h-full flex-col bg-muted/40">
-            <div className="flex h-11 shrink-0 items-center justify-end pt-1 pr-0.5">
+            <div className="flex h-12 shrink-0 items-center justify-end py-1 pr-0.5">
               <SheetClose asChild>
                 <Button
                   variant="ghost-muted"
@@ -76,6 +76,9 @@ export function ProgressMobileHeader({
                 detail={detail}
                 currentStep={currentStep}
                 size="sm"
+                // 시안 MO 메뉴(13288:433621): 구분선 위아래 12, 라벨 행간 20, 번호 배지 높이 16.
+                // 등록 화면 MO 메뉴도 같은 공용 부품이라 공용 값은 두고 여기서만 맞춤.
+                className="[&_[data-slot=badge]]:h-4 [&_hr]:my-3 [&_li_span]:leading-5"
                 onSelected={() => setIsDrawerOpen(false)}
               />
             </ScrollPanel>

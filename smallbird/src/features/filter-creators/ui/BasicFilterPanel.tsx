@@ -23,8 +23,8 @@ export interface BasicFilterValue {
 }
 
 interface BasicFilterPanelProps {
-  /** 메뉴 순서대로. */
-  platforms: MatchingPlatform[];
+  /** 메뉴 순서대로. 없으면 플랫폼 칸을 그리지 않음(캠페인 진행 탐색). */
+  platforms?: MatchingPlatform[];
   categories: MatchingCategory[];
   allCategoryName: string | undefined;
   value: BasicFilterValue;
@@ -66,14 +66,16 @@ export function BasicFilterPanel({
         className="flex-1"
         contentClassName="flex flex-col gap-2 px-4 pt-4 pb-3"
       >
-        <Field label={term("platform")}>
-          <PlatformSelect
-            platforms={platforms}
-            platformIdx={draft.platform?.platformIdx}
-            placeholder={t("basicFilter.platformPlaceholder")}
-            onChangePlatform={(platform) => setDraft({ ...draft, platform })}
-          />
-        </Field>
+        {platforms && (
+          <Field label={term("platform")}>
+            <PlatformSelect
+              platforms={platforms}
+              platformIdx={draft.platform?.platformIdx}
+              placeholder={t("basicFilter.platformPlaceholder")}
+              onChangePlatform={(platform) => setDraft({ ...draft, platform })}
+            />
+          </Field>
+        )}
         <Field label={term("category")}>
           <CategorySelect
             categories={categories}

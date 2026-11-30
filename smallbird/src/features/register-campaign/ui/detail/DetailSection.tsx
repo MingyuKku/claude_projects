@@ -13,6 +13,8 @@ interface DetailSectionProps {
   title: string;
   /** 넘기면 오른쪽 아래 "수정"(반려 상태의 1·2·3·5·6번). */
   onClickEdit?: () => void;
+  /** PC 두 열을 위→아래로 채움(한 줄 배치의 DOM 순서를 시안 순서로 두기 위함). 값은 한 열의 줄 수. */
+  columnRows?: 3;
   children: ReactNode;
 }
 
@@ -20,6 +22,7 @@ export function DetailSection({
   number,
   title,
   onClickEdit,
+  columnRows,
   children,
 }: DetailSectionProps) {
   const { t } = useTranslation("features/register-campaign");
@@ -43,7 +46,15 @@ export function DetailSection({
           )}
           {title}
         </h3>
-        <dl className="grid min-w-0 flex-1 desktop:grid-cols-2">{children}</dl>
+        <dl
+          className={cn(
+            "grid min-w-0 flex-1 desktop:grid-cols-2",
+            columnRows === 3 &&
+              "desktop:grid-flow-col desktop:grid-rows-[repeat(3,auto)]",
+          )}
+        >
+          {children}
+        </dl>
       </div>
       {onClickEdit && (
         <div className="flex justify-end pt-3">
@@ -72,7 +83,7 @@ export function DetailRow({ label, children, isWide }: DetailRowProps) {
       <dt className="flex min-h-12 w-30 shrink-0 items-center px-4 ds-text-sm-5-semibold tablet:w-42.5">
         {label}
       </dt>
-      <dd className="flex min-h-12 min-w-0 flex-1 items-center px-4 py-3.5 ds-text-sm-5-normal break-words">
+      <dd className="flex min-h-12 min-w-0 flex-1 items-center px-4 py-3.5 ds-text-sm-5-normal wrap-anywhere">
         {children}
       </dd>
     </div>

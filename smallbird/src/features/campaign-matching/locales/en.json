@@ -134,5 +134,9 @@
     "memo": "Memo",
     "memoPlaceholder": "Leave a note about this creator.",
     "memoFailed": "Couldn't save the memo. Please try again shortly."
+  },
+  "tab": {
+    "status": "Overview",
+    "list": "Creators"
   }
 }

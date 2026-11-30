@@ -24,5 +24,6 @@
   "examples": {
     "title": "示例图片/视频",
     "contentGuide": "内容概要"
-  }
+  },
+  "noticeShort": "这是将发送给所选创作者的发布指南。"
 }

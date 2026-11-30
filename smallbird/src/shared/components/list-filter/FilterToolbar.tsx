@@ -17,7 +17,7 @@ import type { FilterField, FilterValues } from "./filter-fields";
 import type { InlineFrom } from "./use-filter-screen";
 import type { ReactNode } from "react";
 
-interface PageSizeSelect {
+export interface PageSizeSelect {
   value: number;
   options: readonly number[];
   onChange: (size: number) => void;
@@ -243,7 +243,11 @@ interface PageSizePickerProps {
 }
 
 // 시안 Combobox 모양("10개 보기", MO "10개")이되, 누를 때마다 선택지를 순서대로 돌고 끝에서 처음으로 돌아감(10 → 20 → 30 → 10).
-function PageSizePicker({ pageSize, isShort, className }: PageSizePickerProps) {
+export function PageSizePicker({
+  pageSize,
+  isShort,
+  className,
+}: PageSizePickerProps) {
   const { t } = useTranslation();
   const labelKey = isShort ? "list.pageSize.labelShort" : "list.pageSize.label";
   const label = t(labelKey, { size: pageSize.value });

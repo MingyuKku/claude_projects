@@ -43,6 +43,8 @@ interface CreatorTableProps {
   /** 둘 다 있으면 머리글을 눌러 정렬함(크리에이터 검색). */
   sort?: SearchSort;
   onClickSort?: (key: SearchSortKey) => void;
+  /** 정렬할 수 있는 칸. 없으면 모든 칸. */
+  sortableKeys?: readonly SearchSortKey[];
   className?: string;
 }
 
@@ -74,8 +76,11 @@ export function CreatorTable({
   footer,
   sort,
   onClickSort,
+  sortableKeys,
   className,
 }: CreatorTableProps) {
+  const sortableKey = (key: SearchSortKey) =>
+    !sortableKeys || sortableKeys.includes(key) ? key : undefined;
   const { t } = useTranslation("entities/creator");
 
   const selectedCount = items.filter((item) =>
@@ -98,7 +103,7 @@ export function CreatorTable({
         </TableHead>
         <SortableHead
           className={COLUMN_CLASS_NAMES.profile}
-          sortKey="NICKNAME"
+          sortKey={sortableKey("NICKNAME")}
           sort={sort}
           onClickSort={onClickSort}
         >
@@ -108,7 +113,7 @@ export function CreatorTable({
           <SortableHead
             key={column.id}
             className={column.className}
-            sortKey={column.sortKey}
+            sortKey={column.sortKey && sortableKey(column.sortKey)}
             sort={sort}
             onClickSort={onClickSort}
           >
@@ -243,7 +248,7 @@ function SortableHead({
 
   if (!sortKey || !onClickSort) {
     return (
-      <TableHead className={cn("desktop:px-3", className)}>
+      <TableHead className={cn("px-3", className)}>
         <span className="block truncate">{children}</span>
       </TableHead>
     );

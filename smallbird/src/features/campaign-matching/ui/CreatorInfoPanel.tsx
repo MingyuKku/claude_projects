@@ -122,7 +122,7 @@ function InfoContent({
       <InfoGroup title={t("info.campaign")}>
         <div
           aria-hidden
-          className="aspect-[235/81] w-full rounded-md border bg-muted"
+          className="aspect-[235/93] w-58.75 rounded-md border bg-muted tablet:aspect-[235/81] tablet:w-full"
         />
         <div className="flex flex-col gap-1.5">
           <p className="ds-text-sm-5-semibold">{campaign.name}</p>

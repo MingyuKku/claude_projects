@@ -35,7 +35,7 @@
     "description": "최솟값은 최댓값보다 클 수 없습니다."
   },
   "toolbar": {
-    "aiCost": "AI 예측비용",
+    "aiCost": "AI 예측 비용",
     "selected": "{{label}}: {{value}}"
   },
   "category": {

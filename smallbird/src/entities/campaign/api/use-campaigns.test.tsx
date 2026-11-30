@@ -20,7 +20,7 @@ const mockGet = vi.mocked(serverApiV3.get);
 
 const PAGE_SIZE = 6;
 const TOTAL = PAGE_SIZE * 2;
-/** 2쪽 첫 캠페인. */
+/** 2페이지 첫 캠페인. */
 const SECOND_PAGE_IDX = PAGE_SIZE + 1;
 
 function item(campaignIdx: number) {
@@ -90,7 +90,7 @@ describe("현황 목록 복귀 때 다시 읽기", () => {
     return { mount };
   }
 
-  // 2쪽까지 이어 읽은 뒤 화면을 떠남.
+  // 2페이지까지 이어 읽은 뒤 화면을 떠남.
   async function loadTwoPagesAndLeave(
     mount: ReturnType<typeof setup>["mount"],
   ) {
@@ -102,7 +102,7 @@ describe("현황 목록 복귀 때 다시 읽기", () => {
     mockGet.mockClear();
   }
 
-  it("이 앱에서 바꾼 것이 없으면 요청하지 않는다", async () => {
+  it("직접 변경이 없으면 요청하지 않는다", async () => {
     const { mount } = setup("");
     await loadTwoPagesAndLeave(mount);
 
@@ -111,7 +111,7 @@ describe("현황 목록 복귀 때 다시 읽기", () => {
     await expectRequestedPages([]);
   });
 
-  it("내용만 바뀐 캠페인은 그 캠페인이 있는 쪽만 다시 읽는다", async () => {
+  it("내용만 바뀐 캠페인은 그 캠페인이 있는 페이지만 다시 읽는다", async () => {
     const { mount } = setup("");
     await loadTwoPagesAndLeave(mount);
     await completeCampaignDemo(SECOND_PAGE_IDX);
@@ -121,7 +121,7 @@ describe("현황 목록 복귀 때 다시 읽기", () => {
     await expectRequestedPages([2]);
   });
 
-  it("검색 중이면 내용만 바뀌어도 검색 결과에서 빠질 수 있어 읽어 둔 쪽을 모두 다시 읽는다", async () => {
+  it("검색 중이면 내용만 바뀌어도 검색 결과에서 빠질 수 있어 읽어 둔 페이지를 모두 다시 읽는다", async () => {
     const { mount } = setup("캠페인");
     await loadTwoPagesAndLeave(mount);
     await completeCampaignDemo(SECOND_PAGE_IDX);
@@ -131,7 +131,7 @@ describe("현황 목록 복귀 때 다시 읽기", () => {
     await expectRequestedPages([1, 2]);
   });
 
-  it("목록 구성이 바뀌면 읽어 둔 쪽을 모두 다시 읽고, 그다음 복귀는 요청하지 않는다", async () => {
+  it("목록 구성이 바뀌면 읽어 둔 페이지를 모두 다시 읽고, 그다음 복귀는 요청하지 않는다", async () => {
     const { mount } = setup("");
     await loadTwoPagesAndLeave(mount);
     await deleteCampaign(1);
@@ -160,8 +160,8 @@ describe("현황 목록 복귀 때 다시 읽기", () => {
   });
 });
 
-describe("현황 목록 한 쪽 복귀 때 다시 읽기", () => {
-  it("보이는 쪽은 하나라 다시 보일 때마다 그 쪽을 다시 읽는다", async () => {
+describe("현황 목록 한 페이지 복귀 때 다시 읽기", () => {
+  it("보이는 페이지는 하나라 다시 보일 때마다 그 페이지를 다시 읽는다", async () => {
     const wrapper = createWrapper();
     const query = { statuses: [], type: null, keyword: "", page: 2 };
     const first = renderHook(() => useCampaignPage(query), { wrapper });

@@ -24,5 +24,6 @@
   "examples": {
     "title": "예시 이미지/영상 첨부",
     "contentGuide": "콘텐츠 개요"
-  }
+  },
+  "noticeShort": "선택한 크리에이터에게 전달될 포스팅 가이드입니다."
 }
