@@ -18,7 +18,6 @@ import {
   fetchCreatorSearchPage,
   fetchMatchingCategories,
   fetchMatchingPlatforms,
-  fetchProposalPanel,
 } from "./matching-api";
 import { useOffsetPages } from "./use-offset-pages";
 
@@ -32,7 +31,7 @@ import type {
   CreatorTarget,
 } from "../model/types";
 
-const MATCHING_KEY = "matching";
+export const MATCHING_KEY = "matching";
 const BOOKMARK_FOLDER_KEY = [MATCHING_KEY, "bookmark-folder"];
 // 무한 목록 쪽 키의 직렬화 앞부분. 끝의 쉼표까지 봐서 `bookmark-folder`와 구분함.
 const LIST_PAGE_KEY_PREFIXES = ["search", "bookmark"].map(
@@ -303,25 +302,4 @@ export function useCreatorFeedComments(target: CreatorFeedTarget) {
     COMMENT_PAGE_SIZE,
     (offset) => fetchCreatorFeedCommentPage(target, offset),
   );
-}
-
-/** 캠페인 목록은 바뀔 수 있어 창을 열 때마다 읽음. */
-export function useProposalPanel(targets: CreatorDetailTarget[]) {
-  const { data, error, isLoading, mutate } = useSWR(
-    [
-      MATCHING_KEY,
-      "proposal-panel",
-      ...targets.map(
-        (item) => `${item.platformIdx}:${item.platformId}:${item.categoryIdx}`,
-      ),
-    ],
-    () => fetchProposalPanel(targets),
-    { revalidateOnFocus: false },
-  );
-  return {
-    panel: data,
-    isLoading,
-    isError: Boolean(error) && data === undefined,
-    reload: () => mutate(),
-  };
 }

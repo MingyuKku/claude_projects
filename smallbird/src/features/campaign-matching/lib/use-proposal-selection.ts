@@ -13,6 +13,8 @@ export interface ProposalSelection {
   allState: boolean | "indeterminate";
   selectableCount: number;
   selectedIdxList: number[];
+  /** 결제 뒤 선택을 비움. */
+  clear: () => void;
 }
 
 /**
@@ -44,6 +46,7 @@ export function useProposalSelection(
 
   return {
     isSelectable: isPayableProposal,
+    clear: () => setSelected(new Set()),
     isSelected: (proposal) => selectedIdxList.includes(proposal.proposalIdx),
     toggle: (proposal, isChecked) => setOne(proposal.proposalIdx, isChecked),
     toggleAll: (isChecked) =>

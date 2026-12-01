@@ -1,0 +1,74 @@
+{
+  "title": "Campaign results",
+  "tab": {
+    "summary": "Summary",
+    "postings": "Top postings",
+    "creators": "By creator"
+  },
+  "summary": {
+    "metrics": "Key results and cost",
+    "basicInfo": "Basic info"
+  },
+  "metric": {
+    "participant": "Participants",
+    "posting": "Postings",
+    "view": "Views",
+    "engagement": "Engagements",
+    "comment": "Comments",
+    "interaction": "Interactions",
+    "like": "Likes",
+    "share": "Shares"
+  },
+  "unit": {
+    "people": "people",
+    "count": "items",
+    "times": "times",
+    "items": "items"
+  },
+  "platform": {
+    "INSTAGRAM": "Instagram",
+    "NAVER_BLOG": "Blog",
+    "FACEBOOK": "Facebook",
+    "YOUTUBE": "YouTube",
+    "TIKTOK": "TikTok",
+    "X": "X",
+    "SHORTS": "Shorts",
+    "REELS": "Reels"
+  },
+  "postings": {
+    "platform": "This campaign's platform is {{platform}}.",
+    "empty": "No postings yet.",
+    "open": "Open {{name}}'s post"
+  },
+  "creators": {
+    "label": "Results by creator",
+    "empty": "No creators to show yet.",
+    "detail": "Details",
+    "rate": "Rate",
+    "ratedLabel": "View rating {{score}}",
+    "openPosting": "Open {{name}}'s posting",
+    "column": {
+      "platform": "Platform",
+      "view": "Views",
+      "engagement": "Engagements",
+      "comment": "Comments",
+      "interaction": "Interactions",
+      "like": "Likes",
+      "share": "Shares",
+      "posting": "Posting"
+    }
+  },
+  "rating": {
+    "panelTitle": "Rate creator",
+    "viewTitle": "Creator rating",
+    "title": "Creator rating",
+    "private": "Ratings are not shared with creators.",
+    "score": "{{score}} stars",
+    "feedback": "Feedback",
+    "feedbackPlaceholder": "Leave feedback for future campaigns.",
+    "openPosting": "Open posting",
+    "submit": "Submit rating",
+    "done": "Rating submitted.",
+    "conflict": "Already rated or rating is not available now."
+  }
+}

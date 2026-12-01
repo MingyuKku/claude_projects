@@ -24,6 +24,9 @@
   },
   "result": {
     "sent": "Campaign proposal sent.",
-    "duplicated": "Not sent: a creator was already proposed to."
+    "duplicated": "Not sent: a creator was already proposed to.",
+    "sentWithSkipped": "Sent. Skipped {{count}} already proposed.",
+    "closed": "The proposal period has ended.",
+    "allSkipped": "All selected creators were already proposed. Nothing new was sent."
   }
 }

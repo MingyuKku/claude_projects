@@ -1,0 +1,74 @@
+{
+  "title": "キャンペーン結果",
+  "tab": {
+    "summary": "キャンペーン概要",
+    "postings": "代表投稿",
+    "creators": "クリエイター別成果"
+  },
+  "summary": {
+    "metrics": "主要成果と費用",
+    "basicInfo": "基本情報"
+  },
+  "metric": {
+    "participant": "参加人数",
+    "posting": "投稿件数",
+    "view": "閲覧数",
+    "engagement": "参加数",
+    "comment": "コメント数",
+    "interaction": "インタラクション人数",
+    "like": "いいね数",
+    "share": "共有数"
+  },
+  "unit": {
+    "people": "名",
+    "count": "件",
+    "times": "回",
+    "items": "個"
+  },
+  "platform": {
+    "INSTAGRAM": "Instagram",
+    "NAVER_BLOG": "ブログ",
+    "FACEBOOK": "Facebook",
+    "YOUTUBE": "YouTube",
+    "TIKTOK": "TikTok",
+    "X": "X",
+    "SHORTS": "ショート",
+    "REELS": "リール"
+  },
+  "postings": {
+    "platform": "このキャンペーンの対象プラットフォームは{{platform}}です。",
+    "empty": "登録された投稿はありません。",
+    "open": "{{name}}の投稿を開く"
+  },
+  "creators": {
+    "label": "クリエイター別成果一覧",
+    "empty": "成果を表示するクリエイターはまだいません。",
+    "detail": "詳細を見る",
+    "rate": "評価する",
+    "ratedLabel": "登録した評価 {{score}}点を見る",
+    "openPosting": "{{name}}の投稿を開く",
+    "column": {
+      "platform": "プラットフォーム",
+      "view": "閲覧数",
+      "engagement": "参加数",
+      "comment": "コメント数",
+      "interaction": "インタラクション人数",
+      "like": "いいね数",
+      "share": "共有数",
+      "posting": "投稿確認"
+    }
+  },
+  "rating": {
+    "panelTitle": "クリエイターを評価",
+    "viewTitle": "クリエイター評価",
+    "title": "クリエイター星評価",
+    "private": "評価内容はクリエイターに共有されません。",
+    "score": "{{score}}点",
+    "feedback": "詳細フィードバック",
+    "feedbackPlaceholder": "今後のキャンペーンのためにフィードバックを書いてください。",
+    "openPosting": "投稿へ移動",
+    "submit": "評価を登録",
+    "done": "評価を登録しました。",
+    "conflict": "評価済みか、現在は評価できません。"
+  }
+}

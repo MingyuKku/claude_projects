@@ -1,11 +1,4 @@
-import {
-  CornerDownRight,
-  Pencil,
-  Plus,
-  Settings2,
-  Trash,
-  X,
-} from "lucide-react";
+import { CornerDownRight, Pencil, Plus, Settings2, X } from "lucide-react";
 import { useState } from "react";
 
 import noMessageIcon from "@/shared/assets/img/empty/no-message.svg";
@@ -21,6 +14,7 @@ import {
 } from "@/shared/components/chat-message";
 import { ClipboardButton } from "@/shared/components/clipboard-button";
 import { FileItem, FileThumbnail } from "@/shared/components/file-list";
+import { TrashIcon } from "@/shared/components/icons";
 import { SearchInput } from "@/shared/components/search-input";
 import { Button } from "@/shared/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -119,7 +113,7 @@ const MESSAGE_SIZES = ["lg", "md", "sm"] as const;
 const TOOLBAR_ACTIONS = [
   { label: "답장", icon: CornerDownRight },
   { label: "수정", icon: Pencil },
-  { label: "삭제", icon: Trash },
+  { label: "삭제", icon: TrashIcon },
 ];
 
 function ChatTabs({ labels }: { labels: readonly string[] }) {

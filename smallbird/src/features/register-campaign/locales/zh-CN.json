@@ -17,6 +17,7 @@
   },
   "action": {
     "saveDraft": "暂存",
+    "saveDraftShort": "暂存",
     "previous": "上一步",
     "next": "下一步",
     "pay": "去支付",

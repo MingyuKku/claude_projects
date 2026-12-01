@@ -138,5 +138,26 @@
     "title": "Enter admin password",
     "placeholder": "Enter password",
     "mismatch": "Incorrect password."
+  },
+  "progressList": {
+    "profile": "Profile",
+    "detail": "View {{name}} details"
+  },
+  "moneyPayment": {
+    "won": "{{amount}} KRW",
+    "amountTitle": "Payment details",
+    "total": "Total",
+    "methodTitle": "Payment method",
+    "bigbirdMoney": "Bigbird Money",
+    "required": "Required",
+    "balance": "Bigbird Money balance",
+    "amount": "Amount due",
+    "shortfall": "Shortfall",
+    "remaining": "Balance after payment",
+    "summaryTitle": "Summary",
+    "noticeOnly": "Payment is made with Bigbird Money only.",
+    "noticeCharge": "Top up Bigbird Money, then complete payment.",
+    "charge": "Top up",
+    "pay": "Pay"
   }
 }

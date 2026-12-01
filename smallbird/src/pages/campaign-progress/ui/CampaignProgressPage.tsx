@@ -8,15 +8,21 @@ import {
   useCampaignDetail,
   useBackToCampaignStatus,
 } from "@/entities/campaign";
-import { MatchingStep } from "@/features/campaign-matching";
+import { DeliveryStep, VisitStep } from "@/features/campaign-fulfillment";
+import { CreatorInfoPanel } from "@/features/campaign-matching";
+import { PostingStep } from "@/features/confirm-posting";
 import { DetailSections } from "@/features/register-campaign";
+import { ManuscriptConversation } from "@/features/review-manuscript";
+import { ResultStep } from "@/features/view-campaign-result";
 import { PostingGuideStep } from "@/features/write-posting-guide";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { useTranslation } from "@/shared/i18n";
-import { NotFoundError } from "@/shared/lib";
+import { cn, NotFoundError } from "@/shared/lib";
 import { FocusShell } from "@/widgets/app-shell";
 
+import { ManuscriptStepSlot } from "./ManuscriptStepSlot";
+import { MatchingStepSlot } from "./MatchingStepSlot";
 import { ProgressMobileHeader } from "./ProgressMobileHeader";
 import { ProgressStepNav } from "./ProgressStepNav";
 import { CreatorSearchStep } from "./search/CreatorSearchStep";
@@ -71,10 +77,12 @@ export function CampaignProgressPage() {
         onBack={backToStatus}
       >
         {detail && (
-          <div className="flex min-h-0 flex-1 flex-col">
+          // 1440보다 넓은 화면은 1440일 때 본문 폭(1440 - 사이드바 222 = 1218)을 유지하고 가운데 둠(사용자 12-01).
+          <div className="mx-auto flex min-h-0 w-full max-w-304.5 flex-1 flex-col">
             {currentStep === "search" ? (
               <CreatorSearchStep
                 campaignIdx={detail.campaignIdx}
+                isReadOnly={detail.stage === "ENDED"}
                 userName={session.displayName}
                 mobileHeader={
                   <ProgressMobileHeader
@@ -84,16 +92,121 @@ export function CampaignProgressPage() {
                   />
                 }
               />
-            ) : currentStep === "matching" ? (
-              <MatchingStep
+            ) : currentStep === "delivery" ? (
+              <DeliveryStep
                 campaignIdx={detail.campaignIdx}
-                myName={session.displayName}
                 isReadOnly={detail.stage === "ENDED"}
                 renderMobileHeader={(actions) => (
                   <ProgressMobileHeader
                     detail={detail}
                     currentStep={currentStep}
                     title={stepTitle}
+                    actions={actions}
+                  />
+                )}
+              />
+            ) : currentStep === "visit" ? (
+              <VisitStep
+                campaignIdx={detail.campaignIdx}
+                renderMobileHeader={(actions) => (
+                  <ProgressMobileHeader
+                    detail={detail}
+                    currentStep={currentStep}
+                    title={stepTitle}
+                    actions={actions}
+                  />
+                )}
+              />
+            ) : currentStep === "manuscript" ? (
+              <ManuscriptStepSlot
+                campaignIdx={detail.campaignIdx}
+                campaignName={detail.draft.info.name}
+                myName={session.displayName}
+                isReadOnly={detail.stage === "ENDED"}
+                renderMobileHeaderTitled={(title) => (
+                  <ProgressMobileHeader
+                    detail={detail}
+                    currentStep={currentStep}
+                    title={title}
+                  />
+                )}
+                renderCreatorInfo={(proposalIdx, hasHeader, className) => (
+                  <CreatorInfoPanel
+                    proposalIdx={proposalIdx}
+                    hasHeader={hasHeader}
+                    className={cn(
+                      hasHeader ? "w-69.25 shrink-0" : "flex-1",
+                      className,
+                    )}
+                  />
+                )}
+                renderMobileHeader={(actions) => (
+                  <ProgressMobileHeader
+                    detail={detail}
+                    currentStep={currentStep}
+                    title={stepTitle}
+                    actions={actions}
+                  />
+                )}
+              />
+            ) : currentStep === "posting" ? (
+              <PostingStep
+                campaignIdx={detail.campaignIdx}
+                isReadOnly={detail.stage === "ENDED"}
+                renderConversation={(row, layout) => (
+                  <ManuscriptConversation
+                    campaignIdx={detail.campaignIdx}
+                    row={row}
+                    title={detail.draft.info.name}
+                    myName={session.displayName}
+                    isReadOnly={detail.stage === "ENDED"}
+                    draft={null}
+                    layout={layout}
+                    onChanged={() => undefined}
+                  />
+                )}
+                onOpenResult={() =>
+                  void navigate(
+                    getCampaignProgressPath(detail.campaignIdx, "result"),
+                    { replace: true },
+                  )
+                }
+                renderMobileHeader={(actions) => (
+                  <ProgressMobileHeader
+                    detail={detail}
+                    currentStep={currentStep}
+                    title={stepTitle}
+                    actions={actions}
+                  />
+                )}
+              />
+            ) : currentStep === "result" ? (
+              <ResultStep
+                campaignIdx={detail.campaignIdx}
+                platform={detail.draft.creator.platform}
+                basicInfo={
+                  <DetailSections detail={detail} isNumbered={false} />
+                }
+                renderMobileHeader={(actions) => (
+                  <ProgressMobileHeader
+                    detail={detail}
+                    currentStep={currentStep}
+                    title={stepTitle}
+                    actions={actions}
+                  />
+                )}
+              />
+            ) : currentStep === "matching" ? (
+              <MatchingStepSlot
+                campaignIdx={detail.campaignIdx}
+                myName={session.displayName}
+                isReadOnly={detail.stage === "ENDED"}
+                isGroupBuy={detail.productType === "GROUP_BUY"}
+                renderMobileHeader={(actions, title) => (
+                  <ProgressMobileHeader
+                    detail={detail}
+                    currentStep={currentStep}
+                    title={title ?? stepTitle}
                     actions={actions}
                   />
                 )}

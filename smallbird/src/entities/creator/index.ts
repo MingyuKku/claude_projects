@@ -3,7 +3,6 @@ export {
   moveBookmarks,
   removeBookmarks,
   saveBookmarks,
-  sendCampaignProposal,
   syncBookmarkFolders,
 } from "./api/matching-api";
 export {
@@ -21,10 +20,14 @@ export {
   useCreatorSearch,
   useMatchingCategories,
   useMatchingPlatforms,
-  useProposalPanel,
   useRefreshBookmarkFolders,
   useRefreshCreatorDetail,
 } from "./api/use-matching";
+export {
+  sendCampaignProgressProposal,
+  sendCampaignProposal,
+} from "./api/proposal-api";
+export { useProposalPanel } from "./api/use-proposal-panel";
 export {
   COST_FILTER_RULE,
   PROFILE_FILTER_KEYS,

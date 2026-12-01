@@ -2,7 +2,7 @@ import { Bookmark, Mail } from "lucide-react";
 
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
-import { Toggle } from "@/shared/ui/toggle";
+import { Toggle, toggleVariants } from "@/shared/ui/toggle";
 
 import { useCreatorTerms } from "../lib/use-creator-terms";
 
@@ -33,16 +33,16 @@ export function CreatorRowActions({
         creator={creator}
         onClickBookmark={onClickBookmark}
       />
-      <Toggle
-        variant="outline"
-        size="sm"
-        pressed={false}
+      {/* 시안은 Toggle이지만 제안 창을 여는 버튼이라 모양만 빌려 일반 버튼으로 그림(aria-pressed 없음). */}
+      <button
+        type="button"
+        className={toggleVariants({ variant: "outline", size: "sm" })}
         disabled={!onClickPropose}
-        onPressedChange={() => onClickPropose?.(creator)}
+        onClick={() => onClickPropose?.(creator)}
         aria-label={t("action.propose", { name: creator.nickname })}
       >
         <Mail />
-      </Toggle>
+      </button>
     </>
   );
 }

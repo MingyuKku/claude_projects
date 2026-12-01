@@ -39,6 +39,8 @@ export interface CreatorViewModel extends CreatorTarget {
   /** 목록 key. 플랫폼 + 핸들. */
   key: string;
   categoryIdx: number;
+  /** 크리에이터가 실제로 속한 카테고리. 서버가 주지 않으면 빈 배열. */
+  categoryIdxs: number[];
   nickname: string;
   profileImageUrl: string | null;
   followerCount: number | null;

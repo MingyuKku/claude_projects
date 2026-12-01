@@ -1,4 +1,5 @@
 import {
+  toProposalResultKey,
   isFeeVisible,
   parseAmount,
   parseFeeRate,
@@ -54,4 +55,12 @@ it("인사말에서 처음 나오는 닉네임만 나눈다", () => {
     after: " 님 하루",
   });
   expect(splitGreeting("안녕", "하루")).toBeNull();
+});
+
+describe("toProposalResultKey", () => {
+  it("건너뛴 대상이 없으면 보냄, 전원이면 모두 건너뜀, 일부면 건너뛴 수를 알림", () => {
+    expect(toProposalResultKey(0, 3)).toBe("result.sent");
+    expect(toProposalResultKey(3, 3)).toBe("result.allSkipped");
+    expect(toProposalResultKey(1, 3)).toBe("result.sentWithSkipped");
+  });
 });

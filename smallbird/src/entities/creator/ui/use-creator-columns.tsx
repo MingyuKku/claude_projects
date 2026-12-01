@@ -46,7 +46,7 @@ export function useCreatorColumns(
 ): CreatorColumn[] {
   const { t } = useTranslation("entities/creator");
   const { term } = useCreatorTerms();
-  const { findPlatform, findCategoryName } = useCreatorLabels();
+  const { findPlatform, findCreatorCategoryNames } = useCreatorLabels();
   const getMetricTexts = useCreatorMetricTexts();
   const isTablet = layout === "tablet";
 
@@ -91,7 +91,9 @@ export function useCreatorColumns(
       header: term("category"),
       className: COLUMN_CLASS_NAMES.category,
       cellClassName: "max-w-0 truncate",
-      render: (creator) => findCategoryName(creator.categoryIdx) ?? EMPTY_VALUE,
+      // 속한 카테고리를 모두 잇고 칸을 넘으면 말줄임(사용자 12-01).
+      render: (creator) =>
+        findCreatorCategoryNames(creator).join(", ") || EMPTY_VALUE,
     },
     brandIndex,
     groupBuyIndex,

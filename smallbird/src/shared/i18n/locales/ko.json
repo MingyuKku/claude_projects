@@ -138,5 +138,26 @@
     "title": "관리자 비밀번호 입력",
     "placeholder": "비밀번호를 입력해주세요",
     "mismatch": "비밀번호가 일치하지 않습니다."
+  },
+  "progressList": {
+    "profile": "프로필",
+    "detail": "{{name}} 상세 보기"
+  },
+  "moneyPayment": {
+    "won": "{{amount}}원",
+    "amountTitle": "결제 금액 안내",
+    "total": "총 결제 금액",
+    "methodTitle": "결제 수단",
+    "bigbirdMoney": "빅버드 머니",
+    "required": "필수",
+    "balance": "보유 빅버드 머니",
+    "amount": "결제 금액",
+    "shortfall": "부족 금액",
+    "remaining": "결제 후 잔여 빅버드 머니",
+    "summaryTitle": "결제 요약",
+    "noticeOnly": "결제는 빅버드 머니로만 진행됩니다.",
+    "noticeCharge": "빅버드 머니 충전 후 결제를 완료해주세요.",
+    "charge": "빅버드 머니 충전",
+    "pay": "결제"
   }
 }

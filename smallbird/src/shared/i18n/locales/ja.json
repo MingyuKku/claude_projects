@@ -138,5 +138,26 @@
     "title": "管理者パスワード入力",
     "placeholder": "パスワードを入力",
     "mismatch": "パスワードが一致しません。"
+  },
+  "progressList": {
+    "profile": "プロフィール",
+    "detail": "{{name}}の詳細"
+  },
+  "moneyPayment": {
+    "won": "{{amount}}ウォン",
+    "amountTitle": "決済金額",
+    "total": "合計決済金額",
+    "methodTitle": "決済手段",
+    "bigbirdMoney": "ビッグバードマネー",
+    "required": "必須",
+    "balance": "保有ビッグバードマネー",
+    "amount": "決済金額",
+    "shortfall": "不足金額",
+    "remaining": "決済後残高",
+    "summaryTitle": "決済概要",
+    "noticeOnly": "決済はビッグバードマネーのみで行われます。",
+    "noticeCharge": "チャージ後に決済を完了してください。",
+    "charge": "マネーをチャージ",
+    "pay": "決済"
   }
 }

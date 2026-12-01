@@ -1,0 +1,99 @@
+{
+  "column": {
+    "platform": "平台",
+    "productOption": "赞助商品/选项",
+    "product": "赞助商品",
+    "quantity": "数量",
+    "company": "快递公司",
+    "invoice": "运单号",
+    "deliveryStatus": "配送状态",
+    "deliveryDetail": "配送查询",
+    "visitedAt": "到店时间",
+    "visitStatus": "到店状态",
+    "visitDetail": "到店记录"
+  },
+  "filter": {
+    "deliveryStatus": "配送状态",
+    "visitStatus": "到店状态"
+  },
+  "status": {
+    "NOT_SHIPPED": "未发货",
+    "PREPARING": "准备发货",
+    "IN_TRANSIT": "配送中",
+    "DELIVERED": "已送达",
+    "SCHEDULED": "预约到店",
+    "COMPLETED": "已到店"
+  },
+  "detail": {
+    "creator": "创作者信息"
+  },
+  "delivery": {
+    "title": "赞助商品配送管理",
+    "listLabel": "配送列表",
+    "empty": "还没有匹配完成的创作者。",
+    "bulk": {
+      "deliveryList": "全部配送名单",
+      "invoiceTemplate": "运单模板",
+      "invoiceUpload": "批量上传运单",
+      "deliveryListShort": "配送名单",
+      "invoiceTemplateShort": "运单模板",
+      "invoiceUploadShort": "上传运单"
+    },
+    "field": {
+      "status": "配送状态",
+      "company": "快递公司",
+      "invoice": "运单号",
+      "quantity": "数量"
+    },
+    "detail": {
+      "title": "配送查询",
+      "product": "商品信息",
+      "shipping": "配送信息",
+      "refresh": "刷新配送信息",
+      "refreshLabel": "刷新",
+      "needsInput": "需要登记",
+      "notice": "配送信息通过快递公司API自动查询，并定时更新。",
+      "refreshFailed": "无法刷新配送信息，请重试。"
+    },
+    "stage": {
+      "prepare": "商品准备",
+      "start": "开始配送",
+      "transit": "配送中",
+      "done": "已送达"
+    },
+    "invoice": {
+      "add": "登记运单",
+      "edit": "修改运单",
+      "addTitle": "登记运单",
+      "editTitle": "修改运单",
+      "section": "填写配送信息",
+      "companyPlaceholder": "请选择快递公司。",
+      "numberPlaceholder": "请输入运单号。",
+      "addDone": "完成登记",
+      "editDone": "完成修改",
+      "added": "已登记运单。",
+      "edited": "已修改运单。",
+      "closed": "活动已结束，无法登记运单。",
+      "numberLabel": "运单号"
+    },
+    "titleShort": "配送管理"
+  },
+  "visit": {
+    "title": "到店管理",
+    "listLabel": "到店列表",
+    "empty": "还没有匹配完成的创作者。",
+    "field": {
+      "status": "到店状态",
+      "store": "到访门店",
+      "address": "门店地址",
+      "scheduled": "预约日期",
+      "visitedAt": "到店时间"
+    },
+    "detail": {
+      "title": "到店详情",
+      "info": "到店信息",
+      "verifyStatus": "认证状态",
+      "verified": "已确认"
+    }
+  }
+}

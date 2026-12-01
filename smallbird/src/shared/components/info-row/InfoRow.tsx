@@ -18,7 +18,8 @@ const rowVariants = cva("flex items-start px-4 [--info-row-h:3rem]", {
     emphasis: {
       none: "text-sm leading-5",
       value: "text-sm leading-5",
-      total: "text-base leading-6 font-semibold",
+      // 합계 행 행간은 디자인 시스템 토큰(MO 22, TAB·PC 24).
+      total: "ds-text-base-6-semibold",
     },
     // 구분선까지 포함해 행 높이 48을 유지함.
     hasDivider: {

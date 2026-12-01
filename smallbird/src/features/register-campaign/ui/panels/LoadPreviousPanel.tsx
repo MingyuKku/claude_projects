@@ -163,7 +163,7 @@ export function LoadPreviousPanel() {
             />
             <Input
               type="search"
-              className="pl-9"
+              className="pl-9 [&::-webkit-search-cancel-button]:hidden"
               aria-label={t("loadPrevious.search.label")}
               // MO 시안은 폭이 좁아 짧은 문구를 씀.
               placeholder={t(

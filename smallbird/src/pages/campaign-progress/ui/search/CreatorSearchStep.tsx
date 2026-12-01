@@ -1,54 +1,45 @@
 import { useState } from "react";
-import { toast } from "sonner";
 
 import {
-  CreatorFullScreen,
   CreatorList,
   CreatorSelectionBar,
   CreatorToolbar,
   DEFAULT_SEARCH_SORT,
   toggleSearchSort,
-  useCampaignCreatorSearch,
   useCreatorTerms,
   useMatchingCategories,
   useRowSelection,
 } from "@/entities/creator";
 import {
-  BasicFilterPanel,
   BasicFilterSelects,
-  DetailFilterPanel,
-  DetailFilterSheet,
   EMPTY_COST_FILTER,
   EMPTY_DETAIL_FILTER,
   hasDetailFilter,
 } from "@/features/filter-creators";
-import {
-  RecommendAssistantButton,
-  RecommendAssistantFullScreen,
-} from "@/features/recommend-creators";
+import { RecommendAssistantButton } from "@/features/recommend-creators";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery } from "@/shared/lib";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { Tabs, TabsContent } from "@/shared/ui/tabs";
 import { CreatorOverlays, useCreatorOverlays } from "@/widgets/creator-detail";
 
+import { useSearchStepList } from "../../model/use-search-step-list";
 import { useSearchStepParams } from "../../model/use-search-step-params";
+import { useSelectedFolder } from "../../model/use-selected-folder";
 import { RecommendAssistantPip } from "./RecommendAssistantPip";
+import { isPanelFullScreen, SearchStepPanels } from "./SearchStepPanels";
+import { SearchTabBar } from "./SearchTabBar";
 
-import type {
-  CreatorListView,
-  SearchSort,
-  SearchSortKey,
-} from "@/entities/creator";
+import type { SearchStepPanel } from "./SearchStepPanels";
+import type { SearchSort, SearchSortKey } from "@/entities/creator";
 import type {
   BasicFilterValue,
   DetailFilterValue,
 } from "@/features/filter-creators";
 import type { ReactNode } from "react";
 
-type FilterPanel = "basic" | "detail" | "assistant";
 type SearchTab = "all" | "bookmark";
 
 /** TAB 시안은 사이드바 때문에 폭이 좁아 크리에이터·플랫폼·브랜드 지수만 둠. */
@@ -60,58 +51,66 @@ const SORTABLE_KEYS: readonly SearchSortKey[] = ["FOLLOWER"];
 interface CreatorSearchStepProps {
   campaignIdx: number;
   userName: string;
+  /** 종료된 캠페인: 조회만(제안 비활성). */
+  isReadOnly: boolean;
   /** MO 서브 헤더(단계 이름). */
   mobileHeader: ReactNode;
 }
 
 // 캠페인 진행의 크리에이터 탐색(스펙 campaign/progress §2). 매칭 검색과 같은 부품에서 플랫폼 선택만 뺌.
-// 즐겨찾기 탭과 캠페인 제안은 다음 MR이라 준비 중.
+// 즐겨찾기 탭은 매칭 관리와 같은 bookmark API에 폴더 칩. 두 탭은 검색어·필터를 함께 씀. 캠페인 제안은 이 캠페인 하나로 고정.
 export function CreatorSearchStep({
   campaignIdx,
   userName,
+  isReadOnly,
   mobileHeader,
 }: CreatorSearchStepProps) {
   const { t } = useTranslation("pages/campaign-progress");
-  const { t: tCommon } = useTranslation();
   const { term } = useCreatorTerms();
   const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   const isDesktop = useMediaQuery(MEDIA_QUERY.desktop);
   const params = useSearchStepParams();
   const categoryOptions = useMatchingCategories();
   const [tab, setTab] = useState<SearchTab>("all");
+  const [folderIdx, setFolderIdx] = useSelectedFolder();
+  const isBookmarkTab = tab === "bookmark";
   const [detailFilter, setDetailFilter] =
     useState<DetailFilterValue>(EMPTY_DETAIL_FILTER);
   const [cost, setCost] = useState(EMPTY_COST_FILTER);
-  const [openPanel, setOpenPanel] = useState<FilterPanel | null>(null);
+  const [openPanel, setOpenPanel] = useState<SearchStepPanel | null>(null);
   const [sort, setSort] = useState<SearchSort>(DEFAULT_SEARCH_SORT);
 
   const categoryIdxs = params.categoryIdxs.filter((idx) =>
     categoryOptions.categories.some((category) => category.categoryIdx === idx),
   );
-  const search = useCampaignCreatorSearch(
+  const list = useSearchStepList({
     campaignIdx,
-    { ...detailFilter, ...cost, keyword: params.keyword, categoryIdxs, sort },
-    categoryOptions.allCategoryIdx,
-  );
-  const list: CreatorListView = {
-    ...search,
-    isLoading: search.isLoading || categoryOptions.isLoading,
-    isError: search.isError || categoryOptions.isError,
-    reload: () => Promise.all([search.reload(), categoryOptions.reload()]),
-  };
+    isBookmarkTab,
+    folderIdx,
+    filters: {
+      ...detailFilter,
+      ...cost,
+      keyword: params.keyword,
+      categoryIdxs,
+    },
+    sort,
+    categoryOptions,
+  });
 
   const selection = useRowSelection(
     list.items,
-    `${categoryIdxs.join(",")}:${params.keyword}:${JSON.stringify({ ...detailFilter, ...cost })}`,
+    `${tab}:${folderIdx ?? "all"}:${categoryIdxs.join(",")}:${params.keyword}:${JSON.stringify({ ...detailFilter, ...cost })}`,
   );
   const overlays = useCreatorOverlays({
-    folderIdx: null,
+    // 캠페인 진행의 제안은 이 캠페인 전용 API라 매칭 화면 설정(개발 서버만)과 따로 켬.
+    isProposalEnabled: !isReadOnly,
+    // 즐겨찾기 탭에서 폴더를 골랐으면 해제는 그 폴더에서만.
+    folderIdx: isBookmarkTab ? folderIdx : null,
     onReloadList: () => void list.reload(),
     onDeselect: selection.deselect,
   });
-  // 캠페인 제안은 이 캠페인 하나로 보내는 전용 API가 있어 다음 MR에서 붙임. 그 전에는 매칭 검색의 제안 창을 열지 않음.
-  const showComingSoon = () => toast(tCommon("status.comingSoon"));
-  const stepOverlays = { ...overlays, openPropose: undefined };
+  // 종료 캠페인은 openPropose가 없어 버튼이 꺼짐.
+  const { openPropose } = overlays;
 
   function handleClickRefresh() {
     const hasScreenFilter =
@@ -131,20 +130,20 @@ export function CreatorSearchStep({
     setOpenPanel(null);
   }
 
+  function handleFoldersSaved() {
+    setOpenPanel(null);
+    void list.reload();
+  }
+
   function handleApplyBasicFilter(next: BasicFilterValue) {
     params.selectCategories(next.categoryIdxs);
     setCost(next.cost);
     setOpenPanel(null);
   }
 
-  const isDetailFilterFullScreen = openPanel === "detail" && !isDesktop;
-  const isBasicFilterFullScreen = openPanel === "basic" && !isTabletUp;
-  const isAssistantFullScreen = openPanel === "assistant" && !isDesktop;
   const isListCovered =
     (overlays.hasPanel && !isDesktop) ||
-    isDetailFilterFullScreen ||
-    isAssistantFullScreen ||
-    isBasicFilterFullScreen;
+    isPanelFullScreen(openPanel, isTabletUp, isDesktop);
 
   const creatorList = (
     <CreatorList
@@ -153,24 +152,36 @@ export function CreatorSearchStep({
       emptyContent={
         <EmptyState
           type="no-search"
-          title={t("search.empty.title")}
+          title={t(
+            isBookmarkTab ? "search.empty.bookmark" : "search.empty.title",
+          )}
           className="flex-1 py-10"
         />
       }
-      sort={sort}
-      onClickSort={(key) => setSort(toggleSearchSort(sort, key))}
-      sortableKeys={SORTABLE_KEYS}
+      // 즐겨찾기 API는 정렬을 받지 않아 전체 탭만 정렬함.
+      sort={isBookmarkTab ? undefined : sort}
+      onClickSort={
+        isBookmarkTab
+          ? undefined
+          : (key) => setSort(toggleSearchSort(sort, key))
+      }
+      sortableKeys={isBookmarkTab ? undefined : SORTABLE_KEYS}
       hiddenColumnIds={isDesktop ? undefined : TABLET_HIDDEN_COLUMNS}
       selectedKeys={selection.selectedKeys}
       onChangeSelected={selection.select}
       onChangeAllSelected={selection.selectAll}
-      onClickBookmark={overlays.toggleBookmark}
-      onClickPropose={showComingSoon}
+      // 즐겨찾기 탭의 줄은 모두 저장된 크리에이터라 해제만 하고, 고른 폴더에서만 뺌(매칭 관리와 같음).
+      onClickBookmark={
+        isBookmarkTab
+          ? (creator) => overlays.openRemove([creator])
+          : overlays.toggleBookmark
+      }
+      onClickPropose={openPropose && ((creator) => openPropose([creator]))}
       onClickItem={overlays.openDetail}
     />
   );
 
-  const allTabContent = (
+  const listArea = (
     <>
       <CreatorToolbar
         isTabletUp={isTabletUp}
@@ -232,25 +243,24 @@ export function CreatorSearchStep({
             }
             className="flex min-h-0 flex-1 flex-col tablet:gap-0 desktop:gap-3"
           >
-            <TabsList className="mb-(--ds-gap-3) desktop:mb-0">
-              <TabsTrigger value="all">{t("search.tab.all")}</TabsTrigger>
-              <TabsTrigger value="bookmark">
-                {t("search.tab.bookmark")}
-              </TabsTrigger>
-            </TabsList>
+            <SearchTabBar
+              isBookmarkTab={isBookmarkTab}
+              selectedFolderIdx={folderIdx}
+              onSelectFolder={setFolderIdx}
+              onClickSettings={() => setOpenPanel("folders")}
+            />
             {/* 탭과 내용을 TabsContent로 이어 탭의 aria-controls가 실제 영역을 가리키게 함. */}
             <TabsContent
               value="all"
               className="flex min-h-0 flex-col desktop:gap-3"
             >
-              {allTabContent}
+              {listArea}
             </TabsContent>
-            <TabsContent value="bookmark" className="flex min-h-0 flex-col">
-              <EmptyState
-                type="construction"
-                title={tCommon("status.comingSoon")}
-                className="flex-1"
-              />
+            <TabsContent
+              value="bookmark"
+              className="flex min-h-0 flex-col desktop:gap-3"
+            >
+              {listArea}
             </TabsContent>
           </Tabs>
           {isDesktop ? (
@@ -273,45 +283,30 @@ export function CreatorSearchStep({
           firstActionLabel={term("saveBookmark")}
           onClickFirstAction={() => overlays.openSave(selection.selectedItems)}
           onClickRemove={() => overlays.openRemove(selection.selectedItems)}
-          onClickPropose={showComingSoon}
+          onClickPropose={
+            openPropose && (() => openPropose(selection.selectedItems))
+          }
         />
       </div>
-      {isDetailFilterFullScreen && (
-        <CreatorFullScreen>
-          <DetailFilterPanel
-            value={detailFilter}
-            isTabletUp={isTabletUp}
-            onApply={handleApplyDetailFilter}
-            onClose={() => setOpenPanel(null)}
-          />
-        </CreatorFullScreen>
-      )}
-      {isAssistantFullScreen && (
-        <RecommendAssistantFullScreen
-          userName={userName}
-          onClose={() => setOpenPanel(null)}
-        />
-      )}
-      {isBasicFilterFullScreen && (
-        <CreatorFullScreen>
-          <BasicFilterPanel
-            categories={categoryOptions.categories}
-            allCategoryName={categoryOptions.allCategoryName}
-            value={{ platform: undefined, categoryIdxs, cost }}
-            onApply={handleApplyBasicFilter}
-            onClose={() => setOpenPanel(null)}
-          />
-        </CreatorFullScreen>
-      )}
-      <DetailFilterSheet
-        className="w-90.5"
-        isOpen={isDesktop && openPanel === "detail"}
-        value={detailFilter}
-        onApply={handleApplyDetailFilter}
+      <SearchStepPanels
+        openPanel={openPanel}
+        isTabletUp={isTabletUp}
+        isDesktop={isDesktop}
+        userName={userName}
+        categories={categoryOptions.categories}
+        allCategoryName={categoryOptions.allCategoryName}
+        categoryIdxs={categoryIdxs}
+        cost={cost}
+        detailFilter={detailFilter}
+        onApplyBasicFilter={handleApplyBasicFilter}
+        onApplyDetailFilter={handleApplyDetailFilter}
+        onFoldersSaved={handleFoldersSaved}
+        onFoldersSaveFailed={() => void list.reload()}
         onClose={() => setOpenPanel(null)}
       />
       <CreatorOverlays
-        overlays={stepOverlays}
+        overlays={overlays}
+        proposalCampaignIdx={campaignIdx}
         isTabletUp={isTabletUp}
         isDesktop={isDesktop}
       />

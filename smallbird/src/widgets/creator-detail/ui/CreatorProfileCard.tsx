@@ -19,16 +19,22 @@ interface CreatorProfileCardProps {
   platform: MatchingPlatform | undefined;
   /** 원본 채널 주소. 없으면 바로가기를 끔. */
   platformUrl: string | null;
-  categoryName: string | undefined;
+  /** 크리에이터가 속한 카테고리들. 비면 "-". */
+  categoryNames: string[];
   serviceTypeName: string | undefined;
   onClickBookmark: () => void;
 }
 
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex h-5 items-center justify-between gap-2">
-      <dt className="ds-text-sm-none-medium text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 truncate">{children}</dd>
+    // 값(카테고리 배지)이 여러 줄이 되어도 라벨은 첫 줄 가운데에 한 줄로 둠.
+    <div className="flex items-start justify-between gap-2">
+      <dt className="flex h-5 shrink-0 items-center ds-text-sm-none-medium text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="flex min-h-5 min-w-0 items-center leading-5">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -38,7 +44,7 @@ export function CreatorProfileCard({
   layout,
   platform,
   platformUrl,
-  categoryName,
+  categoryNames,
   serviceTypeName,
   onClickBookmark,
 }: CreatorProfileCardProps) {
@@ -109,10 +115,19 @@ export function CreatorProfileCard({
       />
       <dl className="flex min-w-0 flex-1 flex-col gap-2">
         <InfoRow label={term("category")}>
-          {categoryName ? (
-            <Badge variant="blue" size="sm" className="max-tablet:leading-4">
-              {categoryName}
-            </Badge>
+          {categoryNames.length ? (
+            <span className="flex flex-wrap justify-end gap-1">
+              {categoryNames.map((name) => (
+                <Badge
+                  key={name}
+                  variant="blue"
+                  size="sm"
+                  className="max-tablet:leading-4"
+                >
+                  {name}
+                </Badge>
+              ))}
+            </span>
           ) : (
             EMPTY_VALUE
           )}
@@ -127,7 +142,7 @@ export function CreatorProfileCard({
           )}
         </InfoRow>
         <InfoRow label={t("profile.platformNickname")}>
-          <span className="ds-text-sm-none-normal text-foreground">
+          <span className="truncate ds-text-sm-none-normal text-foreground">
             {detail.nickname}
           </span>
         </InfoRow>

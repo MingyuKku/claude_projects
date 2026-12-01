@@ -52,3 +52,10 @@ export function splitGreeting(message: string, nickname: string) {
     after: message.slice(index + nickname.length),
   };
 }
+
+/** 보낸 뒤 안내 문구 키. 캠페인 진행은 이미 제안한 대상을 서버가 건너뜀. */
+export function toProposalResultKey(skippedCount: number, targetCount: number) {
+  if (skippedCount === 0) return "result.sent" as const;
+  if (skippedCount >= targetCount) return "result.allSkipped" as const;
+  return "result.sentWithSkipped" as const;
+}

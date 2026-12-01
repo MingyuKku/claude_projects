@@ -1,0 +1,95 @@
+{
+  "title": "Draft review",
+  "tab": {
+    "status": "Overview",
+    "list": "Creators"
+  },
+  "metric": {
+    "selected": "Selected",
+    "inProgress": "In review",
+    "approved": "Approved",
+    "unit": "items"
+  },
+  "filter": {
+    "status": "Draft status"
+  },
+  "status": {
+    "NOT_SUBMITTED": "Not submitted",
+    "UNREVIEWED": "Draft unreviewed",
+    "EDITING": "Revising",
+    "APPROVED": "Approved"
+  },
+  "column": {
+    "platform": "Platform",
+    "submittedAt": "Submitted",
+    "postingDate": "Posting date",
+    "status": "Status",
+    "detail": "Draft"
+  },
+  "list": {
+    "label": "Draft list",
+    "empty": "No creators to receive drafts yet."
+  },
+  "addOn": {
+    "title": "Add-on not purchased.",
+    "description": "Draft review requires the add-on service.",
+    "pay": "Buy add-on",
+    "paymentTitle": "Add-on (draft review) payment",
+    "back": "Back to draft review",
+    "conflict": "Already purchased or not available now. Please check the amount.",
+    "unavailable": "Already purchased or not available now.",
+    "failed": "Payment failed. Please try again later.",
+    "notice": {
+      "fee": "Draft review costs {{amount}} KRW per matched creator and includes AI draft review.",
+      "exempt": "Creators who already posted are excluded."
+    },
+    "row": {
+      "fee": "Draft review fee (per creator)",
+      "count": "Matched creators",
+      "countValue": "x {{count}}"
+    },
+    "consent": {
+      "label": "I have read the notes below and agree to pay.",
+      "only": "Payment is made with Bigbird Money only.",
+      "usable": "Once paid, the draft review add-on is available."
+    },
+    "completed": {
+      "title": "Add-on purchased",
+      "description": "Payment is complete. Draft review is now available.",
+      "cancel": "Cancel",
+      "confirm": "OK"
+    }
+  },
+  "detail": {
+    "title": "Draft details",
+    "info": "Details",
+    "creatorInfo": "Creator info",
+    "memo": "Memo",
+    "loading": "Loading conversation",
+    "placeholder": "Enter revision requests. (Up to 3,000 characters)",
+    "attach": "Attach",
+    "send": "Send",
+    "notDelivered": "No draft has been delivered yet.",
+    "conflict": "This can't be done now. Please check the draft status.",
+    "failed": "Something went wrong. Please try again later.",
+    "card": {
+      "title": "Submitted draft",
+      "download": "Download draft",
+      "edit": "Edit",
+      "approve": "Approve"
+    },
+    "approved": {
+      "title": "Draft approved",
+      "description": "The draft is approved. Please check the posting.",
+      "confirm": "Done"
+    }
+  },
+  "postit": {
+    "title": "Reply memos",
+    "add": "Add memo",
+    "delete": "Delete",
+    "send": "Send memo",
+    "titlePlaceholder": "Enter a title.",
+    "memoPlaceholder": "Enter the content."
+  }
+}

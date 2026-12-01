@@ -99,7 +99,6 @@ export function RegisterBottomBar(props: RegisterBottomBarProps) {
       )}
       <Button
         className="flex-1 tablet:flex-none"
-        isLoading={isNextLoading}
         disabled={isBusy || isSaving}
         aria-busy={isBusy || isNextLoading || undefined}
         onClick={props.onClickNext}

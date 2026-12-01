@@ -16,6 +16,8 @@ interface ProposeSheetProps {
   onClose: () => void;
   onProposed: () => void;
   onClickBookmark: (creator: CreatorViewModel) => void;
+  /** 캠페인 진행: 이 캠페인 하나로만 제안. */
+  fixedCampaignIdx?: number;
 }
 
 export function ProposeSheet({
@@ -23,6 +25,7 @@ export function ProposeSheet({
   onClose,
   onProposed,
   onClickBookmark,
+  fixedCampaignIdx,
 }: ProposeSheetProps) {
   const { t } = useTranslation("features/propose-campaign");
   const { term } = useCreatorTerms();
@@ -44,6 +47,7 @@ export function ProposeSheet({
           onClose={onClose}
           onProposed={onProposed}
           onClickBookmark={onClickBookmark}
+          fixedCampaignIdx={fixedCampaignIdx}
         />
       )}
     </CreatorSheet>

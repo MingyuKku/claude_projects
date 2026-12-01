@@ -1,0 +1,74 @@
+{
+  "title": "活动结果",
+  "tab": {
+    "summary": "活动概要",
+    "postings": "代表发布",
+    "creators": "创作者成效"
+  },
+  "summary": {
+    "metrics": "核心成效与费用",
+    "basicInfo": "基本信息"
+  },
+  "metric": {
+    "participant": "参与人数",
+    "posting": "发布数",
+    "view": "浏览数",
+    "engagement": "参与数",
+    "comment": "评论数",
+    "interaction": "互动人数",
+    "like": "点赞数",
+    "share": "分享数"
+  },
+  "unit": {
+    "people": "人",
+    "count": "件",
+    "times": "次",
+    "items": "个"
+  },
+  "platform": {
+    "INSTAGRAM": "Instagram",
+    "NAVER_BLOG": "博客",
+    "FACEBOOK": "Facebook",
+    "YOUTUBE": "YouTube",
+    "TIKTOK": "TikTok",
+    "X": "X",
+    "SHORTS": "Shorts",
+    "REELS": "Reels"
+  },
+  "postings": {
+    "platform": "本活动的目标平台为{{platform}}。",
+    "empty": "暂无已登记的发布。",
+    "open": "打开{{name}}的帖子"
+  },
+  "creators": {
+    "label": "创作者成效列表",
+    "empty": "暂无可查看成效的创作者。",
+    "detail": "查看详情",
+    "rate": "评价",
+    "ratedLabel": "查看已评 {{score}} 星",
+    "openPosting": "打开{{name}}的发布",
+    "column": {
+      "platform": "平台",
+      "view": "浏览数",
+      "engagement": "参与数",
+      "comment": "评论数",
+      "interaction": "互动人数",
+      "like": "点赞数",
+      "share": "分享数",
+      "posting": "发布确认"
+    }
+  },
+  "rating": {
+    "panelTitle": "评价创作者",
+    "viewTitle": "创作者评价",
+    "title": "创作者星级评价",
+    "private": "评价内容不会分享给创作者。",
+    "score": "{{score}}星",
+    "feedback": "详细反馈",
+    "feedbackPlaceholder": "请为后续活动留下反馈。",
+    "openPosting": "前往发布",
+    "submit": "提交评价",
+    "done": "评价已提交。",
+    "conflict": "已评价或当前无法评价。"
+  }
+}

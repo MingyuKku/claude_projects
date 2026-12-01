@@ -138,5 +138,38 @@
   "tab": {
     "status": "Overview",
     "list": "Creators"
+  },
+  "payment": {
+    "title": "Creator matching payment",
+    "notice": "Selected creators who accepted are matched once payment is complete.",
+    "noticeShort": "Matching is confirmed after payment.",
+    "creators": "Selected creators",
+    "category": "Category",
+    "campaign": "Campaign",
+    "matchingAmount": "Amount",
+    "won": "{{amount}} KRW",
+    "row": {
+      "amount": "Offer amount",
+      "fee": "Bigbird fee (5%)",
+      "vat": "VAT (10%)",
+      "manuscriptConfirm": "Draft review"
+    },
+    "consent": {
+      "label": "I have read the notes below for the {{count}} selected creators and agree to pay.",
+      "labelShort": "I have read the notes below and agree to pay.",
+      "only": "Payment is made with Bigbird Money only.",
+      "matched": "Once paid, the creator is matched and content work can begin.",
+      "matchedShort": "Once paid, the creator is matched and content work can begin.",
+      "groupBuy": "Group-buy fees are settled after the group buy ends."
+    },
+    "completed": {
+      "title": "Matching complete",
+      "description": "Payment is complete and the matching is confirmed.",
+      "cancel": "Cancel",
+      "confirm": "OK"
+    },
+    "conflict": "Some creators can't be paid. Please check the amount again.",
+    "failed": "Payment failed. Please try again later.",
+    "backToList": "Back to list"
   }
 }

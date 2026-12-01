@@ -1,0 +1,74 @@
+{
+  "title": "캠페인 결과",
+  "tab": {
+    "summary": "캠페인 요약",
+    "postings": "대표 포스팅",
+    "creators": "크리에이터별 성과"
+  },
+  "summary": {
+    "metrics": "핵심 성과 및 비용",
+    "basicInfo": "기본 정보"
+  },
+  "metric": {
+    "participant": "참여 인원",
+    "posting": "포스팅 건수",
+    "view": "조회 수",
+    "engagement": "참여 수",
+    "comment": "댓글 수",
+    "interaction": "상호작용 인원 수",
+    "like": "좋아요 수",
+    "share": "공유 수"
+  },
+  "unit": {
+    "people": "명",
+    "count": "건",
+    "times": "회",
+    "items": "개"
+  },
+  "platform": {
+    "INSTAGRAM": "인스타그램",
+    "NAVER_BLOG": "블로그",
+    "FACEBOOK": "페이스북",
+    "YOUTUBE": "유튜브",
+    "TIKTOK": "틱톡",
+    "X": "X",
+    "SHORTS": "숏츠",
+    "REELS": "릴스"
+  },
+  "postings": {
+    "platform": "해당 캠페인의 대상 플랫폼은 {{platform}} 입니다.",
+    "empty": "등록된 포스팅이 없습니다.",
+    "open": "{{name}} 게시물 열기"
+  },
+  "creators": {
+    "label": "크리에이터별 성과 목록",
+    "empty": "아직 성과를 볼 크리에이터가 없습니다.",
+    "detail": "상세 보기",
+    "rate": "평가하기",
+    "ratedLabel": "등록한 별점 {{score}}점 보기",
+    "openPosting": "{{name}} 포스팅 열기",
+    "column": {
+      "platform": "플랫폼",
+      "view": "조회 수",
+      "engagement": "참여 수",
+      "comment": "댓글 수",
+      "interaction": "상호작용 인원",
+      "like": "좋아요 수",
+      "share": "공유 수",
+      "posting": "포스팅 확인"
+    }
+  },
+  "rating": {
+    "panelTitle": "크리에이터 평가하기",
+    "viewTitle": "크리에이터 평가",
+    "title": "크리에이터 별점 평가",
+    "private": "평가 내용은 크리에이터에게 공유되지 않습니다.",
+    "score": "{{score}}점",
+    "feedback": "상세 피드백",
+    "feedbackPlaceholder": "다른 캠페인을 위해 피드백을 작성해 주세요.",
+    "openPosting": "포스팅 바로가기",
+    "submit": "평가 등록하기",
+    "done": "평가를 등록했습니다.",
+    "conflict": "이미 평가했거나 지금은 평가할 수 없습니다."
+  }
+}

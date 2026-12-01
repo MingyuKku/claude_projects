@@ -540,9 +540,12 @@ describe("CreatorManagePage", () => {
       )) as never);
     const user = setup();
 
-    await user.click(
-      await screen.findByRole("button", { name: "하루뷰티 캠페인 제안" }),
-    );
+    const proposeButton = await screen.findByRole("button", {
+      name: "하루뷰티 캠페인 제안",
+    });
+    // 제안 창을 여는 버튼이라 토글(눌림 상태)로 읽히지 않아야 함.
+    expect(proposeButton).not.toHaveAttribute("aria-pressed");
+    await user.click(proposeButton);
     const dialog = await screen.findByRole("dialog", { name: "캠페인 제안" });
     await user.click(await within(dialog).findByRole("radio"));
     await user.type(within(dialog).getByLabelText("제안 금액"), "250000");

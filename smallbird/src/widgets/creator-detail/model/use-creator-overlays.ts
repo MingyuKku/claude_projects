@@ -15,6 +15,8 @@ interface UseCreatorOverlaysOptions {
   onReloadList: () => void;
   /** 해제한 크리에이터를 선택에서 뺌. */
   onDeselect: (keys: string[]) => void;
+  /** 캠페인 제안을 켬. 기본은 매칭 화면의 설정(개발 서버만). 캠페인 진행은 stage에서도 켬. */
+  isProposalEnabled?: boolean;
 }
 
 /** 상세·즐겨찾기 저장·해제·캠페인 제안 창의 여닫힘. 화면은 `CreatorOverlays`가 그림. */
@@ -22,6 +24,7 @@ export function useCreatorOverlays({
   folderIdx,
   onReloadList,
   onDeselect,
+  isProposalEnabled = IS_PROPOSAL_ENABLED,
 }: UseCreatorOverlaysOptions) {
   const refreshDetail = useRefreshCreatorDetail();
   const [detailCreator, setDetailCreator] = useState<CreatorViewModel | null>(
@@ -79,7 +82,7 @@ export function useCreatorOverlays({
     /** 목록의 해제는 보고 있는 폴더에서만 뺌. */
     openRemove: (targets: CreatorViewModel[]) => openRemove(targets, folderIdx),
     /** 꺼 둔 환경에서는 없음(버튼 비활성). */
-    openPropose: IS_PROPOSAL_ENABLED ? setProposeTargets : undefined,
+    openPropose: isProposalEnabled ? setProposeTargets : undefined,
     /** 상세·제안 창은 폴더와 상관없는 화면이라 모든 폴더에서 뺌. */
     toggleBookmark: (creator: CreatorViewModel) => {
       if (creator.isBookmarked) openRemove([creator], null);

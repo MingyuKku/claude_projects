@@ -37,6 +37,7 @@ const HARU = {
   expectedCost: null,
   bookmarked: true,
   platformUrl: null as string | null,
+  categoryIdxList: undefined as number[] | null | undefined,
 };
 const MINA = {
   ...HARU,
@@ -375,6 +376,23 @@ describe("CreatorSearchPage", () => {
 
     await screen.findByText("하루뷰티");
     expect(screen.getAllByText("하루뷰티")).toHaveLength(1);
+  });
+
+  it("카테고리 칸은 크리에이터가 속한 카테고리를 메뉴 순서로 모두 잇고, 목록이 없으면 조회 카테고리('전체' 포함)를 보인다", async () => {
+    items = [
+      {
+        ...HARU,
+        categoryIdx: ALL_CATEGORY_IDX,
+        categoryIdxList: [HOME_IDX, BEAUTY_IDX],
+      },
+      { ...MINA, categoryIdx: ALL_CATEGORY_IDX, categoryIdxList: null },
+    ];
+    setup();
+
+    const haruRow = (await screen.findByText("하루뷰티")).closest("tr")!;
+    expect(within(haruRow).getByText("뷰티, 가전")).toBeInTheDocument();
+    const minaRow = screen.getByText("미나홈").closest("tr")!;
+    expect(within(minaRow).getByText("전체")).toBeInTheDocument();
   });
 
   it("검색어는 Enter로 적용하고 주소에 담는다", async () => {

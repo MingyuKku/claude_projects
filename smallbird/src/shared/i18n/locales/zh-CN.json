@@ -138,5 +138,26 @@
     "title": "输入管理员密码",
     "placeholder": "输入密码",
     "mismatch": "密码不正确。"
+  },
+  "progressList": {
+    "profile": "资料",
+    "detail": "查看{{name}}详情"
+  },
+  "moneyPayment": {
+    "won": "{{amount}}韩元",
+    "amountTitle": "支付金额",
+    "total": "支付总额",
+    "methodTitle": "支付方式",
+    "bigbirdMoney": "Bigbird余额",
+    "required": "必填",
+    "balance": "当前余额",
+    "amount": "支付金额",
+    "shortfall": "差额",
+    "remaining": "支付后余额",
+    "summaryTitle": "支付概要",
+    "noticeOnly": "仅可使用Bigbird余额支付。",
+    "noticeCharge": "请充值后完成支付。",
+    "charge": "充值",
+    "pay": "支付"
   }
 }

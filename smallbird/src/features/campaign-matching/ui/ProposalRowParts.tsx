@@ -6,7 +6,7 @@ import { PlatformIcon } from "@/shared/components/platform-icon";
 import { useTranslation } from "@/shared/i18n";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
-import { Toggle } from "@/shared/ui/toggle";
+import { toggleVariants } from "@/shared/ui/toggle";
 
 import { getProposalName } from "../lib/selection";
 
@@ -43,22 +43,22 @@ export function ProposalPlatform({ proposal }: { proposal: CampaignProposal }) {
   );
 }
 
-/** 매칭 내역(아이콘 토글, 시안 Toggle outline sm). */
+/** 매칭 내역(아이콘 버튼, 시안 Toggle outline sm 모양). */
 export function ProposalDetailToggle({
   proposal,
   onOpenDetail,
 }: Pick<ProposalRowActions, "onOpenDetail"> & { proposal: CampaignProposal }) {
   const { t } = useTranslation("features/campaign-matching");
   return (
-    <Toggle
-      variant="outline"
-      size="sm"
-      pressed={false}
+    // 시안은 Toggle이지만 상세를 여는 버튼이라 모양만 빌려 일반 버튼으로 그림(aria-pressed 없음).
+    <button
+      type="button"
+      className={toggleVariants({ variant: "outline", size: "sm" })}
       aria-label={t("action.detail", { name: getProposalName(proposal) })}
-      onPressedChange={() => onOpenDetail(proposal)}
+      onClick={() => onOpenDetail(proposal)}
     >
       <SquareMenu aria-hidden />
-    </Toggle>
+    </button>
   );
 }
 

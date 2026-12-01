@@ -1,3 +1,4 @@
+import { cn } from "@/shared/lib/utils";
 import { Card } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Separator } from "@/shared/ui/separator";
@@ -12,20 +13,33 @@ export interface ProfileTableCardRow {
   value: ReactNode;
 }
 
-interface ProfileTableCardProps extends ComponentProps<"div"> {
-  /** 이름 앞 프로필 이미지. 없으면 이름만 보임. */
-  avatar?: ReactNode;
-  name: ReactNode;
-  description?: ReactNode;
-  /** 오른쪽 위 버튼 묶음(`<Toggle variant="outline" size="sm">` 등) */
-  actions?: ReactNode;
-  rows: ProfileTableCardRow[];
-  isChecked?: boolean;
-  onCheckedChange?: (isChecked: boolean) => void;
-  /** 고를 수 없는 행(예: 결제 대기가 아닌 매칭 행)의 체크박스를 끔. */
-  isCheckDisabled?: boolean;
-  checkboxLabel: string;
-}
+// 체크박스가 있으면 이름(checkboxLabel)을 꼭 받음(스크린 리더에서 이름 없는 체크박스가 되지 않게).
+type ProfileTableCardCheckProps =
+  | {
+      isChecked?: boolean;
+      onCheckedChange: (isChecked: boolean) => void;
+      /** 고를 수 없는 행(예: 결제 대기가 아닌 매칭 행)의 체크박스를 끔. */
+      isCheckDisabled?: boolean;
+      checkboxLabel: string;
+    }
+  | {
+      /** 없으면 체크박스를 그리지 않음(조회만 하는 목록). */
+      isChecked?: never;
+      onCheckedChange?: never;
+      isCheckDisabled?: never;
+      checkboxLabel?: never;
+    };
+
+type ProfileTableCardProps = ComponentProps<"div"> &
+  ProfileTableCardCheckProps & {
+    /** 이름 앞 프로필 이미지. 없으면 이름만 보임. */
+    avatar?: ReactNode;
+    name: ReactNode;
+    description?: ReactNode;
+    /** 오른쪽 위 버튼 묶음(`<Toggle variant="outline" size="sm">` 등) */
+    actions?: ReactNode;
+    rows: ProfileTableCardRow[];
+  };
 
 export function ProfileTableCard({
   avatar,
@@ -42,15 +56,22 @@ export function ProfileTableCard({
 }: ProfileTableCardProps) {
   return (
     <Card className={className} {...props}>
-      <div className="flex items-center py-4 pr-4">
-        <div className="flex h-12 items-center px-4">
-          <Checkbox
-            aria-label={checkboxLabel}
-            checked={isChecked}
-            disabled={isCheckDisabled}
-            onCheckedChange={(state) => onCheckedChange?.(state === true)}
-          />
-        </div>
+      <div
+        className={cn(
+          "flex items-center py-4 pr-4",
+          !onCheckedChange && "pl-4",
+        )}
+      >
+        {onCheckedChange && (
+          <div className="flex h-12 items-center px-4">
+            <Checkbox
+              aria-label={checkboxLabel}
+              checked={isChecked}
+              disabled={isCheckDisabled}
+              onCheckedChange={(state) => onCheckedChange(state === true)}
+            />
+          </div>
+        )}
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             {avatar}

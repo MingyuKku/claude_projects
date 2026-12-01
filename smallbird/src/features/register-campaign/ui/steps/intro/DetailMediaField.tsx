@@ -62,6 +62,8 @@ export function DetailMediaField({
     (media) => getMediaId(media) === playingId,
   );
   const playingMedia = value[playingIndex];
+  // 한 건이면 바꿀 순서가 없어 핸들을 숨기고 끌기도 막음.
+  const canReorder = value.length > 1;
 
   // 고르기만 하고 올리지는 않음. 저장할 때 올림(draft-saver).
   function addFiles(files: File[]) {
@@ -184,7 +186,7 @@ export function DetailMediaField({
             <SortableItem
               key={getMediaId(media)}
               id={getMediaId(media)}
-              disabled={disabled}
+              disabled={disabled || !canReorder}
               className="group/media relative aspect-square overflow-hidden rounded-md border"
             >
               {({ handleProps }) => (
@@ -214,16 +216,18 @@ export function DetailMediaField({
                   />
                   {!disabled && (
                     <>
-                      <button
-                        type="button"
-                        {...handleProps}
-                        aria-label={t("intro.detailMedia.reorder", {
-                          index: index + 1,
-                        })}
-                        className="absolute top-1 left-1 flex size-5 cursor-grab items-center justify-center rounded-md border bg-background opacity-0 transition-opacity outline-none group-focus-within/media:opacity-100 group-hover/media:opacity-100 focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:opacity-100"
-                      >
-                        <GripVertical aria-hidden className="size-3" />
-                      </button>
+                      {canReorder && (
+                        <button
+                          type="button"
+                          {...handleProps}
+                          aria-label={t("intro.detailMedia.reorder", {
+                            index: index + 1,
+                          })}
+                          className="absolute top-1 left-1 flex h-4 w-3 cursor-grab items-center justify-center rounded-sm bg-border opacity-0 transition-opacity outline-none group-focus-within/media:opacity-100 group-hover/media:opacity-100 focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:opacity-100"
+                        >
+                          <GripVertical aria-hidden className="size-2.5" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         aria-label={t("intro.detailMedia.remove", {
@@ -287,7 +291,7 @@ function DetailMediaThumbnail({ media, label }: DetailMediaThumbnailProps) {
         <Play className="size-5 fill-current" />
       </span>
       {duration !== null && Number.isFinite(duration) && (
-        <span className="absolute bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-slate-700/70 px-1.5 ds-text-xs-5-medium text-white">
+        <span className="absolute right-1 bottom-1 flex h-4 items-center rounded-md bg-slate-700/70 px-1.5 ds-text-xs-5-medium text-white tablet:h-5">
           {formatDuration(duration)}
         </span>
       )}

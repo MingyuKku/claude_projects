@@ -218,7 +218,7 @@ afterEach(() => {
 describe("크리에이터 매칭", () => {
   it("집계와 목록을 보이고, 결제 대기만 골라 개수를 센다", async () => {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/matching?tab=list");
+    const router = await renderRoute("/campaign/20/progress/matching?tab=list");
 
     expect((await screen.findAllByText("초록숲")).length).toBeGreaterThan(0);
     expect(listRequests[0]).toEqual({ params: { campaignIdx: 20 } });
@@ -241,9 +241,11 @@ describe("크리에이터 매칭", () => {
     });
     expect(payButton).toBeEnabled();
 
-    // 매칭 상세보기·결제 화면은 다음 MR이라 준비 중.
+    // 고른 결제 대기 줄로 결제 화면(주소 `pay`)을 염.
     await user.click(payButton);
-    expect(toast).toHaveBeenCalledWith("준비 중인 기능입니다.");
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("pay=2%2C3"),
+    );
   });
 
   it("N개씩 보이고 목록 끝이 보이면 N개를 더 붙인다(무한 스크롤)", async () => {
@@ -358,11 +360,12 @@ describe("매칭 상세보기", () => {
     const user = userEvent.setup();
     await renderRoute("/campaign/20/progress/matching?tab=list");
     await screen.findAllByText("초록숲");
-    await user.click(
-      screen.getAllByRole("button", {
-        name: "하루뷰티 매칭 내역 보기",
-      })[0] as HTMLElement,
-    );
+    const detailButton = screen.getAllByRole("button", {
+      name: "하루뷰티 매칭 내역 보기",
+    })[0] as HTMLElement;
+    // 상세를 여는 버튼이라 토글(눌림 상태)로 읽히지 않아야 함.
+    expect(detailButton).not.toHaveAttribute("aria-pressed");
+    await user.click(detailButton);
     await screen.findByText("금액 조정 가능할까요?");
     return user;
   }
@@ -464,5 +467,174 @@ describe("매칭 상세보기", () => {
       await screen.findByRole("tab", { name: "크리에이터 정보" }),
     );
     expect(await screen.findByLabelText("메모")).toHaveValue("답장 빠름");
+  });
+});
+
+function paymentPreview(shortfall: number) {
+  const item = (idx: number, nickname: string) => ({
+    proposalIdx: idx,
+    platformIdx: 1,
+    platformId: `handle${idx}`,
+    nickname,
+    profileImageUrl: null,
+    categoryName: "반려동물",
+    campaignName: "반려다움 덴탈츄",
+    amount: 300000,
+    fee: 15000,
+    vat: 1500,
+    manuscriptConfirmFee: 0,
+    total: 316500,
+  });
+  return {
+    items: [item(2, "초록숲"), item(3, "반려다움")],
+    totalAmount: 600000,
+    totalFee: 30000,
+    totalVat: 3000,
+    totalManuscriptConfirmFee: 0,
+    totalRequired: 633000,
+    balance: 633000 - shortfall,
+    shortfallAmount: shortfall,
+    remainingBalanceAfterPayment: shortfall > 0 ? null : 0,
+  };
+}
+
+describe("매칭 결제", () => {
+  function mockPreview(shortfall: number) {
+    vi.mocked(serverApiV3.post).mockImplementation((path: string) =>
+      path.endsWith("/payment/preview")
+        ? Promise.resolve(paymentPreview(shortfall))
+        : Promise.resolve({}),
+    );
+  }
+
+  it("동의해야 결제되고, 결제하면 완료 알림 뒤 목록으로 돌아간다", async () => {
+    mockPreview(0);
+    const user = userEvent.setup();
+    const router = await renderRoute(
+      "/campaign/20/progress/matching?tab=list&pay=2,3",
+    );
+
+    expect((await screen.findAllByText("633,000원")).length).toBeGreaterThan(0);
+    expect(serverApiV3.post).toHaveBeenCalledWith(
+      "/matching/influencer/proposal/payment/preview",
+      { proposalIdxList: [2, 3] },
+    );
+    const payButton = screen.getByRole("button", { name: "결제" });
+    expect(payButton).toBeDisabled();
+
+    await user.click(screen.getByRole("checkbox", { name: /결제에 동의/ }));
+    await user.click(payButton);
+
+    expect(serverApiV3.post).toHaveBeenCalledWith(
+      "/matching/influencer/proposal/payment",
+      { proposalIdxList: [2, 3] },
+    );
+    await user.click(await screen.findByRole("button", { name: "확인" }));
+    await waitFor(() =>
+      expect(router.state.location.search).not.toContain("pay="),
+    );
+  });
+
+  it("크리에이터 카드 쪽 이동은 주소에 쪽을 남겨 새 탭에서도 같은 쪽이 열린다", async () => {
+    const preview = paymentPreview(0);
+    vi.mocked(serverApiV3.post).mockImplementation((path: string) =>
+      path.endsWith("/payment/preview")
+        ? Promise.resolve({
+            ...preview,
+            items: [...preview.items, { ...preview.items[0], proposalIdx: 4 }],
+          })
+        : Promise.resolve({}),
+    );
+    const user = userEvent.setup();
+    const router = await renderRoute(
+      "/campaign/20/progress/matching?pay=2,3,4",
+    );
+
+    const secondPage = await screen.findByRole("link", { name: "2쪽" });
+    expect(secondPage.getAttribute("href")).toContain("payPage=2");
+    await user.click(secondPage);
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("payPage=2"),
+    );
+  });
+
+  it("잔액이 모자라면 부족 금액과 충전 버튼을 보인다", async () => {
+    mockPreview(33000);
+    await renderRoute("/campaign/20/progress/matching?pay=2,3");
+
+    expect((await screen.findAllByText("-33,000원")).length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("button", { name: "빅버드 머니 충전" }),
+    ).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "결제" })).toBeNull();
+  });
+
+  it("충전 결제창에서 돌아오면 남겨 둔 대상으로 결제 화면을 다시 연다", async () => {
+    mockPreview(0);
+    sessionStorage.setItem("matching-pending-payment:20", "2,3");
+    const router = await renderRoute(
+      "/campaign/20/progress/matching?isPaid=true",
+    );
+
+    expect(await screen.findByText("충전 요청 완료")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(router.state.location.search).toBe("?pay=2%2C3"),
+    );
+    expect(sessionStorage.getItem("matching-pending-payment:20")).toBeNull();
+  });
+
+  it("409 뒤 금액 다시 읽기도 거절되면 목록으로 갈 수 있다", async () => {
+    let previewCount = 0;
+    vi.mocked(serverApiV3.post).mockImplementation((path: string) => {
+      if (!path.endsWith("/payment/preview"))
+        return Promise.reject(new ApiError(409, null));
+      previewCount += 1;
+      return previewCount === 1
+        ? Promise.resolve(paymentPreview(0))
+        : Promise.reject(new ApiError(409, null));
+    });
+    const user = userEvent.setup();
+    const router = await renderRoute("/campaign/20/progress/matching?pay=2,3");
+
+    await user.click(
+      await screen.findByRole("checkbox", { name: /결제에 동의/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "결제" }));
+    await user.click(await screen.findByRole("button", { name: "목록으로" }));
+
+    await waitFor(() =>
+      expect(router.state.location.search).not.toContain("pay="),
+    );
+  });
+
+  it("서버가 막으면(409) 안내하고 금액을 다시 읽는다", async () => {
+    vi.mocked(serverApiV3.post).mockImplementation((path: string) =>
+      path.endsWith("/payment/preview")
+        ? Promise.resolve(paymentPreview(0))
+        : Promise.reject(new ApiError(409, null)),
+    );
+    const user = userEvent.setup();
+    await renderRoute("/campaign/20/progress/matching?pay=2,3");
+
+    await user.click(
+      await screen.findByRole("checkbox", { name: /결제에 동의/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "결제" }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "결제할 수 없는 크리에이터가 있습니다. 금액을 다시 확인해 주세요.",
+      ),
+    );
+    expect(
+      vi
+        .mocked(serverApiV3.post)
+        .mock.calls.filter(([path]) => String(path).endsWith("/preview"))
+        .length,
+    ).toBeGreaterThan(1);
+    // 금액이 바뀌었을 수 있어 다시 동의해야 함.
+    expect(
+      screen.getByRole("checkbox", { name: /결제에 동의/ }),
+    ).not.toBeChecked();
   });
 });

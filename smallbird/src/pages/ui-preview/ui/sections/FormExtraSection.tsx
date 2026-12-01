@@ -8,7 +8,6 @@ import {
   Paperclip,
   Pencil,
   Search,
-  Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import { ko } from "react-day-picker/locale";
@@ -19,6 +18,7 @@ import sampleThumbnail from "@/shared/assets/img/sample/thumbnail.jpg";
 import { ButtonGroup } from "@/shared/components/button-group";
 import { ButtonList } from "@/shared/components/button-list";
 import { FloatingButton } from "@/shared/components/floating-button";
+import { TrashIcon } from "@/shared/components/icons";
 import {
   ChatbotTextField,
   PriceField,
@@ -434,7 +434,7 @@ function ButtonListSection() {
                     size="icon"
                     aria-label="삭제"
                   >
-                    <Trash2 />
+                    <TrashIcon />
                   </Button>
                 </>
               )

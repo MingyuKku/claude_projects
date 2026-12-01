@@ -33,6 +33,7 @@ export function useUploadGuard() {
     if (done === undefined || total === undefined) return;
     toast.loading(t("toast.uploading", { done, total }), {
       id: UPLOAD_TOAST_ID,
+      classNames: { icon: "relative size-4", toast: "gap-2!" },
     });
   }, [done, total, t]);
 }

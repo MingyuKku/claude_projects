@@ -12,6 +12,7 @@ function creator(key: string, isBookmarked: boolean): CreatorViewModel {
     platformIdx: 1,
     platformId: key,
     categoryIdx: 1,
+    categoryIdxs: [],
     nickname: key,
     profileImageUrl: null,
     followerCount: 0,

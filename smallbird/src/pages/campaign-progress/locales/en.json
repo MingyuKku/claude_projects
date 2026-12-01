@@ -24,7 +24,13 @@
       "bookmark": "Saved"
     },
     "empty": {
-      "title": "No matching creators."
+      "title": "No matching creators.",
+      "bookmark": "No bookmarked creators."
+    },
+    "folder": {
+      "label": "Bookmark folders",
+      "all": "All",
+      "settings": "Manage folders"
     }
   }
 }

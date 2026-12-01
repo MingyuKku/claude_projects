@@ -1,6 +1,7 @@
-import { Plus, Trash } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 
+import { TrashIcon } from "@/shared/components/icons";
 import { useTranslation } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -77,7 +78,7 @@ export function ReferenceUrlField({
                 onChangeValue(value.filter((saved) => saved !== item))
               }
             >
-              <Trash aria-hidden />
+              <TrashIcon aria-hidden />
               {t("basic.removeUrl")}
             </Button>
           </div>

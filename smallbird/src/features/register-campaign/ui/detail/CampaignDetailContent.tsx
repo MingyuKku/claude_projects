@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
+import { Check, Info, TriangleAlert } from "lucide-react";
 import { useNavigate } from "react-router";
 
 import { getCampaignRegisterPath } from "@/entities/campaign";
@@ -53,8 +53,8 @@ const BANNER_STYLES: Record<
     key: "rejected",
   },
   IN_PROGRESS: {
-    icon: CircleCheck,
-    className: "text-primary",
+    icon: Check,
+    className: "text-muted-foreground",
     key: "approved",
   },
 };
@@ -110,11 +110,14 @@ export function CampaignDetailContent({
               <div className="flex min-w-65.5 flex-1 flex-col gap-2">
                 <p
                   className={cn(
-                    "flex items-center gap-2 ds-text-lg-7-semibold ko:break-keep",
+                    "flex items-start gap-2 ds-text-lg-7-semibold ko:break-keep",
                     banner.className,
                   )}
                 >
-                  <BannerIcon aria-hidden className="size-5 shrink-0" />
+                  {/* 제목이 두 줄 이상이어도 아이콘이 첫 줄 가운데에 오게 위아래 여백으로 줄 높이(TAB 이상 28)에 맞춤. */}
+                  <span className="flex shrink-0 py-[calc((var(--ds-leading-7)-1.25rem)/2)]">
+                    <BannerIcon aria-hidden className="size-5" />
+                  </span>
                   {t(`detail.banner.${banner.key}.title`)}
                 </p>
                 <p className="ds-text-sm-5-normal ko:break-keep">
@@ -133,9 +136,8 @@ export function CampaignDetailContent({
             </div>
           )}
           {isRejected && detail.rejectReason && (
-            <p className="flex items-start gap-1.5 rounded-lg border bg-muted/40 ds-p-5 ds-text-sm-5-normal text-muted-foreground">
-              <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-              <span className="whitespace-pre-line">{detail.rejectReason}</span>
+            <p className="rounded-lg border border-destructive-subtle bg-background ds-p-4 text-sm leading-6 whitespace-pre-line text-destructive">
+              {detail.rejectReason}
             </p>
           )}
           <DetailSections
@@ -183,7 +185,9 @@ export function CampaignDetailContent({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{tCommon("action.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel variant="outline-foreground">
+              {tCommon("action.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               destructive
               disabled={actions.isRequesting}

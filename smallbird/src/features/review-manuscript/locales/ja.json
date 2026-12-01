@@ -1,0 +1,95 @@
+{
+  "title": "原稿確認",
+  "tab": {
+    "status": "確認状況",
+    "list": "クリエイター一覧"
+  },
+  "metric": {
+    "selected": "選定人数",
+    "inProgress": "原稿確認中",
+    "approved": "原稿承認完了",
+    "unit": "件"
+  },
+  "filter": {
+    "status": "原稿状態"
+  },
+  "status": {
+    "NOT_SUBMITTED": "原稿未提出",
+    "UNREVIEWED": "原稿未検収",
+    "EDITING": "修正中",
+    "APPROVED": "承認完了"
+  },
+  "column": {
+    "platform": "プラットフォーム",
+    "submittedAt": "提出日時",
+    "postingDate": "投稿予定日",
+    "status": "原稿状態",
+    "detail": "原稿確認"
+  },
+  "list": {
+    "label": "原稿一覧",
+    "empty": "原稿を受け取るクリエイターはまだいません。"
+  },
+  "addOn": {
+    "title": "オプション未申込です。",
+    "description": "原稿確認にはオプションの決済が必要です。",
+    "pay": "オプションを決済",
+    "paymentTitle": "オプション(原稿確認)決済",
+    "back": "原稿確認へ",
+    "conflict": "申込済みか、現在は申込できません。金額を再確認してください。",
+    "unavailable": "申込済みか、現在は申込できません。",
+    "failed": "決済できませんでした。しばらくしてから再度お試しください。",
+    "notice": {
+      "fee": "原稿確認はマッチング人数1名あたり{{amount}}ウォンで、AI原稿確認機能が含まれます。",
+      "exempt": "投稿登録済みのクリエイターはマッチング人数から除外されます。"
+    },
+    "row": {
+      "fee": "原稿確認費用(1名あたり)",
+      "count": "マッチング人数",
+      "countValue": "x {{count}}名"
+    },
+    "consent": {
+      "label": "下記の案内をすべて確認し、決済に同意します。",
+      "only": "決済はビッグバードマネーのみで行われます。",
+      "usable": "決済完了後、オプション(原稿確認)を利用できます。"
+    },
+    "completed": {
+      "title": "オプション決済完了",
+      "description": "決済が完了し、原稿確認を利用できます。",
+      "cancel": "キャンセル",
+      "confirm": "確認"
+    }
+  },
+  "detail": {
+    "title": "原稿詳細",
+    "info": "詳細情報",
+    "creatorInfo": "クリエイター情報",
+    "memo": "メモ",
+    "loading": "会話を読み込み中",
+    "placeholder": "修正依頼を入力してください。(最大3,000字)",
+    "attach": "添付",
+    "send": "送信",
+    "notDelivered": "まだ届いた原稿はありません。",
+    "conflict": "現在処理できません。原稿の状態を確認してください。",
+    "failed": "処理できませんでした。しばらくしてから再度お試しください。",
+    "card": {
+      "title": "提出原稿",
+      "download": "原稿をダウンロード",
+      "edit": "修正",
+      "approve": "原稿承認"
+    },
+    "approved": {
+      "title": "原稿承認完了",
+      "description": "原稿の承認が完了しました。投稿を確認してください。",
+      "confirm": "完了"
+    }
+  },
+  "postit": {
+    "title": "対応メモ管理",
+    "add": "メモを追加",
+    "delete": "削除",
+    "send": "メモ送信",
+    "titlePlaceholder": "タイトルを入力してください。",
+    "memoPlaceholder": "内容を入力してください。"
+  }
+}

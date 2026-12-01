@@ -388,6 +388,8 @@ export function CardSection() {
             <ProfileTableCard
               checkboxLabel="선택"
               isChecked={column === "Check: True"}
+              // 체크박스는 onCheckedChange가 있을 때만 보임(미리보기라 동작 없음).
+              onCheckedChange={() => {}}
               avatar={
                 <Avatar size="md">
                   <AvatarPlaceholder />

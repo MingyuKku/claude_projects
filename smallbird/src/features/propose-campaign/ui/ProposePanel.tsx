@@ -7,6 +7,7 @@ import {
   LoadError,
   CreatorPanel,
   SelectedCreatorSection,
+  sendCampaignProgressProposal,
   sendCampaignProposal,
   useCheckedTargets,
   useProposalPanel,
@@ -20,15 +21,19 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { EMPTY_PROPOSAL_FORM, toProposalValues } from "../model/proposal-form";
+import {
+  EMPTY_PROPOSAL_FORM,
+  toProposalResultKey,
+  toProposalValues,
+} from "../model/proposal-form";
 import { GreetingPreview } from "./GreetingPreview";
 import { ProposalFields } from "./ProposalFields";
 import { ProposeProfile } from "./ProposeProfile";
 
 import type { CreatorViewModel } from "@/entities/creator";
 
-/** 고른 사람 중 같은 캠페인에 이미 제안한 사람이 있음. */
-const DUPLICATED_STATUS = 409;
+/** 매칭: 고른 사람 중 같은 캠페인에 이미 제안한 사람이 있음. 캠페인 진행: 제안 기간이 끝남. */
+const CONFLICT_STATUS = 409;
 
 interface ProposePanelProps {
   /** 한 명이면 개별, 여러 명이면 일괄 제안. 처음엔 모두 체크됨. */
@@ -38,6 +43,8 @@ interface ProposePanelProps {
   onClose: () => void;
   onProposed: () => void;
   onClickBookmark: (creator: CreatorViewModel) => void;
+  /** 캠페인 진행: 이 캠페인 하나로만 제안(카드를 미리 골라 둠). 이미 제안한 대상은 서버가 건너뜀. */
+  fixedCampaignIdx?: number;
 }
 
 // 캠페인·금액(공구형은 수수료도)을 채워야 보낼 수 있음.
@@ -47,14 +54,25 @@ export function ProposePanel({
   onClose,
   onProposed,
   onClickBookmark,
+  fixedCampaignIdx,
 }: ProposePanelProps) {
   const { t } = useTranslation("features/propose-campaign");
   const { term } = useCreatorTerms();
   const { t: tCommon } = useTranslation();
-  const { panel, isError, reload } = useProposalPanel(targets);
+  const { panel, isError, reload } = useProposalPanel(
+    targets,
+    fixedCampaignIdx,
+  );
   const { checkedKeys, checkedTargets, changeChecked } =
     useCheckedTargets(targets);
-  const [form, setForm] = useState(EMPTY_PROPOSAL_FORM);
+  const [pickedForm, setForm] = useState(EMPTY_PROPOSAL_FORM);
+  // 고정 캠페인은 고를 것이 없어 처음부터 그 카드를 고른 것으로 봄.
+  const fixedCampaign =
+    fixedCampaignIdx === undefined ? undefined : panel?.campaigns[0];
+  const form =
+    fixedCampaign && !pickedForm.campaign
+      ? { ...pickedForm, campaign: fixedCampaign }
+      : pickedForm;
   const [isWriting, setIsWriting] = useState(false);
   const [isSending, setIsSending] = useState(false);
 
@@ -68,21 +86,37 @@ export function ProposePanel({
   async function handleClickPropose() {
     if (!values) return;
     setIsSending(true);
-    const [error] = await tryit(sendCampaignProposal)({
+    // 고정 캠페인은 응답 값이 아니라 이 화면의 캠페인 주소로 보냄.
+    const proposal = {
       ...values,
+      campaignIdx: fixedCampaignIdx ?? values.campaignIdx,
       targets: checkedTargets,
-    });
+    };
+    const [error, sent] = await tryit(async () =>
+      fixedCampaignIdx === undefined
+        ? (await sendCampaignProposal(proposal), { skippedCount: 0 })
+        : sendCampaignProgressProposal(proposal),
+    )();
     setIsSending(false);
 
     if (error) {
-      const isDuplicated =
-        isApiError(error) && error.status === DUPLICATED_STATUS;
+      const isConflict = isApiError(error) && error.status === CONFLICT_STATUS;
       toast.error(
-        isDuplicated ? t("result.duplicated") : tCommon("error.unexpected"),
+        isConflict
+          ? t(
+              fixedCampaignIdx === undefined
+                ? "result.duplicated"
+                : "result.closed",
+            )
+          : tCommon("error.unexpected"),
       );
       return;
     }
-    toast(t("result.sent"));
+    toast(
+      t(toProposalResultKey(sent.skippedCount, proposal.targets.length), {
+        count: sent.skippedCount,
+      }),
+    );
     onProposed();
   }
 

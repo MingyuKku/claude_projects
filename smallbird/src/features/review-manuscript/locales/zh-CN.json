@@ -1,0 +1,95 @@
+{
+  "title": "稿件确认",
+  "tab": {
+    "status": "确认现状",
+    "list": "创作者列表"
+  },
+  "metric": {
+    "selected": "入选人数",
+    "inProgress": "稿件确认中",
+    "approved": "稿件已批准",
+    "unit": "件"
+  },
+  "filter": {
+    "status": "稿件状态"
+  },
+  "status": {
+    "NOT_SUBMITTED": "未提交",
+    "UNREVIEWED": "稿件未审核",
+    "EDITING": "修改中",
+    "APPROVED": "已批准"
+  },
+  "column": {
+    "platform": "平台",
+    "submittedAt": "提交时间",
+    "postingDate": "预计发布日",
+    "status": "稿件状态",
+    "detail": "稿件确认"
+  },
+  "list": {
+    "label": "稿件列表",
+    "empty": "还没有需要提交稿件的创作者。"
+  },
+  "addOn": {
+    "title": "未申请增值服务。",
+    "description": "稿件确认需要支付增值服务费用。",
+    "pay": "支付增值服务",
+    "paymentTitle": "增值服务(稿件确认)支付",
+    "back": "返回稿件确认",
+    "conflict": "已申请或目前无法申请，请重新确认金额。",
+    "unavailable": "已申请或目前无法申请。",
+    "failed": "支付失败，请稍后再试。",
+    "notice": {
+      "fee": "稿件确认按每位匹配创作者{{amount}}韩元收费，包含AI稿件确认功能。",
+      "exempt": "已完成发布登记的创作者不计入匹配人数。"
+    },
+    "row": {
+      "fee": "稿件确认费用(每人)",
+      "count": "匹配人数",
+      "countValue": "x {{count}}人"
+    },
+    "consent": {
+      "label": "已确认以下说明，并同意支付。",
+      "only": "仅可使用Bigbird余额支付。",
+      "usable": "支付完成后即可使用增值服务(稿件确认)。"
+    },
+    "completed": {
+      "title": "增值服务支付完成",
+      "description": "支付已完成，可以使用稿件确认。",
+      "cancel": "取消",
+      "confirm": "确定"
+    }
+  },
+  "detail": {
+    "title": "稿件详情",
+    "info": "详细信息",
+    "creatorInfo": "创作者信息",
+    "memo": "备忘",
+    "loading": "正在加载对话",
+    "placeholder": "请输入修改要求。(最多3,000字)",
+    "attach": "附件",
+    "send": "发送",
+    "notDelivered": "还没有送达的稿件。",
+    "conflict": "目前无法处理，请确认稿件状态。",
+    "failed": "处理失败，请稍后再试。",
+    "card": {
+      "title": "已提交稿件",
+      "download": "下载稿件",
+      "edit": "修改",
+      "approve": "批准稿件"
+    },
+    "approved": {
+      "title": "稿件已批准",
+      "description": "稿件已批准，请确认发布。",
+      "confirm": "完成"
+    }
+  },
+  "postit": {
+    "title": "回复备忘管理",
+    "add": "添加备忘",
+    "delete": "删除",
+    "send": "发送备忘",
+    "titlePlaceholder": "请输入标题。",
+    "memoPlaceholder": "请输入内容。"
+  }
+}

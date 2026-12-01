@@ -61,6 +61,7 @@ function toViewModel(detail: CreatorDetail): CreatorViewModel {
     platformIdx: detail.platformIdx,
     platformId: detail.platformId,
     categoryIdx: detail.categoryIdx,
+    categoryIdxs: [],
     nickname: detail.nickname,
     profileImageUrl: detail.profileImageUrl,
     followerCount: null,
@@ -97,7 +98,7 @@ export function CreatorDetailPanel({
   const platformOptions = useMatchingPlatforms();
   const getPlatformName = usePlatformName();
   const { options } = useCreatorFilterOptions();
-  const { findPlatform, findCategoryName } = useCreatorLabels();
+  const { findPlatform, findCreatorCategoryNames } = useCreatorLabels();
 
   const platformCode = findPlatform(target.platformIdx)?.code;
   const isMobile = layout === "mobile";
@@ -176,7 +177,11 @@ export function CreatorDetailPanel({
           layout={layout}
           platform={findPlatform(detail.platformIdx)}
           platformUrl={isOriginalPlatform ? creator.platformUrl : null}
-          categoryName={findCategoryName(detail.categoryIdx)}
+          // 상세 API에는 카테고리 목록이 없어 처음 연 플랫폼이면 목록 행 값을 씀.
+          categoryNames={findCreatorCategoryNames({
+            categoryIdx: detail.categoryIdx,
+            categoryIdxs: isOriginalPlatform ? creator.categoryIdxs : [],
+          })}
           serviceTypeName={
             options?.influencerServiceTypes.find(
               (item) => item.idx === detail.serviceTypeIdx,

@@ -1,0 +1,95 @@
+{
+  "title": "원고 컨펌",
+  "tab": {
+    "status": "컨펌 현황",
+    "list": "크리에이터 리스트"
+  },
+  "metric": {
+    "selected": "캠페인 선정 인원",
+    "inProgress": "원고 컨펌 중",
+    "approved": "원고 승인 완료",
+    "unit": "건"
+  },
+  "filter": {
+    "status": "원고 상태"
+  },
+  "status": {
+    "NOT_SUBMITTED": "원고 미제출",
+    "UNREVIEWED": "원고 미검수",
+    "EDITING": "수정 중",
+    "APPROVED": "승인 완료"
+  },
+  "column": {
+    "platform": "플랫폼",
+    "submittedAt": "제출 일시",
+    "postingDate": "게시 예정일",
+    "status": "원고 상태",
+    "detail": "원고 확인"
+  },
+  "list": {
+    "label": "원고 목록",
+    "empty": "아직 원고를 전달할 크리에이터가 없습니다."
+  },
+  "addOn": {
+    "title": "부가서비스 미신청 상태입니다.",
+    "description": "원고 컨펌은 부가서비스로 서비스 결제가 필요합니다.",
+    "pay": "부가서비스 결제하기",
+    "paymentTitle": "부가서비스 (원고 컨펌) 결제",
+    "back": "원고 컨펌으로",
+    "conflict": "이미 신청했거나 지금은 신청할 수 없습니다. 금액을 다시 확인해 주세요.",
+    "unavailable": "이미 신청했거나 지금은 신청할 수 없습니다.",
+    "failed": "결제하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "notice": {
+      "fee": "원고 컨펌은 매칭된 인원 당 {{amount}}원 씩 부과되며, AI 원고 컨펌 기능이 포함되어 있습니다.",
+      "exempt": "포스팅 등록 완료된 크리에이터는 매칭 인원에서 제외됩니다."
+    },
+    "row": {
+      "fee": "원고 컨펌 비용 (1인 기준)",
+      "count": "매칭된 인원",
+      "countValue": "x {{count}}명"
+    },
+    "consent": {
+      "label": "아래 안내사항을 모두 확인하였으며, 결제에 동의합니다.",
+      "only": "결제는 빅버드 머니로만 진행됩니다.",
+      "usable": "결제 완료 시, 부가서비스(원고 컨펌) 사용이 가능합니다."
+    },
+    "completed": {
+      "title": "부가서비스 결제 완료",
+      "description": "결제가 완료되어, 원고 컨펌 사용이 가능합니다.",
+      "cancel": "취소",
+      "confirm": "확인"
+    }
+  },
+  "detail": {
+    "title": "원고 상세보기",
+    "info": "상세 정보",
+    "creatorInfo": "크리에이터 정보",
+    "memo": "메모",
+    "loading": "대화를 불러오는 중",
+    "placeholder": "수정 요청 사항을 입력하세요. (최대 3,000자)",
+    "attach": "첨부",
+    "send": "전송",
+    "notDelivered": "아직 전달된 원고가 없습니다.",
+    "conflict": "지금은 처리할 수 없습니다. 원고 상태를 다시 확인해 주세요.",
+    "failed": "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "card": {
+      "title": "제출한 원고",
+      "download": "원고 내려받기",
+      "edit": "수정",
+      "approve": "원고 승인"
+    },
+    "approved": {
+      "title": "원고 승인 완료",
+      "description": "원고 승인이 완료되었습니다. 포스팅을 확인해주세요.",
+      "confirm": "완료"
+    }
+  },
+  "postit": {
+    "title": "응대 메모 관리",
+    "add": "메모 추가하기",
+    "delete": "삭제",
+    "send": "메모 전송",
+    "titlePlaceholder": "제목을 입력하세요.",
+    "memoPlaceholder": "내용을 입력하세요."
+  }
+}

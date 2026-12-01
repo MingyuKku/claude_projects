@@ -103,7 +103,11 @@ export function DetailProductSection({
           <DetailRow label={t("detail.product.storeAddress")} isWide>
             {formatAddress(product.storeAddress)}
           </DetailRow>
-          <DetailRow label={t("detail.product.benefit")} isWide>
+          <DetailRow
+            label={t("detail.product.benefit")}
+            isWide
+            isStackedOnMobile
+          >
             <span className="whitespace-pre-line">
               {product.visitBenefit || "-"}
             </span>

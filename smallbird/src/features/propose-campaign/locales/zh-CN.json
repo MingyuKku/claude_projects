@@ -24,6 +24,9 @@
   },
   "result": {
     "sent": "已发送活动提案。",
-    "duplicated": "包含已提案的创作者，未能发送。"
+    "duplicated": "包含已提案的创作者，未能发送。",
+    "sentWithSkipped": "已跳过{{count}}名已提案的创作者，其余已发送。",
+    "closed": "提案期限已结束，无法发送。",
+    "allSkipped": "所选创作者均已提案，未发送新的提案。"
   }
 }

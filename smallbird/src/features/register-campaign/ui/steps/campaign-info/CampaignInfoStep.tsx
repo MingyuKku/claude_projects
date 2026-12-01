@@ -35,7 +35,8 @@ export function CampaignInfoStep() {
           <dt className="ds-text-sm-5-medium text-foreground">
             {t("info.code.label")}
           </dt>
-          <dd className="truncate ds-text-sm-5-normal text-muted-foreground opacity-50">
+          {/* 공백 없는 긴 코드도 두 줄까지 보이게 글자 단위로 줄바꿈하고, 넘치면 말줄임(시안: MO 2줄). */}
+          <dd className="line-clamp-2 ds-text-sm-5-normal break-all text-muted-foreground opacity-50">
             {campaignCode}
           </dd>
         </dl>

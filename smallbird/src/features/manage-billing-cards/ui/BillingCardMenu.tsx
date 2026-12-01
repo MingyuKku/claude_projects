@@ -1,5 +1,6 @@
-import { CreditCard, EllipsisVertical, Trash2 } from "lucide-react";
+import { CreditCard, EllipsisVertical } from "lucide-react";
 
+import { TrashIcon } from "@/shared/components/icons";
 import { useTranslation } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import {
@@ -43,7 +44,7 @@ export function BillingCardMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-32">
         <DropdownMenuItem onSelect={() => onSelectDelete(card)}>
-          <Trash2 />
+          <TrashIcon />
           {t("menu.delete")}
         </DropdownMenuItem>
         {!card.isDefault && (

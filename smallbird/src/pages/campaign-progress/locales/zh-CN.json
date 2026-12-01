@@ -24,7 +24,13 @@
       "bookmark": "收藏"
     },
     "empty": {
-      "title": "没有符合的创作者。"
+      "title": "没有符合的创作者。",
+      "bookmark": "没有收藏的创作者。"
+    },
+    "folder": {
+      "label": "收藏夹",
+      "all": "全部",
+      "settings": "管理收藏夹"
     }
   }
 }

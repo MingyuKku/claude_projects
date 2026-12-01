@@ -3,6 +3,7 @@ import { useId } from "react";
 
 import { PriceField } from "@/shared/components/text-field";
 import { formatNumber, useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import { addAmount, parseAmount } from "../lib/amount";
@@ -16,10 +17,15 @@ import type { ChargeForm } from "../model/use-charge-form";
 
 interface ChargeAmountFieldsProps {
   form: Pick<ChargeForm, "amount" | "setAmount" | "error">;
+  /** 매칭 결제 시안: MO 금액 버튼 2열, 1000만 원 표기. */
+  isPayment?: boolean;
 }
 
 // 마이페이지 패널과 결제 화면의 인라인 충전이 함께 씀.
-export function ChargeAmountFields({ form }: ChargeAmountFieldsProps) {
+export function ChargeAmountFields({
+  form,
+  isPayment = false,
+}: ChargeAmountFieldsProps) {
   const { t } = useTranslation("features/charge-bigbird-money");
   const errorId = useId();
   const { amount, setAmount, error } = form;
@@ -52,7 +58,12 @@ export function ChargeAmountFields({ form }: ChargeAmountFieldsProps) {
             </p>
           )}
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        <div
+          className={cn(
+            "grid grid-cols-4 gap-2",
+            isPayment && "grid-cols-2 tablet:grid-cols-4",
+          )}
+        >
           {QUICK_AMOUNTS.map((quick) => (
             <Button
               key={quick}
@@ -62,7 +73,7 @@ export function ChargeAmountFields({ form }: ChargeAmountFieldsProps) {
               className="min-w-0"
               onClick={() => setAmount((current) => addAmount(current, quick))}
             >
-              {t(`quick.${quick}`)}
+              {isPayment ? t(`quickPayment.${quick}`) : t(`quick.${quick}`)}
             </Button>
           ))}
         </div>

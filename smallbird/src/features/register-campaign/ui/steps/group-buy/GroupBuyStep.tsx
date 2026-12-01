@@ -53,7 +53,7 @@ export function GroupBuyStep() {
           patchStepDraft("groupBuy", { productName })
         }
       />
-      <div className="grid grid-cols-1 ds-gap-4 tablet:grid-cols-2 tablet:gap-6">
+      <div className="grid grid-cols-1 ds-gap-4 desktop:grid-cols-2 desktop:gap-6">
         <OptionSelect
           label={t("groupBuy.category.label")}
           placeholder={t("groupBuy.category.placeholder")}

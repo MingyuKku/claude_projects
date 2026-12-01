@@ -53,7 +53,10 @@ export const creatorListItemSchema = z.object({
   platformIdx: z.number(),
   nickname: z.string(),
   profileImageUrl: z.string().nullable(),
+  /** 조회에 쓴 카테고리를 그대로 돌려준 값(크리에이터 고유 카테고리 아님). 상세 API에 넘길 때 씀. */
   categoryIdx: z.number(),
+  /** 크리에이터가 실제로 속한 1차 카테고리('전체' 제외, 순서 보장 없음). 즐겨찾기 목록은 null. */
+  categoryIdxList: z.array(z.number()).nullish(),
   /** 공식 API 수집 전인 회원은 null. */
   followerCount: z.number().nullable(),
   brandIndex: z.number().nullable(),
@@ -298,3 +301,25 @@ export const proposalPanelSchema = z.object({
 });
 
 export type ProposalPanelResponse = z.infer<typeof proposalPanelSchema>;
+
+/** `POST /v3/campaign/{campaignIdx}/influencer-search/proposal/panel`. 캠페인 진행이라 캠페인이 하나로 고정됨. */
+export const campaignProposalPanelSchema = proposalPanelSchema
+  .omit({ campaigns: true })
+  .extend({ campaign: proposalPanelSchema.shape.campaigns.element });
+
+export type CampaignProposalPanelResponse = z.infer<
+  typeof campaignProposalPanelSchema
+>;
+
+/** `POST /v3/campaign/{campaignIdx}/influencer-search/proposal`. 요청 대상과 같은 순서. */
+export const campaignProposalResultSchema = z.object({
+  results: z.array(
+    z.object({
+      /** 이미 이 캠페인에 제안한 대상이라 건너뜀. */
+      alreadyExisted: z
+        .boolean()
+        .nullish()
+        .transform((value) => value ?? false),
+    }),
+  ),
+});

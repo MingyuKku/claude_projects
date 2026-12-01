@@ -23,6 +23,14 @@ export function useMatchingParams() {
     ? rawStatus
     : null;
   const size = toPositiveInt(searchParams.get(QUERY.size));
+  const pay = [
+    ...new Set(
+      (searchParams.get(QUERY.pay) ?? "")
+        .split(",")
+        .map(Number)
+        .filter((idx) => Number.isInteger(idx) && idx > 0),
+    ),
+  ];
   const tab: "status" | "list" =
     searchParams.get(QUERY.tab) === "list" ? "list" : "status";
 
@@ -56,6 +64,14 @@ export function useMatchingParams() {
       update((params) => setOrDelete(params, QUERY.status, next)),
     setPageSize: (next: number) =>
       update((params) => params.set(QUERY.size, String(next))),
+    /** 결제 화면에서 결제할 제안 번호. 비어 있으면 목록. */
+    pay,
+    setPay: (proposalIdxList: number[]) =>
+      update((params) => {
+        setOrDelete(params, QUERY.pay, proposalIdxList.join(","));
+        // 결제 화면을 열거나 닫으면 카드 쪽은 처음으로.
+        params.delete(QUERY.payPage);
+      }),
     /** 새로고침 버튼: 검색·상태를 지움(개수는 둠). */
     reset: () =>
       update((params) => {

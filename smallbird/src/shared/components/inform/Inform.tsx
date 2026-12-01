@@ -89,7 +89,8 @@ export function Inform({
                 styles.row,
               )}
             >
-              <span className="flex shrink-0 pt-0.5">
+              {/* 아이콘을 첫 줄 가운데에 맞춤(기기마다 행간이 달라 고정 여백을 쓰지 않음). */}
+              <span className="flex h-[1lh] shrink-0 items-center">
                 <CircleAlert aria-hidden className={styles.icon} />
               </span>
               <span className="min-w-0 flex-1">{item.text}</span>

@@ -1,6 +1,7 @@
-import { CornerDownRight, Pencil, Trash } from "lucide-react";
+import { CornerDownRight, Pencil } from "lucide-react";
 
 import { AvatarEdit } from "@/shared/components/avatar-edit";
+import { TrashIcon } from "@/shared/components/icons";
 import { Avatar, AvatarFallback, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
@@ -29,7 +30,7 @@ const AVATAR_ROWS = [
 const TOOLBAR_ACTIONS = [
   { label: "답장", icon: CornerDownRight },
   { label: "수정", icon: Pencil },
-  { label: "삭제", icon: Trash },
+  { label: "삭제", icon: TrashIcon },
 ];
 
 export function DisplaySection() {

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import {
   PROPOSAL_STATUSES,
@@ -22,14 +21,21 @@ import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery } from "@/shared/lib";
 import { Skeleton } from "@/shared/ui/skeleton";
 
+import { savePendingPayment } from "../lib/pending-payment";
 import { getNextExpiryDelay } from "../lib/remaining-time";
 import { useMatchingParams } from "../lib/use-matching-params";
+import { useNow } from "../lib/use-now";
 import { useProposalSelection } from "../lib/use-proposal-selection";
-import { PAGE_SIZE_OPTIONS, SEARCH_MAX_LENGTH } from "../model/constants";
+import {
+  PAGE_SIZE_OPTIONS,
+  SEARCH_MAX_LENGTH,
+  TABLE_SKELETON_COLUMNS,
+} from "../model/constants";
 import { MatchingCompactToolbar } from "./MatchingCompactToolbar";
 import { MatchingMetrics, MatchingNotice } from "./MatchingMetrics";
 import { MatchingSelectionBar } from "./MatchingSelectionBar";
 import { MatchingTabs } from "./MatchingTabs";
+import { MatchingPaymentView } from "./payment/MatchingPaymentView";
 import { ProposalCardList } from "./ProposalCardList";
 import { ProposalDetail } from "./ProposalDetail";
 import { ProposalTable } from "./ProposalTable";
@@ -47,32 +53,24 @@ interface MatchingStepProps {
   myName: string;
   /** 종료된 캠페인: 조회만. */
   isReadOnly: boolean;
-  /** MO 서브 헤더(단계 이름). 이 단계는 헤더 오른쪽 버튼이 없음. */
-  renderMobileHeader: (actions: ReactNode) => ReactNode;
+  /** MO 서브 헤더. 제목이 없으면 단계 이름(결제 화면은 "크리에이터 매칭 결제"). */
+  renderMobileHeader: (actions: ReactNode, title?: string) => ReactNode;
+  /** 공구형이면 결제 안내에 공구 수수료 줄. */
+  isGroupBuy: boolean;
+  /** 빅버드 머니 충전 화면(다른 기능이라 페이지가 넘김). */
+  renderCharge: (onClose: () => void, hasBackButton: boolean) => ReactNode;
 }
 
-const SKELETON_COLUMNS = [
-  "w-4",
-  "w-40",
-  "w-6",
-  "w-20",
-  "w-14",
-  "w-32",
-  "w-20",
-  "w-9",
-  "w-16",
-] as const;
-
-// 캠페인 진행의 크리에이터 매칭 목록(스펙 campaign/progress §3).
-// 결제 화면은 아직 없어 준비 중 안내.
+// 캠페인 진행의 크리에이터 매칭 목록과 결제(스펙 campaign/progress §3). 주소에 `pay`가 있으면 결제 화면.
 export function MatchingStep({
   campaignIdx,
   myName,
   isReadOnly,
   renderMobileHeader,
+  isGroupBuy,
+  renderCharge,
 }: MatchingStepProps) {
   const { t } = useTranslation("features/campaign-matching");
-  const { t: tCommon } = useTranslation();
   const isDesktop = useMediaQuery(MEDIA_QUERY.desktop);
   const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   // 연 줄. 목록을 다시 읽으면 새 값으로 바꿔 보이고, 필터로 목록에서 빠져도 창은 그대로 둠.
@@ -112,6 +110,27 @@ export function MatchingStep({
     const timer = setTimeout(() => void mutate(), nextExpiry + 1000);
     return () => clearTimeout(timer);
   }, [nextExpiry, mutate]);
+  // 결제 화면은 목록 조회와 상관없이 엶(목록 오류에 막히지 않게).
+  if (params.pay.length > 0) {
+    return (
+      <MatchingPaymentView
+        key={params.pay.join(",")}
+        proposalIdxList={params.pay}
+        isGroupBuy={isGroupBuy}
+        isReadOnly={isReadOnly}
+        renderMobileHeader={renderMobileHeader}
+        renderCharge={renderCharge}
+        onBeforeCharge={() => savePendingPayment(campaignIdx, params.pay)}
+        onClose={(isPaid) => {
+          params.setPay([]);
+          if (isPaid) {
+            selection.clear();
+            void mutate();
+          }
+        }}
+      />
+    );
+  }
   // 이미 받은 목록이 있으면 백그라운드 재조회 실패는 화면을 지우지 않음(SWR가 이전 값을 유지).
   if (error && !list) throw error;
 
@@ -132,13 +151,16 @@ export function MatchingStep({
   const filterValues: FilterValues = params.status
     ? { status: params.status }
     : {};
-  const showComingSoon = () => toast(tCommon("status.comingSoon"));
+  const openPayment = (proposalIdxList: number[]) => {
+    setIsDetailOpen(false);
+    params.setPay(proposalIdxList);
+  };
   const actions = {
     onOpenDetail: (proposal: CampaignProposal) => {
       setOpened(proposal);
       setIsDetailOpen(true);
     },
-    onPay: showComingSoon,
+    onPay: (proposal: CampaignProposal) => openPayment([proposal.proposalIdx]),
     isReadOnly,
   };
   const emptyContent =
@@ -159,7 +181,7 @@ export function MatchingStep({
       layout={isDesktop ? "desktop" : isTabletUp ? "tablet" : "mobile"}
       onClose={() => setIsDetailOpen(false)}
       onChanged={() => void mutate()}
-      onPayNow={showComingSoon}
+      onPayNow={() => openPayment([detailProposal.proposalIdx])}
     />
   );
 
@@ -174,7 +196,7 @@ export function MatchingStep({
         <TableSkeleton
           size="xs"
           rowCount={params.pageSize}
-          columnClassNames={SKELETON_COLUMNS}
+          columnClassNames={TABLE_SKELETON_COLUMNS}
         />
       ) : (
         <Skeleton className="h-87 rounded-lg" />
@@ -214,7 +236,7 @@ export function MatchingStep({
     <MatchingSelectionBar
       count={selectedCount}
       isDisabled={isReadOnly || selectedCount === 0}
-      onClickPay={showComingSoon}
+      onClickPay={() => openPayment(selection.selectedIdxList)}
     />
   );
 
@@ -300,14 +322,4 @@ export function MatchingStep({
       </CreatorSheet>
     </div>
   );
-}
-
-/** 남은 시간 표기를 1분마다 새로 그림. */
-function useNow() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
 }

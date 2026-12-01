@@ -1,0 +1,62 @@
+{
+  "title": "Posting check",
+  "tab": {
+    "status": "Overview",
+    "list": "Creators"
+  },
+  "metric": {
+    "total": "Total posters",
+    "registered": "Posted",
+    "confirmed": "Confirmed",
+    "unitPeople": "people",
+    "unit": "items"
+  },
+  "filter": {
+    "status": "Status"
+  },
+  "status": {
+    "WAITING": "Waiting",
+    "REGISTERED": "Posted",
+    "APPROVED": "Approved"
+  },
+  "column": {
+    "publishedAt": "Posted at",
+    "view": "Views",
+    "engagement": "Engagements",
+    "comment": "Comments",
+    "interaction": "Interactions",
+    "like": "Likes",
+    "share": "Shares",
+    "status": "Status",
+    "posting": "Posting"
+  },
+  "list": {
+    "label": "Posting list",
+    "empty": "No creators to post yet."
+  },
+  "action": {
+    "openPostingLabel": "View posting",
+    "inquiry": "Ask about posting",
+    "openPostingOf": "Open {{name}}'s posting",
+    "inquiryOf": "Ask about {{name}}'s posting"
+  },
+  "approve": {
+    "action": "Approve",
+    "actionLong": "Approve posting",
+    "title": "Approve posting",
+    "description": "Once approved, the posting is saved as properly uploaded.\nWhen all postings are done, you can see results on the result page.",
+    "cancel": "Cancel",
+    "confirm": "Approve posting",
+    "done": "Posting approved.",
+    "conflict": "Already approved or not available now. Reloaded the latest status.",
+    "failed": "Couldn't approve. Please try again later."
+  },
+  "footer": {
+    "notice": "Once all postings are confirmed, the campaign ends and you can see the results page.",
+    "noticeShort": "Results are available after the campaign ends.",
+    "result": "View campaign results"
+  },
+  "inquiry": {
+    "title": "Ask about posting"
+  }
+}

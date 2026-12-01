@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
-import { Trash } from "lucide-react";
 
+import { TrashIcon } from "@/shared/components/icons";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
@@ -183,7 +183,7 @@ export function ChatListItem({
             onClick={onClickDelete}
             className="pointer-events-auto relative hidden group-focus-within:inline-flex group-hover:inline-flex"
           >
-            <Trash />
+            <TrashIcon />
           </Button>
         )}
       </div>

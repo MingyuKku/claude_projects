@@ -1,11 +1,11 @@
 {
   "step": {
     "campaignInfo": "Campaign info",
-    "product": "Sponsored product info",
+    "product": "Sponsored Info",
     "creator": "Creator criteria",
     "groupBuy": "Group buy terms",
     "addOns": "Add-ons",
-    "intro": "Campaign introduction",
+    "intro": "Campaign Intro",
     "conditions": "Campaign terms",
     "policy": "Policy consent",
     "payment": "Payment"
@@ -17,6 +17,7 @@
   },
   "action": {
     "saveDraft": "Save draft",
+    "saveDraftShort": "Save draft",
     "previous": "Previous",
     "next": "Next",
     "pay": "Pay",
@@ -199,9 +200,9 @@
     "press": {
       "noticeTitle": "Enter details in the next step.",
       "noticeAbout": "Press campaigns cover a brand or service through reporting and articles, not product delivery, store visits or purchases.",
-      "noticeGuide": "Article guides such as topics, keywords and references can be described in the 'Campaign introduction' step.",
+      "noticeGuide": "Article guides such as topics, keywords and references can be described in the 'Campaign Intro' step.",
       "emptyTitle": "No sponsorship details are needed for Press campaigns.",
-      "emptyDescription": "Enter the article direction and guide<br/>in 'Campaign introduction'."
+      "emptyDescription": "Enter the article direction and guide<br/>in 'Campaign Intro'."
     }
   },
   "groupBuy": {

@@ -138,5 +138,38 @@
   "tab": {
     "status": "提案概况",
     "list": "创作者列表"
+  },
+  "payment": {
+    "title": "创作者匹配支付",
+    "notice": "所选已接受的创作者在支付完成后最终确认匹配。",
+    "noticeShort": "支付完成后确认匹配。",
+    "creators": "所选创作者",
+    "category": "类别",
+    "campaign": "活动",
+    "matchingAmount": "匹配金额",
+    "won": "{{amount}}韩元",
+    "row": {
+      "amount": "报价金额",
+      "fee": "Bigbird手续费 (5%)",
+      "vat": "另计增值税 (10%)",
+      "manuscriptConfirm": "稿件确认"
+    },
+    "consent": {
+      "label": "已确认所选{{count}}位创作者的以下说明，并同意支付。",
+      "labelShort": "已确认以下说明，并同意支付。",
+      "only": "仅可使用Bigbird余额支付。",
+      "matched": "支付完成后，创作者变为匹配完成，可开始内容制作。",
+      "matchedShort": "支付完成后，创作者变为匹配完成，可开始内容制作。",
+      "groupBuy": "团购手续费可在团购结束后通过活动结算支付。"
+    },
+    "completed": {
+      "title": "匹配完成",
+      "description": "支付已完成，匹配已确认。",
+      "cancel": "取消",
+      "confirm": "确定"
+    },
+    "conflict": "有无法支付的创作者，请重新确认金额。",
+    "failed": "支付失败，请稍后再试。",
+    "backToList": "返回列表"
   }
 }

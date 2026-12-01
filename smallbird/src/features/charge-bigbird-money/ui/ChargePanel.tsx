@@ -3,6 +3,7 @@ import { ChevronLeft, X } from "lucide-react";
 import { BalanceCard, useBigbirdMoneyBalance } from "@/entities/bigbird-money";
 import { SubHeader } from "@/shared/components/app-header";
 import { formatNumber, useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 
@@ -14,6 +15,10 @@ interface ChargePanelProps {
   onClose: () => void;
   /** TAB·MO는 제목 앞에 뒤로 버튼도 둠. */
   hasBackButton?: boolean;
+  /** 결제창을 마친 뒤 돌아올 화면(쿼리 없는 경로). 없으면 마이페이지 빅버드 머니. */
+  returnPath?: string;
+  /** 매칭 결제 안에서 열 때의 MO 배치(여백 20·간격 32·금액 버튼 2열). 마이페이지는 기본. */
+  variant?: "default" | "payment";
 }
 
 // PC는 오른쪽 인라인 패널, TAB·MO는 본문을 대체하는 카드. 배치는 페이지가 정함.
@@ -21,11 +26,14 @@ interface ChargePanelProps {
 export function ChargePanel({
   onClose,
   hasBackButton = false,
+  returnPath,
+  variant = "default",
 }: ChargePanelProps) {
+  const isPayment = variant === "payment";
   const { t } = useTranslation("features/charge-bigbird-money");
   const { t: tCommon } = useTranslation();
   const { balance } = useBigbirdMoneyBalance();
-  const form = useChargeForm();
+  const form = useChargeForm(returnPath);
 
   return (
     <form
@@ -36,7 +44,8 @@ export function ChargePanel({
       <SubHeader
         title={
           <>
-            {hasBackButton && (
+            {/* 결제 화면 충전(TAB 시안 14597:278038)은 [제목 ×]만 있고 뒤로 버튼이 없음. */}
+            {hasBackButton && !isPayment && (
               <Button
                 type="button"
                 variant="outline-foreground"
@@ -64,13 +73,18 @@ export function ChargePanel({
         }
       />
       <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
-        <div className="flex flex-col gap-6 p-4 tablet:gap-8 tablet:px-5 tablet:pt-4 tablet:pb-3">
+        <div
+          className={cn(
+            "flex flex-col gap-6 p-4 tablet:gap-8 tablet:px-5 tablet:pt-4 tablet:pb-3",
+            isPayment && "gap-8 px-5 pt-4 pb-3",
+          )}
+        >
           <BalanceCard amount={balance?.amount} />
 
-          <ChargeAmountFields form={form} />
+          <ChargeAmountFields form={form} isPayment={isPayment} />
         </div>
       </ScrollArea>
-      <div className="p-4 tablet:p-5">
+      <div className={cn("p-4 tablet:p-5", isPayment && "p-5")}>
         <Button type="submit" className="w-full" disabled={!form.canCharge}>
           {t("submit", { amount: formatNumber(form.amount ?? 0) })}
         </Button>

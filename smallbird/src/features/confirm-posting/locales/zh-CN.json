@@ -1,0 +1,62 @@
+{
+  "title": "发布确认",
+  "tab": {
+    "status": "发布现状",
+    "list": "创作者列表"
+  },
+  "metric": {
+    "total": "发布总人数",
+    "registered": "已登记发布",
+    "confirmed": "负责人已确认",
+    "unitPeople": "人",
+    "unit": "件"
+  },
+  "filter": {
+    "status": "进行状态"
+  },
+  "status": {
+    "WAITING": "待发布",
+    "REGISTERED": "已登记",
+    "APPROVED": "已批准"
+  },
+  "column": {
+    "publishedAt": "发布时间",
+    "view": "浏览数",
+    "engagement": "参与数",
+    "comment": "评论数",
+    "interaction": "互动人数",
+    "like": "点赞数",
+    "share": "分享数",
+    "status": "进行状态",
+    "posting": "发布确认"
+  },
+  "list": {
+    "label": "发布列表",
+    "empty": "还没有需要发布的创作者。"
+  },
+  "action": {
+    "openPostingLabel": "查看发布",
+    "inquiry": "咨询发布确认",
+    "openPostingOf": "打开{{name}}的发布",
+    "inquiryOf": "咨询{{name}}的发布确认"
+  },
+  "approve": {
+    "action": "完成批准",
+    "actionLong": "完成批准",
+    "title": "批准发布完成",
+    "description": "批准后，该发布将被视为正常上传。\n全部发布完成后，可在结果页面查看成效。",
+    "cancel": "取消",
+    "confirm": "完成批准",
+    "done": "已批准发布。",
+    "conflict": "已批准或目前无法批准，已重新加载最新状态。",
+    "failed": "批准失败，请稍后再试。"
+  },
+  "footer": {
+    "notice": "确认完成所有发布后，活动将结束，可查看结果页面。",
+    "noticeShort": "活动结束后可查看结果页面。",
+    "result": "查看活动结果"
+  },
+  "inquiry": {
+    "title": "咨询发布确认"
+  }
+}

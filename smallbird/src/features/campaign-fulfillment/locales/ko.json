@@ -1,0 +1,99 @@
+{
+  "column": {
+    "platform": "플랫폼",
+    "productOption": "협찬제품명/옵션",
+    "product": "협찬 제품명",
+    "quantity": "수량",
+    "company": "택배사 명",
+    "invoice": "송장 번호",
+    "deliveryStatus": "배송 상태",
+    "deliveryDetail": "배송 조회",
+    "visitedAt": "방문 일시",
+    "visitStatus": "방문 상태",
+    "visitDetail": "방문 내역"
+  },
+  "filter": {
+    "deliveryStatus": "배송 상태",
+    "visitStatus": "방문 상태"
+  },
+  "status": {
+    "NOT_SHIPPED": "미발송",
+    "PREPARING": "발송 준비",
+    "IN_TRANSIT": "배송 중",
+    "DELIVERED": "배송 완료",
+    "SCHEDULED": "방문 예정",
+    "COMPLETED": "방문 완료"
+  },
+  "detail": {
+    "creator": "크리에이터 정보"
+  },
+  "delivery": {
+    "title": "협찬 제품 배송 관리",
+    "listLabel": "제품 배송 목록",
+    "empty": "아직 매칭 완료된 크리에이터가 없습니다.",
+    "bulk": {
+      "deliveryList": "전체 배송 명단",
+      "invoiceTemplate": "전체 송장 양식",
+      "invoiceUpload": "전체 송장 업로드",
+      "deliveryListShort": "배송 명단",
+      "invoiceTemplateShort": "송장 양식",
+      "invoiceUploadShort": "송장 업로드"
+    },
+    "field": {
+      "status": "배송 상태",
+      "company": "택배사",
+      "invoice": "송장번호",
+      "quantity": "수량"
+    },
+    "detail": {
+      "title": "제품 배송 조회하기",
+      "product": "제품 정보",
+      "shipping": "배송 정보",
+      "refresh": "배송 정보 새로 고침",
+      "refreshLabel": "새로 고침",
+      "needsInput": "정보 등록 필요",
+      "notice": "배송 정보는 택배사 API를 통해 자동 조회되며, 일정 시간마다 자동으로 갱신됩니다.",
+      "refreshFailed": "배송 정보를 새로 고치지 못했습니다. 다시 시도해 주세요."
+    },
+    "stage": {
+      "prepare": "상품 준비",
+      "start": "배송 시작",
+      "transit": "배송 중",
+      "done": "배송 완료"
+    },
+    "invoice": {
+      "add": "송장 등록하기",
+      "edit": "송장 수정하기",
+      "addTitle": "송장 등록하기",
+      "editTitle": "송장 수정하기",
+      "section": "배송 정보 입력",
+      "companyPlaceholder": "택배사를 선택하세요.",
+      "numberPlaceholder": "송장 번호를 입력하세요.",
+      "addDone": "송장 등록 완료",
+      "editDone": "송장 수정 완료",
+      "added": "송장을 등록했습니다.",
+      "edited": "송장을 수정했습니다.",
+      "closed": "캠페인이 종료되어 송장을 등록할 수 없습니다.",
+      "numberLabel": "송장 번호"
+    },
+    "titleShort": "제품 배송 관리"
+  },
+  "visit": {
+    "title": "매장 방문 관리",
+    "listLabel": "매장 방문 목록",
+    "empty": "아직 매칭 완료된 크리에이터가 없습니다.",
+    "field": {
+      "status": "방문 상태",
+      "store": "방문 매장",
+      "address": "매장 주소",
+      "scheduled": "방문 예정일",
+      "visitedAt": "방문 일시"
+    },
+    "detail": {
+      "title": "매장 방문 상세보기",
+      "info": "방문 정보",
+      "verifyStatus": "인증 상태",
+      "verified": "확인 완료"
+    }
+  }
+}

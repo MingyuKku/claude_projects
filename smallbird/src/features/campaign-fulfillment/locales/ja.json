@@ -1,0 +1,99 @@
+{
+  "column": {
+    "platform": "プラットフォーム",
+    "productOption": "協賛商品/オプション",
+    "product": "協賛商品",
+    "quantity": "数量",
+    "company": "配送業者",
+    "invoice": "送り状番号",
+    "deliveryStatus": "配送状況",
+    "deliveryDetail": "配送照会",
+    "visitedAt": "訪問日時",
+    "visitStatus": "訪問状況",
+    "visitDetail": "訪問履歴"
+  },
+  "filter": {
+    "deliveryStatus": "配送状況",
+    "visitStatus": "訪問状況"
+  },
+  "status": {
+    "NOT_SHIPPED": "未発送",
+    "PREPARING": "発送準備",
+    "IN_TRANSIT": "配送中",
+    "DELIVERED": "配送完了",
+    "SCHEDULED": "訪問予定",
+    "COMPLETED": "訪問完了"
+  },
+  "detail": {
+    "creator": "クリエイター情報"
+  },
+  "delivery": {
+    "title": "協賛商品配送管理",
+    "listLabel": "配送一覧",
+    "empty": "マッチング完了したクリエイターはまだいません。",
+    "bulk": {
+      "deliveryList": "全配送リスト",
+      "invoiceTemplate": "送り状様式",
+      "invoiceUpload": "送り状一括登録",
+      "deliveryListShort": "配送リスト",
+      "invoiceTemplateShort": "送り状様式",
+      "invoiceUploadShort": "一括登録"
+    },
+    "field": {
+      "status": "配送状況",
+      "company": "配送業者",
+      "invoice": "送り状番号",
+      "quantity": "数量"
+    },
+    "detail": {
+      "title": "配送照会",
+      "product": "商品情報",
+      "shipping": "配送情報",
+      "refresh": "配送情報を更新",
+      "refreshLabel": "更新",
+      "needsInput": "登録が必要",
+      "notice": "配送情報は配送業者APIで自動照会され、一定時間ごとに更新されます。",
+      "refreshFailed": "配送情報を更新できませんでした。再度お試しください。"
+    },
+    "stage": {
+      "prepare": "商品準備",
+      "start": "配送開始",
+      "transit": "配送中",
+      "done": "配送完了"
+    },
+    "invoice": {
+      "add": "送り状を登録",
+      "edit": "送り状を修正",
+      "addTitle": "送り状を登録",
+      "editTitle": "送り状を修正",
+      "section": "配送情報入力",
+      "companyPlaceholder": "配送業者を選択してください。",
+      "numberPlaceholder": "送り状番号を入力してください。",
+      "addDone": "登録完了",
+      "editDone": "修正完了",
+      "added": "送り状を登録しました。",
+      "edited": "送り状を修正しました。",
+      "closed": "キャンペーンが終了したため登録できません。",
+      "numberLabel": "送り状番号"
+    },
+    "titleShort": "配送管理"
+  },
+  "visit": {
+    "title": "店舗訪問管理",
+    "listLabel": "店舗訪問一覧",
+    "empty": "マッチング完了したクリエイターはまだいません。",
+    "field": {
+      "status": "訪問状況",
+      "store": "訪問店舗",
+      "address": "店舗住所",
+      "scheduled": "訪問予定日",
+      "visitedAt": "訪問日時"
+    },
+    "detail": {
+      "title": "店舗訪問詳細",
+      "info": "訪問情報",
+      "verifyStatus": "認証状態",
+      "verified": "確認完了"
+    }
+  }
+}

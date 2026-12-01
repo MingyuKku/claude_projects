@@ -104,7 +104,7 @@ export function ServiceCard({
       {isSubscribed && (
         <Badge
           size="sm"
-          className="absolute top-3 right-3 bg-slate-700/70 ds-text-xs-5-medium text-white"
+          className="absolute top-3 right-3 h-5 bg-slate-700/70 ds-text-xs-5-medium text-white"
         >
           {t("badge.inUse")}
         </Badge>

@@ -13,6 +13,7 @@ import type {
   CreatorListItem,
   CreatorMetricsResponse,
   CreatorProfileResponse,
+  CampaignProposalPanelResponse,
   ProposalPanelResponse,
 } from "../model/schema";
 import type {
@@ -43,6 +44,7 @@ export function transformCreatorToViewModel(
     platformIdx: item.platformIdx,
     platformId: item.platformId,
     categoryIdx: item.categoryIdx,
+    categoryIdxs: item.categoryIdxList ?? [],
     nickname: item.nickname,
     profileImageUrl: item.profileImageUrl,
     followerCount: item.followerCount,
@@ -252,6 +254,14 @@ export function transformFeedComment({
     avatarUrl: null,
     likeCount: likeCount ?? null,
   };
+}
+
+/** 캠페인 진행의 제안 창. 캠페인 하나를 목록 하나로 맞춰 같은 화면을 씀. */
+export function transformCampaignProposalPanel({
+  campaign,
+  ...rest
+}: CampaignProposalPanelResponse): ProposalPanel {
+  return transformProposalPanel({ ...rest, campaigns: [campaign] });
 }
 
 export function transformProposalPanel(

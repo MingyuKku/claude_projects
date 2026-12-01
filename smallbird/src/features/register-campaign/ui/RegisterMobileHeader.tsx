@@ -62,7 +62,7 @@ export function RegisterMobileHeader({
                 disabled={pendingSave !== null}
                 onClick={onClickSave}
               >
-                {t("action.saveDraft")}
+                {t("action.saveDraftShort")}
               </Button>
             )}
             {preview && (

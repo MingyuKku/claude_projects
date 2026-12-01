@@ -28,7 +28,8 @@ export function CampaignStageBadge({
     <Badge
       size="sm"
       variant={stage ? STAGE_VARIANTS[stage] : "gray"}
-      className="ds-text-xs-5-medium"
+      // 시안은 MO도 높이 20(공용 Badge sm은 MO 16, PC·TAB 20).
+      className="h-5 ds-text-xs-5-medium"
     >
       {stage ? t(`stage.${stage}`) : rawStatus}
     </Badge>

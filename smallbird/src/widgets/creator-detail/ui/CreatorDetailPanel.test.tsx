@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SWRConfig } from "swr";
 
@@ -19,6 +19,7 @@ const creator: CreatorViewModel = {
   platformIdx: 1,
   platformId: "haru",
   categoryIdx: 5,
+  categoryIdxs: [],
   nickname: "하루뷰티",
   profileImageUrl: null,
   followerCount: 1,
@@ -46,7 +47,10 @@ const COUNTS = Object.fromEntries(
   ]),
 );
 
-function setup(layout: "desktop" | "mobile" = "desktop") {
+function setup(
+  layout: "desktop" | "mobile" = "desktop",
+  row: CreatorViewModel = creator,
+) {
   vi.mocked(serverApiV3.get).mockImplementation(((path: string) => {
     switch (path) {
       case "/matching/influencer/detail":
@@ -162,6 +166,7 @@ function setup(layout: "desktop" | "mobile" = "desktop") {
           list: [
             { categoryIdx: 178, name: "전체", default: true },
             { categoryIdx: 5, name: "뷰티", default: false },
+            { categoryIdx: 7, name: "패션", default: false },
           ],
         });
     }
@@ -170,7 +175,7 @@ function setup(layout: "desktop" | "mobile" = "desktop") {
   render(
     <SWRConfig value={{ provider: () => new Map() }}>
       <CreatorDetailPanel
-        creator={creator}
+        creator={row}
         layout={layout}
         onClose={vi.fn()}
         onClickBookmark={onClickBookmark}
@@ -201,6 +206,19 @@ describe("CreatorDetailPanel", () => {
 
     expect(screen.getByText("31.5")).toBeInTheDocument();
     expect(screen.getByText("20")).toBeInTheDocument();
+  });
+
+  it("카테고리는 처음 연 플랫폼이면 목록 행의 카테고리를 모두, 다른 플랫폼 탭이면 상세의 카테고리 하나를 보인다", async () => {
+    const { user } = setup("desktop", { ...creator, categoryIdxs: [7, 5] });
+
+    expect(await screen.findByText("패션")).toBeInTheDocument();
+    expect(screen.getByText("뷰티")).toBeInTheDocument();
+
+    await user.click(await screen.findByRole("tab", { name: "유튜브" }));
+    await waitFor(() =>
+      expect(screen.queryByText("패션")).not.toBeInTheDocument(),
+    );
+    expect(await screen.findByText("뷰티")).toBeInTheDocument();
   });
 
   it("다른 플랫폼 탭은 그 플랫폼의 핸들로 다시 읽는다", async () => {

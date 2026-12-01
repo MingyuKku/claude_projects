@@ -17,6 +17,8 @@ interface CreatorOverlaysProps {
   overlays: CreatorOverlaysState;
   isTabletUp: boolean;
   isDesktop: boolean;
+  /** 캠페인 진행: 제안을 이 캠페인 하나로 고정. */
+  proposalCampaignIdx?: number;
 }
 
 // PC는 드로어, TAB·MO는 전체 화면(`hasPanel`일 때 목록을 덮음). 제안 창은 상세 위에, 저장 창은 그 위에 뜸.
@@ -24,6 +26,7 @@ export function CreatorOverlays({
   overlays,
   isTabletUp,
   isDesktop,
+  proposalCampaignIdx,
 }: CreatorOverlaysProps) {
   const { detailCreator, saveTargets, proposeTargets } = overlays;
   const { openPropose } = overlays;
@@ -60,6 +63,7 @@ export function CreatorOverlays({
             onClose={overlays.closePropose}
             onProposed={overlays.handleProposed}
             onClickBookmark={overlays.toggleBookmark}
+            fixedCampaignIdx={proposalCampaignIdx}
           />
         </FocusLayer>
       )}
@@ -92,6 +96,7 @@ export function CreatorOverlays({
             onClose={overlays.closePropose}
             onProposed={overlays.handleProposed}
             onClickBookmark={overlays.toggleBookmark}
+            fixedCampaignIdx={proposalCampaignIdx}
           />
           <SaveBookmarkSheet
             targets={saveTargets}

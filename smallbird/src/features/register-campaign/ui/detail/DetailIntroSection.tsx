@@ -35,14 +35,19 @@ export function DetailIntroSection({
       title={t("detail.section.intro")}
       onClickEdit={onClickEdit}
     >
-      <DetailRow label={t("intro.description.label")} isWide>
+      <DetailRow label={t("intro.description.label")} isWide isStackedOnMobile>
         <span className="whitespace-pre-line">{intro.description || "-"}</span>
       </DetailRow>
-      <DetailRow label={t("intro.notice.label")} isWide>
+      <DetailRow label={t("intro.notice.label")} isWide isStackedOnMobile>
         <span className="whitespace-pre-line">{intro.notice || "-"}</span>
       </DetailRow>
       {hashtagRows.map(({ key, values }) => (
-        <DetailRow key={key} label={t(`detail.intro.hashtag.${key}`)} isWide>
+        <DetailRow
+          key={key}
+          label={t(`detail.intro.hashtag.${key}`)}
+          isWide
+          isStackedOnMobile
+        >
           {values.length > 0 ? (
             <ul className="flex flex-wrap gap-2">
               {values.map((keyword) => (
@@ -59,7 +64,7 @@ export function DetailIntroSection({
           )}
         </DetailRow>
       ))}
-      <DetailRow label={t("detail.intro.images")} isWide>
+      <DetailRow label={t("detail.intro.images")} isWide isStackedOnMobile>
         {images.length === 0 && "-"}
         <ul className="flex flex-wrap gap-2">
           {images.map((media, index) => (

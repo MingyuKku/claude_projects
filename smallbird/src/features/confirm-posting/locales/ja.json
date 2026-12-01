@@ -1,0 +1,62 @@
+{
+  "title": "投稿確認",
+  "tab": {
+    "status": "投稿状況",
+    "list": "クリエイター一覧"
+  },
+  "metric": {
+    "total": "投稿人数",
+    "registered": "投稿登録",
+    "confirmed": "担当者確認完了",
+    "unitPeople": "名",
+    "unit": "件"
+  },
+  "filter": {
+    "status": "進行状況"
+  },
+  "status": {
+    "WAITING": "投稿待ち",
+    "REGISTERED": "投稿登録",
+    "APPROVED": "承認完了"
+  },
+  "column": {
+    "publishedAt": "投稿日時",
+    "view": "閲覧数",
+    "engagement": "参加数",
+    "comment": "コメント数",
+    "interaction": "インタラクション",
+    "like": "いいね数",
+    "share": "共有数",
+    "status": "進行状況",
+    "posting": "投稿確認"
+  },
+  "list": {
+    "label": "投稿一覧",
+    "empty": "投稿するクリエイターはまだいません。"
+  },
+  "action": {
+    "openPostingLabel": "投稿確認",
+    "inquiry": "投稿確認の問い合わせ",
+    "openPostingOf": "{{name}}の投稿を開く",
+    "inquiryOf": "{{name}}の投稿確認の問い合わせ"
+  },
+  "approve": {
+    "action": "完了承認",
+    "actionLong": "完了承認する",
+    "title": "投稿完了承認",
+    "description": "完了処理後、この投稿は正常にアップロードされたものとして保存されます。\nすべての投稿が完了すると結果ページで成果を確認できます。",
+    "cancel": "キャンセル",
+    "confirm": "完了承認する",
+    "done": "投稿を完了承認しました。",
+    "conflict": "承認済みか、現在は承認できません。最新の状態を読み込みました。",
+    "failed": "承認できませんでした。しばらくしてから再度お試しください。"
+  },
+  "footer": {
+    "notice": "すべての投稿を確認完了するとキャンペーンが終了し、結果ページを確認できます。",
+    "noticeShort": "結果ページはキャンペーン終了後に確認できます。",
+    "result": "キャンペーン結果を確認"
+  },
+  "inquiry": {
+    "title": "投稿確認の問い合わせ"
+  }
+}

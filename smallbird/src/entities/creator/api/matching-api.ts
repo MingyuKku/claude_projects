@@ -13,7 +13,6 @@ import {
   transformFeedPost,
   transformFilterOptions,
   transformPlatform,
-  transformProposalPanel,
 } from "../lib/transform";
 import {
   bookmarkFolderListSchema,
@@ -31,7 +30,6 @@ import {
   creatorSearchSchema,
   matchingCategoryListSchema,
   matchingPlatformListSchema,
-  proposalPanelSchema,
 } from "../model/schema";
 import {
   toBookmarkQueryParams,
@@ -305,41 +303,4 @@ export async function fetchCreatorFeedCommentPage(
     }),
   );
   return { items: list.map(transformFeedComment), hasMore };
-}
-
-export async function fetchProposalPanel(targets: CreatorDetailTarget[]) {
-  return transformProposalPanel(
-    proposalPanelSchema.parse(
-      await serverApiV3.post("/matching/influencer/proposal/panel", {
-        targets: targets.map(toProposalTarget),
-      }),
-    ),
-  );
-}
-
-interface CampaignProposal {
-  campaignIdx: number;
-  targets: CreatorDetailTarget[];
-  amount: number;
-  /** 공구형 캠페인만. */
-  groupBuyFeeRate?: number;
-}
-
-/** 한 명이라도 같은 캠페인에 이미 제안했으면 전체가 409로 실패함. */
-export async function sendCampaignProposal({
-  targets,
-  ...proposal
-}: CampaignProposal) {
-  await serverApiV3.post("/matching/influencer/proposal", {
-    ...proposal,
-    targets: targets.map(toProposalTarget),
-  });
-}
-
-function toProposalTarget({
-  platformIdx,
-  platformId,
-  categoryIdx,
-}: CreatorDetailTarget) {
-  return { platformIdx, platformId, categoryIdx };
 }

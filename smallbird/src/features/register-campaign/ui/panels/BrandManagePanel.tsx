@@ -1,10 +1,11 @@
-import { Plus, Trash } from "lucide-react";
+import { Plus } from "lucide-react";
 import { tryit } from "radash";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { deleteBrand, useBrands } from "@/entities/brand";
 import { EmptyState } from "@/shared/components/empty-state";
+import { TrashIcon } from "@/shared/components/icons";
 import { Trans, useTranslation } from "@/shared/i18n";
 import {
   AlertDialog,
@@ -104,7 +105,7 @@ export function BrandManagePanel() {
                   aria-label={t("brands.deleteLabel", { name: brand.name })}
                   onClick={() => setDeleteTarget(brand)}
                 >
-                  <Trash aria-hidden />
+                  <TrashIcon aria-hidden />
                   {t("brands.delete")}
                 </Button>
               </li>
@@ -126,7 +127,9 @@ export function BrandManagePanel() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{tCommon("action.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel variant="outline-foreground">
+              {tCommon("action.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               destructive
               disabled={isDeleting}

@@ -1,0 +1,99 @@
+{
+  "column": {
+    "platform": "Platform",
+    "productOption": "Product/Option",
+    "product": "Product",
+    "quantity": "Qty",
+    "company": "Courier",
+    "invoice": "Tracking no.",
+    "deliveryStatus": "Delivery",
+    "deliveryDetail": "Tracking",
+    "visitedAt": "Visited at",
+    "visitStatus": "Visit",
+    "visitDetail": "Visit info"
+  },
+  "filter": {
+    "deliveryStatus": "Delivery status",
+    "visitStatus": "Visit status"
+  },
+  "status": {
+    "NOT_SHIPPED": "Not shipped",
+    "PREPARING": "Preparing",
+    "IN_TRANSIT": "In transit",
+    "DELIVERED": "Delivered",
+    "SCHEDULED": "Scheduled",
+    "COMPLETED": "Visited"
+  },
+  "detail": {
+    "creator": "Creator"
+  },
+  "delivery": {
+    "title": "Product delivery",
+    "listLabel": "Delivery list",
+    "empty": "No matched creators yet.",
+    "bulk": {
+      "deliveryList": "All recipients",
+      "invoiceTemplate": "Tracking template",
+      "invoiceUpload": "Upload tracking",
+      "deliveryListShort": "Recipients",
+      "invoiceTemplateShort": "Template",
+      "invoiceUploadShort": "Upload"
+    },
+    "field": {
+      "status": "Delivery",
+      "company": "Courier",
+      "invoice": "Tracking no.",
+      "quantity": "Qty"
+    },
+    "detail": {
+      "title": "Delivery tracking",
+      "product": "Product",
+      "shipping": "Shipping",
+      "refresh": "Refresh shipping",
+      "refreshLabel": "Refresh",
+      "needsInput": "Needs input",
+      "notice": "Shipping info is fetched from the courier and updated automatically.",
+      "refreshFailed": "Couldn't refresh shipping info. Please try again."
+    },
+    "stage": {
+      "prepare": "Preparing",
+      "start": "Shipped",
+      "transit": "In transit",
+      "done": "Delivered"
+    },
+    "invoice": {
+      "add": "Add tracking",
+      "edit": "Edit tracking",
+      "addTitle": "Add tracking",
+      "editTitle": "Edit tracking",
+      "section": "Shipping details",
+      "companyPlaceholder": "Select a courier.",
+      "numberPlaceholder": "Enter the tracking number.",
+      "addDone": "Save tracking",
+      "editDone": "Save changes",
+      "added": "Tracking added.",
+      "edited": "Tracking updated.",
+      "closed": "The campaign has ended, so tracking can't be added.",
+      "numberLabel": "Tracking number"
+    },
+    "titleShort": "Delivery"
+  },
+  "visit": {
+    "title": "Store visits",
+    "listLabel": "Store visit list",
+    "empty": "No matched creators yet.",
+    "field": {
+      "status": "Visit",
+      "store": "Store",
+      "address": "Address",
+      "scheduled": "Scheduled",
+      "visitedAt": "Visited at"
+    },
+    "detail": {
+      "title": "Store visit details",
+      "info": "Visit",
+      "verifyStatus": "Verification",
+      "verified": "Confirmed"
+    }
+  }
+}

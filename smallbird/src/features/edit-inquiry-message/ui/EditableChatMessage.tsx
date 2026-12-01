@@ -1,10 +1,11 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { deleteInquiryMessage, editInquiryMessage } from "@/entities/inquiry";
 import { isApiError } from "@/shared/api";
 import { ChatMessage, MessageEditor } from "@/shared/components/chat-message";
+import { TrashIcon } from "@/shared/components/icons";
 import { useTranslation } from "@/shared/i18n";
 import {
   AlertDialog,
@@ -203,7 +204,7 @@ export function EditableChatMessage({
               aria-label={t("delete")}
               onClick={() => setIsDeleteOpen(true)}
             >
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </>
         }
