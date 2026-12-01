@@ -78,7 +78,9 @@ describe("IntroStep", () => {
     );
     await user.click(screen.getByRole("radio", { name: /직접 작성하기/ }));
 
-    expect(screen.getByLabelText(/캠페인 설명/)).toHaveValue("기존 설명");
+    expect(
+      screen.getByRole("textbox", { name: "캠페인 설명" }),
+    ).toHaveTextContent("기존 설명");
   });
 
   it("블로그·유튜브는 제목·본문 해시태그 두 칸, 그 밖은 한 칸이다", () => {

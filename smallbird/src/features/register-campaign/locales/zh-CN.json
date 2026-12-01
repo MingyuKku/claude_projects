@@ -26,6 +26,7 @@
   "toast": {
     "saved": "已保存。",
     "saveFailed": "保存失败，请重试。",
+    "previewBlocked": "弹出窗口被拦截，请允许后重试。",
     "fileType": "仅可上传JPG、PNG文件。",
     "fileSize": "仅可上传10MB以下的文件。",
     "videoSize": "仅可上传500MB以下的视频。",
@@ -343,6 +344,18 @@
       "content": "正文必填话题标签",
       "placeholder": "输入关键词后按Enter添加",
       "remove": "删除{{keyword}}"
+    },
+    "editor": {
+      "toolbar": "格式工具",
+      "bold": "加粗",
+      "color": "文字颜色",
+      "colorReset": "默认",
+      "colorOption": "文字颜色 {{color}}",
+      "link": "链接",
+      "linkPlaceholder": "输入URL",
+      "bulletList": "项目符号列表",
+      "orderedList": "编号列表",
+      "taskList": "清单"
     }
   },
   "conditions": {

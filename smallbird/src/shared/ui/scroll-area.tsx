@@ -57,6 +57,7 @@ function ScrollArea({
 }
 
 // Figma Scroll-area Base / Scrollbar(161:1756): md 12px(thumb 8) / sm 10px(thumb 6), 안쪽 여백 2px.
+// 시안에 모바일 스크롤바가 없어 모바일(tablet 미만)은 크기와 상관없이 8px(thumb 4px, OS 기본 스크롤바에 가깝게)로 직접 정함.
 const scrollBarVariants = cva(
   `group/scrollbar flex touch-none p-0.5 select-none ${SCROLLBAR_TOUCH_IDLE_CLASS_NAME}`,
   {
@@ -72,10 +73,10 @@ const scrollBarVariants = cva(
       },
     },
     compoundVariants: [
-      { orientation: "vertical", size: "md", className: "w-3" },
-      { orientation: "vertical", size: "sm", className: "w-2.5" },
-      { orientation: "horizontal", size: "md", className: "h-3" },
-      { orientation: "horizontal", size: "sm", className: "h-2.5" },
+      { orientation: "vertical", size: "md", className: "w-3 max-tablet:w-2" },
+      { orientation: "vertical", size: "sm", className: "w-2.5 max-tablet:w-2" },
+      { orientation: "horizontal", size: "md", className: "h-3 max-tablet:h-2" },
+      { orientation: "horizontal", size: "sm", className: "h-2.5 max-tablet:h-2" },
     ],
     defaultVariants: { orientation: "vertical", size: "md" },
   }

@@ -7,6 +7,7 @@ import type {
   CreatorGender,
   PostingTopic,
 } from "./input-codes";
+import type { RichTextDoc } from "@/shared/lib/rich-text";
 
 // 등록 마법사가 입력받는 값. 단계 키는 단계별 수정 API(A-5.x)와 상세 조회(A-3)의 객체 이름과 같되, 서버가 `influencer`라 부르는 단계만 `creator`임(`server-steps.ts`).
 // 글자 칸은 빈 문자열, 숫자·선택 칸은 null이 "입력 전"이고, 저장 요청을 만들 때 빈 값은 null로 바꿈.
@@ -93,8 +94,12 @@ export interface CampaignGroupBuyDraft {
 export interface CampaignIntroDraft {
   mainImage: CampaignMedia | null;
   detailMedia: CampaignMedia[];
+  /** 서식을 뺀 글자. 서버의 기존 글자 필드로 보내고 필수 검사도 이 값으로 함. */
   description: string;
   notice: string;
+  /** 에디터 원본. null이면 글자(description · notice)를 문단으로 바꿔 엶. */
+  descriptionDoc: RichTextDoc | null;
+  noticeDoc: RichTextDoc | null;
   titleHashtags: string[];
   contentHashtags: string[];
 }
@@ -168,6 +173,8 @@ export function createEmptyDraft(): CampaignDraft {
       detailMedia: [],
       description: "",
       notice: "",
+      descriptionDoc: null,
+      noticeDoc: null,
       titleHashtags: [],
       contentHashtags: [],
     },

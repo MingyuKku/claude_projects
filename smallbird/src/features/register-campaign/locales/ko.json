@@ -26,6 +26,7 @@
   "toast": {
     "saved": "저장되었습니다.",
     "saveFailed": "저장에 실패하였습니다. 다시 시도해 주세요.",
+    "previewBlocked": "팝업이 차단되었습니다. 팝업을 허용한 뒤 다시 시도해 주세요.",
     "fileType": "JPG, PNG 파일만 올릴 수 있습니다.",
     "fileSize": "10MB 이하 파일만 올릴 수 있습니다.",
     "videoSize": "500MB 이하 동영상만 올릴 수 있습니다.",
@@ -343,6 +344,18 @@
       "content": "본문 필수 해시태그",
       "placeholder": "키워드 입력 후 Enter 키로 추가",
       "remove": "{{keyword}} 삭제"
+    },
+    "editor": {
+      "toolbar": "서식 도구",
+      "bold": "굵게",
+      "color": "글자색",
+      "colorReset": "기본값",
+      "colorOption": "글자색 {{color}}",
+      "link": "링크",
+      "linkPlaceholder": "URL 입력해 주세요.",
+      "bulletList": "글머리 기호 목록",
+      "orderedList": "번호 목록",
+      "taskList": "체크리스트"
     }
   },
   "conditions": {

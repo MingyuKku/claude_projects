@@ -69,7 +69,9 @@ export function RegisterMobileHeader({
               <Button
                 variant="outline-foreground"
                 size="sm"
-                disabled={!preview.isEnabled}
+                isLoading={pendingSave === "preview"}
+                disabled={!preview.isEnabled || pendingSave !== null}
+                onClick={preview.onClick}
               >
                 {t("action.preview")}
               </Button>

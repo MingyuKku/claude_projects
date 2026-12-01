@@ -42,6 +42,20 @@ describe("FullTextHint", () => {
     expect(screen.getAllByText(NAME)).toHaveLength(1);
   });
 
+  it("button에 말줄임이 적용되지 않는 브라우저(WebKit)에서도 글자↔버튼 전환을 반복하지 않는다", () => {
+    // WebKit은 button에 line-clamp를 적용하지 않아 button 자체를 재면 넘친 줄이 다 보임.
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(40);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return this.tagName === "BUTTON" ? 40 : 20;
+      },
+    );
+
+    render(<FullTextHint text={NAME} />);
+
+    expect(screen.getByRole("button", { name: NAME })).toBeInTheDocument();
+  });
+
   it("잘린 이름은 눌러도(터치) 전체 이름을 띄운다", async () => {
     stubHeights(40, 20);
     const user = userEvent.setup();

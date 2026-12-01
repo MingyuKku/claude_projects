@@ -30,7 +30,9 @@ export async function generateCampaignIntro(
   productUrl: string,
 ): Promise<CampaignIntroDraft> {
   const mock = await loadIntroMock();
-  return generatedIntroSchema.parse(
+  const intro = generatedIntroSchema.parse(
     await mock.generateIntro(campaignIdx, productUrl),
   );
+  // 생성 결과는 글자로 오므로 에디터는 글자를 문단으로 바꿔 엶.
+  return { ...intro, descriptionDoc: null, noticeDoc: null };
 }

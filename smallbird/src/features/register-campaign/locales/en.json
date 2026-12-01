@@ -26,6 +26,7 @@
   "toast": {
     "saved": "Saved.",
     "saveFailed": "Failed to save. Please try again.",
+    "previewBlocked": "Popup blocked. Allow popups and try again.",
     "fileType": "Only JPG and PNG files can be uploaded.",
     "fileSize": "Only files up to 10MB can be uploaded.",
     "videoSize": "Only videos up to 500MB can be uploaded.",
@@ -344,6 +345,18 @@
       "content": "Required body hashtags",
       "placeholder": "Type a keyword and press Enter",
       "remove": "Remove {{keyword}}"
+    },
+    "editor": {
+      "toolbar": "Formatting",
+      "bold": "Bold",
+      "color": "Text color",
+      "colorReset": "Default",
+      "colorOption": "Text color {{color}}",
+      "link": "Link",
+      "linkPlaceholder": "Enter URL",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "taskList": "Checklist"
     }
   },
   "conditions": {

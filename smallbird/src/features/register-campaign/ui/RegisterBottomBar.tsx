@@ -7,6 +7,7 @@ import type { PendingSaveAction } from "../model/store";
 
 export interface RegisterPreviewButtonState {
   isEnabled: boolean;
+  onClick: () => void;
 }
 
 interface CommonBarProps {
@@ -66,7 +67,9 @@ export function RegisterBottomBar(props: RegisterBottomBarProps) {
         <Button
           variant="outline-foreground"
           className="hidden tablet:inline-flex"
-          disabled={!preview.isEnabled}
+          isLoading={props.pendingSave === "preview"}
+          disabled={!preview.isEnabled || isSaving}
+          onClick={preview.onClick}
         >
           {t("action.preview")}
         </Button>

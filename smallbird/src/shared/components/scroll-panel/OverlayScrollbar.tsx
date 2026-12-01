@@ -119,7 +119,7 @@ export function OverlayScrollbar({ scrollerRef }: OverlayScrollbarProps) {
       aria-hidden
       hidden
       data-idle={isIdle}
-      className="group/scroll-area pointer-events-none absolute inset-y-0 right-0 z-30 w-3 p-0.5"
+      className="group/scroll-area pointer-events-none absolute inset-y-0 right-0 z-30 w-3 p-0.5 max-tablet:w-2"
     >
       <div className={cn("h-full", SCROLLBAR_TOUCH_IDLE_CLASS_NAME)}>
         <div

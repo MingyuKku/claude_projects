@@ -111,6 +111,8 @@ export function transformCampaignDetail(
         detailMedia: intro.detailMedia.map(toMedia),
         description: intro.description ?? "",
         notice: intro.notice ?? "",
+        descriptionDoc: null,
+        noticeDoc: null,
         titleHashtags: intro.titleHashtags,
         contentHashtags: intro.contentHashtags,
       },

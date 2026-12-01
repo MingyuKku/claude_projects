@@ -30,7 +30,8 @@ export type IntroMode = "AI" | "MANUAL";
  * 사용자가 눌러 저장을 기다리는 동작. 하단 버튼의 Loading 표시와 중복 클릭 막기에 씀. "이전"·"임시저장"은 그 버튼에,
  * 그 밖의 이동(다음·사이드바)과 떠나기(`leave`, 헤더 "<"·브라우저 뒤로가기)는 "다음"에 표시함.
  */
-export type PendingSaveAction = "previous" | "next" | "saveDraft" | "leave";
+export type PendingSaveAction =
+  "previous" | "next" | "saveDraft" | "leave" | "preview";
 
 export interface IntroAiState {
   url: string;

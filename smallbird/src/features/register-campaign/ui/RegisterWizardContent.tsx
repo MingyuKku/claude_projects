@@ -8,6 +8,7 @@ import { isLockedInRevision } from "../model/revision";
 import { isStepStarted } from "../model/step-completion";
 import { STEP_LABEL_KEYS } from "../model/step-labels";
 import { useIntroGenerationNotice } from "../model/use-intro-generation";
+import { useOpenPreview } from "../model/use-open-preview";
 import { usePaymentFlow } from "../model/use-payment-flow";
 import { useRegisterPanel } from "../model/use-register-panel";
 import { useSaveBeforeLeave } from "../model/use-save-before-leave";
@@ -58,6 +59,7 @@ export function RegisterWizardContent({
   useSaveBeforeLeave();
   useUploadGuard();
   useIntroGenerationNotice(currentStep);
+  const openPreview = useOpenPreview();
   const hasIntroInput = useRegisterWizardStore((state) =>
     isStepStarted("intro", state.draft),
   );
@@ -72,8 +74,10 @@ export function RegisterWizardContent({
 
   const title = t(STEP_LABEL_KEYS[currentStep]);
   const isLocked = isRevisionMode && isLockedInRevision(currentStep);
-  // 미리보기 화면은 시안이 없어 버튼만 둠.
-  const preview = currentStep === "intro" ? { isEnabled: hasIntroInput } : null;
+  const preview =
+    currentStep === "intro"
+      ? { isEnabled: hasIntroInput, onClick: () => void openPreview() }
+      : null;
 
   function handleClickSave() {
     void saveTemporarily();

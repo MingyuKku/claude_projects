@@ -99,6 +99,8 @@ describe("단계 필수값", () => {
         detailMedia: [{ attachmentIdx: 2, url: "b", mediaType: "IMAGE" }],
         description: "설명",
         notice: "유의사항",
+        descriptionDoc: null,
+        noticeDoc: null,
         titleHashtags: [],
         contentHashtags: ["협찬"],
       };
@@ -116,6 +118,8 @@ describe("단계 필수값", () => {
         detailMedia: [],
         description: "설명",
         notice: "유의사항",
+        descriptionDoc: null,
+        noticeDoc: null,
         titleHashtags: [],
         contentHashtags: ["협찬"],
       };

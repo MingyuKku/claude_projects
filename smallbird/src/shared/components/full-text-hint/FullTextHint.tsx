@@ -30,18 +30,23 @@ export function FullTextHint({
   // 잘렸는지 재려면 그려진 요소가 필요해 ref 대신 state로 잡음(요소가 바뀌어도 다시 구독함).
   const [element, setElement] = useState<HTMLElement | null>(null);
   const isTruncated = useIsTruncated(element);
-  const textClassName = cn(
-    LINE_CLAMP_CLASS_NAME[lines],
-    "w-full min-w-0 text-left break-all",
-    className,
+  const wrapperClassName = cn("block w-full min-w-0 text-left", className);
+  // 말줄임과 측정은 바깥(span·button)이 아니라 항상 안쪽 span이 맡음. WebKit은 button에 line-clamp를 적용하지 않아,
+  // button을 재면 "안 잘림"이 나와 span ↔ button 전환이 끝없이 반복됨.
+  const textNode = (
+    <span
+      ref={setElement}
+      className={cn(
+        LINE_CLAMP_CLASS_NAME[lines],
+        "break-all group-focus-visible/full-text-hint:underline",
+      )}
+    >
+      {text}
+    </span>
   );
 
   if (!isTruncated) {
-    return (
-      <span ref={setElement} className={textClassName}>
-        {text}
-      </span>
-    );
+    return <span className={wrapperClassName}>{textNode}</span>;
   }
 
   function handlePointerEnter(event: PointerEvent) {
@@ -56,17 +61,16 @@ export function FullTextHint({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
-          ref={setElement}
           type="button"
           onPointerEnter={handlePointerEnter}
           onPointerLeave={handlePointerLeave}
           // 전역 CSS가 button에 주는 손가락 커서를 끔: PC는 올려서 보는 안내라 누르는 동작이 아님.
           className={cn(
-            textClassName,
-            "cursor-default outline-none focus-visible:underline",
+            wrapperClassName,
+            "group/full-text-hint cursor-default outline-none",
           )}
         >
-          {text}
+          {textNode}
         </button>
       </PopoverTrigger>
       <PopoverContent

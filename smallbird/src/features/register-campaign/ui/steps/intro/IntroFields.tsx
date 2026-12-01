@@ -1,11 +1,12 @@
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { toast } from "sonner";
 
 import { FormField } from "@/shared/components/form-field";
 import { KeywordInput } from "@/shared/components/keyword-input";
-import { TextField } from "@/shared/components/text-field";
+import { RichTextEditor } from "@/shared/components/rich-text-editor";
 import { ThumbnailUpload } from "@/shared/components/thumbnail-upload";
 import { useTranslation } from "@/shared/i18n";
+import { docToPlainText, plainTextToDoc } from "@/shared/lib/rich-text";
 
 import { checkImageFile, IMAGE_ACCEPT } from "../../../model/file-rules";
 import {
@@ -20,6 +21,8 @@ import { useRegisterWizardStore } from "../../../model/wizard-context";
 import { DetailMediaField } from "./DetailMediaField";
 
 import type { CampaignIntroDraft } from "@/entities/campaign";
+import type { RichTextEditorLabels } from "@/shared/components/rich-text-editor";
+import type { RichTextDoc } from "@/shared/lib/rich-text";
 
 const FILE_ERROR_KEYS = {
   type: "toast.fileType",
@@ -33,6 +36,7 @@ interface IntroFieldsProps {
 // 직접 작성 시안과 AI 결과 시안의 칸 구성이 달라, 둘 다 AI 결과 시안의 구성·순서로 통일함.
 export function IntroFields({ disabled }: IntroFieldsProps) {
   const { t } = useTranslation("features/register-campaign");
+  const { t: tCommon } = useTranslation();
   const mainImageLabelId = useId();
   const intro = useRegisterWizardStore((state) => state.draft.intro);
   const platform = useRegisterWizardStore(
@@ -44,6 +48,28 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
   const isUploading = useRegisterWizardStore(
     (state) => state.uploadProgress !== null,
   );
+
+  const descriptionDoc = useMemo(
+    () => intro.descriptionDoc ?? plainTextToDoc(intro.description),
+    [intro.descriptionDoc, intro.description],
+  );
+  const noticeDoc = useMemo(
+    () => intro.noticeDoc ?? plainTextToDoc(intro.notice),
+    [intro.noticeDoc, intro.notice],
+  );
+  const editorLabels: RichTextEditorLabels = {
+    toolbar: t("intro.editor.toolbar"),
+    bold: t("intro.editor.bold"),
+    color: t("intro.editor.color"),
+    colorReset: t("intro.editor.colorReset"),
+    colorOption: (color) => t("intro.editor.colorOption", { color }),
+    link: t("intro.editor.link"),
+    linkPlaceholder: t("intro.editor.linkPlaceholder"),
+    linkSubmit: tCommon("action.confirm"),
+    bulletList: t("intro.editor.bulletList"),
+    orderedList: t("intro.editor.orderedList"),
+    taskList: t("intro.editor.taskList"),
+  };
 
   const patch = (value: Partial<CampaignIntroDraft>) =>
     patchStepDraft("intro", value);
@@ -57,6 +83,15 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
     }
     revokePendingMedia(intro.mainImage);
     patch({ mainImage: createPendingMedia(file) });
+  }
+
+  // 서버에는 서식을 뺀 글자를 보내므로 원본과 글자를 함께 바꿈.
+  function handleChangeDescription(doc: RichTextDoc | null) {
+    patch({ descriptionDoc: doc, description: docToPlainText(doc) });
+  }
+
+  function handleChangeNotice(doc: RichTextDoc | null) {
+    patch({ noticeDoc: doc, notice: docToPlainText(doc) });
   }
 
   function handleRemoveMainImage() {
@@ -102,29 +137,27 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
         disabled={disabled}
       >
         {(control) => (
-          <TextField
+          <RichTextEditor
             {...control}
-            variant="count"
-            isWide
-            textareaClassName="h-22"
+            aria-label={t("intro.description.label")}
+            value={descriptionDoc}
+            onChangeValue={handleChangeDescription}
             maxLength={INTRO_TEXT_MAX_LENGTH}
             placeholder={t("intro.description.placeholder")}
-            value={intro.description}
-            onChange={(event) => patch({ description: event.target.value })}
+            labels={editorLabels}
           />
         )}
       </FormField>
       <FormField label={t("intro.notice.label")} isRequired disabled={disabled}>
         {(control) => (
-          <TextField
+          <RichTextEditor
             {...control}
-            variant="count"
-            isWide
-            textareaClassName="h-22"
+            aria-label={t("intro.notice.label")}
+            value={noticeDoc}
+            onChangeValue={handleChangeNotice}
             maxLength={INTRO_TEXT_MAX_LENGTH}
             placeholder={t("intro.notice.placeholder")}
-            value={intro.notice}
-            onChange={(event) => patch({ notice: event.target.value })}
+            labels={editorLabels}
           />
         )}
       </FormField>

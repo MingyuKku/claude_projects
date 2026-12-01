@@ -26,6 +26,7 @@
   "toast": {
     "saved": "保存しました。",
     "saveFailed": "保存に失敗しました。もう一度お試しください。",
+    "previewBlocked": "ポップアップがブロックされました。許可してもう一度お試しください。",
     "fileType": "JPG・PNGファイルのみアップロードできます。",
     "fileSize": "10MB以下のファイルのみアップロードできます。",
     "videoSize": "500MB以下の動画のみアップロードできます。",
@@ -343,6 +344,18 @@
       "content": "本文必須ハッシュタグ",
       "placeholder": "キーワード入力後Enterキーで追加",
       "remove": "{{keyword}}を削除"
+    },
+    "editor": {
+      "toolbar": "書式ツール",
+      "bold": "太字",
+      "color": "文字色",
+      "colorReset": "デフォルト",
+      "colorOption": "文字色 {{color}}",
+      "link": "リンク",
+      "linkPlaceholder": "URLを入力",
+      "bulletList": "箇条書き",
+      "orderedList": "番号付きリスト",
+      "taskList": "チェックリスト"
     }
   },
   "conditions": {

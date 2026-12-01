@@ -30,6 +30,8 @@ const GENERATED: CampaignDraft["intro"] = {
   detailMedia: [{ attachmentIdx: 2, url: "blob:detail", mediaType: "IMAGE" }],
   description: "AI 설명",
   notice: "AI 유의사항",
+  descriptionDoc: null,
+  noticeDoc: null,
   titleHashtags: [],
   contentHashtags: ["협찬"],
 };
