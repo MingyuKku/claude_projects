@@ -137,7 +137,7 @@ function PostingGuideEditor({
   }
 
   async function handleSaveDraft() {
-    const isSaved = await form.saveDraft();
+    const isSaved = await form.saveDraft(exampleActions.whenIdle);
     toast(isSaved ? t("toast.saved") : t("toast.saveFailed"));
   }
 
@@ -148,13 +148,15 @@ function PostingGuideEditor({
 
   async function handleSkip() {
     setDialog(null);
-    if (await form.skip()) onSkipped();
+    if (await form.skip(exampleActions.whenIdle)) onSkipped();
     else toast(tCommon("error.unexpected"));
   }
 
   const actions: GuideActionState = {
     method: form.method,
     pending: form.pending,
+    // 임시저장·건너뛰기는 예시 저장 중에도 누를 수 있고, 예시 저장이 끝난 뒤 보냄(늦게 온 응답이 새 카드를 가리지 않게).
+    // 막으면 카드 입력 직후 누른 첫 클릭이 버려짐(mousedown의 blur 저장이 click 전에 버튼을 끔).
     isLocked,
     // 예시 카드는 없어도 되지만, 있으면 제목·코멘트가 필수(*). 예시 저장 중에는 확정 전 상태를 알 수 없어 막음.
     isComplete:
@@ -255,7 +257,8 @@ function PostingGuideEditor({
                 examples={examples}
                 actions={exampleActions}
                 hasTimecodes={TIMECODE_PLATFORMS.includes(platform ?? "")}
-                disabled={isLocked}
+                // 임시저장·확정 중에는 예시 동작도 막음(응답 순서로 새 카드가 가려지지 않게).
+                disabled={isLocked || form.pending !== null}
               />
             </TabsContent>
           </Tabs>

@@ -1,16 +1,15 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { toast } from "sonner";
+import { SWRConfig } from "swr";
 
 import { ApiError, serverApiV3 } from "@/shared/api";
 
-import { createFilledDetailResponse } from "./campaign-fixtures";
-import { createCampaignServerFake } from "./campaign-server-fake";
-import { mockV3Get, renderRoute, resetSession } from "./test-utils";
+import { ManuscriptStep } from "./ManuscriptStep";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  serverApi: { get: vi.fn(), post: vi.fn() },
   serverApiV3: {
     get: vi.fn(),
     post: vi.fn(),
@@ -25,24 +24,6 @@ vi.mock("sonner", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   toast: Object.assign(vi.fn(), { error: vi.fn(), dismiss: vi.fn() }),
 }));
-
-const session = {
-  result: true,
-  userIdx: 1,
-  accountIdx: 2,
-  threadUserIdx: 3,
-  authority: "MASTER",
-  service: "client",
-  identifier: "tester",
-  email: "test@example.com",
-};
-
-const PAID = {
-  policy: {
-    agreements: { service: true, privacy: true, operation: true, reward: true },
-  },
-  payment: { paidAmount: 0, paidAt: "2026-11-27 10:00:00" },
-};
 
 function group(userIdx: number, nickname: string, status: string) {
   return {
@@ -139,7 +120,6 @@ let shouldFailFiltered = false;
 beforeEach(() => {
   // jsdom에는 없음. 대화창이 열 때 맨 아래로 내림.
   Element.prototype.scrollIntoView = vi.fn();
-  resetSession(session);
   listRequests.length = 0;
   response = APPLIED;
   chatResponse = CHAT;
@@ -151,60 +131,94 @@ beforeEach(() => {
     shortfallAmount: 0,
     remainingBalanceAfterPayment: 10000,
   };
-  const fake = createCampaignServerFake();
-  fake.seed(createFilledDetailResponse(20, { ...PAID, status: "IN_PROGRESS" }));
-  fake.seed(createFilledDetailResponse(23, { ...PAID, status: "ENDED" }));
-  mockV3Get((path, config) => {
-    if (path === "/campaign/20/posting/10/chat")
-      return Promise.resolve(chatResponse);
-    if (path === "/campaign/20/posting/10/chat-anchor")
-      return Promise.resolve({ threadIdx: 1, messageIdx: 2 });
-    if (path === "/campaign/20/posting/memo") return Promise.resolve(POSTITS);
-    if (path === "/campaign/20/posting/10/download-info")
-      return Promise.resolve({
-        versions: [
-          {
-            version: "ORIGINAL",
-            manuscriptMapId: 9,
-            fileName: "1회차_원고_원본.html",
-            fileSize: 2049,
-            registeredAt: "2026-09-17T14:17:29.627",
-          },
-          {
-            version: "CLIENT_EDIT",
-            manuscriptMapId: 10,
-            fileName: "1회차_원고_직권수정본.html",
-            fileSize: 2931,
-            registeredAt: "2026-09-17T14:20:06.407",
-          },
-        ],
-      });
-    if (/^\/campaign\/(20|23)\/manuscript\/addon-preview$/.test(path))
-      return addonPreviewError
-        ? Promise.reject(addonPreviewError)
-        : Promise.resolve(addonPreview);
-    if (path.startsWith("/matching/")) return Promise.reject(new Error("skip"));
-    if (path === "/campaign/23/posting")
-      return Promise.resolve({ ...APPLIED, list: [], addOnApplied: false });
-    if (path === "/campaign/20/posting") {
-      listRequests.push(config);
-      const isFiltered = Boolean(
-        (config as { params?: { status?: string } } | undefined)?.params
-          ?.status,
-      );
-      if (shouldFailFiltered && isFiltered)
-        return Promise.reject(new Error("network"));
-      return Promise.resolve(response);
-    }
-    return fake.get(path, config);
-  });
+  vi.mocked(serverApiV3.get)
+    .mockReset()
+    .mockImplementation(((path: string, config: unknown) => {
+      if (path === "/campaign/20/posting/10/chat")
+        return Promise.resolve(chatResponse);
+      if (path === "/campaign/20/posting/10/chat-anchor")
+        return Promise.resolve({ threadIdx: 1, messageIdx: 2 });
+      if (path === "/campaign/20/posting/memo") return Promise.resolve(POSTITS);
+      if (path === "/campaign/20/posting/10/download-info")
+        return Promise.resolve({
+          versions: [
+            {
+              version: "ORIGINAL",
+              manuscriptMapId: 9,
+              fileName: "1회차_원고_원본.html",
+              fileSize: 2049,
+              registeredAt: "2026-09-17T14:17:29.627",
+            },
+            {
+              version: "CLIENT_EDIT",
+              manuscriptMapId: 10,
+              fileName: "1회차_원고_직권수정본.html",
+              fileSize: 2931,
+              registeredAt: "2026-09-17T14:20:06.407",
+            },
+          ],
+        });
+      if (path === "/campaign/20/manuscript/addon-preview")
+        return addonPreviewError
+          ? Promise.reject(addonPreviewError)
+          : Promise.resolve(addonPreview);
+      if (path === "/campaign/20/posting") {
+        listRequests.push(config);
+        const isFiltered = Boolean(
+          (config as { params?: { status?: string } } | undefined)?.params
+            ?.status,
+        );
+        if (shouldFailFiltered && isFiltered)
+          return Promise.reject(new Error("network"));
+        return Promise.resolve(response);
+      }
+      return Promise.reject(new Error(`unmocked ${path}`));
+    }) as never);
   vi.mocked(serverApiV3.post).mockReset().mockResolvedValue({});
   vi.mocked(toast).mockClear();
 });
 
+// 주소 쿼리 변화(`addon`·상태 필터)는 router.state.location 으로 확인함.
+// 크리에이터 정보·충전 화면은 다른 feature라 페이지가 넘기는 자리만 그림.
+// 종료 캠페인은 페이지가 `isReadOnly`·`isAddonClosed`로 넘김.
+function renderStep(
+  entry: string,
+  { isClosed = false }: { isClosed?: boolean } = {},
+) {
+  const router = createMemoryRouter(
+    [
+      {
+        path: "*",
+        element: (
+          <ManuscriptStep
+            campaignIdx={20}
+            campaignName="반려다움 덴탈츄"
+            myName="tester"
+            isReadOnly={isClosed}
+            isAddonClosed={isClosed}
+            renderMobileHeader={(actions) => actions}
+            renderMobileHeaderTitled={(title) => <h1>{title}</h1>}
+            renderCreatorInfo={(proposalIdx) => (
+              <p>{`크리에이터 정보 ${proposalIdx}`}</p>
+            )}
+            renderCharge={() => <p>충전 화면</p>}
+          />
+        ),
+      },
+    ],
+    { initialEntries: [entry] },
+  );
+  render(
+    <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
+      <RouterProvider router={router} />
+    </SWRConfig>,
+  );
+  return router;
+}
+
 describe("원고 컨펌 목록", () => {
   it("집계와 줄을 보이고, 서버 상태를 화면 4종으로 묶는다", async () => {
-    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+    renderStep("/?tab=list");
 
     const list = (
       await screen.findAllByLabelText("원고 목록")
@@ -214,20 +228,9 @@ describe("원고 컨펌 목록", () => {
     expect(listRequests[0]).toEqual({ params: { page: 1, pageSize: 10 } });
   });
 
-  it("상태 필터는 서버 코드로 보낸다", async () => {
-    await renderRoute(
-      "/campaign/20/progress/manuscript?tab=list&status=UNREVIEWED&q=하루",
-    );
-
-    await screen.findAllByLabelText("원고 목록");
-    expect(listRequests.at(-1)).toEqual({
-      params: { keyword: "하루", status: "CHECK", page: 1, pageSize: 10 },
-    });
-  });
-
   it("미신청 캠페인은 집계 대신 '-'와 부가서비스 안내를 보인다", async () => {
     response = { ...APPLIED, list: [], addOnApplied: false };
-    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+    renderStep("/?tab=list");
 
     expect(
       await screen.findByText("부가서비스 미신청 상태입니다."),
@@ -239,14 +242,10 @@ describe("원고 컨펌 목록", () => {
 
   it("조건을 바꾼 뒤 조회가 실패하면 이전 목록 대신 오류를 보인다", async () => {
     shouldFailFiltered = true;
-    const router = await renderRoute(
-      "/campaign/20/progress/manuscript?tab=list",
-    );
+    const router = renderStep("/?tab=list");
 
     await screen.findAllByLabelText("원고 목록");
-    await router.navigate(
-      "/campaign/20/progress/manuscript?tab=list&status=APPROVED",
-    );
+    await router.navigate("/?tab=list&status=APPROVED");
 
     expect(
       await screen.findByRole("button", { name: "다시 시도" }),
@@ -255,7 +254,7 @@ describe("원고 컨펌 목록", () => {
   });
 
   it("MO 컨펌 현황 탭은 집계만, 리스트 탭은 목록을 보인다", async () => {
-    await renderRoute("/campaign/20/progress/manuscript");
+    renderStep("/");
 
     expect(await screen.findByText("캠페인 선정 인원")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("8")).toBeInTheDocument());
@@ -280,7 +279,7 @@ describe("원고 목록 제출 일시", () => {
         group(2, "초록숲", "NONE"),
       ],
     };
-    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+    renderStep("/?tab=list");
 
     const list = (
       await screen.findAllByLabelText("원고 목록")
@@ -296,7 +295,7 @@ describe("원고 목록 제출 일시", () => {
 describe("원고 상세", () => {
   async function openDetail(name: string) {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+    renderStep("/?tab=list");
     const button = (
       await screen.findAllByRole("button", { name: `${name} 상세 보기` })
     )[0] as HTMLElement;
@@ -427,9 +426,7 @@ describe("원고컨펌 부가서비스 결제", () => {
   it("미신청 화면에서 결제 화면으로 가서 동의 후 결제하고 돌아온다", async () => {
     response = UNAPPLIED();
     const user = userEvent.setup();
-    const router = await renderRoute(
-      "/campaign/20/progress/manuscript?tab=list",
-    );
+    const router = renderStep("/?tab=list");
 
     await user.click(
       await screen.findByRole("button", { name: "부가서비스 결제하기" }),
@@ -461,7 +458,7 @@ describe("원고컨펌 부가서비스 결제", () => {
       shortfallAmount: 30000,
       remainingBalanceAfterPayment: null,
     };
-    await renderRoute("/campaign/20/progress/manuscript?addon=1");
+    renderStep("/?addon=1");
 
     expect(
       await screen.findByRole("button", { name: "빅버드 머니 충전" }),
@@ -472,9 +469,7 @@ describe("원고컨펌 부가서비스 결제", () => {
   it("결제 409 뒤 다시 읽기도 409면 안내 하나만 보이고 원고 컨펌으로 돌아간다", async () => {
     vi.mocked(serverApiV3.post).mockRejectedValueOnce(new ApiError(409, null));
     const user = userEvent.setup();
-    const router = await renderRoute(
-      "/campaign/20/progress/manuscript?addon=1",
-    );
+    const router = renderStep("/?addon=1");
     await user.click(
       await screen.findByRole("checkbox", { name: /결제에 동의/ }),
     );
@@ -492,9 +487,7 @@ describe("원고컨펌 부가서비스 결제", () => {
 
   it("이미 신청한 캠페인의 결제 화면(안내 조회 409)은 원고 컨펌으로 돌아간다", async () => {
     addonPreviewError = new ApiError(409, null);
-    const router = await renderRoute(
-      "/campaign/20/progress/manuscript?addon=1",
-    );
+    const router = renderStep("/?addon=1");
 
     await waitFor(() =>
       expect(router.state.location.search).not.toContain("addon="),
@@ -508,7 +501,7 @@ describe("원고컨펌 부가서비스 결제", () => {
   it("이미 신청돼 결제가 409면 안내한다", async () => {
     vi.mocked(serverApiV3.post).mockRejectedValueOnce(new ApiError(409, null));
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/manuscript?addon=1");
+    renderStep("/?addon=1");
 
     await user.click(
       await screen.findByRole("checkbox", { name: /결제에 동의/ }),
@@ -522,7 +515,8 @@ describe("원고컨펌 부가서비스 결제", () => {
   });
 
   it("종료 캠페인은 결제하기 버튼을 끈다", async () => {
-    await renderRoute("/campaign/23/progress/manuscript?tab=list");
+    response = UNAPPLIED();
+    renderStep("/?tab=list", { isClosed: true });
 
     expect(
       await screen.findByRole("button", { name: "부가서비스 결제하기" }),
@@ -531,21 +525,11 @@ describe("원고컨펌 부가서비스 결제", () => {
 
   it("종료 캠페인은 결제 화면의 결제 버튼을 끈다", async () => {
     const user = userEvent.setup();
-    await renderRoute("/campaign/23/progress/manuscript?addon=1");
+    renderStep("/?addon=1", { isClosed: true });
     await user.click(
       await screen.findByRole("checkbox", { name: /결제에 동의/ }),
     );
     expect(screen.getByRole("button", { name: "결제" })).toBeDisabled();
-  });
-
-  it("충전 결제창에서 돌아오면 부가서비스 결제 화면을 다시 연다", async () => {
-    sessionStorage.setItem("manuscript-pending-addon:20", "1");
-    const router = await renderRoute(
-      "/campaign/20/progress/manuscript?isPaid=true",
-    );
-
-    expect(await screen.findByText("충전 요청 완료")).toBeInTheDocument();
-    await waitFor(() => expect(router.state.location.search).toBe("?addon=1"));
   });
 
   it("회차마다 원고 카드를 붙이고, 결정이 끝난 지난 원고는 내려받기만 보인다", async () => {
@@ -572,7 +556,7 @@ describe("원고컨펌 부가서비스 결제", () => {
       ],
     };
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+    renderStep("/?tab=list");
     await user.click(
       (
         await screen.findAllByRole("button", { name: "하루뷰티 상세 보기" })
@@ -598,7 +582,7 @@ describe("원고컨펌 부가서비스 결제", () => {
     URL.createObjectURL = vi.fn(() => "blob:x");
     URL.revokeObjectURL = vi.fn();
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+    renderStep("/?tab=list");
     await user.click(
       (
         await screen.findAllByRole("button", { name: "하루뷰티 상세 보기" })

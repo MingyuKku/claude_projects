@@ -189,7 +189,7 @@ export function CreatorSearchPage() {
   );
 
   return (
-    <div className="relative h-full desktop:flex desktop:ds-gap-5">
+    <div className="relative mx-auto h-full w-full max-w-336 desktop:flex desktop:ds-gap-5">
       <title>{t("title")}</title>
       {isDesktop && (
         <div className="flex w-69.5 shrink-0 pt-5">

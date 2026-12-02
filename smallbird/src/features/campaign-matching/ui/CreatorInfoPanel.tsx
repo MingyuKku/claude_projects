@@ -26,8 +26,6 @@ interface CreatorInfoPanelProps {
   className?: string;
 }
 
-// 매칭 상세 오른쪽(TAB·MO는 두 번째 탭) 크리에이터·캠페인·제안 정보와 메모.
-// 캠페인 이미지·SNS 채널 주소는 API에 없어(B-26) 이미지 칸은 비우고 채널 버튼은 꺼 둠.
 // 진행 상태 코드(B-27). 모르는 코드면 서버 문구를 그대로 보임.
 const PROGRESS_STATUS_CODES = [
   "RECRUITING",
@@ -45,6 +43,8 @@ function isProgressStatusCode(
   return PROGRESS_STATUS_CODES.some((code) => code === value);
 }
 
+// 매칭 상세 오른쪽(TAB·MO는 두 번째 탭) 크리에이터·캠페인·제안 정보와 메모.
+// 캠페인 이미지·SNS 채널 주소(B-26)가 없으면 이미지 칸은 비우고 채널 버튼은 꺼 둠.
 export function CreatorInfoPanel({
   proposalIdx,
   hasHeader,

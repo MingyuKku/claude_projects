@@ -4,10 +4,10 @@ import { ChatMessage } from "@/shared/components/chat-message";
 import { FileItem, FileThumbnail } from "@/shared/components/file-list";
 import { MediaViewer } from "@/shared/components/media-viewer";
 import { useTranslation } from "@/shared/i18n";
+import { formatFileSize } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 
 import { getAttachmentDownloadUrl } from "../api/inquiry-api";
-import { formatFileSize } from "../lib/attachment-rules";
 import { hasOwnText } from "../lib/group-attachments";
 
 import type { ConversationRow } from "../lib/group-attachments";

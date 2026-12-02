@@ -36,7 +36,10 @@ export function RegisterShell({
         onBack={backToStatus}
         isPullToRefreshEnabled={isPullToRefreshEnabled}
       >
-        {children}
+        {/* 1440보다 넓은 화면은 1440일 때 본문 폭(1440 - 사이드바 222 = 1218)을 유지하고 가운데 둠(캠페인 진행과 같음, 사용자 12-02). */}
+        <div className="mx-auto flex min-h-0 w-full max-w-304.5 flex-1 flex-col">
+          {children}
+        </div>
       </FocusShell>
     </>
   );

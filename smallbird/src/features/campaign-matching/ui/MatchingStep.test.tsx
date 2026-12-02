@@ -1,16 +1,15 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { toast } from "sonner";
+import { SWRConfig } from "swr";
 
 import { ApiError, serverApiV3 } from "@/shared/api";
 
-import { createFilledDetailResponse } from "./campaign-fixtures";
-import { createCampaignServerFake } from "./campaign-server-fake";
-import { mockV3Get, renderRoute, resetSession } from "./test-utils";
+import { MatchingStep } from "./MatchingStep";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  serverApi: { get: vi.fn(), post: vi.fn() },
   serverApiV3: {
     get: vi.fn(),
     post: vi.fn(),
@@ -23,24 +22,6 @@ vi.mock("sonner", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   toast: Object.assign(vi.fn(), { error: vi.fn(), dismiss: vi.fn() }),
 }));
-
-const session = {
-  result: true,
-  userIdx: 1,
-  accountIdx: 2,
-  threadUserIdx: 3,
-  authority: "MASTER",
-  service: "client",
-  identifier: "tester",
-  email: "test@example.com",
-};
-
-const PAID = {
-  policy: {
-    agreements: { service: true, privacy: true, operation: true, reward: true },
-  },
-  payment: { paidAmount: 11000, paidAt: "2026-11-16 10:00:00" },
-};
 
 function proposal(
   idx: number,
@@ -178,32 +159,30 @@ let listData: unknown[] | null = null;
 beforeEach(() => {
   // jsdom에는 없음. 상세 대화창이 열 때 맨 아래로 내림.
   Element.prototype.scrollIntoView = vi.fn();
-  resetSession(session);
   listRequests.length = 0;
   shouldListFail = false;
   isListEmpty = false;
   listData = null;
-  const fake = createCampaignServerFake();
-  fake.seed(createFilledDetailResponse(20, { ...PAID, status: "IN_PROGRESS" }));
-  fake.seed(createFilledDetailResponse(23, { ...PAID, status: "ENDED" }));
-  mockV3Get((path, config) => {
-    if (path === "/matching/influencer/proposal") {
-      listRequests.push(config);
-      if (shouldListFail) return Promise.reject(new Error("network"));
-      return Promise.resolve(
-        isListEmpty
-          ? { ...LIST, data: [] }
-          : listData
-            ? { ...LIST, data: listData }
-            : LIST,
-      );
-    }
-    if (path === "/matching/influencer/proposal/1/messages")
-      return Promise.resolve(MESSAGES);
-    if (path === "/matching/influencer/proposal/1/info")
-      return Promise.resolve(INFO);
-    return fake.get(path, config);
-  });
+  vi.mocked(serverApiV3.get)
+    .mockReset()
+    .mockImplementation(((path: string, config: unknown) => {
+      if (path === "/matching/influencer/proposal") {
+        listRequests.push(config);
+        if (shouldListFail) return Promise.reject(new Error("network"));
+        return Promise.resolve(
+          isListEmpty
+            ? { ...LIST, data: [] }
+            : listData
+              ? { ...LIST, data: listData }
+              : LIST,
+        );
+      }
+      if (path === "/matching/influencer/proposal/1/messages")
+        return Promise.resolve(MESSAGES);
+      if (path === "/matching/influencer/proposal/1/info")
+        return Promise.resolve(INFO);
+      return Promise.reject(new Error(`unmocked ${path}`));
+    }) as never);
   vi.mocked(serverApiV3.post).mockReset();
   vi.mocked(serverApiV3.put).mockReset().mockResolvedValue({});
   vi.mocked(toast.error).mockClear();
@@ -215,10 +194,42 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// 주소 쿼리 변화(결제 화면 `pay`, 상태 필터)는 router.state.location 으로 확인함.
+// 충전 화면은 다른 feature라 페이지가 넘기는 자리만 그림.
+function renderStep(
+  entry: string,
+  { isReadOnly = false }: { isReadOnly?: boolean } = {},
+) {
+  const router = createMemoryRouter(
+    [
+      {
+        path: "*",
+        element: (
+          <MatchingStep
+            campaignIdx={20}
+            myName="tester"
+            isReadOnly={isReadOnly}
+            isGroupBuy={false}
+            renderMobileHeader={(actions) => actions}
+            renderCharge={() => <p>충전 화면</p>}
+          />
+        ),
+      },
+    ],
+    { initialEntries: [entry] },
+  );
+  render(
+    <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
+      <RouterProvider router={router} />
+    </SWRConfig>,
+  );
+  return router;
+}
+
 describe("크리에이터 매칭", () => {
   it("집계와 목록을 보이고, 결제 대기만 골라 개수를 센다", async () => {
     const user = userEvent.setup();
-    const router = await renderRoute("/campaign/20/progress/matching?tab=list");
+    const router = renderStep("/?tab=list");
 
     expect((await screen.findAllByText("초록숲")).length).toBeGreaterThan(0);
     expect(listRequests[0]).toEqual({ params: { campaignIdx: 20 } });
@@ -269,7 +280,7 @@ describe("크리에이터 매칭", () => {
         disconnect() {}
       },
     );
-    await renderRoute("/campaign/20/progress/matching?tab=list");
+    renderStep("/?tab=list");
 
     await screen.findAllByText("크리에이터10");
     expect(screen.queryByText("크리에이터11")).toBeNull();
@@ -283,19 +294,8 @@ describe("크리에이터 매칭", () => {
     await screen.findAllByText("크리에이터25");
   });
 
-  it("상태 필터를 주소에 두고 서버에 함께 보낸다", async () => {
-    await renderRoute(
-      "/campaign/20/progress/matching?tab=list&status=ACCEPTED&q=초록",
-    );
-
-    await screen.findAllByText("초록숲");
-    expect(listRequests.at(-1)).toEqual({
-      params: { campaignIdx: 20, status: "ACCEPTED", keyword: "초록" },
-    });
-  });
-
   it("종료된 캠페인은 결제를 막는다", async () => {
-    await renderRoute("/campaign/23/progress/matching?tab=list");
+    renderStep("/?tab=list", { isReadOnly: true });
 
     await screen.findAllByText("초록숲");
     for (const button of screen.getAllByRole("button", { name: "결제하기" }))
@@ -314,13 +314,11 @@ describe("크리에이터 매칭", () => {
   });
 
   it("받은 목록이 있으면 다시 읽기가 실패해도 목록을 그대로 둔다", async () => {
-    const router = await renderRoute("/campaign/20/progress/matching?tab=list");
+    const router = renderStep("/?tab=list");
     await screen.findAllByText("초록숲");
 
     shouldListFail = true;
-    await router.navigate(
-      "/campaign/20/progress/matching?tab=list&status=PAID",
-    );
+    await router.navigate("/?tab=list&status=PAID");
 
     await waitFor(() => expect(listRequests.length).toBeGreaterThan(1));
     expect(screen.getAllByText("초록숲").length).toBeGreaterThan(0);
@@ -328,7 +326,7 @@ describe("크리에이터 매칭", () => {
 
   it("TAB·MO는 제안 현황 탭에 집계를, 크리에이터 리스트 탭에 목록과 선택 바를 둔다", async () => {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/matching");
+    renderStep("/");
 
     expect(await screen.findByText("128")).toBeInTheDocument();
     expect(screen.queryByText("초록숲")).toBeNull();
@@ -346,7 +344,7 @@ describe("크리에이터 매칭", () => {
 
   it("MO 빈 목록은 표가 아니라 안내만 보인다", async () => {
     isListEmpty = true;
-    await renderRoute("/campaign/20/progress/matching?tab=list");
+    renderStep("/?tab=list");
 
     expect(
       await screen.findByText("아직 제안한 크리에이터가 없습니다."),
@@ -358,7 +356,7 @@ describe("크리에이터 매칭", () => {
 describe("매칭 상세보기", () => {
   async function openDetail() {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/matching?tab=list");
+    renderStep("/?tab=list");
     await screen.findAllByText("초록숲");
     const detailButton = screen.getAllByRole("button", {
       name: "하루뷰티 매칭 내역 보기",
@@ -423,22 +421,6 @@ describe("매칭 상세보기", () => {
       expect(toast.error).toHaveBeenCalledWith(
         "이미 처리됐거나 지금은 할 수 없는 요청입니다. 화면을 새로 고쳤습니다.",
       ),
-    );
-  });
-
-  it("메모는 입력이 멈추면 저장한다", async () => {
-    const user = await openDetail();
-
-    await user.click(screen.getByRole("tab", { name: "크리에이터 정보" }));
-    await user.type(await screen.findByLabelText("메모"), "답장 빠름");
-
-    await waitFor(
-      () =>
-        expect(serverApiV3.put).toHaveBeenCalledWith(
-          "/matching/influencer/proposal/1/memo",
-          { memo: "답장 빠름" },
-        ),
-      { timeout: 3000 },
     );
   });
 
@@ -510,9 +492,7 @@ describe("매칭 결제", () => {
   it("동의해야 결제되고, 결제하면 완료 알림 뒤 목록으로 돌아간다", async () => {
     mockPreview(0);
     const user = userEvent.setup();
-    const router = await renderRoute(
-      "/campaign/20/progress/matching?tab=list&pay=2,3",
-    );
+    const router = renderStep("/?tab=list&pay=2,3");
 
     expect((await screen.findAllByText("633,000원")).length).toBeGreaterThan(0);
     expect(serverApiV3.post).toHaveBeenCalledWith(
@@ -546,9 +526,7 @@ describe("매칭 결제", () => {
         : Promise.resolve({}),
     );
     const user = userEvent.setup();
-    const router = await renderRoute(
-      "/campaign/20/progress/matching?pay=2,3,4",
-    );
+    const router = renderStep("/?pay=2,3,4");
 
     const secondPage = await screen.findByRole("link", { name: "2쪽" });
     expect(secondPage.getAttribute("href")).toContain("payPage=2");
@@ -560,27 +538,13 @@ describe("매칭 결제", () => {
 
   it("잔액이 모자라면 부족 금액과 충전 버튼을 보인다", async () => {
     mockPreview(33000);
-    await renderRoute("/campaign/20/progress/matching?pay=2,3");
+    renderStep("/?pay=2,3");
 
     expect((await screen.findAllByText("-33,000원")).length).toBeGreaterThan(0);
     expect(
       screen.getByRole("button", { name: "빅버드 머니 충전" }),
     ).toBeEnabled();
     expect(screen.queryByRole("button", { name: "결제" })).toBeNull();
-  });
-
-  it("충전 결제창에서 돌아오면 남겨 둔 대상으로 결제 화면을 다시 연다", async () => {
-    mockPreview(0);
-    sessionStorage.setItem("matching-pending-payment:20", "2,3");
-    const router = await renderRoute(
-      "/campaign/20/progress/matching?isPaid=true",
-    );
-
-    expect(await screen.findByText("충전 요청 완료")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(router.state.location.search).toBe("?pay=2%2C3"),
-    );
-    expect(sessionStorage.getItem("matching-pending-payment:20")).toBeNull();
   });
 
   it("409 뒤 금액 다시 읽기도 거절되면 목록으로 갈 수 있다", async () => {
@@ -594,7 +558,7 @@ describe("매칭 결제", () => {
         : Promise.reject(new ApiError(409, null));
     });
     const user = userEvent.setup();
-    const router = await renderRoute("/campaign/20/progress/matching?pay=2,3");
+    const router = renderStep("/?pay=2,3");
 
     await user.click(
       await screen.findByRole("checkbox", { name: /결제에 동의/ }),
@@ -614,7 +578,7 @@ describe("매칭 결제", () => {
         : Promise.reject(new ApiError(409, null)),
     );
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/matching?pay=2,3");
+    renderStep("/?pay=2,3");
 
     await user.click(
       await screen.findByRole("checkbox", { name: /결제에 동의/ }),

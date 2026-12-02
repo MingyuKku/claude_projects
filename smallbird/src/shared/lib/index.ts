@@ -67,3 +67,4 @@ export { registerMockFile } from "./mock-files";
 export type { MockFile } from "./mock-files";
 export { NotFoundError } from "./not-found-error";
 export { SortableGrid, SortableItem } from "./sortable";
+export { formatFileSize } from "./format-file-size";

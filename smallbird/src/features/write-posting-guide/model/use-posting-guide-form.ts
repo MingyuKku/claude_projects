@@ -100,12 +100,21 @@ export function usePostingGuideForm({
     // 콘텐츠 개요도 시안의 필수(*) 항목.
     isComplete:
       isBasicConditionComplete(condition) && contentGuide.trim() !== "",
-    saveDraft: () => run("saveDraft", saveCondition),
+    // before: 먼저 끝나야 하는 저장(예시 카드). 기다리는 동안에도 pending이라 버튼이 저장 중으로 보임.
+    saveDraft: (before?: () => Promise<void>) =>
+      run("saveDraft", async () => {
+        await before?.();
+        return saveCondition();
+      }),
     confirm: () =>
       run("confirm", async () => {
         await saveCondition();
         return confirmPostingGuide(campaignIdx);
       }),
-    skip: () => run("skip", () => skipPostingGuide(campaignIdx)),
+    skip: (before?: () => Promise<void>) =>
+      run("skip", async () => {
+        await before?.();
+        return skipPostingGuide(campaignIdx);
+      }),
   };
 }

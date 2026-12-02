@@ -1,17 +1,16 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { toast } from "sonner";
+import { SWRConfig } from "swr";
 
 import { ApiError, serverApiV3 } from "@/shared/api";
 import { MEDIA_QUERY } from "@/shared/config";
 
-import { createFilledDetailResponse } from "./campaign-fixtures";
-import { createCampaignServerFake } from "./campaign-server-fake";
-import { mockV3Get, renderRoute, resetSession } from "./test-utils";
+import { CreatorSearchStep } from "./CreatorSearchStep";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  serverApi: { get: vi.fn(), post: vi.fn() },
   serverApiV3: {
     get: vi.fn(),
     post: vi.fn(),
@@ -24,24 +23,6 @@ vi.mock("sonner", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   toast: Object.assign(vi.fn(), { error: vi.fn(), dismiss: vi.fn() }),
 }));
-
-const session = {
-  result: true,
-  userIdx: 1,
-  accountIdx: 2,
-  threadUserIdx: 3,
-  authority: "MASTER",
-  service: "client",
-  identifier: "tester",
-  email: "test@example.com",
-};
-
-const PAID = {
-  policy: {
-    agreements: { service: true, privacy: true, operation: true, reward: true },
-  },
-  payment: { paidAmount: 0, paidAt: "2026-11-27 10:00:00" },
-};
 
 const ALL_CATEGORY_IDX = 178;
 const SEARCH_PATH = "/campaign/20/influencer-search";
@@ -122,7 +103,6 @@ let bookmarkList: unknown[] = [
 beforeEach(() => {
   folderList = FOLDERS;
   bookmarkList = [{ ...HARU, nickname: "즐겨찾기하루", bookmarked: true }];
-  resetSession(session);
   mockMedia(false);
   vi.stubGlobal(
     "IntersectionObserver",
@@ -132,44 +112,65 @@ beforeEach(() => {
       disconnect() {}
     },
   );
-  const fake = createCampaignServerFake();
-  fake.seed(createFilledDetailResponse(20, { ...PAID, status: "IN_PROGRESS" }));
-  fake.seed(createFilledDetailResponse(21, { ...PAID, status: "ENDED" }));
-  mockV3Get((path, config) => {
-    if (path === SEARCH_PATH || path === "/campaign/21/influencer-search")
-      return Promise.resolve({ list: [HARU], hasMore: false });
-    if (path === "/matching/bookmark")
-      return Promise.resolve({
-        list: bookmarkList,
-        hasMore: false,
-        totalCount: 1,
-      });
-    if (path === "/matching/bookmark/folder")
-      return Promise.resolve(folderList);
-    if (path === "/matching/category")
-      return Promise.resolve({
-        result: true,
-        list: [
-          { categoryIdx: ALL_CATEGORY_IDX, name: "전체", default: true },
-          { categoryIdx: 3, name: "뷰티", default: false },
-        ],
-      });
-    return fake.get(path, config);
-  });
+  vi.mocked(serverApiV3.get)
+    .mockReset()
+    .mockImplementation(((path: string) => {
+      if (path === SEARCH_PATH)
+        return Promise.resolve({ list: [HARU], hasMore: false });
+      if (path === "/matching/bookmark")
+        return Promise.resolve({
+          list: bookmarkList,
+          hasMore: false,
+          totalCount: 1,
+        });
+      if (path === "/matching/bookmark/folder")
+        return Promise.resolve(folderList);
+      if (path === "/matching/category")
+        return Promise.resolve({
+          result: true,
+          list: [
+            { categoryIdx: ALL_CATEGORY_IDX, name: "전체", default: true },
+            { categoryIdx: 3, name: "뷰티", default: false },
+          ],
+        });
+      return Promise.reject(new Error(`unmocked ${path}`));
+    }) as never);
   vi.mocked(toast).mockClear();
   vi.mocked(toast.error).mockClear();
-  vi.mocked(serverApiV3.post).mockImplementation((path: string) =>
-    Promise.resolve(
-      path.endsWith("/proposal/panel")
-        ? PANEL
-        : { results: [{ alreadyExisted: true }] },
-    ),
-  );
+  vi.mocked(serverApiV3.put).mockReset();
+  vi.mocked(serverApiV3.delete).mockReset();
+  vi.mocked(serverApiV3.post)
+    .mockReset()
+    .mockImplementation(((path: string) =>
+      Promise.resolve(
+        path.endsWith("/proposal/panel")
+          ? PANEL
+          : { results: [{ alreadyExisted: true }] },
+      )) as never);
 });
 
-describe("크리에이터 탐색", () => {
+// 페이지가 넣는 MO 서브 헤더는 자리만 그림.
+function renderStep({
+  entry = "/",
+  isReadOnly = false,
+}: { entry?: string; isReadOnly?: boolean } = {}) {
+  render(
+    <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
+      <MemoryRouter initialEntries={[entry]}>
+        <CreatorSearchStep
+          campaignIdx={20}
+          userName="테스터"
+          isReadOnly={isReadOnly}
+          mobileHeader={<p>단계 헤더</p>}
+        />
+      </MemoryRouter>
+    </SWRConfig>,
+  );
+}
+
+describe("크리에이터 탐색 단계", () => {
   it("캠페인 탐색 API로 읽고 플랫폼은 보내지 않는다", async () => {
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     expect((await screen.findAllByText("하루뷰티")).length).toBeGreaterThan(0);
     const params = (
@@ -187,7 +188,7 @@ describe("크리에이터 탐색", () => {
 
   it("캠페인 제안은 이 캠페인으로 고정해 보내고, 모두 건너뛰면 그렇게 알린다", async () => {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     await screen.findAllByText("하루뷰티");
     await user.click(
@@ -222,7 +223,7 @@ describe("크리에이터 탐색", () => {
         : Promise.reject(new ApiError(409, null)),
     );
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     await screen.findAllByText("하루뷰티");
     await user.click(
@@ -241,7 +242,7 @@ describe("크리에이터 탐색", () => {
   it("PC 표는 팔로워 수만 정렬한다", async () => {
     mockMedia(true);
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     const table = await screen.findByRole("table");
     const sortButtons = within(table).getAllByRole("button", {
@@ -260,7 +261,7 @@ describe("크리에이터 탐색", () => {
   });
 
   it("주소의 카테고리를 서버에 보내고 모르는 번호는 뺀다", async () => {
-    await renderRoute("/campaign/20/progress/search?category=3,999");
+    await renderStep({ entry: "/?category=3,999" });
 
     await screen.findAllByText("하루뷰티");
     await waitFor(() =>
@@ -273,7 +274,7 @@ describe("크리에이터 탐색", () => {
 
   it("TAB 표는 사이드바 폭에 맞춰 공구 지수 칸을 뺀다", async () => {
     mockMedia((query) => query === MEDIA_QUERY.tabletUp);
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     const table = await screen.findByRole("table");
     const headers = within(table)
@@ -285,7 +286,7 @@ describe("크리에이터 탐색", () => {
 
   it("즐겨찾기 탭은 bookmark API로 읽고, 폴더 칩으로 거르며 다시 누르면 전체로 돌아간다", async () => {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     await screen.findAllByText("하루뷰티");
     await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
@@ -318,7 +319,7 @@ describe("크리에이터 탐색", () => {
 
   it("즐겨찾기 탭의 폴더 관리 버튼은 폴더 관리 화면을 연다", async () => {
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     await screen.findAllByText("하루뷰티");
     await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
@@ -329,7 +330,7 @@ describe("크리에이터 탐색", () => {
   it("즐겨찾기 탭 표에는 정렬 버튼이 없다(bookmark API는 정렬을 받지 않음)", async () => {
     mockMedia(true);
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     await screen.findAllByText("하루뷰티");
     expect(
@@ -343,7 +344,7 @@ describe("크리에이터 탐색", () => {
   it("폴더를 고른 채 줄의 즐겨찾기 아이콘을 누르면 그 폴더에서만 해제한다", async () => {
     vi.mocked(serverApiV3.delete).mockResolvedValue({});
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     await screen.findAllByText("하루뷰티");
     await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
@@ -368,7 +369,7 @@ describe("크리에이터 탐색", () => {
 
   it("고른 폴더가 지워지면 전체로 조회한다", async () => {
     const user = userEvent.setup();
-    const router = await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     await screen.findAllByText("하루뷰티");
     await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
@@ -404,11 +405,10 @@ describe("크리에이터 탐색", () => {
       (bookmarkCalls().at(-1)?.[1] as { params: Record<string, unknown> })
         .params.folderIdx,
     ).toBeUndefined();
-    expect(router.state.location.pathname).toBe("/campaign/20/progress/search");
   });
 
   it("종료 캠페인은 캠페인 제안을 끈다", async () => {
-    await renderRoute("/campaign/21/progress/search");
+    await renderStep({ isReadOnly: true });
 
     await screen.findAllByText("하루뷰티");
     for (const button of screen.getAllByRole("button", { name: /캠페인 제안/ }))
@@ -421,7 +421,7 @@ describe("크리에이터 탐색", () => {
       { ...HARU, nickname: "주주맘", categoryIdx: 5, bookmarked: true },
     ];
     const user = userEvent.setup();
-    await renderRoute("/campaign/20/progress/search");
+    await renderStep();
 
     await screen.findAllByText("하루뷰티");
     await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));

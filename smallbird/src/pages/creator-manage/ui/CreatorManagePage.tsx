@@ -288,7 +288,7 @@ export function CreatorManagePage() {
   );
 
   return (
-    <div className="relative h-full">
+    <div className="relative mx-auto h-full w-full max-w-292.5">
       <title>{t("title")}</title>
       <div
         className="flex h-full min-h-0 flex-col ds-gap-5"

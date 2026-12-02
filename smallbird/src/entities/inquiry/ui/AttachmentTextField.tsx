@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { FileItem, FileThumbnail } from "@/shared/components/file-list";
 import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
+import { formatFileSize } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import {
   AlertDialog,
@@ -17,11 +18,7 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 
-import {
-  ATTACHMENT_LIMITS,
-  formatFileSize,
-  getAttachmentKind,
-} from "../lib/attachment-rules";
+import { ATTACHMENT_LIMITS, getAttachmentKind } from "../lib/attachment-rules";
 
 import type { InquiryAttachments } from "../model/useInquiryAttachments";
 import type { ComponentProps } from "react";

@@ -1,47 +1,22 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { toast } from "sonner";
+import { SWRConfig } from "swr";
 
 import { ApiError, serverApiV3 } from "@/shared/api";
 
-import { createFilledDetailResponse } from "./campaign-fixtures";
-import { createCampaignServerFake } from "./campaign-server-fake";
-import { mockV3Get, renderRoute, resetSession } from "./test-utils";
+import { PostingStep } from "./PostingStep";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  serverApi: { get: vi.fn(), post: vi.fn() },
-  serverApiV3: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
+  serverApiV3: { get: vi.fn(), post: vi.fn() },
 }));
 
 vi.mock("sonner", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   toast: Object.assign(vi.fn(), { error: vi.fn(), dismiss: vi.fn() }),
 }));
-
-const session = {
-  result: true,
-  userIdx: 1,
-  accountIdx: 2,
-  threadUserIdx: 3,
-  authority: "MASTER",
-  service: "client",
-  identifier: "tester",
-  email: "test@example.com",
-};
-
-const PAID = {
-  policy: {
-    agreements: { service: true, privacy: true, operation: true, reward: true },
-  },
-  payment: { paidAmount: 0, paidAt: "2026-11-27 10:00:00" },
-};
 
 function creator(userIdx: number, nickname: string, status: string) {
   return {
@@ -88,30 +63,69 @@ const requests: unknown[] = [];
 let getList: () => unknown = () => LIST;
 
 beforeEach(() => {
-  resetSession(session);
   requests.length = 0;
   getList = () => LIST;
-  const fake = createCampaignServerFake();
-  fake.seed(createFilledDetailResponse(20, { ...PAID, status: "IN_PROGRESS" }));
-  mockV3Get((path, config) => {
-    if (path === "/campaign/20/posting-confirm") {
-      requests.push(config);
-      const next = getList();
-      return next instanceof Promise ? next : Promise.resolve(next);
-    }
-    return fake.get(path, config);
-  });
+  vi.mocked(serverApiV3.get)
+    .mockReset()
+    .mockImplementation(((path: string, config: unknown) => {
+      if (path === "/campaign/20/posting-confirm") {
+        requests.push(config);
+        const next = getList();
+        return next instanceof Promise ? next : Promise.resolve(next);
+      }
+      return Promise.reject(new Error(`unmocked ${path}`));
+    }) as never);
   vi.mocked(serverApiV3.post).mockReset().mockResolvedValue({});
   vi.mocked(toast).mockClear();
   vi.mocked(toast.error).mockClear();
 });
 
-async function openList() {
-  await renderRoute("/campaign/20/progress/posting?tab=list");
+// 페이지가 넣는 대화·크리에이터 정보는 다른 feature라 자리만 그림.
+function renderStep(
+  entry = "/?tab=list",
+  { onOpenResult = vi.fn() }: { onOpenResult?: () => void } = {},
+) {
+  render(
+    <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
+      <MemoryRouter initialEntries={[entry]}>
+        <PostingStep
+          campaignIdx={20}
+          isReadOnly={false}
+          renderMobileHeader={(actions) => actions}
+          renderConversation={() => <p>문의 대화</p>}
+          renderCreatorInfo={(proposalIdx) => (
+            <p>{`크리에이터 정보 ${proposalIdx}`}</p>
+          )}
+          onOpenResult={onOpenResult}
+        />
+      </MemoryRouter>
+    </SWRConfig>,
+  );
+}
+
+async function openList(entry?: string) {
+  renderStep(entry);
   return (await screen.findAllByLabelText("포스팅 목록"))[0] as HTMLElement;
 }
 
-describe("포스팅 확인", () => {
+async function approveFromInquiry(list: HTMLElement) {
+  const user = userEvent.setup();
+  await user.click(
+    within(list).getByRole("button", {
+      name: "하루뷰티 포스팅 확인 문의하기",
+    }),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "완료 승인하기" }),
+  );
+  const dialog = await screen.findByRole("alertdialog");
+  await user.click(
+    within(dialog).getByRole("button", { name: "완료 승인하기" }),
+  );
+  return user;
+}
+
+describe("PostingStep", () => {
   it("집계·지표·상태를 보이고, 없는 지표는 '-', 0은 0으로 둔다", async () => {
     const list = await openList();
 
@@ -180,23 +194,9 @@ describe("포스팅 확인", () => {
       ...LIST,
       list: [creator(1, "하루뷰티", approved ? "APPROVED" : "REGISTERED")],
     });
-    const user = userEvent.setup();
     const list = await openList();
 
-    await user.click(
-      within(list).getByRole("button", {
-        name: "하루뷰티 포스팅 확인 문의하기",
-      }),
-    );
-    const approve = await screen.findByRole("button", {
-      name: "완료 승인하기",
-    });
-    expect(approve).toBeEnabled();
-    await user.click(approve);
-    const dialog = await screen.findByRole("alertdialog");
-    await user.click(
-      within(dialog).getByRole("button", { name: "완료 승인하기" }),
-    );
+    await approveFromInquiry(list);
 
     await waitFor(() =>
       expect(
@@ -215,26 +215,9 @@ describe("포스팅 확인", () => {
       ...LIST,
       list: approved ? [] : [creator(1, "하루뷰티", "REGISTERED")],
     });
-    const user = userEvent.setup();
-    await renderRoute(
-      "/campaign/20/progress/posting?tab=list&status=REGISTERED",
-    );
-    const list = (
-      await screen.findAllByLabelText("포스팅 목록")
-    )[0] as HTMLElement;
+    const list = await openList("/?tab=list&status=REGISTERED");
 
-    await user.click(
-      within(list).getByRole("button", {
-        name: "하루뷰티 포스팅 확인 문의하기",
-      }),
-    );
-    await user.click(
-      await screen.findByRole("button", { name: "완료 승인하기" }),
-    );
-    const dialog = await screen.findByRole("alertdialog");
-    await user.click(
-      within(dialog).getByRole("button", { name: "완료 승인하기" }),
-    );
+    await approveFromInquiry(list);
 
     await waitFor(() => expect(requests.length).toBeGreaterThan(1));
     expect(
@@ -270,21 +253,9 @@ describe("포스팅 확인", () => {
       approved
         ? new Promise(() => undefined)
         : { ...LIST, list: [creator(1, "하루뷰티", "REGISTERED")] };
-    const user = userEvent.setup();
     const list = await openList();
 
-    await user.click(
-      within(list).getByRole("button", {
-        name: "하루뷰티 포스팅 확인 문의하기",
-      }),
-    );
-    await user.click(
-      await screen.findByRole("button", { name: "완료 승인하기" }),
-    );
-    const dialog = await screen.findByRole("alertdialog");
-    await user.click(
-      within(dialog).getByRole("button", { name: "완료 승인하기" }),
-    );
+    const user = await approveFromInquiry(list);
 
     await waitFor(() =>
       expect(
@@ -301,15 +272,19 @@ describe("포스팅 확인", () => {
     ).toBeDisabled();
   });
 
-  it("결과 페이지를 열 수 있으면 캠페인 결과 확인이 켜진다", async () => {
-    await openList();
+  it("결과 페이지를 열 수 있으면 캠페인 결과 확인이 켜지고, 누르면 결과로 보낸다", async () => {
+    const onOpenResult = vi.fn();
+    const user = userEvent.setup();
+    renderStep("/?tab=list", { onOpenResult });
+    await screen.findAllByLabelText("포스팅 목록");
 
-    expect(
-      screen.getByRole("button", { name: "캠페인 결과 확인" }),
-    ).toBeEnabled();
+    const button = screen.getByRole("button", { name: "캠페인 결과 확인" });
+    expect(button).toBeEnabled();
+    await user.click(button);
+    expect(onOpenResult).toHaveBeenCalledTimes(1);
   });
 
-  it("문의는 크리에이터 정보 탭에서 매칭 상세 정보를 읽는다(제안 번호가 있을 때)", async () => {
+  it("문의의 크리에이터 정보 탭은 그 줄의 제안 번호로 정보를 그린다", async () => {
     getList = () => ({
       ...LIST,
       list: [{ ...creator(1, "하루뷰티", "REGISTERED"), proposalIdx: 55 }],
@@ -325,10 +300,6 @@ describe("포스팅 확인", () => {
     await user.click(
       await screen.findByRole("tab", { name: "크리에이터 정보" }),
     );
-    await waitFor(() =>
-      expect(vi.mocked(serverApiV3.get)).toHaveBeenCalledWith(
-        "/matching/influencer/proposal/55/info",
-      ),
-    );
+    expect(await screen.findByText("크리에이터 정보 55")).toBeInTheDocument();
   });
 });

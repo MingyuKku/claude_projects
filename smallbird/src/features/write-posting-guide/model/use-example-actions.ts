@@ -103,6 +103,8 @@ export function useExampleActions({
 
   return {
     isBusy,
+    /** 차례를 기다리는 예시 저장이 모두 끝나면 풀림(실패해도 풀림). */
+    whenIdle: () => queue.current,
     /** 이미지는 고른 파일 전체로 카드 하나, 영상은 파일마다 카드 하나. */
     addCard: (picked: File[], mediaType: PostingGuideMediaType) => {
       const files = acceptFiles(picked, mediaType);

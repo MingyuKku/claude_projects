@@ -8,7 +8,7 @@ import {
   useManuscriptFiles,
 } from "@/entities/campaign-progress";
 import { useTranslation } from "@/shared/i18n";
-import { saveFile } from "@/shared/lib";
+import { formatFileSize, saveFile } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
 import {
   DropdownMenu,
@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 
-import { formatFileSize, formatRegisteredAt } from "../../lib/format-file";
+import { formatRegisteredAt } from "../../lib/format-file";
 
 import type { ManuscriptFile } from "@/entities/campaign-progress";
 

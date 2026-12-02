@@ -1,5 +1,5 @@
 import { GripVertical, Plus, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { POSTING_GUIDE_LIMITS } from "@/entities/campaign-progress";
 import { FileThumbnail } from "@/shared/components/file-list";
@@ -50,6 +50,11 @@ export function ExampleCard({
   const [title, setTitle] = useState(example.title);
   const [comment, setComment] = useState(example.comment);
   const inputRef = useRef<HTMLInputElement>(null);
+  // 저장이 차례로 끝나는 동안 바뀐 서버 값. 실패하면 이 값으로 되돌림(앞선 저장의 결과를 잃지 않게).
+  const latest = useRef(example);
+  useEffect(() => {
+    latest.current = example;
+  }, [example]);
   const isImage = type === "IMAGE";
 
   function saveText() {
@@ -59,8 +64,8 @@ export function ExampleCard({
     // 실패하면 입력칸을 서버 값으로 되돌림(화면과 저장값이 어긋나지 않게).
     void actions.updateText(example.idx, text).then((isSaved) => {
       if (isSaved) return;
-      setTitle(example.title);
-      setComment(example.comment);
+      setTitle(latest.current.title);
+      setComment(latest.current.comment);
     });
   }
 
@@ -204,7 +209,7 @@ interface ImageFilesProps {
 function ImageFiles({ example, actions, disabled }: ImageFilesProps) {
   const { t } = useTranslation("features/write-posting-guide");
   const ids = example.files.map((file) => String(file.idx));
-  const canReorder = !disabled && ids.length > 1;
+  const canReorder = !disabled && !actions.isBusy && ids.length > 1;
   return (
     <SortableGrid
       ids={ids}

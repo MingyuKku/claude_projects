@@ -34,7 +34,8 @@ export function ExampleSection({
   const inputRef = useRef<HTMLInputElement>(null);
   const cards = examples.filter((example) => example.mediaType === type);
   const ids = cards.map((example) => String(example.idx));
-  const canReorder = !disabled && cards.length > 1;
+  // 저장 중에는 순서를 못 바꿈(옛 목록으로 순서를 보내면 서버가 거절함).
+  const canReorder = !disabled && !actions.isBusy && cards.length > 1;
 
   function moveCard(from: number, to: number) {
     const next = [...cards];
