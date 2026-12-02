@@ -12,7 +12,7 @@ import {
 } from "@/shared/components/progress-list";
 import { useTranslation } from "@/shared/i18n";
 
-import { formatDateTimeOrDash } from "../lib/format";
+import { formatDateTimeOrDash, formatScheduleOrDash } from "../lib/format";
 import { useStepLayout } from "../lib/use-step-layout";
 import { FulfillmentLayout } from "./FulfillmentLayout";
 import { FulfillmentStatusBadge } from "./FulfillmentStatusBadge";
@@ -78,7 +78,7 @@ export function VisitStep({ campaignIdx, renderMobileHeader }: VisitStepProps) {
       render: (row) =>
         row.visitedAt
           ? formatDateTimeOrDash(row.visitedAt)
-          : (row.scheduledDate ?? "-"),
+          : formatScheduleOrDash(row.scheduledDate),
     },
     {
       id: "status",

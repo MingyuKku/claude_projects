@@ -5,12 +5,34 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Extension } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 
+import { toPaletteColor } from "./palette";
 import { docToPlainText, plainTextLength } from "./plain-text";
 
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { Transaction } from "@tiptap/pm/state";
 
 const limitKey = new PluginKey("plainTextLimit");
+
+// 붙여 넣은 글자색은 팔레트에 있는 색만 남김(rgb() · 소문자는 팔레트 hex로 맞춤). 툴바도 팔레트 색만 고름.
+const PaletteColor = Color.extend({
+  addGlobalAttributes() {
+    return (this.parent?.() ?? []).map((global) => {
+      const color = global.attributes.color;
+      if (!color) return global;
+      return {
+        ...global,
+        attributes: {
+          ...global.attributes,
+          color: {
+            ...color,
+            parseHTML: (element: HTMLElement) =>
+              toPaletteColor(color.parseHTML?.(element)),
+          },
+        },
+      };
+    });
+  },
+});
 
 /** 프로그램이 값을 넣는 트랜잭션(불러오기 · AI 결과)은 글자 수 제한을 건너뜀. 옛 데이터가 한도를 넘어도 그대로 보임. */
 export function bypassPlainTextLimit(tr: Transaction) {
@@ -94,7 +116,7 @@ export function createRichTextExtensions({
       },
     }),
     TextStyle,
-    Color,
+    PaletteColor,
     TaskList,
     TaskItem,
     Placeholder.configure({ placeholder }),

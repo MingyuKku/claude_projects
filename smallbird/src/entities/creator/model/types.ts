@@ -79,6 +79,12 @@ export interface CreatorListView extends LoadMoreView {
   isError: boolean;
 }
 
+/** 캠페인 결과의 최근 포스팅: 그 캠페인에 참여한 크리에이터의 피드를 읽음(없으면 매칭 피드). */
+export interface CreatorFeedScope {
+  campaignIdx: number;
+  userIdx: number;
+}
+
 /** 게시물 상세·댓글을 여는 키. 목록 응답 값을 그대로 돌려줌. */
 export interface CreatorFeedTarget {
   platformIdx: number;

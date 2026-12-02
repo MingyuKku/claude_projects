@@ -1,5 +1,6 @@
 import { CountCard } from "@/shared/components/cards";
 import { Inform } from "@/shared/components/inform";
+import { PROGRESS_METRIC_CARD_CLASS } from "@/shared/components/progress-list";
 import { useTranslation } from "@/shared/i18n";
 
 import type { ProposalCounts } from "@/entities/campaign-progress";
@@ -47,8 +48,7 @@ export function MatchingMetrics({
       {METRIC_KEYS.map((key) => (
         <CountCard
           key={key}
-          // 공통 CountCard는 MO·TAB 제목 행간 22지만 이 집계는 시안상 모든 기기 24.
-          className="[&_[data-slot=card-title]]:leading-6"
+          className={PROGRESS_METRIC_CARD_CLASS}
           title={t(`metric.${key}`)}
           value={counts ? counts[key] : "-"}
           unit={t("metric.unit")}

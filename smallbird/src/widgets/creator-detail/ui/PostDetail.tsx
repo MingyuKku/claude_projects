@@ -18,6 +18,7 @@ import { PostMediaGallery } from "./PostMediaGallery";
 import { TabLoading } from "./TabStatus";
 
 import type {
+  CreatorFeedScope,
   CreatorFeedTarget,
   MatchingPlatformCode,
 } from "@/entities/creator";
@@ -27,6 +28,8 @@ interface PostDetailProps {
   platformCode: MatchingPlatformCode;
   author: string;
   onClickBack: () => void;
+  /** 캠페인 결과의 최근 포스팅이면 그 캠페인·크리에이터. */
+  scope?: CreatorFeedScope;
 }
 
 // PC는 미디어와 글이 나란히 같은 높이이고 글만 안에서 스크롤함. TAB·MO는 위아래로 이어짐.
@@ -35,9 +38,13 @@ export function PostDetail({
   platformCode,
   author,
   onClickBack,
+  scope,
 }: PostDetailProps) {
   const { t } = useTranslation("widgets/creator-detail");
-  const { post, isLoading, isError, reload } = useCreatorFeedDetail(target);
+  const { post, isLoading, isError, reload } = useCreatorFeedDetail(
+    target,
+    scope,
+  );
 
   function renderBody() {
     if (isError) return <LoadError onClickRetry={() => void reload()} />;
@@ -87,7 +94,11 @@ export function PostDetail({
               )}
             </div>
             <Separator />
-            <PostComments target={target} count={post.commentCount} />
+            <PostComments
+              target={target}
+              count={post.commentCount}
+              scope={scope}
+            />
           </ScrollPanel>
         </section>
       </div>

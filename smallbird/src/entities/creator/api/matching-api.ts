@@ -8,9 +8,6 @@ import {
   transformCreatorIntro,
   transformCreatorMetrics,
   transformCreatorToViewModel,
-  transformFeedComment,
-  transformFeedDetail,
-  transformFeedPost,
   transformFilterOptions,
   transformPlatform,
 } from "../lib/transform";
@@ -20,9 +17,6 @@ import {
   bookmarkFolderSchema,
   bookmarkListSchema,
   creatorDetailSchema,
-  creatorFeedCommentSchema,
-  creatorFeedDetailSchema,
-  creatorFeedSchema,
   creatorFilterOptionsSchema,
   creatorIntroSchema,
   creatorMetricsSchema,
@@ -42,9 +36,6 @@ import type {
 } from "../model/search-query";
 import type {
   CreatorDetailTarget,
-  CreatorFeedComment,
-  CreatorFeedPost,
-  CreatorFeedTarget,
   CreatorTarget,
   CreatorViewModel,
   OffsetPage,
@@ -116,7 +107,11 @@ export async function fetchBookmarkPage(
     }),
   );
   return {
-    items: response.list.map(transformCreatorToViewModel),
+    // 즐겨찾기는 카테고리별로 따로 저장된 행이라 카테고리까지 키에 넣음(같은 크리에이터 두 줄이 묶이지 않게).
+    items: response.list.map((item) => ({
+      ...transformCreatorToViewModel(item),
+      key: creatorKey(item.platformIdx, item.platformId, item.categoryIdx),
+    })),
     hasMore: response.hasMore,
     totalCount: response.totalCount,
   };
@@ -262,45 +257,4 @@ export async function fetchCreatorIntro({
       }),
     ),
   );
-}
-
-export async function fetchCreatorFeedPage(
-  { platformIdx, platformId }: CreatorTarget,
-  offset: number,
-): Promise<OffsetPage<CreatorFeedPost>> {
-  const { list, hasMore } = creatorFeedSchema.parse(
-    await serverApiV3.get("/matching/influencer/merged/feed", {
-      params: { platformIdx, platformId, offset, limit: CREATOR_PAGE_SIZE },
-    }),
-  );
-  return {
-    items: list.map((item) => transformFeedPost(item, platformIdx)),
-    hasMore,
-  };
-}
-
-function toFeedParams({ platformIdx, articleUrl, tmiIdx }: CreatorFeedTarget) {
-  return { platformIdx, articleUrl, tmiIdx: tmiIdx ?? undefined };
-}
-
-export async function fetchCreatorFeedDetail(target: CreatorFeedTarget) {
-  return transformFeedDetail(
-    creatorFeedDetailSchema.parse(
-      await serverApiV3.get("/matching/influencer/merged/feed/detail", {
-        params: toFeedParams(target),
-      }),
-    ),
-  );
-}
-
-export async function fetchCreatorFeedCommentPage(
-  target: CreatorFeedTarget,
-  offset: number,
-): Promise<OffsetPage<CreatorFeedComment>> {
-  const { list, hasMore } = creatorFeedCommentSchema.parse(
-    await serverApiV3.get("/matching/influencer/merged/feed/comments", {
-      params: { ...toFeedParams(target), offset, limit: COMMENT_PAGE_SIZE },
-    }),
-  );
-  return { items: list.map(transformFeedComment), hasMore };
 }

@@ -59,6 +59,10 @@ export function transformDeliveryDetail(
     ...toDeliveryStatus(response.deliveryStatus),
     productName: response.productName,
     quantity: response.quantity,
+    productImageUrl: response.productImageUrl,
+    productPrice: response.productPrice,
+    platformUrl: response.platformUrl,
+    lastCheckedAt: response.lastCheckedAt,
     deliveryCompany: response.deliveryCompany,
     invoiceNumber: response.invoiceNumber,
     progressStage: Math.min(Math.max(response.progressStage, 0), 3),
@@ -86,6 +90,7 @@ export function transformVisitDetail(
   return {
     ...toCreator(response),
     ...toVisitStatus(response.visitStatus),
+    platformUrl: response.platformUrl,
     storeName: response.storeName,
     storeAddress: response.storeAddress,
     scheduledDate: response.scheduledDate,

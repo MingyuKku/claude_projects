@@ -17,6 +17,7 @@ vi.mock("@/shared/api", async (importOriginal) => ({
     put: vi.fn(),
     patch: vi.fn(),
     delete: vi.fn(),
+    download: vi.fn(),
   },
 }));
 
@@ -132,6 +133,7 @@ let addonPreview: {
 
 const listRequests: unknown[] = [];
 let response: unknown = APPLIED;
+let chatResponse: unknown = CHAT;
 let shouldFailFiltered = false;
 
 beforeEach(() => {
@@ -140,6 +142,7 @@ beforeEach(() => {
   resetSession(session);
   listRequests.length = 0;
   response = APPLIED;
+  chatResponse = CHAT;
   shouldFailFiltered = false;
   addonPreviewError = null;
   addonPreview = {
@@ -152,10 +155,30 @@ beforeEach(() => {
   fake.seed(createFilledDetailResponse(20, { ...PAID, status: "IN_PROGRESS" }));
   fake.seed(createFilledDetailResponse(23, { ...PAID, status: "ENDED" }));
   mockV3Get((path, config) => {
-    if (path === "/campaign/20/posting/10/chat") return Promise.resolve(CHAT);
+    if (path === "/campaign/20/posting/10/chat")
+      return Promise.resolve(chatResponse);
     if (path === "/campaign/20/posting/10/chat-anchor")
       return Promise.resolve({ threadIdx: 1, messageIdx: 2 });
     if (path === "/campaign/20/posting/memo") return Promise.resolve(POSTITS);
+    if (path === "/campaign/20/posting/10/download-info")
+      return Promise.resolve({
+        versions: [
+          {
+            version: "ORIGINAL",
+            manuscriptMapId: 9,
+            fileName: "1회차_원고_원본.html",
+            fileSize: 2049,
+            registeredAt: "2026-09-17T14:17:29.627",
+          },
+          {
+            version: "CLIENT_EDIT",
+            manuscriptMapId: 10,
+            fileName: "1회차_원고_직권수정본.html",
+            fileSize: 2931,
+            registeredAt: "2026-09-17T14:20:06.407",
+          },
+        ],
+      });
     if (/^\/campaign\/(20|23)\/manuscript\/addon-preview$/.test(path))
       return addonPreviewError
         ? Promise.reject(addonPreviewError)
@@ -240,6 +263,36 @@ describe("원고 컨펌 목록", () => {
   });
 });
 
+describe("원고 목록 제출 일시", () => {
+  it("회차의 마지막 제출 시각을 보이고, 없으면 '-'", async () => {
+    response = {
+      ...APPLIED,
+      list: [
+        {
+          ...group(1, "하루뷰티", "CHECK"),
+          rounds: [
+            {
+              ...group(1, "하루뷰티", "CHECK").rounds[0],
+              submittedAt: "2026-11-30T14:23:18",
+            },
+          ],
+        },
+        group(2, "초록숲", "NONE"),
+      ],
+    };
+    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+
+    const list = (
+      await screen.findAllByLabelText("원고 목록")
+    )[0] as HTMLElement;
+    expect(within(list).getByText("2026-11-30 14:23:18")).toBeInTheDocument();
+    const other = within(list)
+      .getAllByText("초록숲")[0]!
+      .closest("li, tr") as HTMLElement;
+    expect(within(other).getByText("-")).toBeInTheDocument();
+  });
+});
+
 describe("원고 상세", () => {
   async function openDetail(name: string) {
     const user = userEvent.setup();
@@ -260,9 +313,7 @@ describe("원고 상세", () => {
       await screen.findByText("원고 초안을 전달드립니다."),
     ).toBeInTheDocument();
     expect(screen.getByText("제출한 원고")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "원고 내려받기" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "원고 내려받기" })).toBeEnabled();
 
     await user.click(screen.getByRole("button", { name: "원고 승인" }));
     await waitFor(() =>
@@ -495,5 +546,78 @@ describe("원고컨펌 부가서비스 결제", () => {
 
     expect(await screen.findByText("충전 요청 완료")).toBeInTheDocument();
     await waitFor(() => expect(router.state.location.search).toBe("?addon=1"));
+  });
+
+  it("회차마다 원고 카드를 붙이고, 결정이 끝난 지난 원고는 내려받기만 보인다", async () => {
+    const submitted = (
+      idx: number,
+      mapId: number,
+      status: string,
+      title: string,
+    ) => ({
+      ...message(idx, `${mapId}회차 원고컨펌입니다`, false),
+      messageType: "MANUSCRIPT_SUBMIT",
+      refType: "MANUSCRIPT_MAP",
+      refId: mapId,
+      manuscriptCheckStatus: status,
+      manuscriptTitle: title,
+    });
+    chatResponse = {
+      ...CHAT,
+      messages: [
+        submitted(1, 9, "APPROVAL", "1회차 리뷰"),
+        message(2, "확인했습니다", true),
+        submitted(3, 10, "CHECK", "2회차 리뷰"),
+        submitted(4, 11, "CHECK", "다른 회차"),
+      ],
+    };
+    const user = userEvent.setup();
+    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+    await user.click(
+      (
+        await screen.findAllByRole("button", { name: "하루뷰티 상세 보기" })
+      )[0] as HTMLElement,
+    );
+
+    expect(await screen.findByText("1회차 리뷰")).toBeInTheDocument();
+    expect(screen.getByText("2회차 리뷰")).toBeInTheDocument();
+    // 결정 버튼은 지금 연 회차(10)가 결정 전(CHECK)일 때 그 카드에만.
+    expect(screen.getAllByRole("button", { name: "원고 승인" })).toHaveLength(
+      1,
+    );
+    expect(
+      screen.getAllByRole("button", { name: "원고 내려받기" }),
+    ).toHaveLength(3);
+  });
+
+  it("원고 카드 내려받기는 원본·직권 수정본을 보이고 고른 파일을 받는다", async () => {
+    vi.mocked(serverApiV3.download).mockResolvedValue({
+      blob: new Blob(["<html></html>"]),
+      fileName: null,
+    });
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    const user = userEvent.setup();
+    await renderRoute("/campaign/20/progress/manuscript?tab=list");
+    await user.click(
+      (
+        await screen.findAllByRole("button", { name: "하루뷰티 상세 보기" })
+      )[0] as HTMLElement,
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "원고 내려받기" }),
+    );
+    expect(await screen.findByText("1회차_원고_원본.html")).toBeInTheDocument();
+    expect(screen.getByText("2KB · 2026-09-17 14:17")).toBeInTheDocument();
+    expect(screen.getByText("2.9KB · 2026-09-17 14:20")).toBeInTheDocument();
+
+    await user.click(screen.getByText("1회차_원고_직권수정본.html"));
+    await waitFor(() =>
+      expect(serverApiV3.download).toHaveBeenCalledWith(
+        "/campaign/20/posting/10/download",
+        { params: { version: "CLIENT_EDIT" } },
+      ),
+    );
   });
 });

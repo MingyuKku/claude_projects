@@ -20,8 +20,8 @@ const NO_ALERTS: AlertListItemData[] = [];
 // tablet(768) 이상은 벨 아래 320px 팝오버. w-screen 패널은 Radix가 화면 안으로 밀어 왼쪽 끝에 맞춤.
 const PANEL_CLASS_NAME = "w-screen rounded-none tablet:w-80 tablet:rounded-lg";
 
-// 알림이 이 개수를 넘으면 스크롤함. tablet 이상은 5개 분량(Figma 목록 554px)으로 고정하고,
-// 모바일은 헤더 아래부터 화면 하단까지 채움. 기준 개수는 임시.
+// 알림이 이 개수를 넘으면 스크롤함. tablet 이상은 5개 분량(Figma 목록 554px)으로 고정함. 기준 개수는 임시.
+// 모바일은 알림 개수와 상관없이 항상 헤더 아래부터 화면 하단까지 채움.
 const MAX_VISIBLE_ALERTS = 5;
 
 const ALERT_TYPE = {
@@ -31,8 +31,9 @@ const ALERT_TYPE = {
 
 const FIT_SCREEN_CLASS_NAME =
   "max-h-(--radix-popover-content-available-height)";
-const SCROLL_LIST_CLASS_NAME =
-  "h-(--radix-popover-content-available-height) tablet:h-138.5";
+const FILL_SCREEN_CLASS_NAME =
+  "h-(--radix-popover-content-available-height) tablet:h-auto";
+const SCROLL_LIST_CLASS_NAME = "tablet:h-138.5";
 
 interface AlertPopoverProps {
   /** 알림을 받는 계정(MASTER·ADMIN)인지. 아니면 목록을 읽지 않고 항상 "새로운 알림 없음". */
@@ -76,6 +77,7 @@ export function AlertPopover({ canReceive }: AlertPopoverProps) {
           className={cn(
             PANEL_CLASS_NAME,
             FIT_SCREEN_CLASS_NAME,
+            FILL_SCREEN_CLASS_NAME,
             items.length > MAX_VISIBLE_ALERTS && SCROLL_LIST_CLASS_NAME,
           )}
         />

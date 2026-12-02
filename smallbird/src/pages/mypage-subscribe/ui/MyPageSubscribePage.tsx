@@ -31,6 +31,7 @@ import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { usePanelParam, useTabParam } from "@/shared/lib";
 import { Tabs, TabsContent } from "@/shared/ui/tabs";
+import { ShellTopSlot } from "@/widgets/app-shell";
 
 import {
   CHECKOUT_PERIOD_PARAM,
@@ -54,8 +55,8 @@ import type {
 } from "@/entities/subscription";
 
 const CONTENT_WIDTH_CLASS_NAME = "mx-auto w-full max-w-292.5";
-// 고정 탭 줄(sticky z-10)은 같은 층의 본문과 z-index로 겨루므로, 본문 안의 z-index(고정 제목줄 등)가 탭 줄 위로 올라오지 않게
-// 탭 본문을 isolate로 가둠. 본문 안에서 z-index가 커져도 탭 줄 아래에 그려짐.
+// 본문 안의 z-index(고정 제목줄 등)가 같은 층의 겹치는 스크롤 막대·당겨서 새로고침 표시(z-30) 위로 올라오지 않게
+// 탭 본문을 isolate로 가둠.
 const TAB_CONTENT_CLASS_NAME = `isolate ${CONTENT_WIDTH_CLASS_NAME}`;
 // 탭을 바꾸면 하위 화면·상품 세그먼트·결제 내역 목록 쿼리(검색·필터·쪽)를 지움.
 const RESET_PARAMS = [
@@ -124,6 +125,8 @@ export function MyPageSubscribePage() {
     isCheckoutRequested && !isAlreadySubscribed && !isCardRequired;
   // TAB의 결제내역 필터 화면은 탭 줄까지 덮는 본문 전체 화면(탭 숨김은 의도).
   const isTabletFilter = tab === "payments" && filterScreen.isOpen;
+  // 탭 줄이 스크롤 영역 밖이라 <Tabs>의 gap이 줄과 본문 사이에 닿지 않으므로, 그 간격(ds-gap-6)을 본문 위 여백으로 둠.
+  const tabContentTopClassName = isTabletFilter ? "" : "ds-pt-6";
 
   // 이용요약 세그먼트: 쿼리가 없으면 구독 중인 첫 상품, 구독이 없으면 모집형.
   const typeParam = searchParams.get(USAGE_TYPE_PARAM);
@@ -246,25 +249,28 @@ export function MyPageSubscribePage() {
       )}
       <Tabs value={tab} onValueChange={handleChangeTab} className="ds-gap-6">
         {!isTabletFilter && (
-          // 탭 줄은 스크롤해도 화면 위에 고정함. 위 여백은 고정 영역이 직접 가져 스크롤 내용이 그 위로 비치지 않게 함.
-          <StickyTabBar
-            gutter="var(--mypage-gutter)"
-            className="desktop:pt-5"
-            tabs={SUBSCRIBE_TABS.map((subscribeTab) => ({
-              value: subscribeTab,
-              label: t(`tabs.${subscribeTab}`),
-            }))}
-          />
+          // 탭 줄은 스크롤 영역 밖 고정 영역에 그려, 겹치는 스크롤 막대와 당겨서 새로고침 표시가 탭 줄 아래에서 시작함.
+          <ShellTopSlot>
+            <StickyTabBar
+              placement="slot"
+              gutter="var(--mypage-gutter)"
+              className="desktop:pt-5"
+              tabs={SUBSCRIBE_TABS.map((subscribeTab) => ({
+                value: subscribeTab,
+                label: t(`tabs.${subscribeTab}`),
+              }))}
+            />
+          </ShellTopSlot>
         )}
         <TabsContent
           value="plans"
-          className={`${TAB_CONTENT_CLASS_NAME} pb-4 tablet:pb-5`}
+          className={`${TAB_CONTENT_CLASS_NAME} ${tabContentTopClassName} pb-4 tablet:pb-5`}
         >
           {planList}
         </TabsContent>
         <TabsContent
           value="usage"
-          className={`${TAB_CONTENT_CLASS_NAME} pb-4 tablet:pb-5`}
+          className={`${TAB_CONTENT_CLASS_NAME} ${tabContentTopClassName} pb-4 tablet:pb-5`}
         >
           {/* 이용요약 API가 없어 목은 개발 서버에서만 그리고, 빌드(stage·prod)에서는 이 탭만 준비 중으로 둠. API가 공개되면 지움. */}
           {IS_USAGE_MOCK_ENABLED ? (
@@ -287,7 +293,7 @@ export function MyPageSubscribePage() {
         </TabsContent>
         <TabsContent
           value="payments"
-          className={`${TAB_CONTENT_CLASS_NAME} flex flex-col ds-gap-6 pb-4 tablet:pb-5`}
+          className={`${TAB_CONTENT_CLASS_NAME} ${tabContentTopClassName} flex flex-col ds-gap-6 pb-4 tablet:pb-5`}
         >
           {!isTabletFilter && (
             <>

@@ -12,17 +12,19 @@ import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { formatPostDate } from "../lib/feed";
 import { TabLoading } from "./TabStatus";
 
-import type { CreatorFeedTarget } from "@/entities/creator";
+import type { CreatorFeedScope, CreatorFeedTarget } from "@/entities/creator";
 
 interface PostCommentsProps {
   target: CreatorFeedTarget;
   /** 게시물 전체 댓글 수. 모르면 읽은 댓글 수를 보임. */
   count: number | null | undefined;
+  /** 캠페인 결과의 최근 포스팅이면 그 캠페인·크리에이터. */
+  scope?: CreatorFeedScope;
 }
 
-export function PostComments({ target, count }: PostCommentsProps) {
+export function PostComments({ target, count, scope }: PostCommentsProps) {
   const { t } = useTranslation("widgets/creator-detail");
-  const comments = useCreatorFeedComments(target);
+  const comments = useCreatorFeedComments(target, scope);
 
   if (comments.isLoading) return <TabLoading className="h-20 w-full" />;
   if (comments.isError) {

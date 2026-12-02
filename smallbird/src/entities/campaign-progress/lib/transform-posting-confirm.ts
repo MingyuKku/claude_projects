@@ -23,6 +23,7 @@ export function transformPostingConfirmList(
       const rawStatus = round?.status ?? "";
       return {
         userIdx: item.userIdx,
+        proposalIdx: item.proposalIdx,
         handle: item.influencerId,
         nickname: item.bigbirdNickname,
         profileImageUrl: item.profileImgUrl,

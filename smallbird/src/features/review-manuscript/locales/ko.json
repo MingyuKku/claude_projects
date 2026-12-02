@@ -82,6 +82,16 @@
       "title": "원고 승인 완료",
       "description": "원고 승인이 완료되었습니다. 포스팅을 확인해주세요.",
       "confirm": "완료"
+    },
+    "download": {
+      "loading": "파일 정보를 불러오는 중",
+      "retry": "파일 정보를 불러오지 못했습니다. 다시 시도",
+      "failed": "원고를 내려받지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "fallbackName": "원고.html",
+      "version": {
+        "original": "원본",
+        "edited": "직권 수정본"
+      }
     }
   },
   "postit": {

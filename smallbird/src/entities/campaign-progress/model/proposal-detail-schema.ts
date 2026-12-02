@@ -36,9 +36,27 @@ export const proposalMessagesSchema = z.object({
       uploadScheduleStart: nullableString,
       uploadScheduleEnd: nullableString,
       responseDeadline: nullableString,
+      /** 남은 재제안 횟수(0~3, B-28). */
+      remainingRenegotiationCount: nullableNumber,
     })
     .nullish()
     .transform((value) => value ?? null),
+  /** 라운드 전체 이력(오름차순, B-25). 카드를 메시지 사이 보낸 시각에 끼움. */
+  rounds: z
+    .array(
+      z.object({
+        round: z.number().int(),
+        proposedBy: z.string(),
+        amount: z.number().int(),
+        groupBuyFeeRate: nullableNumber,
+        uploadScheduleStart: nullableString,
+        uploadScheduleEnd: nullableString,
+        action: z.string(),
+        sentAt: nullableString,
+      }),
+    )
+    .nullish()
+    .transform((value) => value ?? []),
 });
 export type ProposalMessagesResponse = z.infer<typeof proposalMessagesSchema>;
 
@@ -48,6 +66,8 @@ export const proposalInfoSchema = z.object({
     platformId: z.string(),
     nickname: nullableString,
     profileImageUrl: nullableString,
+    /** 원본 SNS 채널 주소(지원 플랫폼만, B-26). */
+    platformUrl: nullableString,
   }),
   campaign: z.object({
     campaignName: z.string(),
@@ -56,6 +76,10 @@ export const proposalInfoSchema = z.object({
     progressStartDate: nullableString,
     progressEndDate: nullableString,
     campaignCode: nullableString,
+    /** 진행 상태 코드(번역용, B-27). */
+    progressStatusCode: nullableString,
+    /** 캠페인 대표 이미지(B-26). */
+    mainImageUrl: nullableString,
   }),
   offer: z.object({
     initialAmount: z.number().int(),

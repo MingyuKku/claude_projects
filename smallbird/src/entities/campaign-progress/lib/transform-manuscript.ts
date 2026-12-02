@@ -27,6 +27,7 @@ export function transformManuscriptList(
         status: toManuscriptStatus(rawStatus),
         rawStatus,
         postingExpectDate: round?.postingExpectDate ?? null,
+        submittedAt: round?.submittedAt ?? null,
         hasUnread: round?.isNew ?? false,
       };
     }),

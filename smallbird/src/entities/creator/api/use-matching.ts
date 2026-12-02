@@ -3,15 +3,11 @@ import useSWR, { unstable_serialize, useSWRConfig } from "swr";
 
 import { fetchCampaignCreatorSearchPage } from "./campaign-search-api";
 import {
-  COMMENT_PAGE_SIZE,
   CREATOR_PAGE_SIZE,
   fetchCheckedFolderIdxs,
   fetchBookmarkFolders,
   fetchBookmarkPage,
   fetchCreatorDetail,
-  fetchCreatorFeedCommentPage,
-  fetchCreatorFeedDetail,
-  fetchCreatorFeedPage,
   fetchCreatorFilterOptions,
   fetchCreatorIntro,
   fetchCreatorMetrics,
@@ -25,11 +21,7 @@ import type {
   BookmarkListFilters,
   CreatorSearchFilters,
 } from "../model/search-query";
-import type {
-  CreatorDetailTarget,
-  CreatorFeedTarget,
-  CreatorTarget,
-} from "../model/types";
+import type { CreatorDetailTarget, CreatorTarget } from "../model/types";
 
 export const MATCHING_KEY = "matching";
 const BOOKMARK_FOLDER_KEY = [MATCHING_KEY, "bookmark-folder"];
@@ -261,45 +253,4 @@ export function useCreatorIntro(target: CreatorTarget) {
     isError: Boolean(error) && data === undefined,
     reload: () => mutate(),
   };
-}
-
-export function useCreatorFeed(target: CreatorTarget) {
-  return useOffsetPages(
-    [MATCHING_KEY, "feed", target.platformIdx, target.platformId],
-    CREATOR_PAGE_SIZE,
-    (offset) => fetchCreatorFeedPage(target, offset),
-  );
-}
-
-export function useCreatorFeedDetail(target: CreatorFeedTarget) {
-  const { data, error, isLoading, mutate } = useSWR(
-    [
-      MATCHING_KEY,
-      "feed-detail",
-      target.platformIdx,
-      target.tmiIdx,
-      target.articleUrl,
-    ],
-    () => fetchCreatorFeedDetail(target),
-  );
-  return {
-    post: data,
-    isLoading,
-    isError: Boolean(error) && data === undefined,
-    reload: () => mutate(),
-  };
-}
-
-export function useCreatorFeedComments(target: CreatorFeedTarget) {
-  return useOffsetPages(
-    [
-      MATCHING_KEY,
-      "feed-comment",
-      target.platformIdx,
-      target.tmiIdx,
-      target.articleUrl,
-    ],
-    COMMENT_PAGE_SIZE,
-    (offset) => fetchCreatorFeedCommentPage(target, offset),
-  );
 }

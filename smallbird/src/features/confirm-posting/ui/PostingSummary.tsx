@@ -55,7 +55,7 @@ export function PostingFooter({
     <div className="flex shrink-0 items-center justify-between gap-3 border-t bg-background px-5 py-3 desktop:border-t-0 desktop:pt-0">
       <Inform
         variant="line"
-        size="sm"
+        // 시안: 14 / 행간 20, 아이콘 16.
         className="hidden w-auto tablet:flex"
         items={[
           {

@@ -12,6 +12,7 @@ import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
+import { Separator } from "@/shared/ui/separator";
 
 import { RatingStars } from "./RatingStars";
 
@@ -68,8 +69,9 @@ export function RatingPanel({
         className="min-h-0 flex-1"
         contentClassName="flex flex-col gap-5 px-5 pt-5"
       >
-        <section className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
+        {/* 시안(14597:351416): 프로필 줄 80(아바타 가운데) 바로 아래 버튼 줄, 그 아래 구분선. */}
+        <section className="flex flex-col">
+          <div className="flex h-20 items-center gap-3">
             <Avatar size="xl">
               <AvatarImage src={row.profileImageUrl ?? undefined} alt="" />
               <AvatarPlaceholder />
@@ -96,13 +98,14 @@ export function RatingPanel({
             <SquareArrowOutUpRight />
           </Button>
         </section>
+        <Separator />
         <section className="flex flex-col gap-3 tablet:gap-4">
           <h3 className="ds-text-sm-none-semibold">{t("rating.title")}</h3>
           <Inform
             variant="line"
             items={[{ id: "private", text: t("rating.private") }]}
           />
-          <div className="rounded-md border p-4 tablet:px-4 tablet:py-5">
+          <div className="flex justify-center rounded-md border p-4 tablet:px-4 tablet:py-5">
             <RatingStars
               value={score}
               onChange={isEditable ? setScore : undefined}

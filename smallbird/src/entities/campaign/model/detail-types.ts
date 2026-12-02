@@ -5,6 +5,14 @@ import type {
 } from "./codes";
 import type { CampaignDraft } from "./draft";
 
+/** 종료 뒤 단계(B-4): 후속 처리 기간이면 새 제안·결제만, 최종 종료면 전부 막음. */
+export const CAMPAIGN_POST_END_PHASES = [
+  "ACTIVE",
+  "FOLLOW_UP",
+  "FINAL_ENDED",
+] as const;
+export type CampaignPostEndPhase = (typeof CAMPAIGN_POST_END_PHASES)[number];
+
 /** 상세 조회(A-3)의 화면 모델. 입력값은 `draft`에, 조회 전용 값은 바깥에 둠. */
 export interface CampaignDetail {
   campaignIdx: number;
@@ -15,6 +23,8 @@ export interface CampaignDetail {
   /** 모르는 코드면 null이고 표시는 `rawStatus`. */
   stage: CampaignStage | null;
   rawStatus: string;
+  /** 종료 단계. 모르는 값·없으면 null(그때는 `stage`로 판단). */
+  postEndPhase?: CampaignPostEndPhase | null;
   isDemo: boolean;
   isDemoCompleted: boolean;
   rejectReason: string | null;

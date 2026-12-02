@@ -172,7 +172,9 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-lg border border-input bg-background",
+        "flex w-full flex-col overflow-hidden rounded-lg border border-input bg-background transition-shadow",
+        // 입력칸과 같은 링. 툴바 버튼은 자기 링이 있어 본문(textbox)이 포커스될 때만 박스에 그림.
+        "has-[[role=textbox]:focus-visible]:ring-2 has-[[role=textbox]:focus-visible]:ring-primary has-[[role=textbox]:focus-visible]:ring-offset-2 has-[[role=textbox][aria-invalid=true]:focus-visible]:ring-destructive",
         disabled && "cursor-not-allowed",
       )}
     >

@@ -10,7 +10,7 @@ import type { FulfillmentCreator } from "@/entities/campaign-progress";
 import type { ReactNode } from "react";
 
 interface CreatorInfoCardProps {
-  creator: FulfillmentCreator;
+  creator: FulfillmentCreator & { platformUrl?: string | null };
   statusLabel: string;
   status: ReactNode;
 }
@@ -39,7 +39,7 @@ export function CreatorInfoCard({
               code: toMatchingPlatform(creator.platformIdx),
               name: "",
             }}
-            url={null}
+            url={creator.platformUrl ?? null}
             size="xs"
           />
         </div>

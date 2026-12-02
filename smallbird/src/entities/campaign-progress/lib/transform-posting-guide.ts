@@ -36,6 +36,18 @@ export function transformPostingGuide(
       videoType: response.videoType,
     },
     contentGuide: response.contentGuide ?? "",
+    examples: response.examples.map((example) => ({
+      idx: example.idx,
+      mediaType: example.mediaType === "VIDEO" ? "VIDEO" : "IMAGE",
+      files: example.files.map((file) => ({ idx: file.idx, url: file.url })),
+      title: example.title ?? "",
+      comment: example.comment ?? "",
+      timecodes: example.timecodes.map((timecode) => ({
+        idx: timecode.idx,
+        start: timecode.startTime ?? "00:00",
+        end: timecode.endTime ?? timecode.timecode,
+      })),
+    })),
     needsAttention: response.needsAttention,
   };
 }

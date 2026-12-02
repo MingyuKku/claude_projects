@@ -60,6 +60,60 @@
   },
   "examples": {
     "contentGuide": "内容概要",
-    "contentGuidePlaceholder": "请简要描述内容。"
+    "contentGuidePlaceholder": "请简要描述内容。",
+    "section": {
+      "IMAGE": "图片示例附件",
+      "VIDEO": "视频示例附件"
+    },
+    "add": {
+      "IMAGE": "添加图片示例",
+      "VIDEO": "添加视频示例"
+    },
+    "addFile": "添加",
+    "title": {
+      "IMAGE": "图片标题",
+      "VIDEO": "视频标题"
+    },
+    "titlePlaceholder": {
+      "IMAGE": "请输入图片标题。",
+      "VIDEO": "请输入视频标题。"
+    },
+    "comment": {
+      "IMAGE": "图片说明",
+      "VIDEO": "视频说明"
+    },
+    "commentPlaceholder": {
+      "IMAGE": "请简要说明图片。",
+      "VIDEO": "请简要说明视频。"
+    },
+    "removeCard": "删除第{{index}}个示例",
+    "removeFile": "删除第{{index}}个文件",
+    "file": "第{{index}}个文件",
+    "reorderCard": "调整第{{index}}个示例顺序",
+    "reorderFile": "调整第{{index}}个文件顺序",
+    "reorder": {
+      "guide": "按空格键拿起，用方向键移动，再按空格键放下。",
+      "pickedUp": "已拿起第{{index}}项。",
+      "moved": "已移到第{{index}}位。",
+      "dropped": "已放在第{{index}}位。",
+      "cancelled": "已取消调整顺序。"
+    },
+    "timecode": {
+      "label": "时间码输入",
+      "start": "开始",
+      "end": "结束",
+      "minute": "分",
+      "second": "秒",
+      "add": "添加区间",
+      "remove": "删除区间",
+      "invalid": "结束时间须晚于开始时间。"
+    },
+    "toast": {
+      "failed": "无法保存示例，请稍后再试。",
+      "tooLarge": {
+        "IMAGE": "图片最大10MB。",
+        "VIDEO": "视频最大500MB。"
+      }
+    }
   }
 }

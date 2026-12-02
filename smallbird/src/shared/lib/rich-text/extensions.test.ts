@@ -1,5 +1,13 @@
 import { Editor } from "@tiptap/react";
-import { afterEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
   bypassPlainTextLimit,
@@ -107,5 +115,55 @@ describe("글자 수 제한", () => {
       .setContent("<p>abcdefgh</p>", { emitUpdate: false })
       .run();
     expect(length(editor)).toBe(8);
+  });
+});
+
+describe("붙여 넣은 글자색", () => {
+  const editors: Editor[] = [];
+
+  // jsdom에는 ClipboardEvent가 없어 에디터의 붙여넣기(pasteHTML)가 만드는 빈 이벤트만 흉내 냄.
+  beforeAll(() => {
+    vi.stubGlobal("ClipboardEvent", class extends Event {});
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function paste(html: string) {
+    const editor = new Editor({
+      extensions: createRichTextExtensions({ maxLength: 1000 }),
+      content: "<p></p>",
+    });
+    editors.push(editor);
+    editor.view.pasteHTML(html);
+    return editor;
+  }
+
+  const colors = (editor: Editor) =>
+    (editor.getJSON().content?.[0]?.content ?? []).map(
+      (node) =>
+        node.marks?.find((mark) => mark.type === "textStyle")?.attrs?.color ??
+        null,
+    );
+
+  afterEach(() => {
+    editors.splice(0).forEach((editor) => editor.destroy());
+  });
+
+  it("팔레트 색은 대문자 hex로 맞추고, 팔레트 밖 색은 지운다", () => {
+    const editor = paste(
+      '<p><span style="color: rgb(248, 72, 76)">a</span><span style="color: #2378f2">b</span><span style="color: #123456">c</span><span style="color: red">d</span></p>',
+    );
+    // 색이 지워진 c · d는 서식이 같아져 한 글자 노드로 합쳐짐.
+    expect(colors(editor)).toEqual(["#F8484C", "#2378F2", null]);
+    expect(editor.getText()).toBe("abcd");
+  });
+
+  it("맞춘 색은 툴바 선택 상태와 같은 값이다", () => {
+    const editor = paste(
+      '<p><span style="color: rgb(248, 72, 76)">a</span></p>',
+    );
+    editor.commands.setTextSelection({ from: 1, to: 2 });
+    expect(editor.getAttributes("textStyle").color).toBe("#F8484C");
   });
 });

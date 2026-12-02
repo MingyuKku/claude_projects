@@ -82,6 +82,16 @@
       "title": "Draft approved",
       "description": "The draft is approved. Please check the posting.",
       "confirm": "Done"
+    },
+    "download": {
+      "loading": "Loading files",
+      "retry": "Couldn't load files. Try again",
+      "failed": "Couldn't download the draft. Please try again later.",
+      "fallbackName": "draft.html",
+      "version": {
+        "original": "Original",
+        "edited": "Edited version"
+      }
     }
   },
   "postit": {

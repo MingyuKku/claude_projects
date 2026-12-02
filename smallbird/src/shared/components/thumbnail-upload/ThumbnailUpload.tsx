@@ -20,6 +20,11 @@ interface ThumbnailUploadProps {
   onPickFile: (file: File) => void;
   onRemove: () => void;
   disabled?: boolean;
+  /**
+   * 미리보기 맞춤. 기본 `cover`는 칸을 채우고 넘치는 부분을 자름(로고 등).
+   * `contain`은 원본 비율 그대로 전체를 보이고 남는 곳은 옅은 회색으로 채움(올린 이미지를 그대로 확인해야 하는 곳).
+   */
+  imageFit?: "cover" | "contain";
   className?: string;
 }
 
@@ -32,6 +37,7 @@ export function ThumbnailUpload({
   onPickFile,
   onRemove,
   disabled,
+  imageFit = "cover",
   className,
   "aria-labelledby": labelledBy,
 }: ThumbnailUploadProps) {
@@ -63,7 +69,12 @@ export function ThumbnailUpload({
             <img
               src={imageUrl}
               alt=""
-              className="pointer-events-none absolute inset-0 size-full object-cover"
+              className={cn(
+                "pointer-events-none absolute inset-0 size-full",
+                imageFit === "contain"
+                  ? "bg-muted/50 object-contain"
+                  : "object-cover",
+              )}
             />
             {/* Hover·포커스 때 보이는 어두운 막(Figma Dimmed 10%). */}
             <span

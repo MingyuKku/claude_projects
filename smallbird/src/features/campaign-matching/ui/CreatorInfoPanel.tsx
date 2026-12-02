@@ -28,6 +28,23 @@ interface CreatorInfoPanelProps {
 
 // 매칭 상세 오른쪽(TAB·MO는 두 번째 탭) 크리에이터·캠페인·제안 정보와 메모.
 // 캠페인 이미지·SNS 채널 주소는 API에 없어(B-26) 이미지 칸은 비우고 채널 버튼은 꺼 둠.
+// 진행 상태 코드(B-27). 모르는 코드면 서버 문구를 그대로 보임.
+const PROGRESS_STATUS_CODES = [
+  "RECRUITING",
+  "OPEN_PENDING",
+  "PURCHASING",
+  "SETTLEMENT_PENDING",
+  "SETTLED",
+  "ENDED",
+] as const;
+type ProgressStatusCode = (typeof PROGRESS_STATUS_CODES)[number];
+
+function isProgressStatusCode(
+  value: string | null,
+): value is ProgressStatusCode {
+  return PROGRESS_STATUS_CODES.some((code) => code === value);
+}
+
 export function CreatorInfoPanel({
   proposalIdx,
   hasHeader,
@@ -114,20 +131,35 @@ function InfoContent({
               code: platformCode,
               name: "",
             }}
-            url={null}
+            url={creator.platformUrl}
             size="xs"
           />
         </div>
       </div>
       <InfoGroup title={t("info.campaign")}>
-        <div
-          aria-hidden
-          className="aspect-[235/93] w-58.75 rounded-md border bg-muted tablet:aspect-[235/81] tablet:w-full"
-        />
+        {campaign.imageUrl ? (
+          <img
+            src={campaign.imageUrl}
+            alt=""
+            className="aspect-[235/93] w-58.75 rounded-md border bg-muted object-cover tablet:aspect-[235/81] tablet:w-full"
+          />
+        ) : (
+          <div
+            aria-hidden
+            className="aspect-[235/93] w-58.75 rounded-md border bg-muted tablet:aspect-[235/81] tablet:w-full"
+          />
+        )}
         <div className="flex flex-col gap-1.5">
           <p className="ds-text-sm-5-semibold">{campaign.name}</p>
           <Row label={t("info.type")} value={campaign.type} />
-          <Row label={t("info.progress")} value={campaign.progressStatus} />
+          <Row
+            label={t("info.progress")}
+            value={
+              isProgressStatusCode(campaign.progressStatusCode)
+                ? t(`info.progressStatus.${campaign.progressStatusCode}`)
+                : campaign.progressStatus
+            }
+          />
           <Row
             label={t("info.period")}
             value={format.formatDateRange(campaign.startDate, campaign.endDate)}

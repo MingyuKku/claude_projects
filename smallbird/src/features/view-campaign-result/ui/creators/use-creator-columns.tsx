@@ -44,7 +44,8 @@ export function useCreatorColumns(
         platform ? (
           <PlatformIcon
             platform={PLATFORM_ICONS[platform]}
-            className="inline-block"
+            // 시안 24.
+            className="inline-block size-6"
           />
         ) : (
           "-"

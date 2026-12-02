@@ -13,6 +13,7 @@ import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
+import { buildTimeline, toRoundStatus } from "../lib/conversation-timeline";
 import { getProposalName } from "../lib/selection";
 import { useProposalDecision } from "../lib/use-proposal-decision";
 import { useProposalFormat } from "../lib/use-proposal-format";
@@ -20,7 +21,11 @@ import { CounterOfferForm } from "./CounterOfferForm";
 import { ProposalDecisionDialogs } from "./ProposalDecisionDialogs";
 import { ProposalOfferCard } from "./ProposalOfferCard";
 
-import type { CampaignProposal } from "@/entities/campaign-progress";
+import type {
+  CampaignProposal,
+  ProposalMessage,
+  ProposalOffer,
+} from "@/entities/campaign-progress";
 
 interface ProposalConversationProps {
   proposal: CampaignProposal;
@@ -34,7 +39,7 @@ interface ProposalConversationProps {
   onPayNow: () => void;
 }
 
-// 제안·협상 대화. 지난 라운드 카드는 API에 없어(B-25) 지금 라운드 카드 하나만 대화 끝에 둠.
+// 제안·협상 대화. 라운드 이력(B-25)이 있으면 라운드마다 카드를 보낸 시각 자리에 끼우고 버튼은 지금 라운드에만, 없으면 지금 카드 하나를 끝에 둠.
 export function ProposalConversation({
   proposal,
   myName,
@@ -66,6 +71,36 @@ export function ProposalConversation({
   const offer = conversation?.offer;
   // MO 작은 카드는 버튼 셋이 카드 폭을 나눠 가짐.
   const actionClassName = isCompact ? "flex-1" : "w-20";
+  // 재제안을 다 쓴 경우(남은 횟수 0) 다시 제안은 끔.
+  const canCounter = offer?.remainingRenegotiations !== 0;
+  const decisionActions = (
+    <>
+      <Button
+        variant="outline-foreground"
+        size={isCompact ? "sm" : "default"}
+        className={actionClassName}
+        onClick={() => decision.open("reject")}
+      >
+        {t("decision.reject.action")}
+      </Button>
+      <Button
+        variant="outline"
+        size={isCompact ? "sm" : "default"}
+        className={actionClassName}
+        disabled={!canCounter}
+        onClick={() => setIsCounterOpen(true)}
+      >
+        {t("counter.action")}
+      </Button>
+      <Button
+        size={isCompact ? "sm" : "default"}
+        className={actionClassName}
+        onClick={() => decision.open("accept")}
+      >
+        {t("decision.accept.action")}
+      </Button>
+    </>
+  );
 
   function renderBody() {
     if (error && !conversation) {
@@ -79,66 +114,70 @@ export function ProposalConversation({
         />
       );
     }
+    const offerCard = (
+      card: ProposalOffer,
+      isFromSender: boolean,
+      isCurrent: boolean,
+      key?: string,
+    ) => (
+      <div
+        key={key}
+        className={cn("flex", isFromSender ? "justify-start" : "justify-end")}
+      >
+        <ProposalOfferCard
+          offer={card}
+          displayStatus={isCurrent ? getDisplayStatus(proposal) : null}
+          size={isCompact ? "sm" : "md"}
+          actions={isCurrent && canDecide && decisionActions}
+        />
+      </div>
+    );
+    const messageRow = (message: ProposalMessage) => (
+      <ChatMessage
+        key={message.key}
+        side={message.isMine ? "me" : "other"}
+        size="md"
+        name={message.isMine ? myName : creatorName}
+        avatarSrc={
+          message.isMine ? undefined : (proposal.profileImageUrl ?? undefined)
+        }
+        message={message.body}
+        time={format.formatTime(message.writtenAt)}
+      />
+    );
+    // 라운드 이력이 있으면 라운드마다 카드를 보낸 시각 자리에, 없으면(예전 응답) 지금 라운드 카드만 맨 뒤에.
+    if (offer && conversation.rounds.length > 0) {
+      return (
+        <>
+          {buildTimeline(conversation.messages, conversation.rounds).map(
+            (item) =>
+              item.kind === "message"
+                ? messageRow(item.message)
+                : offerCard(
+                    item.isLatest
+                      ? offer
+                      : {
+                          ...offer,
+                          status: toRoundStatus(item.round, offer),
+                          round: item.round.round,
+                          amount: item.round.amount,
+                          groupBuyFeeRate: item.round.groupBuyFeeRate,
+                          uploadScheduleStart: item.round.uploadScheduleStart,
+                          uploadScheduleEnd: item.round.uploadScheduleEnd,
+                        },
+                    item.round.isFromCreator,
+                    item.isLatest,
+                    item.key,
+                  ),
+          )}
+          <div ref={endRef} />
+        </>
+      );
+    }
     return (
       <>
-        {conversation.messages.map((message) => (
-          <ChatMessage
-            key={message.key}
-            side={message.isMine ? "me" : "other"}
-            size="md"
-            name={message.isMine ? myName : creatorName}
-            avatarSrc={
-              message.isMine
-                ? undefined
-                : (proposal.profileImageUrl ?? undefined)
-            }
-            message={message.body}
-            time={format.formatTime(message.writtenAt)}
-          />
-        ))}
-        {offer && (
-          <div
-            className={cn(
-              "flex",
-              isFromCreator ? "justify-start" : "justify-end",
-            )}
-          >
-            <ProposalOfferCard
-              offer={offer}
-              displayStatus={getDisplayStatus(proposal)}
-              size={isCompact ? "sm" : "md"}
-              actions={
-                canDecide && (
-                  <>
-                    <Button
-                      variant="outline-foreground"
-                      size={isCompact ? "sm" : "default"}
-                      className={actionClassName}
-                      onClick={() => decision.open("reject")}
-                    >
-                      {t("decision.reject.action")}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size={isCompact ? "sm" : "default"}
-                      className={actionClassName}
-                      onClick={() => setIsCounterOpen(true)}
-                    >
-                      {t("counter.action")}
-                    </Button>
-                    <Button
-                      size={isCompact ? "sm" : "default"}
-                      className={actionClassName}
-                      onClick={() => decision.open("accept")}
-                    >
-                      {t("decision.accept.action")}
-                    </Button>
-                  </>
-                )
-              }
-            />
-          </div>
-        )}
+        {conversation.messages.map(messageRow)}
+        {offer && offerCard(offer, isFromCreator, true)}
         <div ref={endRef} />
       </>
     );

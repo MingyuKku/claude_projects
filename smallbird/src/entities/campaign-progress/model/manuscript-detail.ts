@@ -11,11 +11,21 @@ export interface ManuscriptMessage {
     fileSize: number | null;
     fileType: string | null;
   } | null;
+  /** 원고 제출 메시지면 그 회차(카드). */
+  submission: ManuscriptSubmission | null;
+}
+
+/** 대화 속 원고 제출 카드 한 장. */
+export interface ManuscriptSubmission {
+  manuscriptMapId: number;
+  /** 그 회차의 지금 상태(서버 코드). CHECK면 아직 결정 전. */
+  status: string;
+  title: string | null;
 }
 
 export interface ManuscriptConversation {
   messages: ManuscriptMessage[];
-  /** 가장 최근 원고 제출 메시지(원고 카드를 붙일 곳). 없으면 null. */
+  /** 메시지에 회차 정보가 없는 예전 대화에서 원고 카드를 붙일 곳(가장 최근 제출). 없으면 null. */
   submitMessageIdx: number | null;
   isApproved: boolean;
   isEditing: boolean;

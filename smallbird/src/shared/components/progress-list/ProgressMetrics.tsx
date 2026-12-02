@@ -1,6 +1,8 @@
 import { CountCard } from "@/shared/components/cards";
 import { cn } from "@/shared/lib/utils";
 
+import { PROGRESS_METRIC_CARD_CLASS } from "./constants";
+
 export interface ProgressMetric {
   id: string;
   title: string;
@@ -16,9 +18,8 @@ export function ProgressMetrics({ items }: { items: ProgressMetric[] }) {
       {items.map((item, index) => (
         <CountCard
           key={item.id}
-          // 공통 CountCard는 MO·TAB 제목 행간 22지만 진행 시안은 모든 기기 24.
           className={cn(
-            "[&_[data-slot=card-title]]:leading-6",
+            PROGRESS_METRIC_CARD_CLASS,
             index === 0 && "col-span-2 tablet:col-span-1",
           )}
           title={item.title}

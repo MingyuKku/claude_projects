@@ -33,7 +33,7 @@ import {
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import { useMediaQuery } from "@/shared/lib";
+import { useMediaQuery, pullRefreshAreaProps } from "@/shared/lib";
 import { CreatorOverlays, useCreatorOverlays } from "@/widgets/creator-detail";
 
 import { useManageParams } from "../model/use-manage-params";
@@ -300,6 +300,7 @@ export function CreatorManagePage() {
           ) : (
             // 스크롤바가 화면 끝에 오도록 본문 좌우 여백까지 넓힘.
             <ScrollPanel
+              {...pullRefreshAreaProps}
               className="-mx-(--ds-p-5) flex-1"
               contentClassName="flex flex-col gap-3 px-(--ds-p-5) tablet:gap-5"
             >

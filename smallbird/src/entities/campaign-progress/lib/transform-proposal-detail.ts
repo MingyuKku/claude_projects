@@ -31,7 +31,18 @@ export function transformProposalConversation(
       groupBuyFeeRate: card.groupBuyFeeRate,
       uploadScheduleStart: card.uploadScheduleStart,
       uploadScheduleEnd: card.uploadScheduleEnd,
+      remainingRenegotiations: card.remainingRenegotiationCount,
     },
+    rounds: response.rounds.map((round) => ({
+      round: round.round,
+      isFromCreator: round.proposedBy === "INFLUENCER",
+      amount: round.amount,
+      groupBuyFeeRate: round.groupBuyFeeRate,
+      uploadScheduleStart: round.uploadScheduleStart,
+      uploadScheduleEnd: round.uploadScheduleEnd,
+      action: round.action,
+      sentAt: round.sentAt,
+    })),
   };
 }
 
@@ -45,11 +56,14 @@ export function transformProposalInfo(
       handle: influencer.platformId,
       nickname: influencer.nickname,
       profileImageUrl: influencer.profileImageUrl,
+      platformUrl: influencer.platformUrl,
     },
     campaign: {
       name: campaign.campaignName,
       type: campaign.campaignType,
       progressStatus: campaign.progressStatus,
+      progressStatusCode: campaign.progressStatusCode,
+      imageUrl: campaign.mainImageUrl,
       startDate: campaign.progressStartDate,
       endDate: campaign.progressEndDate,
       code: campaign.campaignCode,

@@ -3,6 +3,7 @@ import { ChevronLeft, X } from "lucide-react";
 import { SubHeader } from "@/shared/components/app-header";
 import { InfoRow } from "@/shared/components/info-row";
 import { useTranslation } from "@/shared/i18n";
+import { pullRefreshAreaProps } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 
@@ -66,7 +67,10 @@ export function DetailPanel({
           </Button>
         }
       />
-      <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+      <ScrollArea
+        {...pullRefreshAreaProps}
+        className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!"
+      >
         <div className="flex flex-col tablet:px-5 tablet:pt-4 tablet:pb-3">
           {rows.map(({ key, label, value }) => (
             <InfoRow key={key} label={label} labelWidth="contentOnMobile">

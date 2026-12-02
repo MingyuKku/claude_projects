@@ -13,6 +13,7 @@ import { useTranslation } from "@/shared/i18n";
 import { Badge } from "@/shared/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
+import { useExampleActions } from "../model/use-example-actions";
 import { usePostingGuideForm } from "../model/use-posting-guide-form";
 import { BasicConditionPanel } from "./BasicConditionPanel";
 import { ExamplesPanel } from "./ExamplesPanel";
@@ -40,15 +41,18 @@ interface PostingGuideStepProps {
   renderMobileHeader: (actions: ReactNode) => ReactNode;
   /** 건너뛴 뒤 다음 진행 단계로 감(기획 2026-11-27). */
   onSkipped: () => void;
+  /** 캠페인 플랫폼 코드. 영상 예시 타임코드 입력 여부에 씀. */
+  platform: string | null;
 }
 
 // 캠페인 진행 1단계 포스팅 가이드(스펙 campaign/progress §1): 방식 카드, 기본 조건, 예시 탭의 콘텐츠 개요, 미리보기(새 탭).
-// 예시 카드는 파일 주소·업로드 API 답(B-20·B-21) 뒤에 붙임. AI 생성·AI 결제는 준비 중(서버가 아직 임시 문구만 채움).
+// 예시 카드는 동작마다 바로 저장. AI 생성·AI 결제는 준비 중(서버가 아직 임시 문구만 채움).
 export function PostingGuideStep({
   campaignIdx,
   isReadOnly,
   renderMobileHeader,
   onSkipped,
+  platform,
 }: PostingGuideStepProps) {
   const { guide, error, mutate } = usePostingGuide(campaignIdx);
   const { payment, error: paymentError } = usePostingGuidePayment(campaignIdx);
@@ -73,6 +77,7 @@ export function PostingGuideStep({
       isReadOnly={isReadOnly}
       renderMobileHeader={renderMobileHeader}
       onSkipped={onSkipped}
+      platform={platform}
       onSaved={(saved) => void mutate(saved, { revalidate: false })}
       onFailed={() => void mutate()}
     />
@@ -97,9 +102,17 @@ function PostingGuideEditor({
   isReadOnly,
   renderMobileHeader,
   onSkipped,
+  platform,
   onSaved,
   onFailed,
 }: PostingGuideEditorProps) {
+  const exampleActions = useExampleActions({
+    campaignIdx,
+    guide,
+    onSaved,
+    onFailed,
+  });
+  const examples = guide?.examples ?? [];
   const { t } = useTranslation("features/write-posting-guide");
   const { t: tCommon } = useTranslation();
   const form = usePostingGuideForm({
@@ -143,7 +156,14 @@ function PostingGuideEditor({
     method: form.method,
     pending: form.pending,
     isLocked,
-    isComplete: form.isComplete,
+    // 예시 카드는 없어도 되지만, 있으면 제목·코멘트가 필수(*). 예시 저장 중에는 확정 전 상태를 알 수 없어 막음.
+    isComplete:
+      form.isComplete &&
+      !exampleActions.isBusy &&
+      examples.every(
+        (example) =>
+          example.title.trim() !== "" && example.comment.trim() !== "",
+      ),
     onSkip: () => setDialog("skip"),
     // 저장된 내용을 새 탭에서 봄(시안: 별도 화면, 닫기·버튼 없음). 한 번도 저장 전이면 볼 것이 없어 막음.
     isPreviewDisabled: guide === null,
@@ -232,6 +252,9 @@ function PostingGuideEditor({
               <ExamplesPanel
                 contentGuide={form.contentGuide}
                 onChangeContentGuide={form.setContentGuide}
+                examples={examples}
+                actions={exampleActions}
+                hasTimecodes={TIMECODE_PLATFORMS.includes(platform ?? "")}
                 disabled={isLocked}
               />
             </TabsContent>
@@ -249,6 +272,9 @@ function PostingGuideEditor({
     </div>
   );
 }
+
+/** 영상 구간을 받는 캠페인 플랫폼(서버 B-13: 유튜브·틱톡·인스타그램 릴스, 다른 플랫폼은 400). */
+const TIMECODE_PLATFORMS: readonly string[] = ["YOUTUBE", "TIKTOK", "REELS"];
 
 function isGuideMethod(value: string): value is PostingGuideMethod {
   return value === "AI" || value === "MANUAL";

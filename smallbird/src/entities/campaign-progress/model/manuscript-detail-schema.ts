@@ -33,6 +33,11 @@ export const manuscriptChatSchema = z.object({
         fileName: nullableString,
         fileSize: nullableNumber,
         fileType: nullableString,
+        /** 원고 제출 카드면 MANUSCRIPT_SUBMIT(그때 refId가 그 회차 manuscriptMapId). */
+        messageType: nullableString,
+        refId: nullableNumber,
+        manuscriptCheckStatus: nullableString,
+        manuscriptTitle: nullableString,
       }),
     )
     .nullish()

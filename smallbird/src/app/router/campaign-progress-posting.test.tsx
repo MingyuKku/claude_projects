@@ -308,4 +308,27 @@ describe("포스팅 확인", () => {
       screen.getByRole("button", { name: "캠페인 결과 확인" }),
     ).toBeEnabled();
   });
+
+  it("문의는 크리에이터 정보 탭에서 매칭 상세 정보를 읽는다(제안 번호가 있을 때)", async () => {
+    getList = () => ({
+      ...LIST,
+      list: [{ ...creator(1, "하루뷰티", "REGISTERED"), proposalIdx: 55 }],
+    });
+    const user = userEvent.setup();
+    const list = await openList();
+
+    await user.click(
+      within(list).getByRole("button", {
+        name: "하루뷰티 포스팅 확인 문의하기",
+      }),
+    );
+    await user.click(
+      await screen.findByRole("tab", { name: "크리에이터 정보" }),
+    );
+    await waitFor(() =>
+      expect(vi.mocked(serverApiV3.get)).toHaveBeenCalledWith(
+        "/matching/influencer/proposal/55/info",
+      ),
+    );
+  });
 });

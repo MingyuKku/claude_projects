@@ -52,6 +52,8 @@ export interface ManuscriptRow {
   status: ManuscriptStatus | null;
   rawStatus: string;
   postingExpectDate: string | null;
+  /** 마지막 제출 시각(없으면 null). */
+  submittedAt: string | null;
   hasUnread: boolean;
 }
 

@@ -115,6 +115,7 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
           <ThumbnailUpload
             aria-labelledby={mainImageLabelId}
             className="aspect-1200/630"
+            imageFit="contain"
             imageUrl={intro.mainImage?.url}
             title={t("intro.mainImage.title")}
             description={t("intro.mainImage.description")}

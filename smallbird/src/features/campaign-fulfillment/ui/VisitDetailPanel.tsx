@@ -6,7 +6,7 @@ import { useMediaQuery } from "@/shared/lib";
 import { Badge } from "@/shared/ui/badge";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { formatDateOrDash, formatDateTimeOrDash } from "../lib/format";
+import { formatDateTimeOrDash, formatScheduleOrDash } from "../lib/format";
 import { CreatorInfoCard } from "./CreatorInfoCard";
 import { DetailInfoRow, DetailPanel, DetailSection } from "./DetailPanel";
 import { FulfillmentStatusBadge } from "./FulfillmentStatusBadge";
@@ -79,7 +79,7 @@ export function VisitDetailPanel({
                 {detail.storeAddress ?? "-"}
               </DetailInfoRow>
               <DetailInfoRow label={t("visit.field.scheduled")}>
-                {formatDateOrDash(detail.scheduledDate)}
+                {formatScheduleOrDash(detail.scheduledDate)}
               </DetailInfoRow>
               <DetailInfoRow label={t("visit.field.status")}>
                 <FulfillmentStatusBadge

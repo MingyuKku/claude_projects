@@ -60,6 +60,60 @@
   },
   "examples": {
     "contentGuide": "콘텐츠 개요",
-    "contentGuidePlaceholder": "콘텐츠에 대한 간략한 설명을 작성해주세요."
+    "contentGuidePlaceholder": "콘텐츠에 대한 간략한 설명을 작성해주세요.",
+    "section": {
+      "IMAGE": "이미지 예시 첨부",
+      "VIDEO": "영상 예시 첨부"
+    },
+    "add": {
+      "IMAGE": "이미지 예시 추가",
+      "VIDEO": "영상 예시 추가"
+    },
+    "addFile": "추가하기",
+    "title": {
+      "IMAGE": "이미지 제목",
+      "VIDEO": "영상 제목"
+    },
+    "titlePlaceholder": {
+      "IMAGE": "이미지 제목을 입력해주세요.",
+      "VIDEO": "영상 제목을 입력해주세요."
+    },
+    "comment": {
+      "IMAGE": "이미지 코멘트",
+      "VIDEO": "영상 코멘트"
+    },
+    "commentPlaceholder": {
+      "IMAGE": "이미지에 대한 간략한 설명을 작성해주세요.",
+      "VIDEO": "영상에 대한 간략한 설명을 작성해주세요."
+    },
+    "removeCard": "{{index}}번째 예시 삭제",
+    "removeFile": "{{index}}번째 파일 삭제",
+    "file": "{{index}}번째 파일",
+    "reorderCard": "{{index}}번째 예시 순서 바꾸기",
+    "reorderFile": "{{index}}번째 파일 순서 바꾸기",
+    "reorder": {
+      "guide": "스페이스 키로 잡고 화살표 키로 옮긴 뒤 스페이스 키로 놓습니다.",
+      "pickedUp": "{{index}}번째 항목을 잡았습니다.",
+      "moved": "{{index}}번째 자리로 옮겼습니다.",
+      "dropped": "{{index}}번째 자리에 놓았습니다.",
+      "cancelled": "순서 바꾸기를 취소했습니다."
+    },
+    "timecode": {
+      "label": "타임코드 입력",
+      "start": "구간 시작",
+      "end": "구간 종료",
+      "minute": "분",
+      "second": "초",
+      "add": "구간 추가",
+      "remove": "구간 삭제",
+      "invalid": "구간 종료는 구간 시작보다 늦어야 합니다."
+    },
+    "toast": {
+      "failed": "예시를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "tooLarge": {
+        "IMAGE": "이미지는 10MB까지 올릴 수 있습니다.",
+        "VIDEO": "영상은 500MB까지 올릴 수 있습니다."
+      }
+    }
   }
 }

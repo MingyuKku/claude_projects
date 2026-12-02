@@ -37,13 +37,20 @@
       "invoiceUpload": "전체 송장 업로드",
       "deliveryListShort": "배송 명단",
       "invoiceTemplateShort": "송장 양식",
-      "invoiceUploadShort": "송장 업로드"
+      "invoiceUploadShort": "송장 업로드",
+      "downloadFailed": "파일을 내려받지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "uploadFailed": "송장을 올리지 못했습니다. 양식 파일인지 확인해 주세요.",
+      "uploadResult": "송장 {{success}}건 등록, {{fail}}건 실패",
+      "recipientsFileName": "배송명단.xlsx",
+      "invoiceFormFileName": "송장양식.xlsx"
     },
     "field": {
       "status": "배송 상태",
       "company": "택배사",
       "invoice": "송장번호",
-      "quantity": "수량"
+      "quantity": "수량",
+      "price": "구매 금액",
+      "won": "{{amount}}원"
     },
     "detail": {
       "title": "제품 배송 조회하기",
@@ -53,7 +60,8 @@
       "refreshLabel": "새로 고침",
       "needsInput": "정보 등록 필요",
       "notice": "배송 정보는 택배사 API를 통해 자동 조회되며, 일정 시간마다 자동으로 갱신됩니다.",
-      "refreshFailed": "배송 정보를 새로 고치지 못했습니다. 다시 시도해 주세요."
+      "refreshFailed": "배송 정보를 새로 고치지 못했습니다. 다시 시도해 주세요.",
+      "noticeUpdated": "배송 정보는 택배사 API를 통해 자동 조회되며, 일정 시간마다 자동으로 갱신됩니다. (최근 업데이트 : {{time}})"
     },
     "stage": {
       "prepare": "상품 준비",

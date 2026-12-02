@@ -2,6 +2,7 @@ import { useNavigate, useOutletContext, useParams } from "react-router";
 
 import {
   getCampaignProgressPath,
+  getProgressLocks,
   isUnreadableCampaignError,
   parseCampaignIdx,
   toCampaignProgressStep,
@@ -25,6 +26,7 @@ import { ManuscriptStepSlot } from "./ManuscriptStepSlot";
 import { MatchingStepSlot } from "./MatchingStepSlot";
 import { ProgressMobileHeader } from "./ProgressMobileHeader";
 import { ProgressStepNav } from "./ProgressStepNav";
+import { ResultFeedSlot } from "./ResultFeedSlot";
 import { CreatorSearchStep } from "./search/CreatorSearchStep";
 
 import type { SessionViewModel } from "@/entities/session";
@@ -50,6 +52,10 @@ export function CampaignProgressPage() {
     throw error;
   }
 
+  // 후속 처리 기간에는 신규 제안·결제만 막고 배송·원고·포스팅은 열어 둠(B-4).
+  const locks = detail
+    ? getProgressLocks(detail)
+    : { isNewActionClosed: false, isFinalEnded: false };
   const stepTitle = currentStep
     ? t(`step.${currentStep}`)
     : t("overview.title");
@@ -60,6 +66,7 @@ export function CampaignProgressPage() {
       <FocusShell
         session={session}
         title={t("title")}
+        isPullToRefreshEnabled={false}
         sidebar={
           detail && (
             <ScrollPanel
@@ -82,7 +89,7 @@ export function CampaignProgressPage() {
             {currentStep === "search" ? (
               <CreatorSearchStep
                 campaignIdx={detail.campaignIdx}
-                isReadOnly={detail.stage === "ENDED"}
+                isReadOnly={locks.isNewActionClosed}
                 userName={session.displayName}
                 mobileHeader={
                   <ProgressMobileHeader
@@ -95,7 +102,7 @@ export function CampaignProgressPage() {
             ) : currentStep === "delivery" ? (
               <DeliveryStep
                 campaignIdx={detail.campaignIdx}
-                isReadOnly={detail.stage === "ENDED"}
+                isReadOnly={locks.isFinalEnded}
                 renderMobileHeader={(actions) => (
                   <ProgressMobileHeader
                     detail={detail}
@@ -122,7 +129,8 @@ export function CampaignProgressPage() {
                 campaignIdx={detail.campaignIdx}
                 campaignName={detail.draft.info.name}
                 myName={session.displayName}
-                isReadOnly={detail.stage === "ENDED"}
+                isReadOnly={locks.isFinalEnded}
+                isAddonClosed={locks.isNewActionClosed}
                 renderMobileHeaderTitled={(title) => (
                   <ProgressMobileHeader
                     detail={detail}
@@ -152,17 +160,24 @@ export function CampaignProgressPage() {
             ) : currentStep === "posting" ? (
               <PostingStep
                 campaignIdx={detail.campaignIdx}
-                isReadOnly={detail.stage === "ENDED"}
+                isReadOnly={locks.isFinalEnded}
                 renderConversation={(row, layout) => (
                   <ManuscriptConversation
                     campaignIdx={detail.campaignIdx}
                     row={row}
                     title={detail.draft.info.name}
                     myName={session.displayName}
-                    isReadOnly={detail.stage === "ENDED"}
+                    isReadOnly={locks.isFinalEnded}
                     draft={null}
                     layout={layout}
                     onChanged={() => undefined}
+                  />
+                )}
+                renderCreatorInfo={(proposalIdx, hasHeader, className) => (
+                  <CreatorInfoPanel
+                    proposalIdx={proposalIdx}
+                    hasHeader={hasHeader}
+                    className={className}
                   />
                 )}
                 onOpenResult={() =>
@@ -184,6 +199,14 @@ export function CampaignProgressPage() {
               <ResultStep
                 campaignIdx={detail.campaignIdx}
                 platform={detail.draft.creator.platform}
+                renderRecentPostings={(row) => (
+                  <ResultFeedSlot
+                    campaignIdx={detail.campaignIdx}
+                    userIdx={row.userIdx}
+                    handle={row.handle}
+                    platform={detail.draft.creator.platform}
+                  />
+                )}
                 basicInfo={
                   <DetailSections detail={detail} isNumbered={false} />
                 }
@@ -200,7 +223,7 @@ export function CampaignProgressPage() {
               <MatchingStepSlot
                 campaignIdx={detail.campaignIdx}
                 myName={session.displayName}
-                isReadOnly={detail.stage === "ENDED"}
+                isReadOnly={locks.isNewActionClosed}
                 isGroupBuy={detail.productType === "GROUP_BUY"}
                 renderMobileHeader={(actions, title) => (
                   <ProgressMobileHeader
@@ -214,7 +237,8 @@ export function CampaignProgressPage() {
             ) : currentStep === "guide" ? (
               <PostingGuideStep
                 campaignIdx={detail.campaignIdx}
-                isReadOnly={detail.stage === "ENDED"}
+                isReadOnly={locks.isFinalEnded}
+                platform={detail.draft.creator.platform}
                 // 메뉴 이동처럼 기록을 쌓지 않음.
                 onSkipped={() =>
                   void navigate(

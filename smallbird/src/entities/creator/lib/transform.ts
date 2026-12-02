@@ -32,8 +32,17 @@ import type {
   ProposalPanel,
 } from "../model/types";
 
-export function creatorKey(platformIdx: number, platformId: string) {
-  return `${platformIdx}:${platformId}`;
+/**
+ * 목록 줄 키. 검색은 크리에이터 단위(여러 카테고리로 와도 한 줄). 즐겨찾기는 같은 크리에이터를 다른 카테고리로
+ * 따로 저장한 별개 행이라 카테고리까지 넣음.
+ */
+export function creatorKey(
+  platformIdx: number,
+  platformId: string,
+  categoryIdx?: number,
+) {
+  const base = `${platformIdx}:${platformId}`;
+  return categoryIdx === undefined ? base : `${base}:${categoryIdx}`;
 }
 
 export function transformCreatorToViewModel(

@@ -70,5 +70,10 @@
     "submit": "Submit rating",
     "done": "Rating submitted.",
     "conflict": "Already rated or rating is not available now."
+  },
+  "detail": {
+    "title": "Creator results",
+    "summary": "Summary",
+    "recent": "Recent posts"
   }
 }

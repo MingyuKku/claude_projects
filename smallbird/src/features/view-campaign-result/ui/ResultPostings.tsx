@@ -113,7 +113,8 @@ export function ResultPostings({ campaignIdx, platform }: ResultPostingsProps) {
         {postings.records.map((posting) => (
           <li key={posting.key} className="relative flex">
             <SnsPostCard
-              className="w-full"
+              // 시안 카드 높이: TAB 360(이미지 200), PC·MO 440.
+              className="w-full tablet:h-90 desktop:h-110"
               platform={cardPlatform}
               author={posting.handle}
               text={

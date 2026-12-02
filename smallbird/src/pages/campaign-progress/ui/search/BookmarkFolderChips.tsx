@@ -1,4 +1,4 @@
-import { Settings2 } from "lucide-react";
+import { Settings } from "lucide-react";
 
 import { useBookmarkFolders } from "@/entities/creator";
 import { useTranslation } from "@/shared/i18n";
@@ -68,7 +68,7 @@ export function BookmarkFolderChips({
         aria-label={t("search.folder.settings")}
         onClick={onClickSettings}
       >
-        <Settings2 />
+        <Settings />
       </button>
     </div>
   );

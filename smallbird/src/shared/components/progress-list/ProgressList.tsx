@@ -43,6 +43,8 @@ interface ProgressListProps<T extends ProgressCreator> {
   emptyContent?: ReactNode;
   /** 상세 칸 내용(기본은 상세 열기 버튼). TAB·MO 카드에서는 머리 오른쪽 버튼 자리. */
   renderDetail?: (row: T, isDesktop: boolean) => ReactNode;
+  /** TAB·MO 카드에서 프로필 줄 아래에 놓는 버튼 줄(있으면 머리 오른쪽 버튼은 renderDetail이 비울 수 있음). */
+  renderCardFooter?: (row: T) => ReactNode;
   /** PC에서 상세 칸 뒤에 붙는 칸(예: 완료 승인). 카드에는 없음. */
   trailingColumns?: ProgressListColumn<T>[];
 }
@@ -60,6 +62,7 @@ export function ProgressList<T extends ProgressCreator>({
   detailClassName = "w-21",
   emptyContent,
   renderDetail,
+  renderCardFooter,
   trailingColumns = [],
 }: ProgressListProps<T>) {
   const { t } = useTranslation();
@@ -167,6 +170,7 @@ export function ProgressList<T extends ProgressCreator>({
             name={getCreatorName(row)}
             description={`@${row.handle}`}
             actions={detailButton(row)}
+            footer={renderCardFooter?.(row)}
             rows={columns.map((column) => ({
               id: column.id,
               label: column.header,

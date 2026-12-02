@@ -10,6 +10,7 @@ import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery, usePanelParam, useTabParam } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import { Tabs, TabsContent } from "@/shared/ui/tabs";
+import { ShellTopSlot } from "@/widgets/app-shell";
 
 import { getAccountTabs } from "../model/tabs";
 import { BankAccountTab } from "./BankAccountTab";
@@ -144,32 +145,35 @@ export function MyPageAccountPage() {
   return (
     <>
       <title>{t("title")}</title>
-      {/* --account-tabs-offset: 고정된 탭 줄 높이(위 여백 + 탭 36) + 탭 줄과 본문 사이 간격(gap). 본문 안의 요소로 스크롤할 때
-          탭 줄에 가리지 않게 쓰는 값이라, 탭 줄·gap을 바꾸면 함께 맞춤. */}
+      {/* --account-tabs-offset: 스크롤 영역 밖 고정 탭 줄 높이(위 여백 + 탭 36) + 탭 줄과 본문 사이 간격(gap). 본문 높이를 화면 기준으로
+          셀 때 탭 줄이 차지한 만큼 빼는 값이라, 탭 줄·gap을 바꾸면 함께 맞춤. */}
       <Tabs
         value={tab}
         onValueChange={setTab}
         className="min-h-full ds-gap-6 [--account-tabs-offset:--spacing(16)] desktop:[--account-tabs-offset:--spacing(20)]"
       >
-        {/* 탭 줄은 스크롤해도 화면 위에 고정함. 위 여백은 고정 영역이 직접 가져 스크롤 내용이
-            그 위로 비치지 않게 함. 모바일은 탭이 넘치면 가로로 스크롤하는데, 잘리는 위치가 콘텐츠 여백이 아니라
+        {/* 탭 줄은 스크롤 영역 밖 고정 영역에 그려, 겹치는 스크롤 막대와 당겨서 새로고침 표시가 탭 줄 아래에서 시작함.
+            탭 줄과 본문 사이 간격은 본문 위 여백(ds-pt-6)이 가짐. 모바일은 탭이 넘치면 가로로 스크롤하는데, 잘리는 위치가 콘텐츠 여백이 아니라
             화면 가장자리가 되도록 스크롤 영역을 레이아웃 좌우 여백(--mypage-gutter)만큼 넓히고 첫 탭을 콘텐츠 선에 맞추는 여백은 목록이 가짐. */}
         {!hidesTabBar && (
-          <StickyTabBar
-            gutter="var(--mypage-gutter)"
-            scrollable
-            className="desktop:pt-5"
-            tabs={tabs.map((accountTab) => ({
-              value: accountTab,
-              label: t(`tabs.${accountTab}`),
-            }))}
-          />
+          <ShellTopSlot>
+            <StickyTabBar
+              placement="slot"
+              gutter="var(--mypage-gutter)"
+              scrollable
+              className="desktop:pt-5"
+              tabs={tabs.map((accountTab) => ({
+                value: accountTab,
+                label: t(`tabs.${accountTab}`),
+              }))}
+            />
+          </ShellTopSlot>
         )}
         {tabs.map((accountTab) => (
           <TabsContent
             key={accountTab}
             value={accountTab}
-            // isolate: 본문 안의 z-index를 본문에 가둬 고정 탭 줄(z-10) 아래에 그림.
+            // isolate: 본문 안의 z-index를 본문에 가둠.
             // 셸이 아래 여백을 두지 않으므로 직접 둠. Sub ID 관리는 MO의 하단 고정 버튼이 바닥에 붙어야 해서 MO만 제외.
             className={cn(
               "isolate",
@@ -178,7 +182,7 @@ export function MyPageAccountPage() {
                 ? "data-[state=active]:flex data-[state=active]:flex-col tablet:pb-5"
                 : "pb-4 tablet:pb-5",
               // 탭 줄이 없는 권한 부여 카드는 탭 줄이 가지던 위 여백을 이어받음.
-              hidesTabBar && "tablet:pt-2",
+              hidesTabBar ? "tablet:pt-2" : "ds-pt-6",
             )}
           >
             {accountTab === "master" && (

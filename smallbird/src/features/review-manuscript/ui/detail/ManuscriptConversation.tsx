@@ -29,7 +29,10 @@ import { Button } from "@/shared/ui/button";
 import { ManuscriptConversationHeader } from "./ManuscriptConversationHeader";
 import { ManuscriptSubmitCard } from "./ManuscriptSubmitCard";
 
-import type { ManuscriptRow } from "@/entities/campaign-progress";
+import type {
+  ManuscriptRow,
+  ManuscriptSubmission,
+} from "@/entities/campaign-progress";
 
 const MESSAGE_MAX_LENGTH = 3000;
 const CONFLICT_STATUS = 409;
@@ -42,6 +45,9 @@ function formatTime(value: string | null) {
   if (Number.isNaN(date.getTime())) return undefined;
   return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
+
+/** 인플루언서가 제출했고 광고주가 아직 결정하지 않은 회차. */
+const UNDECIDED_STATUS = "CHECK";
 
 interface ManuscriptConversationProps {
   campaignIdx: number;
@@ -65,7 +71,7 @@ interface ManuscriptConversationProps {
   onChanged: () => void;
 }
 
-// 원고 전달 대화(매칭과 같은 통합 스레드). 원고 카드는 가장 최근 제출 메시지에만 붙임(회차별 메타는 API에 없음, B-36).
+// 원고 전달 대화(매칭과 같은 통합 스레드). 메시지 메타가 있으면 제출 메시지마다 원고 카드, 없으면(예전 대화) chat-anchor의 가장 최근 제출에만.
 export function ManuscriptConversation({
   campaignIdx,
   row,
@@ -137,8 +143,18 @@ export function ManuscriptConversation({
   };
 
   const isMobile = layout === "mobile";
-  const card = (
+  const card = (submission: ManuscriptSubmission | null) => (
     <ManuscriptSubmitCard
+      campaignIdx={campaignIdx}
+      manuscriptMapId={submission?.manuscriptMapId ?? mapId}
+      title={submission?.title ?? null}
+      // 회차 정보가 없는 예전 대화는 가장 최근 제출에만 카드를 붙여 결정 버튼을 보임.
+      // 결정은 지금 연 회차에만(승인·수정 API가 이 회차 기준).
+      isDecisionShown={
+        !submission ||
+        (submission.status === UNDECIDED_STATUS &&
+          submission.manuscriptMapId === mapId)
+      }
       canDecide={canDecide}
       onEdit={() => toast(tCommon("status.comingSoon"))}
       onApprove={() =>
@@ -162,12 +178,17 @@ export function ManuscriptConversation({
         />
       );
     }
+    const hasSubmissionMeta = conversation.messages.some(
+      (message) => message.submission !== null,
+    );
     return (
       <>
         {conversation.messages.map((message, index) => {
           const hasCard =
-            message.messageIdx !== null &&
-            message.messageIdx === conversation.submitMessageIdx;
+            message.submission !== null ||
+            (!hasSubmissionMeta &&
+              message.messageIdx !== null &&
+              message.messageIdx === conversation.submitMessageIdx);
           return (
             // 시안: 원고 카드는 제출 메시지 말풍선 아래(아바타 40 + 간격 8만큼 들여 씀), 말풍선과 8.
             <div
@@ -192,7 +213,7 @@ export function ManuscriptConversation({
                 <div
                   className={cn(message.isMine ? "self-end pr-12" : "pl-12")}
                 >
-                  {card}
+                  {card(message.submission)}
                 </div>
               )}
             </div>

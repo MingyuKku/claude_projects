@@ -132,3 +132,6 @@ export type {
 export { CampaignDemoTag } from "./ui/CampaignDemoTag";
 export { CampaignStageBadge } from "./ui/CampaignStageBadge";
 export { CampaignTypeText } from "./ui/CampaignTypeText";
+export { getProgressLocks } from "./lib/progress-locks";
+export { uploadCampaignFile } from "./api/upload-campaign-file";
+export type { UploadedCampaignFile } from "./api/upload-campaign-file";

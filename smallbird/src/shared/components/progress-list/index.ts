@@ -1,4 +1,8 @@
-export { PAGE_SIZE_OPTIONS, SEARCH_MAX_LENGTH } from "./constants";
+export {
+  PAGE_SIZE_OPTIONS,
+  PROGRESS_METRIC_CARD_CLASS,
+  SEARCH_MAX_LENGTH,
+} from "./constants";
 export { CreatorAvatar, CreatorCell, getCreatorName } from "./creator";
 export type { ProgressCreator } from "./creator";
 export { ProgressList } from "./ProgressList";

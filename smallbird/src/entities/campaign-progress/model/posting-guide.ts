@@ -15,7 +15,22 @@ export interface PostingGuide {
   basicCondition: PostingGuideBasicCondition;
   /** 예시 탭의 콘텐츠 개요(300자). */
   contentGuide: string;
+  /** 예시 카드(서버 순서). 카드마다 바로 저장하는 API라 폼 상태가 아니라 서버 값을 그대로 씀. */
+  examples: PostingGuideExample[];
   needsAttention: boolean;
+}
+
+export type PostingGuideMediaType = "IMAGE" | "VIDEO";
+
+/** 예시 카드. 이미지는 파일 여러 장, 영상은 1개. */
+export interface PostingGuideExample {
+  idx: number;
+  mediaType: PostingGuideMediaType;
+  files: { idx: number; url: string | null }[];
+  title: string;
+  comment: string;
+  /** 영상 구간(유튜브·틱톡·릴스 캠페인만). 서버 값 "MM:SS"·"HH:MM:SS" 그대로. */
+  timecodes: { idx: number; start: string; end: string }[];
 }
 
 /** 기본 조건(`PUT …/basic-condition`). 보낸 값으로 전체 교체됨. */
@@ -56,6 +71,8 @@ export const POSTING_GUIDE_LIMITS = {
   hashtagCount: 10,
   noticeLength: 300,
   contentGuideLength: 300,
+  exampleTitleLength: 100,
+  exampleCommentLength: 100,
   mediaCountDigits: 2,
 } as const;
 

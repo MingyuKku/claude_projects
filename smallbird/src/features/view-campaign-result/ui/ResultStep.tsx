@@ -10,6 +10,7 @@ import { ResultPostings } from "./ResultPostings";
 import { ResultSummary } from "./ResultSummary";
 
 import type { CampaignPlatform } from "@/entities/campaign";
+import type { CreatorPerformanceRow } from "@/entities/campaign-progress";
 import type { ReactNode } from "react";
 
 interface ResultStepProps {
@@ -19,6 +20,8 @@ interface ResultStepProps {
   basicInfo: ReactNode;
   /** 캠페인 등록 플랫폼(대표 포스팅 안내·카드 모양). */
   platform: CampaignPlatform | null;
+  /** 크리에이터 상세의 최근 포스팅(크리에이터 피드 화면, 페이지가 넘김). */
+  renderRecentPostings: (row: CreatorPerformanceRow) => ReactNode;
 }
 
 // 캠페인 결과(스펙 campaign/progress "캠페인 결과"). 종료 전에도 열림. 탭은 주소(`?tab=`)가 소유.
@@ -27,6 +30,7 @@ export function ResultStep({
   renderMobileHeader,
   basicInfo,
   platform,
+  renderRecentPostings,
 }: ResultStepProps) {
   const { t } = useTranslation("features/view-campaign-result");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -74,7 +78,11 @@ export function ResultStep({
             <ResultPostings campaignIdx={campaignIdx} platform={platform} />
           </TabsContent>
           <TabsContent value="creators" className="flex flex-col">
-            <ResultCreators campaignIdx={campaignIdx} platform={platform} />
+            <ResultCreators
+              campaignIdx={campaignIdx}
+              platform={platform}
+              renderRecentPostings={renderRecentPostings}
+            />
           </TabsContent>
         </Tabs>
       </ScrollPanel>

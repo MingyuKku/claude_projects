@@ -1,7 +1,8 @@
 import { Headset } from "lucide-react";
 import { Outlet, useLoaderData, useLocation } from "react-router";
 
-import { ROUTES } from "@/shared/config";
+import { MEDIA_QUERY, ROUTES } from "@/shared/config";
+import { useMediaQuery } from "@/shared/lib";
 import { AppShell } from "@/widgets/app-shell";
 
 import type { sessionLoader } from "../router/session-middleware";
@@ -24,6 +25,9 @@ export function AuthenticatedLayout() {
   const isInquiry = INQUIRY_PATH_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix),
   );
+  const isMobile = useMediaQuery(MEDIA_QUERY.mobile);
+  const isInquiryListOnly =
+    isMobile && INQUIRY_PATH_PREFIXES.includes(pathname);
 
   return (
     <AppShell
@@ -31,6 +35,7 @@ export function AuthenticatedLayout() {
       icon={<Headset />}
       isTitleVisibleOnMobile
       isKeyboardAware={isInquiry}
+      isPullToRefreshEnabled={isInquiryListOnly}
       keyboardGapClassName={
         isInquiry ? INQUIRY_KEYBOARD_GAP_CLASS_NAME : undefined
       }

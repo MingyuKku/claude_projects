@@ -3,6 +3,7 @@ import { ChevronLeft, X } from "lucide-react";
 import { BalanceCard, useBigbirdMoneyBalance } from "@/entities/bigbird-money";
 import { SubHeader } from "@/shared/components/app-header";
 import { formatNumber, useTranslation } from "@/shared/i18n";
+import { pullRefreshAreaProps } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
@@ -72,7 +73,10 @@ export function ChargePanel({
           </Button>
         }
       />
-      <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+      <ScrollArea
+        {...pullRefreshAreaProps}
+        className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!"
+      >
         <div
           className={cn(
             "flex flex-col gap-6 p-4 tablet:gap-8 tablet:px-5 tablet:pt-4 tablet:pb-3",

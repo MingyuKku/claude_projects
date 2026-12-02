@@ -1,3 +1,5 @@
+import { docToHtml, normalizeRichTextDoc } from "@/shared/lib/rich-text";
+
 import type {
   CampaignAddress,
   CampaignDraft,
@@ -106,14 +108,23 @@ const RAW_STEP_REQUEST_BUILDERS = {
     purchasePrice: groupBuy.price,
   }),
   addOns: ({ addOns }: CampaignDraft) => ({ addOns }),
-  intro: ({ intro }: CampaignDraft) => ({
-    mainImage: intro.mainImage ? toAttachmentRequest(intro.mainImage) : null,
-    detailMedia: toDetailMediaRequests(intro.detailMedia),
-    description: textOrNull(intro.description),
-    notice: textOrNull(intro.notice),
-    titleHashtags: intro.titleHashtags,
-    contentHashtags: intro.contentHashtags,
-  }),
+  // 서식 필드 네 개는 저장마다 모두 보냄(빠진 필드는 서버가 비움). 원본이 null이면 HTML도 null(A-5.6).
+  intro: ({ intro }: CampaignDraft) => {
+    const descriptionDoc = normalizeRichTextDoc(intro.descriptionDoc);
+    const noticeDoc = normalizeRichTextDoc(intro.noticeDoc);
+    return {
+      mainImage: intro.mainImage ? toAttachmentRequest(intro.mainImage) : null,
+      detailMedia: toDetailMediaRequests(intro.detailMedia),
+      description: textOrNull(intro.description),
+      notice: textOrNull(intro.notice),
+      descriptionDoc,
+      descriptionHtml: docToHtml(descriptionDoc),
+      noticeDoc,
+      noticeHtml: docToHtml(noticeDoc),
+      titleHashtags: intro.titleHashtags,
+      contentHashtags: intro.contentHashtags,
+    };
+  },
   conditions: ({ conditions }: CampaignDraft) => ({
     headcount: conditions.headcount,
     rewardPerInfluencer: conditions.rewardPerCreator,

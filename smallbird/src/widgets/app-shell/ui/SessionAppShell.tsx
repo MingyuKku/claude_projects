@@ -25,6 +25,7 @@ type SessionAppShellProps = {
   | "activeNavId"
   | "isKeyboardAware"
   | "keyboardGapClassName"
+  | "isPullToRefreshEnabled"
 >;
 
 const SESSION_ERROR_TOAST_ID = "session-check-failed";

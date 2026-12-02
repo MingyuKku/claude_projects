@@ -43,6 +43,14 @@ export const deliveryDetailSchema = z.object({
   ...creatorFields,
   productName: z.string(),
   quantity: nullableString,
+  /** 협찬 제품 이미지·금액·SNS 채널·마지막 확인 시각(B-30). */
+  productImageUrl: nullableString,
+  productPrice: z
+    .number()
+    .nullish()
+    .transform((value) => value ?? null),
+  platformUrl: nullableString,
+  lastCheckedAt: nullableString,
   deliveryCompany: nullableString,
   invoiceNumber: nullableString,
   deliveryStatus: z.string(),
@@ -76,6 +84,8 @@ export type VisitListResponse = z.infer<typeof visitListSchema>;
 
 export const visitDetailSchema = z.object({
   ...creatorFields,
+  /** SNS 채널(B-32). */
+  platformUrl: nullableString,
   storeName: nullableString,
   storeAddress: nullableString,
   scheduledDate: nullableString,

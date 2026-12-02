@@ -24,6 +24,8 @@ const roundSchema = z.object({
     .nullish()
     .transform((value) => value ?? ""),
   postingExpectDate: nullableString,
+  /** 인플루언서가 이 회차 원고를 마지막으로 제출한 시각(없으면 null). */
+  submittedAt: nullableString,
   isNew: z
     .boolean()
     .nullish()

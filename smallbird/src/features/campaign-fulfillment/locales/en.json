@@ -37,13 +37,20 @@
       "invoiceUpload": "Upload tracking",
       "deliveryListShort": "Recipients",
       "invoiceTemplateShort": "Template",
-      "invoiceUploadShort": "Upload"
+      "invoiceUploadShort": "Upload",
+      "downloadFailed": "Couldn't download the file. Please try again later.",
+      "uploadFailed": "Couldn't upload invoices. Check that it's the template file.",
+      "uploadResult": "{{success}} invoices registered, {{fail}} failed",
+      "recipientsFileName": "recipients.xlsx",
+      "invoiceFormFileName": "invoice-form.xlsx"
     },
     "field": {
       "status": "Delivery",
       "company": "Courier",
       "invoice": "Tracking no.",
-      "quantity": "Qty"
+      "quantity": "Qty",
+      "price": "Price",
+      "won": "₩{{amount}}"
     },
     "detail": {
       "title": "Delivery tracking",
@@ -53,7 +60,8 @@
       "refreshLabel": "Refresh",
       "needsInput": "Needs input",
       "notice": "Shipping info is fetched from the courier and updated automatically.",
-      "refreshFailed": "Couldn't refresh shipping info. Please try again."
+      "refreshFailed": "Couldn't refresh shipping info. Please try again.",
+      "noticeUpdated": "Shipping info is fetched from the courier and refreshed regularly. (Last updated: {{time}})"
     },
     "stage": {
       "prepare": "Preparing",

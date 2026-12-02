@@ -18,6 +18,8 @@ export const ENV = {
   googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
   appleClientId: import.meta.env.VITE_APPLE_CLIENT_ID,
   domain: import.meta.env.VITE_DOMAIN,
+  // 캠페인 미리보기 iframe 이 여는 인플루언서 사이트 주소. 비우면 접속 호스트로 stage·운영을 고르고, 로컬에서 v2 개발 서버를 볼 때만 지정함. 예: http://localhost:8090 (stage 인플루언서 API가 허용하는 출처여야 함).
+  influencerOrigin: import.meta.env.VITE_INFLUENCER_ORIGIN,
   // 헬프데스크 Firebase 프로젝트(실시간 상담). 웹 설정 값은 공개되어도 됨.
   firebaseApiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   firebaseAuthDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,

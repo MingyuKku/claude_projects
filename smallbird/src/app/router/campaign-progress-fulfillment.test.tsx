@@ -14,6 +14,7 @@ vi.mock("@/shared/api", async (importOriginal) => ({
   serverApiV3: {
     get: vi.fn(),
     post: vi.fn(),
+    download: vi.fn(),
     put: vi.fn(),
     delete: vi.fn(),
   },
@@ -140,15 +141,47 @@ beforeEach(() => {
 });
 
 describe("제품 배송 관리", () => {
-  it("첫 쪽을 읽고 송장 일괄 버튼은 꺼 둔다", async () => {
+  it("첫 쪽을 읽고, 배송 명단을 내려받고 송장 엑셀을 올리면 결과를 알린 뒤 다시 읽는다", async () => {
+    vi.mocked(serverApiV3.download).mockResolvedValue({
+      blob: new Blob(["x"]),
+      fileName: "배송명단.xlsx",
+    });
+    vi.mocked(serverApiV3.post).mockResolvedValue({
+      successCount: 2,
+      failCount: 1,
+      failedProposals: [9],
+    });
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    const user = userEvent.setup();
     await renderRoute("/campaign/20/progress/delivery");
 
     expect((await screen.findAllByText("크리에이터2")).length).toBeGreaterThan(
       0,
     );
     expect(deliveryRequests[0]).toEqual({ params: { offset: 0, limit: 10 } });
-    expect(screen.getByRole("button", { name: /송장 업로드/ })).toBeDisabled();
     expect(screen.getAllByText("미발송").length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: /배송 명단/ }));
+    expect(serverApiV3.download).toHaveBeenCalledWith(
+      "/campaign/20/delivery/export/recipients",
+    );
+
+    const before = deliveryRequests.length;
+    await user.upload(
+      screen.getByLabelText(/송장 업로드/, { selector: "input" }),
+      new File(["x"], "invoices.xlsx"),
+    );
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("송장 2건 등록, 1건 실패"),
+    );
+    expect(serverApiV3.post).toHaveBeenCalledWith(
+      "/campaign/20/delivery/import/invoices",
+      expect.any(FormData),
+    );
+    await waitFor(() =>
+      expect(deliveryRequests.length).toBeGreaterThan(before),
+    );
   });
 
   it("조건을 바꾼 뒤 조회가 실패하면 이전 목록 대신 오류와 다시 시도를 보인다", async () => {

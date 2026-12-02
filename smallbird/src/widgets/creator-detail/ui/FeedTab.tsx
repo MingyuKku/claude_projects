@@ -9,6 +9,7 @@ import { TabEmpty, TabLoading } from "./TabStatus";
 
 import type {
   CreatorFeedPost,
+  CreatorFeedScope,
   CreatorTarget,
   MatchingPlatformCode,
 } from "@/entities/creator";
@@ -21,6 +22,8 @@ interface FeedTabProps {
   /** MO에서 게시물 상세가 목록을 덮고 있음. */
   isCovered: boolean;
   onSelectPost: (post: CreatorFeedPost | null) => void;
+  /** 캠페인 결과의 최근 포스팅이면 그 캠페인·크리에이터. */
+  scope?: CreatorFeedScope;
 }
 
 // 게시물 상세는 탭 안에서 목록 자리를 대신하고, 돌아오면 눌렀던 카드로 초점을 되돌려 보던 자리를 지킴.
@@ -30,9 +33,10 @@ export function FeedTab({
   post,
   isCovered,
   onSelectPost,
+  scope,
 }: FeedTabProps) {
   const { t } = useTranslation("widgets/creator-detail");
-  const feed = useCreatorFeed(target);
+  const feed = useCreatorFeed(target, scope);
   const lastUrlRef = useRef<string | null>(null);
 
   function handleClickPost(next: CreatorFeedPost) {
@@ -56,6 +60,7 @@ export function FeedTab({
         platformCode={platformCode}
         author={target.platformId}
         onClickBack={() => onSelectPost(null)}
+        scope={scope}
       />
     );
   }

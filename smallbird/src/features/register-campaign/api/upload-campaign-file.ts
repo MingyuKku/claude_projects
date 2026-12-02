@@ -1,21 +1,3 @@
-import { z } from "zod";
-
-import { serverApiV3 } from "@/shared/api";
-
-const uploadedFileSchema = z.object({
-  attachmentIdx: z.number().int(),
-  url: z.string(),
-  mediaType: z.enum(["IMAGE", "VIDEO"]),
-});
-export type UploadedCampaignFile = z.infer<typeof uploadedFileSchema>;
-
-/** 요구 명세 A-7 `POST /v3/campaign/files`. 브랜드 이미지·소개서 이미지/동영상을 먼저 올려 받은 번호를 저장 API에 넣음. */
-export async function uploadCampaignFile(
-  file: File,
-): Promise<UploadedCampaignFile> {
-  const body = new FormData();
-  body.append("file", file);
-  return uploadedFileSchema.parse(
-    await serverApiV3.post("/campaign/files", body),
-  );
-}
+// 업로드는 포스팅 가이드 예시도 쓰므로 entities/campaign으로 옮김. 이 경로는 기존 사용처·테스트 mock 호환용.
+export { uploadCampaignFile } from "@/entities/campaign";
+export type { UploadedCampaignFile } from "@/entities/campaign";

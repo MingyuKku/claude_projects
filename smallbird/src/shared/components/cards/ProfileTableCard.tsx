@@ -38,6 +38,8 @@ type ProfileTableCardProps = ComponentProps<"div"> &
     description?: ReactNode;
     /** 오른쪽 위 버튼 묶음(`<Toggle variant="outline" size="sm">` 등) */
     actions?: ReactNode;
+    /** 프로필 줄 아래 버튼 줄(시안 MO 크리에이터별 성과: 프로필과 12, 아래 16). */
+    footer?: ReactNode;
     rows: ProfileTableCardRow[];
   };
 
@@ -46,6 +48,7 @@ export function ProfileTableCard({
   name,
   description,
   actions,
+  footer,
   rows,
   isChecked = false,
   onCheckedChange,
@@ -90,6 +93,7 @@ export function ProfileTableCard({
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
       </div>
+      {footer && <div className="-mt-1 px-4 pb-4">{footer}</div>}
       <Separator className="mx-4 data-[orientation=horizontal]:w-auto" />
       <dl className="flex flex-col pt-2.5 pb-4 text-sm leading-5 text-foreground">
         {rows.map((row) => (

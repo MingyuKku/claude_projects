@@ -60,6 +60,12 @@ export const postingConfirmListSchema = z.object({
     .array(
       z.object({
         userIdx: z.number().int(),
+        /** 매칭 완료 제안(크리에이터 정보 패널 키, B-40). 없으면 null. */
+        proposalIdx: z
+          .number()
+          .int()
+          .nullish()
+          .transform((value) => value ?? null),
         influencerId: z
           .string()
           .nullish()
@@ -96,6 +102,8 @@ export interface PostingMetrics {
 /** 한 줄(PICK형은 크리에이터당 회차 1개라 첫 회차를 그 줄로 보임). */
 export interface PostingRow {
   userIdx: number;
+  /** 크리에이터 정보 패널 키. 없으면 null. */
+  proposalIdx: number | null;
   handle: string;
   nickname: string | null;
   profileImageUrl: string | null;

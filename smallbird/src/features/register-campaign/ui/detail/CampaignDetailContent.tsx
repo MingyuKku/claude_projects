@@ -5,6 +5,7 @@ import { getCampaignRegisterPath } from "@/entities/campaign";
 import { SubHeader } from "@/shared/components/app-header";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { formatNumber, useTranslation } from "@/shared/i18n";
+import { pullRefreshAreaProps } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import {
   AlertDialog,
@@ -91,6 +92,7 @@ export function CampaignDetailContent({
         title={<h2 className="truncate">{t("detail.title")}</h2>}
       />
       <ScrollPanel
+        {...pullRefreshAreaProps}
         className="flex-1"
         contentClassName="px-4 pb-4 tablet:ds-p-5"
       >

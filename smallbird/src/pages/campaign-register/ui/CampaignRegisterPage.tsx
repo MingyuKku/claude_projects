@@ -48,7 +48,9 @@ export function CampaignRegisterPage() {
   }
 
   // 마법사는 열 때 주소의 단계를 고쳐 쓰는데, 결제 서버가 붙인 쿼리가 남은 채로 쓰면 지운 쿼리가 되살아남.
-  if (!detail || paymentReturn.isClearingQuery) return <RegisterShell />;
+  if (!detail || paymentReturn.isClearingQuery) {
+    return <RegisterShell isPullToRefreshEnabled={false} />;
+  }
   if (detail.serviceType !== "PICK") {
     return (
       <RegisterShell>
@@ -59,7 +61,11 @@ export function CampaignRegisterPage() {
 
   return (
     <RegisterWizardProvider key={detail.campaignIdx} detail={detail}>
-      <RegisterShell isDemo={detail.isDemo} sidebar={<RegisterStepSidebar />}>
+      <RegisterShell
+        isDemo={detail.isDemo}
+        sidebar={<RegisterStepSidebar />}
+        isPullToRefreshEnabled={false}
+      >
         <RegisterWizardContent
           // 승인 결과를 기다리는 순간(결제·재승인 완료 알럿 확인)에 브라우저 알림 권한을 물음. Sub ID는 알림을 받지 않음.
           onApprovalRequested={

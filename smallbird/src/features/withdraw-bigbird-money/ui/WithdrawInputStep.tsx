@@ -12,6 +12,7 @@ import { Inform } from "@/shared/components/inform";
 import { OptionSelect } from "@/shared/components/option-select";
 import { SkeletonGroup } from "@/shared/components/skeleton-presets";
 import { useTranslation } from "@/shared/i18n";
+import { pullRefreshAreaProps } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { ScrollArea } from "@/shared/ui/scroll-area";
@@ -88,7 +89,10 @@ export function WithdrawInputStep({
         if (canNext) onNext();
       }}
     >
-      <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+      <ScrollArea
+        {...pullRefreshAreaProps}
+        className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!"
+      >
         <div className="flex flex-col gap-4 p-4 tablet:px-5 tablet:pt-4 tablet:pb-3">
           <Inform items={[{ id: "fullOnly", text: t("notice.fullOnly") }]} />
           <BalanceCard amount={balanceAmount} />

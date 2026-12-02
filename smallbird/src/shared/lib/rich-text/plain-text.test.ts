@@ -189,4 +189,58 @@ describe("normalizeRichTextDoc", () => {
     const value = doc(paragraph(text("가")));
     expect(normalizeRichTextDoc(value)).toBe(value);
   });
+
+  const color = (value: string | null) => [
+    { type: "textStyle", attrs: { color: value } },
+  ];
+
+  it("팔레트 색은 대문자 hex로 맞추고 이미 맞으면 같은 객체를 돌려준다", () => {
+    expect(
+      normalizeRichTextDoc(doc(paragraph(text("가", color("#f8484c"))))),
+    ).toEqual(doc(paragraph(text("가", color("#F8484C")))));
+
+    const value = doc(paragraph(text("가", color("#F8484C"))));
+    expect(normalizeRichTextDoc(value)).toBe(value);
+  });
+
+  it("팔레트 밖 색과 빈 글자 스타일은 지우고 다른 서식은 남긴다", () => {
+    const bold = { type: "bold" };
+    expect(
+      normalizeRichTextDoc(
+        doc(
+          paragraph(
+            text("가", [...color("#123456"), bold]),
+            text("나", color(null)),
+            text("다", color("red")),
+          ),
+        ),
+      ),
+    ).toEqual(doc(paragraph(text("가", [bold]), text("나"), text("다"))));
+  });
+
+  it("목록 안의 글자색도 정리한다", () => {
+    expect(
+      normalizeRichTextDoc(
+        doc({
+          type: "bulletList",
+          content: [
+            {
+              type: "listItem",
+              content: [paragraph(text("가", color("rgb(0, 0, 0)")))],
+            },
+          ],
+        }),
+      ),
+    ).toEqual(
+      doc({
+        type: "bulletList",
+        content: [
+          {
+            type: "listItem",
+            content: [paragraph(text("가", color("#000000")))],
+          },
+        ],
+      }),
+    );
+  });
 });

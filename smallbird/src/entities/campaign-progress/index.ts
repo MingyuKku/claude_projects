@@ -1,12 +1,21 @@
 export {
+  appendPostingGuideExampleFile,
   confirmPostingGuide,
+  createPostingGuideExample,
+  deletePostingGuideExample,
+  deletePostingGuideExampleFile,
+  deletePostingGuideTimecode,
   fetchPostingGuide,
   fetchPostingGuidePayment,
   fetchPostingGuidePreview,
   savePostingGuideBasicCondition,
   savePostingGuideContent,
+  savePostingGuideExampleFileOrder,
+  savePostingGuideExampleOrder,
+  savePostingGuideTimecode,
   skipPostingGuide,
   startPostingGuide,
+  updatePostingGuideExample,
 } from "./api/posting-guide-api";
 export {
   postingGuideKey,
@@ -22,6 +31,8 @@ export {
 export type {
   PostingGuide,
   PostingGuideBasicCondition,
+  PostingGuideExample,
+  PostingGuideMediaType,
   PostingGuideMethod,
   PostingGuidePayment,
   PostingGuidePreview,
@@ -59,6 +70,7 @@ export type {
   ProposalInfo,
   ProposalMessage,
   ProposalOffer,
+  ProposalRound,
 } from "./model/proposal-detail";
 export {
   fetchProposalPaymentPreview,
@@ -122,6 +134,7 @@ export {
 export type {
   ManuscriptConversation,
   ManuscriptMessage,
+  ManuscriptSubmission,
   Postit,
 } from "./model/manuscript-detail";
 export {
@@ -158,3 +171,12 @@ export type {
   CreatorPerformanceMetrics,
   CreatorPerformanceRow,
 } from "./model/creator-performance";
+export { downloadManuscriptFile } from "./api/manuscript-download-api";
+export { useManuscriptFiles } from "./api/use-manuscript-files";
+export type { ManuscriptFile } from "./model/manuscript-download";
+export {
+  downloadDeliveryRecipients,
+  downloadInvoiceForm,
+  importInvoices,
+} from "./api/delivery-bulk-api";
+export type { InvoiceImportResult } from "./model/delivery-bulk-schema";

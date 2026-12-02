@@ -387,6 +387,12 @@
     @apply border-border;
   }
 
+  /* 셸(data-viewport-shell)은 안쪽만 스크롤함. iOS는 안쪽 끝에 닿은 손짓을 문서로 넘겨 화면 전체가 튕기고,
+     튕기는 동안 안쪽 스크롤이 막힘(WebKit 222654). 뷰포트로 전파되는 값은 html 기준이라 html에 둠. */
+  html:has([data-viewport-shell]) {
+    overscroll-behavior-y: none;
+  }
+
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }

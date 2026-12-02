@@ -11,6 +11,7 @@ interface RegisterShellProps {
   isDemo?: boolean;
   sidebar?: ReactNode;
   children?: ReactNode;
+  isPullToRefreshEnabled?: boolean;
 }
 
 // 등록 화면 셸: 헤더 "<" + "캠페인 등록". "<"는 늘 캠페인 현황으로 가고(마지막에 보던 탭·검색·쪽 유지), 브라우저 뒤로가기는 기록을 따름(스펙 §3 셸).
@@ -18,6 +19,7 @@ export function RegisterShell({
   isDemo = false,
   sidebar,
   children,
+  isPullToRefreshEnabled,
 }: RegisterShellProps) {
   const { t } = useTranslation("pages/campaign-register");
   const session = useOutletContext<SessionViewModel>();
@@ -32,6 +34,7 @@ export function RegisterShell({
         titleBadge={isDemo ? <CampaignDemoTag /> : undefined}
         sidebar={sidebar}
         onBack={backToStatus}
+        isPullToRefreshEnabled={isPullToRefreshEnabled}
       >
         {children}
       </FocusShell>

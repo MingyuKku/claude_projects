@@ -1,8 +1,11 @@
+import { normalizeRichTextDoc } from "@/shared/lib/rich-text";
+
 import {
   CAMPAIGN_PRODUCT_TYPES,
   CAMPAIGN_SERVICE_TYPES,
   toCampaignStage,
 } from "../model/codes";
+import { CAMPAIGN_POST_END_PHASES } from "../model/detail-types";
 import { createEmptyDraft } from "../model/draft";
 import {
   CAMPAIGN_ADD_ONS,
@@ -60,6 +63,10 @@ export function transformCampaignDetail(
     productType: toKnownCode(CAMPAIGN_PRODUCT_TYPES, response.productType),
     stage: toCampaignStage(response.status),
     rawStatus: response.status,
+    postEndPhase: toKnownCode(
+      CAMPAIGN_POST_END_PHASES,
+      info.postEndPhase ?? null,
+    ),
     isDemo: response.demo,
     isDemoCompleted: response.demoCompleted,
     rejectReason: response.rejectReason || null,
@@ -111,8 +118,9 @@ export function transformCampaignDetail(
         detailMedia: intro.detailMedia.map(toMedia),
         description: intro.description ?? "",
         notice: intro.notice ?? "",
-        descriptionDoc: null,
-        noticeDoc: null,
+        // 에디터를 거치지 않고 저장된 원본(직접 호출 등)도 팔레트 밖 색을 지운 뒤 엶.
+        descriptionDoc: normalizeRichTextDoc(intro.descriptionDoc),
+        noticeDoc: normalizeRichTextDoc(intro.noticeDoc),
         titleHashtags: intro.titleHashtags,
         contentHashtags: intro.contentHashtags,
       },

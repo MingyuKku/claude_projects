@@ -19,6 +19,11 @@ interface StickyTabBarProps {
   scrollable?: boolean;
   /** 스크롤할 때 화면 끝까지 갈 범위(`ScrollableTabsList`의 `bleed`). */
   scrollBleed?: ScrollableTabsBleed;
+  /**
+   * `sticky`(기본): 스크롤 영역 안에서 스크롤해도 위에 붙음. 스크롤 막대가 탭 줄 옆까지 올라옴.
+   * `slot`: 스크롤 영역 밖 고정 영역(`ShellTopSlot`) 안에 둠. 스스로 붙지 않고 좌우 여백을 padding으로만 가짐.
+   */
+  placement?: "sticky" | "slot";
   className?: string;
 }
 
@@ -26,12 +31,14 @@ interface StickyTabBarProps {
 // 부모 스크롤 영역의 좌우 여백(gutter)은 padding이라 그 안의 sticky 요소 배경이 덮지 못함.
 // 그래서 모든 화면 폭에서 여백만큼 바깥으로 나갔다가 안쪽 여백으로 되돌려, 배경이 여백까지 덮어 스크롤 내용이 옆으로 비치지 않게 함.
 // 위 여백은 고정 영역이 직접 가져 스크롤 내용이 그 위로 비치지 않게 함(기본 8px, 화면마다 className으로 바꿈).
+// slot 배치는 고정 영역 자체가 위에 있어 sticky·여백 상쇄가 필요 없고, gutter 변수는 셸 루트에 있어야 함.
 // z-10은 본문 안의 z-index가 탭 줄 위로 올라오지 않게 하는 탭 본문(isolate)과 짝임.
 export function StickyTabBar({
   tabs,
   gutter,
   scrollable = false,
   scrollBleed = "mobile",
+  placement = "sticky",
   className,
 }: StickyTabBarProps) {
   const style: CssVariableStyle = { "--tab-bar-gutter": gutter };
@@ -49,7 +56,8 @@ export function StickyTabBar({
     <div
       style={style}
       className={cn(
-        "sticky top-0 z-10 -mx-(--tab-bar-gutter) bg-background px-(--tab-bar-gutter) pt-2",
+        "bg-background px-(--tab-bar-gutter) pt-2",
+        placement === "sticky" && "sticky top-0 z-10 -mx-(--tab-bar-gutter)",
         className,
       )}
     >

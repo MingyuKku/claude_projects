@@ -1,5 +1,6 @@
 import { RotateCcw } from "lucide-react";
 
+import { pullRefreshAreaProps } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
@@ -84,12 +85,16 @@ export function ChatListPanel({
         </div>
       )}
       {isEmpty ? (
-        <div className="flex min-h-0 flex-1 items-center justify-center">
+        <div
+          {...pullRefreshAreaProps}
+          className="flex min-h-0 flex-1 items-center justify-center"
+        >
           {empty}
         </div>
       ) : (
         // 세로 목록에서 Radix 내부 table이 긴 문장에 맞춰 가로 폭을 늘리지 않도록 함.
         <ScrollArea
+          {...pullRefreshAreaProps}
           type="auto"
           className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!"
         >

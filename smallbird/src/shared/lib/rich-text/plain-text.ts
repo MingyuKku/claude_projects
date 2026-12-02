@@ -1,3 +1,5 @@
+import { toPaletteColor } from "./palette";
+
 import type { JSONContent } from "@tiptap/react";
 
 /** 서식 에디터 문서(tiptap JSON). 서버에 원본으로 저장하는 값. */
@@ -145,7 +147,44 @@ export function plainTextToDoc(
   };
 }
 
-/** 글자가 없는 문서는 null. 빈 에디터가 "입력 있음"으로 판정되지 않게 저장 전에 거침. */
+type RichTextMark = NonNullable<JSONContent["marks"]>[number];
+
+// 팔레트 밖 글자색은 지우고, 값이 모두 빈 글자 스타일은 뺌. 바뀐 것이 없으면 같은 배열을 돌려줌.
+function normalizeMarks(marks: RichTextMark[]) {
+  const next = marks.flatMap((mark) => {
+    if (mark.type !== "textStyle") return [mark];
+    const color = toPaletteColor(mark.attrs?.color);
+    const attrs = { ...mark.attrs, color };
+    if (Object.values(attrs).every((value) => value == null)) return [];
+    return color === mark.attrs?.color ? [mark] : [{ ...mark, attrs }];
+  });
+  const changed =
+    next.length !== marks.length ||
+    next.some((mark, index) => mark !== marks[index]);
+  return changed ? next : marks;
+}
+
+function normalizeColors(node: RichTextDoc): RichTextDoc {
+  const marks = node.marks && normalizeMarks(node.marks);
+  const content = node.content?.map(normalizeColors);
+  const marksChanged = marks !== node.marks;
+  const contentChanged =
+    content?.some((child, index) => child !== node.content?.[index]) ?? false;
+  if (!marksChanged && !contentChanged) return node;
+
+  const next: RichTextDoc = { ...node };
+  if (contentChanged) next.content = content;
+  if (marksChanged) {
+    if (marks?.length) next.marks = marks;
+    else delete next.marks;
+  }
+  return next;
+}
+
+/**
+ * 저장 · 비교 전에 거치는 정리. 글자가 없는 문서는 null(빈 에디터가 "입력 있음"으로 판정되지 않게)이고,
+ * 글자색은 팔레트 색만 남김. 서버는 원본(JSON)을 그대로 저장하고 HTML만 팔레트로 정리하므로 여기서 맞춰 둘이 어긋나지 않게 함(API 요구 명세 A-5.6).
+ */
 export function normalizeRichTextDoc(doc: RichTextDoc | null | undefined) {
-  return doc && docToPlainText(doc) ? doc : null;
+  return doc && docToPlainText(doc) ? normalizeColors(doc) : null;
 }

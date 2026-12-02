@@ -11,6 +11,7 @@ export {
   createRichTextExtensions,
   normalizeLinkHref,
 } from "./extensions";
+export { docToHtml } from "./html";
 export { RICH_TEXT_COLOR_ROWS } from "./palette";
 export { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 export type { Editor } from "@tiptap/react";

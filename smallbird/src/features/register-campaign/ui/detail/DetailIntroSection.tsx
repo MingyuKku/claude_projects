@@ -77,13 +77,13 @@ export function DetailIntroSection({
                   src={media.url}
                   muted
                   preload="metadata"
-                  className="size-full object-cover"
+                  className="size-full bg-muted/50 object-contain"
                 />
               ) : (
                 <img
                   src={media.url}
                   alt=""
-                  className="size-full object-cover"
+                  className="size-full bg-muted/50 object-contain"
                 />
               )}
               {index === 0 && intro.mainImage && (

@@ -11,9 +11,6 @@ export {
   useBookmarkList,
   useCampaignCreatorSearch,
   useCreatorDetail,
-  useCreatorFeed,
-  useCreatorFeedComments,
-  useCreatorFeedDetail,
   useCreatorFilterOptions,
   useCreatorIntro,
   useCreatorMetrics,
@@ -28,6 +25,11 @@ export {
   sendCampaignProposal,
 } from "./api/proposal-api";
 export { useProposalPanel } from "./api/use-proposal-panel";
+export {
+  useCreatorFeed,
+  useCreatorFeedComments,
+  useCreatorFeedDetail,
+} from "./api/use-creator-feed";
 export {
   COST_FILTER_RULE,
   PROFILE_FILTER_KEYS,
@@ -55,6 +57,7 @@ export type {
   CreatorDetailTarget,
   CreatorFeedComment,
   CreatorFeedPost,
+  CreatorFeedScope,
   CreatorFeedTarget,
   CreatorFilterOptions,
   CreatorIntro,

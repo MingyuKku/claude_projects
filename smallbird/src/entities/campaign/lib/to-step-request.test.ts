@@ -79,6 +79,70 @@ describe("toStepRequest", () => {
   });
 });
 
+describe("toStepRequest 소개서 서식", () => {
+  const doc = (marks?: { type: string; attrs?: object }[]) => ({
+    type: "doc",
+    content: [
+      {
+        type: "paragraph",
+        content: [{ type: "text", text: "가", ...(marks ? { marks } : {}) }],
+      },
+    ],
+  });
+
+  it("서식 원본과 같은 내용의 HTML을 함께 보낸다", () => {
+    const draft = createEmptyDraft();
+    draft.intro.description = "가";
+    draft.intro.descriptionDoc = doc([{ type: "bold" }]);
+
+    const request = toStepRequest("intro", draft);
+
+    expect(request.description).toBe("가");
+    expect(request.descriptionDoc).toEqual(doc([{ type: "bold" }]));
+    expect(request.descriptionHtml).toBe("<p><strong>가</strong></p>");
+  });
+
+  it("원본이 없거나 글자가 없으면 원본 · HTML 모두 null로 보낸다(키는 늘 보냄)", () => {
+    const draft = createEmptyDraft();
+    draft.intro.notice = "유의";
+    draft.intro.descriptionDoc = {
+      type: "doc",
+      content: [{ type: "paragraph" }],
+    };
+
+    const request = toStepRequest("intro", draft);
+
+    expect(request).toMatchObject({
+      descriptionDoc: null,
+      descriptionHtml: null,
+      notice: "유의",
+      noticeDoc: null,
+      noticeHtml: null,
+    });
+    expect(Object.keys(request)).toEqual(
+      expect.arrayContaining([
+        "descriptionDoc",
+        "descriptionHtml",
+        "noticeDoc",
+        "noticeHtml",
+      ]),
+    );
+  });
+
+  it("팔레트 밖 글자색은 원본 · HTML 모두에서 뺀다", () => {
+    const draft = createEmptyDraft();
+    draft.intro.description = "가";
+    draft.intro.descriptionDoc = doc([
+      { type: "textStyle", attrs: { color: "#123456" } },
+    ]);
+
+    const request = toStepRequest("intro", draft);
+
+    expect(request.descriptionDoc).toEqual(doc());
+    expect(request.descriptionHtml).toBe("<p>가</p>");
+  });
+});
+
 describe("toStepRequest 공동구매 조건", () => {
   it("서버 필드 이름으로 보낸다(공동구매가는 purchasePrice)", () => {
     const draft = createEmptyDraft();

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router";
 import { useWebPush } from "@/features/enable-web-push";
 import { AppHeader } from "@/shared/components/app-header";
 import { LoginRequiredAlert } from "@/shared/components/login-required-alert";
+import { PullToRefresh } from "@/shared/components/pull-to-refresh";
 import { OverlayScrollbar } from "@/shared/components/scroll-panel";
 import { SidebarNav } from "@/shared/components/sidebar-nav";
 import { ToggleTab } from "@/shared/components/toggle-tab";
@@ -75,6 +76,8 @@ interface AppShellProps {
    * 셸 아래 블록과 이어지도록 세로로 변하지 않는 배경(단색·가로 그라데이션)이어야 함.
    */
   keyboardGapClassName?: string;
+  /** 본문을 당겨서 페이지를 다시 읽음(터치). 입력 중인 화면처럼 새로고침으로 잃는 것이 있으면 끔. */
+  isPullToRefreshEnabled?: boolean;
 }
 
 export function AppShell({
@@ -89,6 +92,7 @@ export function AppShell({
   isSidebarOverlay = false,
   isKeyboardAware = false,
   keyboardGapClassName = "bg-background",
+  isPullToRefreshEnabled = true,
 }: AppShellProps) {
   const { t } = useTranslation("widgets/app-shell");
   const { pathname } = useLocation();
@@ -99,6 +103,7 @@ export function AppShell({
     isFittedToViewport,
   } = useKeyboardAwareShell(isKeyboardAware);
   const mainRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   // 본문 위 고정 영역(ShellTopSlot). 노드가 붙으면 상태로 알려 자식이 같은 커밋 안에서 옮겨 그려짐.
   const [topSlot, setTopSlot] = useState<HTMLElement | null>(null);
   useScrollRestoration(mainRef);
@@ -218,6 +223,7 @@ export function AppShell({
       <TopSlotContext value={topSlot}>
         <div
           {...keyboardRootProps}
+          data-viewport-shell
           className={cn(
             // --keyboard-anchor-gap: 키보드가 열릴 때 [data-keyboard-anchor]를 키보드 위로 띄우는 여백. 본문이 scroll-margin-bottom이나 아래 패딩으로 씀.
             "flex h-dvh overflow-hidden bg-background [--keyboard-anchor-gap:--spacing(4)]",
@@ -275,7 +281,14 @@ export function AppShell({
               />
             </AppHeader>
             <div ref={setTopSlot} className="shrink-0 empty:hidden" />
-            <div className="relative flex min-h-0 flex-1 flex-col">
+            <div
+              ref={contentRef}
+              className="relative flex min-h-0 flex-1 flex-col"
+            >
+              <PullToRefresh
+                containerRef={contentRef}
+                isEnabled={isPullToRefreshEnabled}
+              />
               <main
                 ref={mainRef}
                 className={cn(

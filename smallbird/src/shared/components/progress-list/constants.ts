@@ -9,3 +9,10 @@ export const QUERY = {
   page: "page",
   size: "size",
 } as const;
+
+/**
+ * 캠페인 진행 집계 카드(CountCard) 보정. 시안 Card / Count는 테두리가 안쪽(inside)이라 높이 96인데,
+ * 공통 Card는 테두리가 바깥에 더해져 98이 됨 → 위·아래 여백을 1씩 줄임. 제목 행간은 모든 기기 24.
+ */
+export const PROGRESS_METRIC_CARD_CLASS =
+  "[&_[data-slot=card-title]]:leading-6 [&_[data-slot=card-header]]:pt-3.75 [&_[data-slot=card-content]]:pb-4.75";

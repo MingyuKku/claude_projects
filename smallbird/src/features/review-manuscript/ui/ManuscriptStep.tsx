@@ -52,6 +52,8 @@ interface ManuscriptStepProps {
   myName: string;
   /** 종료된 캠페인: 조회만. */
   isReadOnly: boolean;
+  /** 후속 처리 기간부터 부가서비스 신청(결제)을 막음(B-4). */
+  isAddonClosed: boolean;
   renderMobileHeader: (actions: ReactNode) => ReactNode;
   /** 크리에이터 정보 패널(매칭 상세와 같은 부품). */
   renderCreatorInfo: (
@@ -71,6 +73,7 @@ export function ManuscriptStep({
   campaignName,
   myName,
   isReadOnly,
+  isAddonClosed,
   renderMobileHeader,
   renderCreatorInfo,
   renderMobileHeaderTitled,
@@ -130,7 +133,7 @@ export function ManuscriptStep({
 
   const addOnEmpty = (
     <AddOnEmpty
-      isDisabled={isReadOnly}
+      isDisabled={isAddonClosed}
       onClickPay={() => setAddonPayment(true)}
     />
   );
@@ -213,7 +216,7 @@ export function ManuscriptStep({
     return (
       <ManuscriptAddonPaymentView
         campaignIdx={campaignIdx}
-        isReadOnly={isReadOnly}
+        isReadOnly={isAddonClosed}
         mobileHeader={renderMobileHeaderTitled(t("addOn.paymentTitle"))}
         renderCharge={renderCharge}
         // 결제하지 않고 돌아가도 다시 읽음(다른 곳에서 이미 신청했으면 409를 받은 뒤 미신청 화면이 남지 않게).
@@ -285,7 +288,8 @@ export function ManuscriptStep({
       >
         <h2 className="ds-text-base-none-semibold">{t("title")}</h2>
         <ManuscriptMetrics counts={counts} />
-        <section className="flex flex-col gap-4">
+        {/* PC 시안: 집계 카드와 검색 줄 사이 24(본문 간격 16 + 8). */}
+        <section className="flex flex-col gap-4 desktop:mt-2">
           <div className="flex flex-col gap-3">
             <ProgressListToolbar
               layout={layout}

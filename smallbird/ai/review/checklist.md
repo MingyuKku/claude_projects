@@ -124,6 +124,7 @@ navigate(ROUTES.list);
 | 화면(라우트) 추가·변경·삭제 시 같은 MR에서 `docs/pages.md`와 `specs/[<그룹>/]<feature>.md` 갱신 | B |
 | v2(`bigbird-client-fe`) 이전 작업은 `MIGRATION.md`에 "v2 동작 → v3 결정" 기록 | R |
 | 트랜스포머·상태 로직 훅·비즈니스 규칙 변경에 테스트, 버그 수정에 재현 테스트(순수 시각 표현만 고친 수정은 제외) | R, 회귀 위험이 큰 공통 로직이면 B |
+| 이 MR이 `src/app/router/*.test.tsx`에 새로 더한 테스트가 라우트 연결(진입 확인·화면 사이 이동·리다이렉트·세션·권한 분기·쿼리 값 정규화·이탈 차단)이 아니라 한 화면 안의 내용을 검사함. 그 화면의 page·widget·feature 테스트로 옮기도록 안내(기존 테스트는 지적하지 않음, `testing.md` 라우터 통합 테스트 절) | R |
 | `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, 린트·Prettier·tsconfig 설정 완화로 실제 오류·검사 실패를 숨김 | B |
 | 린트·Prettier·tsconfig 설정 변경의 승인 근거를 찾지 못함 | 확인 필요 (미승인 완화가 확인되면 B) |
 | `shared/`·`entities/` 변경이 소비처의 타입·동작을 깨뜨림 | B |

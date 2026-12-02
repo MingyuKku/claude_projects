@@ -19,6 +19,7 @@ import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery, usePanelParam, useTabParam } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import { Tabs, TabsContent } from "@/shared/ui/tabs";
+import { ShellTopSlot } from "@/widgets/app-shell";
 
 import {
   CHARGE_VIEWS,
@@ -247,14 +248,25 @@ export function MyPageMoneyPage() {
       // 하위 화면 카드가 열리면 화면 높이를 넘지 않도록 min-h-0으로 줄어들 수 있게 함.
       className={cn("flex-1 ds-gap-6", isScreenPanel && "min-h-0")}
     >
-      {/* 탭 줄은 스크롤해도 화면 위에 고정함. 위 여백은 고정 영역이 직접 가져 스크롤 내용이 그 위로 비치지 않게 함. */}
-      {!hidesTabBar && (
-        <StickyTabBar
-          gutter="var(--mypage-gutter)"
-          className={showsSummaryAboveTabs ? "tablet:ds-pt-6" : undefined}
-          tabs={tabItems}
-        />
-      )}
+      {/* 탭 줄은 스크롤해도 화면 위에 고정함. 위 여백은 고정 영역이 직접 가져 스크롤 내용이 그 위로 비치지 않게 함.
+          카드가 탭 위에 있으면(PC·TAB) 탭이 스크롤 영역 안에서 카드를 지나 붙어야 해 sticky로 둠. 탭이 맨 위인 MO는 스크롤 영역 밖
+          고정 영역에 그려, 겹치는 스크롤 막대와 당겨서 새로고침 표시가 탭 줄 아래에서 시작함. */}
+      {!hidesTabBar &&
+        (showsSummaryAboveTabs ? (
+          <StickyTabBar
+            gutter="var(--mypage-gutter)"
+            className="tablet:ds-pt-6"
+            tabs={tabItems}
+          />
+        ) : (
+          <ShellTopSlot>
+            <StickyTabBar
+              placement="slot"
+              gutter="var(--mypage-gutter)"
+              tabs={tabItems}
+            />
+          </ShellTopSlot>
+        ))}
       {tabItems.map((item) => (
         <TabsContent
           key={item.value}
@@ -265,6 +277,8 @@ export function MyPageMoneyPage() {
             isScreenPanel && "min-h-0",
             // 탭 줄이 없는 하위 화면 카드는 탭 줄이 가지던 위 여백을 이어받음. 필터 화면은 헤더 바로 아래에서 시작함.
             hidesTabBar && !isTabletFilter && "pt-2",
+            // 고정 영역으로 옮긴 탭 줄과 본문 사이 간격(<Tabs>의 gap이 닿지 않음).
+            !hidesTabBar && !showsSummaryAboveTabs && "ds-pt-6",
           )}
         >
           {tabBody(item.content)}

@@ -27,7 +27,6 @@
   "toast": {
     "saved": "Saved.",
     "saveFailed": "Failed to save. Please try again.",
-    "previewBlocked": "Popup blocked. Allow popups and try again.",
     "fileType": "Only JPG and PNG files can be uploaded.",
     "fileSize": "Only files up to 10MB can be uploaded.",
     "videoSize": "Only videos up to 500MB can be uploaded.",

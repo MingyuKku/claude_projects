@@ -82,6 +82,16 @@
       "title": "原稿承認完了",
       "description": "原稿の承認が完了しました。投稿を確認してください。",
       "confirm": "完了"
+    },
+    "download": {
+      "loading": "ファイル情報を読み込み中",
+      "retry": "ファイル情報を読み込めませんでした。再試行",
+      "failed": "原稿をダウンロードできませんでした。しばらくしてから再度お試しください。",
+      "fallbackName": "原稿.html",
+      "version": {
+        "original": "原本",
+        "edited": "修正版"
+      }
     }
   },
   "postit": {

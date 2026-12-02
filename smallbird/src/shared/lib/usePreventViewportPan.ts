@@ -25,7 +25,7 @@ function hasScrollableAncestor(target: EventTarget | null, dy: number) {
 /**
  * 켜져 있는 동안 화면(문서·보이는 영역)이 터치로 위아래로 끌리지 않게 막고, 안쪽 스크롤 영역의 스크롤만 허용함.
  * iOS는 키보드가 떠도 레이아웃을 줄이지 않아 사용자가 레이아웃 안에서 보이는 영역을 끌 수 있고,
- * 안쪽 스크롤 영역이 끝에 닿으면 터치 스크롤을 문서로 넘김(WebKit 191204). 그 결과 키보드 뒤 빈 영역이 드러남.
+ * 안쪽 스크롤 영역이 끝에 닿으면 터치 스크롤을 문서로 넘김. 그 결과 키보드 뒤 빈 영역이 드러남.
  *
  * 비패시브 touchmove에서 "이 방향으로 스크롤할 수 있는 조상이 없으면" preventDefault 함.
  * Radix Dialog·Sheet가 쓰는 react-remove-scroll과 같은 방식. 두 손가락(확대)과 가로 이동은 막지 않음.

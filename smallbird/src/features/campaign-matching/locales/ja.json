@@ -133,7 +133,15 @@
     "schedule": "希望アップロード日",
     "memo": "メモ",
     "memoPlaceholder": "クリエイターのメモを残しましょう。",
-    "memoFailed": "メモを保存できませんでした。しばらくしてから再入力してください。"
+    "memoFailed": "メモを保存できませんでした。しばらくしてから再入力してください。",
+    "progressStatus": {
+      "RECRUITING": "募集中",
+      "OPEN_PENDING": "オープン準備中",
+      "PURCHASING": "購入中",
+      "SETTLEMENT_PENDING": "精算待ち",
+      "SETTLED": "精算完了",
+      "ENDED": "終了"
+    }
   },
   "tab": {
     "status": "提案状況",

@@ -133,7 +133,15 @@
     "schedule": "期望上传日",
     "memo": "备忘",
     "memoPlaceholder": "为该创作者留下备忘。",
-    "memoFailed": "备忘保存失败，请稍后重新输入。"
+    "memoFailed": "备忘保存失败，请稍后重新输入。",
+    "progressStatus": {
+      "RECRUITING": "招募中",
+      "OPEN_PENDING": "准备开放",
+      "PURCHASING": "购买中",
+      "SETTLEMENT_PENDING": "待结算",
+      "SETTLED": "已结算",
+      "ENDED": "已结束"
+    }
   },
   "tab": {
     "status": "提案概况",

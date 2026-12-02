@@ -1,5 +1,3 @@
-import { Download, Upload } from "lucide-react";
-
 import {
   DELIVERY_STATUSES,
   isDeliveryStatus,
@@ -13,9 +11,9 @@ import {
   useProgressListParams,
 } from "@/shared/components/progress-list";
 import { useTranslation } from "@/shared/i18n";
-import { Button } from "@/shared/ui/button";
 
 import { useStepLayout } from "../lib/use-step-layout";
+import { DeliveryBulkActions } from "./DeliveryBulkActions";
 import { DeliveryDetailPanel } from "./DeliveryDetailPanel";
 import { FulfillmentLayout } from "./FulfillmentLayout";
 import { FulfillmentStatusBadge } from "./FulfillmentStatusBadge";
@@ -102,17 +100,13 @@ export function DeliveryStep({
   ];
 
   const downloads = (
-    [
-      ["deliveryList", Download],
-      ["invoiceTemplate", Download],
-      ["invoiceUpload", Upload],
-    ] as const
-  ).map(([key, Icon]) => (
-    <Button key={key} variant="outline" disabled>
-      <Icon />
-      {t(isMobile ? `delivery.bulk.${key}Short` : `delivery.bulk.${key}`)}
-    </Button>
-  ));
+    <DeliveryBulkActions
+      campaignIdx={campaignIdx}
+      isMobile={isMobile}
+      isReadOnly={isReadOnly}
+      onImported={() => void mutate()}
+    />
+  );
 
   const detail = step.openedIdx !== null && (
     <DeliveryDetailPanel

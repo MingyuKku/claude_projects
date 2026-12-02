@@ -45,6 +45,8 @@ function createResponse(): CampaignDetailResponse {
       detailMedia: [],
       description: null,
       notice: null,
+      descriptionDoc: null,
+      noticeDoc: null,
       titleHashtags: [],
       contentHashtags: [],
     },
@@ -116,6 +118,47 @@ describe("transformCampaignDetail", () => {
       address: "서울 강남구 테헤란로 1",
       detail: "",
     });
+  });
+});
+
+describe("transformCampaignDetail 소개서 서식 원본", () => {
+  const paragraph = (marks?: { type: string; attrs?: object }[]) => ({
+    type: "doc",
+    content: [
+      {
+        type: "paragraph",
+        content: [{ type: "text", text: "가", ...(marks ? { marks } : {}) }],
+      },
+    ],
+  });
+
+  it("서식 원본을 읽고 팔레트 밖 글자색은 지운다", () => {
+    const response = createResponse();
+    response.intro.descriptionDoc = paragraph([
+      { type: "textStyle", attrs: { color: "#123456" } },
+      { type: "bold" },
+    ]);
+    response.intro.noticeDoc = paragraph();
+
+    const { intro } = transformCampaignDetail(response).draft;
+
+    expect(intro.descriptionDoc).toEqual(paragraph([{ type: "bold" }]));
+    expect(intro.noticeDoc).toEqual(paragraph());
+  });
+
+  it("서식 원본이 없거나 글자가 없으면 null이라 글자를 문단으로 바꿔 연다", () => {
+    const response = createResponse();
+    response.intro.description = "설명";
+    response.intro.noticeDoc = {
+      type: "doc",
+      content: [{ type: "paragraph" }],
+    };
+
+    const { intro } = transformCampaignDetail(response).draft;
+
+    expect(intro.descriptionDoc).toBeNull();
+    expect(intro.description).toBe("설명");
+    expect(intro.noticeDoc).toBeNull();
   });
 });
 

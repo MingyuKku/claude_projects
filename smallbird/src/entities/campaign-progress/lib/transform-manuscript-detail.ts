@@ -9,6 +9,8 @@ import type {
 } from "../model/manuscript-detail-schema";
 import type { z } from "zod";
 
+const SUBMIT_TYPE = "MANUSCRIPT_SUBMIT";
+
 // 삭제된 메시지는 뺌(매칭 대화와 같음).
 export function transformManuscriptConversation(
   chat: z.infer<typeof manuscriptChatSchema>,
@@ -30,6 +32,14 @@ export function transformManuscriptConversation(
                 fileName: message.fileName,
                 fileSize: message.fileSize,
                 fileType: message.fileType,
+              }
+            : null,
+        submission:
+          message.messageType === SUBMIT_TYPE && message.refId !== null
+            ? {
+                manuscriptMapId: message.refId,
+                status: message.manuscriptCheckStatus ?? "",
+                title: message.manuscriptTitle,
               }
             : null,
       })),

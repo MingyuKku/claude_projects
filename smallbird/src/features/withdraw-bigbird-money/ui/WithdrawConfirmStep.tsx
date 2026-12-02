@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import { InfoRow } from "@/shared/components/info-row";
 import { Inform } from "@/shared/components/inform";
 import { formatNumber, useTranslation } from "@/shared/i18n";
-import { saveFile } from "@/shared/lib";
+import { saveFile, pullRefreshAreaProps } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 
@@ -61,7 +61,10 @@ export function WithdrawConfirmStep({
         if (!isRequesting) onSubmit();
       }}
     >
-      <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+      <ScrollArea
+        {...pullRefreshAreaProps}
+        className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!"
+      >
         <div className="flex flex-col gap-4 p-4 tablet:px-5 tablet:pt-4 tablet:pb-3">
           <div className="flex flex-col gap-2">
             <Row label={t("confirm.amount")}>

@@ -24,6 +24,7 @@ import { RegisterTermsDialog } from "./panels/RegisterTermsDialog";
 import { PaymentDialogs } from "./PaymentDialogs";
 import { RegisterBottomBar } from "./RegisterBottomBar";
 import { RegisterMobileHeader } from "./RegisterMobileHeader";
+import { RegisterPreviewDialog } from "./RegisterPreviewDialog";
 import { RegisterStepBody } from "./RegisterStepBody";
 import { RegisterStepNotice } from "./RegisterStepNotice";
 import { RegisterWizardDialogs } from "./RegisterWizardDialogs";
@@ -59,7 +60,7 @@ export function RegisterWizardContent({
   useSaveBeforeLeave();
   useUploadGuard();
   useIntroGenerationNotice(currentStep);
-  const openPreview = useOpenPreview();
+  const { previewUrl, openPreview, closePreview } = useOpenPreview();
   const hasIntroInput = useRegisterWizardStore((state) =>
     isStepStarted("intro", state.draft),
   );
@@ -160,6 +161,7 @@ export function RegisterWizardContent({
         />
       )}
       <RegisterWizardDialogs />
+      <RegisterPreviewDialog url={previewUrl} onClose={closePreview} />
       <PaymentDialogs
         dialog={payment.dialog}
         onClose={payment.closeDialog}

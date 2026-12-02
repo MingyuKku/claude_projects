@@ -21,8 +21,9 @@ export function useManuscriptColumns() {
       id: "submittedAt",
       header: t("column.submittedAt"),
       className: "w-55",
-      // 전체 제출 일시는 아직 API에 없음(Swagger 설명).
-      render: () => "-",
+      // 시안 "2025-05-31 14:23:18". 제출 이력이 없으면 "-".
+      render: (row) =>
+        row.submittedAt ? row.submittedAt.replace("T", " ").slice(0, 19) : "-",
     },
     {
       id: "postingDate",

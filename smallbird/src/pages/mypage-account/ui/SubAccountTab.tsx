@@ -113,9 +113,9 @@ export function SubAccountTab({
       />
       {isPanelBeside && (
         // 고객센터 상세 패널과 같은 인라인 패널. 생성·수정·권한 부여가 같은 자리를 씀.
-        // 낮은 창에서는 헤더·탭 줄 아래 간격(--account-tabs-offset)·아래 여백을 뺀 남은 높이로 줄어들고(안쪽은 스크롤),
-        // 목록보다 낮아진 패널은 스크롤해도 탭 줄 아래에 고정되어 위로 밀려 올라가지 않음.
-        <aside className="sticky top-(--account-tabs-offset) flex h-160 max-h-[calc(100dvh-var(--app-header-height)-var(--account-tabs-offset)-var(--spacing)*5)] w-94.25 shrink-0 flex-col self-start overflow-hidden rounded-lg border">
+        // 낮은 창에서는 헤더·탭 줄·그 아래 간격(--account-tabs-offset)·아래 여백을 뺀 남은 높이로 줄어들고(안쪽은 스크롤),
+        // 목록보다 낮아진 패널은 스크롤해도 탭 줄 아래 간격(탭 줄은 스크롤 영역 밖)에 고정되어 위로 밀려 올라가지 않음.
+        <aside className="sticky top-(--ds-gap-6) flex h-160 max-h-[calc(100dvh-var(--app-header-height)-var(--account-tabs-offset)-var(--spacing)*5)] w-94.25 shrink-0 flex-col self-start overflow-hidden rounded-lg border">
           {openedPanel === "permission" && openedAccount ? (
             <SubAccountPermissionPanel
               key={openedAccount.accountIdx}

@@ -60,6 +60,60 @@
   },
   "examples": {
     "contentGuide": "Content overview",
-    "contentGuidePlaceholder": "Briefly describe the content."
+    "contentGuidePlaceholder": "Briefly describe the content.",
+    "section": {
+      "IMAGE": "Image examples",
+      "VIDEO": "Video examples"
+    },
+    "add": {
+      "IMAGE": "Add image example",
+      "VIDEO": "Add video example"
+    },
+    "addFile": "Add",
+    "title": {
+      "IMAGE": "Image title",
+      "VIDEO": "Video title"
+    },
+    "titlePlaceholder": {
+      "IMAGE": "Enter an image title.",
+      "VIDEO": "Enter a video title."
+    },
+    "comment": {
+      "IMAGE": "Image comment",
+      "VIDEO": "Video comment"
+    },
+    "commentPlaceholder": {
+      "IMAGE": "Briefly describe the image.",
+      "VIDEO": "Briefly describe the video."
+    },
+    "removeCard": "Delete example {{index}}",
+    "removeFile": "Delete file {{index}}",
+    "file": "File {{index}}",
+    "reorderCard": "Reorder example {{index}}",
+    "reorderFile": "Reorder file {{index}}",
+    "reorder": {
+      "guide": "Press Space to pick up, arrow keys to move, Space to drop.",
+      "pickedUp": "Picked up item {{index}}.",
+      "moved": "Moved to position {{index}}.",
+      "dropped": "Dropped at position {{index}}.",
+      "cancelled": "Reordering cancelled."
+    },
+    "timecode": {
+      "label": "Timecodes",
+      "start": "Start",
+      "end": "End",
+      "minute": "Minutes",
+      "second": "Seconds",
+      "add": "Add range",
+      "remove": "Delete range",
+      "invalid": "End must be later than start."
+    },
+    "toast": {
+      "failed": "Couldn't save the example. Please try again later.",
+      "tooLarge": {
+        "IMAGE": "Images can be up to 10MB.",
+        "VIDEO": "Videos can be up to 500MB."
+      }
+    }
   }
 }

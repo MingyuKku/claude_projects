@@ -19,10 +19,10 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Skeleton } from "@/shared/ui/skeleton";
 
+import { formatDateTimeOrDash } from "../lib/format";
 import { INVOICE_MAX_LENGTH } from "../model/constants";
-import { CreatorInfoCard } from "./CreatorInfoCard";
+import { DeliverySummary } from "./DeliverySummary";
 import { DetailInfoRow, DetailPanel, DetailSection } from "./DetailPanel";
-import { FulfillmentStatusBadge } from "./FulfillmentStatusBadge";
 
 import type { DeliveryDetail } from "@/entities/campaign-progress";
 
@@ -158,7 +158,19 @@ export function DeliveryDetailPanel({
             variant="filled"
             // 공통 Inform은 MO 여백 16이지만 이 안내는 시안상 모든 기기 20.
             className="p-5"
-            items={[{ id: "auto", text: t("delivery.detail.notice") }]}
+            items={[
+              {
+                id: "auto",
+                text: detail.lastCheckedAt
+                  ? t("delivery.detail.noticeUpdated", {
+                      time: formatDateTimeOrDash(detail.lastCheckedAt).slice(
+                        0,
+                        16,
+                      ),
+                    })
+                  : t("delivery.detail.notice"),
+              },
+            ]}
           />
           <Stepper
             className="px-12"
@@ -185,44 +197,6 @@ function NeedsInput() {
     <Badge size="sm" variant="gray">
       {t("delivery.detail.needsInput")}
     </Badge>
-  );
-}
-
-/** 크리에이터 정보 + 제품 정보(조회·송장 입력 공통). */
-function DeliverySummary({ detail }: { detail: DeliveryDetail }) {
-  const { t } = useTranslation("features/campaign-fulfillment");
-  return (
-    <>
-      <DetailSection title={t("detail.creator")}>
-        <CreatorInfoCard
-          creator={detail}
-          statusLabel={t("delivery.field.status")}
-          status={
-            <FulfillmentStatusBadge
-              status={detail.status}
-              rawStatus={detail.rawStatus}
-            />
-          }
-        />
-      </DetailSection>
-      {/* 제품 이미지·구매 금액은 API에 없어 이미지 자리만 두고 수량을 보임. */}
-      <DetailSection title={t("delivery.detail.product")}>
-        <div className="flex items-center gap-5">
-          <div aria-hidden className="size-20 shrink-0 rounded-sm bg-muted" />
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="ds-text-sm-5-semibold wrap-anywhere">
-              {detail.productName}
-            </p>
-            <div className="flex items-center justify-between gap-2 ds-text-xs-4-normal">
-              <span className="font-medium text-muted-foreground">
-                {t("delivery.field.quantity")}
-              </span>
-              <span>{detail.quantity ?? "-"}</span>
-            </div>
-          </div>
-        </div>
-      </DetailSection>
-    </>
   );
 }
 

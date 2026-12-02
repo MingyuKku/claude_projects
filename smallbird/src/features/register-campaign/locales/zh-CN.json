@@ -27,7 +27,6 @@
   "toast": {
     "saved": "已保存。",
     "saveFailed": "保存失败，请重试。",
-    "previewBlocked": "弹出窗口被拦截，请允许后重试。",
     "fileType": "仅可上传JPG、PNG文件。",
     "fileSize": "仅可上传10MB以下的文件。",
     "videoSize": "仅可上传500MB以下的视频。",

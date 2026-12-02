@@ -33,7 +33,7 @@ import { EmptyState } from "@/shared/components/empty-state";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import { useMediaQuery } from "@/shared/lib";
+import { useMediaQuery, pullRefreshAreaProps } from "@/shared/lib";
 import { CreatorOverlays, useCreatorOverlays } from "@/widgets/creator-detail";
 
 import { useSearchPageParams } from "../model/use-search-params";
@@ -232,13 +232,17 @@ export function CreatorSearchPage() {
           {isDesktop && creatorList}
           {/* TAB은 표가 스스로 스크롤해 머리글을 고정함. */}
           {isTabletUp && !isDesktop && (
-            <div className="mt-(--ds-gap-3) flex min-h-0 flex-1 flex-col">
+            <div
+              {...pullRefreshAreaProps}
+              className="mt-(--ds-gap-3) flex min-h-0 flex-1 flex-col"
+            >
               {creatorList}
             </div>
           )}
           {!isTabletUp && (
             // 스크롤바가 화면 끝에 오도록 본문 좌우 여백까지 넓힘. 툴바와의 간격은 스크롤해도 남도록 스크롤 영역 밖에 둠.
             <ScrollPanel
+              {...pullRefreshAreaProps}
               className="-mx-(--ds-p-5) mt-(--ds-gap-3) flex-1"
               contentClassName="flex flex-col px-(--ds-p-5)"
             >

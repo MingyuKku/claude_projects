@@ -57,6 +57,10 @@
     "result": "View campaign results"
   },
   "inquiry": {
-    "title": "Ask about posting"
+    "title": "Ask about posting",
+    "tab": {
+      "chat": "Chat",
+      "info": "Creator info"
+    }
   }
 }

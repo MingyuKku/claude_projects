@@ -1,4 +1,7 @@
+import { useRef } from "react";
+
 import { AppHeader } from "@/shared/components/app-header";
+import { PullToRefresh } from "@/shared/components/pull-to-refresh";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -19,6 +22,8 @@ interface FocusShellProps {
   onBack: () => void;
   children: ReactNode;
   className?: string;
+  /** 본문을 당겨서 페이지를 다시 읽음(터치). 작성 중인 화면처럼 새로고침으로 잃는 것이 있으면 끔. */
+  isPullToRefreshEnabled?: boolean;
 }
 
 // 한 작업에 집중하는 화면(캠페인 등록·등록 내역)의 셸. LNB 대신 사이드바 자리를 두고, 헤더는 "<" + 제목 + 오른쪽 묶음.
@@ -31,16 +36,21 @@ export function FocusShell({
   onBack,
   children,
   className,
+  isPullToRefreshEnabled = true,
 }: FocusShellProps) {
   const { t } = useTranslation("widgets/app-shell");
   const { t: tCommon } = useTranslation();
+  const mainRef = useRef<HTMLElement>(null);
 
   function handleClickGuide() {
     window.open(CLIENT_GUIDE_URL, "_blank", "noopener,noreferrer");
   }
 
   return (
-    <div className={cn("flex h-dvh overflow-hidden bg-background", className)}>
+    <div
+      data-viewport-shell
+      className={cn("flex h-dvh overflow-hidden bg-background", className)}
+    >
       {sidebar && (
         <aside className="hidden w-55.5 shrink-0 tablet:block">{sidebar}</aside>
       )}
@@ -58,7 +68,16 @@ export function FocusShell({
             onClickGuide={handleClickGuide}
           />
         </AppHeader>
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
+        <main
+          ref={mainRef}
+          className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+        >
+          <PullToRefresh
+            containerRef={mainRef}
+            isEnabled={isPullToRefreshEnabled}
+          />
+          {children}
+        </main>
       </div>
     </div>
   );

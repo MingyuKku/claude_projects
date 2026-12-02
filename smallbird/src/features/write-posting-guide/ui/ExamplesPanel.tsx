@@ -1,24 +1,42 @@
 import { POSTING_GUIDE_LIMITS } from "@/entities/campaign-progress";
-import { EmptyState } from "@/shared/components/empty-state";
 import { FormField } from "@/shared/components/form-field";
 import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
 
+import { ExampleSection } from "./examples/ExampleSection";
+
+import type { ExampleActions } from "../model/use-example-actions";
+import type { PostingGuideExample } from "@/entities/campaign-progress";
+
 interface ExamplesPanelProps {
   contentGuide: string;
   onChangeContentGuide: (value: string) => void;
+  examples: PostingGuideExample[];
+  actions: ExampleActions;
+  hasTimecodes: boolean;
   disabled?: boolean;
 }
 
 // 예시 이미지/영상 첨부 탭(시안 14165:273166): 콘텐츠 개요(필수, 300자) + 이미지·영상 예시 카드.
-// 예시 카드는 파일 주소·업로드 API 답(백엔드 요청 B-20·B-21)을 받은 뒤 붙임.
+// 예시 카드는 동작마다 바로 저장(임시저장 버튼과 별개).
 export function ExamplesPanel({
   contentGuide,
   onChangeContentGuide,
-  disabled,
+  examples,
+  actions,
+  hasTimecodes,
+  disabled = false,
 }: ExamplesPanelProps) {
   const { t } = useTranslation("features/write-posting-guide");
-  const { t: tCommon } = useTranslation();
+  const section = (type: "IMAGE" | "VIDEO") => (
+    <ExampleSection
+      type={type}
+      examples={examples}
+      actions={actions}
+      disabled={disabled}
+      hasTimecodes={hasTimecodes}
+    />
+  );
 
   return (
     <section
@@ -43,7 +61,8 @@ export function ExamplesPanel({
           />
         )}
       </FormField>
-      <EmptyState type="construction" title={tCommon("status.comingSoon")} />
+      {section("IMAGE")}
+      {section("VIDEO")}
     </section>
   );
 }

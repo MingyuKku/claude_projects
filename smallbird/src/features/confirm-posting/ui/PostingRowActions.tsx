@@ -1,4 +1,4 @@
-import { ExternalLink, MessageSquareText } from "lucide-react";
+import { ExternalLink, MessageSquareMore } from "lucide-react";
 
 import { getCreatorName } from "@/shared/components/progress-list";
 import { useTranslation } from "@/shared/i18n";
@@ -36,7 +36,7 @@ export function PostingRowActions({
         disabled={row.manuscriptMapId === null}
         onClick={onOpenInquiry}
       >
-        <MessageSquareText />
+        <MessageSquareMore />
       </Button>
     </div>
   );

@@ -115,9 +115,13 @@ const FOLDERS = [
   { folderIdx: 7, name: "뷰티 후보군", count: 1, avatarUrls: [] },
 ];
 let folderList: unknown[] = FOLDERS;
+let bookmarkList: unknown[] = [
+  { ...HARU, nickname: "즐겨찾기하루", bookmarked: true },
+];
 
 beforeEach(() => {
   folderList = FOLDERS;
+  bookmarkList = [{ ...HARU, nickname: "즐겨찾기하루", bookmarked: true }];
   resetSession(session);
   mockMedia(false);
   vi.stubGlobal(
@@ -136,7 +140,7 @@ beforeEach(() => {
       return Promise.resolve({ list: [HARU], hasMore: false });
     if (path === "/matching/bookmark")
       return Promise.resolve({
-        list: [{ ...HARU, nickname: "즐겨찾기하루", bookmarked: true }],
+        list: bookmarkList,
         hasMore: false,
         totalCount: 1,
       });
@@ -409,5 +413,25 @@ describe("크리에이터 탐색", () => {
     await screen.findAllByText("하루뷰티");
     for (const button of screen.getAllByRole("button", { name: /캠페인 제안/ }))
       expect(button).toBeDisabled();
+  });
+
+  it("같은 크리에이터를 다른 카테고리로 저장한 두 줄은 따로 보이고 따로 선택된다", async () => {
+    bookmarkList = [
+      { ...HARU, nickname: "주주맘", categoryIdx: 3, bookmarked: true },
+      { ...HARU, nickname: "주주맘", categoryIdx: 5, bookmarked: true },
+    ];
+    const user = userEvent.setup();
+    await renderRoute("/campaign/20/progress/search");
+
+    await screen.findAllByText("하루뷰티");
+    await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
+    const rows = await screen.findAllByRole("checkbox", {
+      name: "주주맘 선택",
+    });
+    expect(rows).toHaveLength(2);
+
+    await user.click(rows[0]!);
+    expect(rows[0]).toBeChecked();
+    expect(rows[1]).not.toBeChecked();
   });
 });

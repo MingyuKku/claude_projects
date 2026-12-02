@@ -269,7 +269,7 @@ function DetailMediaThumbnail({ media, label }: DetailMediaThumbnailProps) {
         src={media.url}
         alt={label}
         draggable={false}
-        className="pointer-events-none size-full object-cover"
+        className="pointer-events-none size-full bg-muted/50 object-contain"
       />
     );
   }
@@ -281,7 +281,7 @@ function DetailMediaThumbnail({ media, label }: DetailMediaThumbnailProps) {
         aria-label={label}
         muted
         preload="metadata"
-        className="size-full object-cover"
+        className="size-full bg-muted/50 object-contain"
         onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
       />
       <span

@@ -36,6 +36,7 @@ import { PostingFooter, PostingMetrics } from "./PostingSummary";
 import { usePostingApprove } from "./use-posting-approve";
 import { usePostingColumns } from "./use-posting-columns";
 
+import type { RenderCreatorInfo } from "./PostingInquiry";
 import type { PostingRow } from "@/entities/campaign-progress";
 import type { ReactNode } from "react";
 
@@ -48,6 +49,8 @@ interface PostingStepProps {
     row: PostingRow & { manuscriptMapId: number },
     layout: "desktop" | "tablet" | "mobile",
   ) => ReactNode;
+  /** 문의 드로어의 크리에이터 정보 패널. */
+  renderCreatorInfo: RenderCreatorInfo;
   /** 캠페인 결과 단계로 이동. */
   onOpenResult: () => void;
 }
@@ -58,6 +61,7 @@ export function PostingStep({
   isReadOnly,
   renderMobileHeader,
   renderConversation,
+  renderCreatorInfo,
   onOpenResult,
 }: PostingStepProps) {
   const { t } = useTranslation("features/confirm-posting");
@@ -221,6 +225,7 @@ export function PostingStep({
       layout={layout}
       canApprove={canApprove(inquiry)}
       renderConversation={renderConversation}
+      renderCreatorInfo={renderCreatorInfo}
       onOpenPosting={() => openPosting(inquiry)}
       onApprove={() => requestApprove(inquiry)}
       onClose={() => setIsInquiryOpen(false)}
@@ -275,7 +280,8 @@ export function PostingStep({
       <>
         <h2 className="ds-text-base-none-semibold">{t("title")}</h2>
         {metrics}
-        <section className="flex flex-col gap-4">
+        {/* PC 시안: 집계 카드와 검색 줄 사이 24(본문 간격 16 + 8). */}
+        <section className="flex flex-col gap-4 desktop:mt-2">
           <div className="flex flex-col gap-3">
             {toolbar}
             {body}

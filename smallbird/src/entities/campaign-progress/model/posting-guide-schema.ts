@@ -28,9 +28,15 @@ const postingGuideTimecodeSchema = z.object({
 const postingGuideExampleSchema = z.object({
   idx: z.number().int(),
   mediaType: z.string(),
-  /** 카드에 붙은 파일(이미지는 1개 이상, 영상은 1개). 주소는 아직 응답에 없음(백엔드 요청 B-20). */
+  /** 카드에 붙은 파일(이미지는 1개 이상, 영상은 1개). AI 예시는 아직 파일이 없어 주소가 null일 수 있음(B-20). */
   files: z
-    .array(z.object({ idx: z.number().int(), attachmentIdx: nullableNumber }))
+    .array(
+      z.object({
+        idx: z.number().int(),
+        attachmentIdx: nullableNumber,
+        url: nullableString,
+      }),
+    )
     .nullish()
     .transform((value) => value ?? []),
   title: nullableString,

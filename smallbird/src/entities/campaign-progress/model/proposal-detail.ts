@@ -21,11 +21,29 @@ export interface ProposalOffer {
   groupBuyFeeRate: number | null;
   uploadScheduleStart: string | null;
   uploadScheduleEnd: string | null;
+  /** 남은 재제안 횟수. 모르면 null(막지 않음). */
+  remainingRenegotiations: number | null;
+}
+
+/** 지난 라운드까지 포함한 제안 카드 한 장(B-25). */
+export interface ProposalRound {
+  round: number;
+  /** 크리에이터가 보낸 라운드(재협상 요청). */
+  isFromCreator: boolean;
+  amount: number;
+  groupBuyFeeRate: number | null;
+  uploadScheduleStart: string | null;
+  uploadScheduleEnd: string | null;
+  /** 서버 결과 코드(PROPOSED·ACCEPTED·REJECTED·SUPERSEDED·EXPIRED). */
+  action: string;
+  sentAt: string | null;
 }
 
 export interface ProposalConversation {
   messages: ProposalMessage[];
   offer: ProposalOffer | null;
+  /** 비어 있으면(예전 응답) 지금 라운드 카드만. */
+  rounds: ProposalRound[];
 }
 
 /** 오른쪽 크리에이터 정보 패널. */
@@ -35,12 +53,16 @@ export interface ProposalInfo {
     handle: string;
     nickname: string | null;
     profileImageUrl: string | null;
+    platformUrl: string | null;
   };
   campaign: {
     name: string;
     type: string | null;
-    /** 서버 표시 문구 그대로(코드 요청 중, B-27). */
+    /** 서버 표시 문구(코드를 모를 때 그대로 보임). */
     progressStatus: string | null;
+    /** 진행 상태 코드(번역용). 모르면 null. */
+    progressStatusCode: string | null;
+    imageUrl: string | null;
     startDate: string | null;
     endDate: string | null;
     code: string | null;

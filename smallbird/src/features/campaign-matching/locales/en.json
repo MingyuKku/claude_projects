@@ -133,7 +133,15 @@
     "schedule": "Preferred upload",
     "memo": "Memo",
     "memoPlaceholder": "Leave a note about this creator.",
-    "memoFailed": "Couldn't save the memo. Please try again shortly."
+    "memoFailed": "Couldn't save the memo. Please try again shortly.",
+    "progressStatus": {
+      "RECRUITING": "Recruiting",
+      "OPEN_PENDING": "Opening soon",
+      "PURCHASING": "Purchasing",
+      "SETTLEMENT_PENDING": "Awaiting settlement",
+      "SETTLED": "Settled",
+      "ENDED": "Ended"
+    }
   },
   "tab": {
     "status": "Overview",

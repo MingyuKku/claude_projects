@@ -1,6 +1,5 @@
-import { Link2, Star } from "lucide-react";
+import { SquareArrowOutUpRight, Star } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { useCreatorPerformances } from "@/entities/campaign-progress";
 import { CreatorFullScreen, CreatorSheet, LoadError } from "@/entities/creator";
@@ -28,11 +27,13 @@ import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { toggleVariants } from "@/shared/ui/toggle";
 
+import { CreatorPerformanceDetail } from "./CreatorPerformanceDetail";
 import { RatingPanel } from "./RatingPanel";
 import { useCreatorColumns } from "./use-creator-columns";
 
 import type { CampaignPlatform } from "@/entities/campaign";
 import type { CreatorPerformanceRow } from "@/entities/campaign-progress";
+import type { ReactNode } from "react";
 
 // 상태 필터가 없는 목록이라 상태 쿼리는 늘 무시함.
 const STATUSES: readonly string[] = [];
@@ -58,13 +59,19 @@ const SKELETON_COLUMNS = [
 interface ResultCreatorsProps {
   campaignIdx: number;
   platform: CampaignPlatform | null;
+  /** 상세의 최근 포스팅(크리에이터 피드 화면, 다른 레이어라 페이지가 넘김). */
+  renderRecentPostings: (row: CreatorPerformanceRow) => ReactNode;
 }
 
 // 크리에이터별 성과 탭: 검색·N개 보기, 표(PC)·카드(TAB·MO), 포스팅 확인·상세 보기·평가하기.
-export function ResultCreators({ campaignIdx, platform }: ResultCreatorsProps) {
+export function ResultCreators({
+  campaignIdx,
+  platform,
+  renderRecentPostings,
+}: ResultCreatorsProps) {
   const { t } = useTranslation("features/view-campaign-result");
-  const { t: tCommon } = useTranslation();
   const isDesktop = useMediaQuery(MEDIA_QUERY.desktop);
+  const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   const params = useProgressListParams(isNoStatus);
   const { list, error, mutate } = useCreatorPerformances({
     campaignIdx,
@@ -76,10 +83,16 @@ export function ResultCreators({ campaignIdx, platform }: ResultCreatorsProps) {
   // 연 줄. 다시 읽은 뒤 평가 결과가 보이도록 목록에서 다시 찾음.
   const [opened, setOpened] = useState<CreatorPerformanceRow | null>(null);
   const [isRatingOpen, setIsRatingOpen] = useState(false);
+  const [detailOpened, setDetailOpened] =
+    useState<CreatorPerformanceRow | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const openDetail = (row: CreatorPerformanceRow) => {
+    setDetailOpened(row);
+    setIsDetailOpen(true);
+  };
   const ratingRow =
     opened &&
     (list?.rows.find((row) => row.userIdx === opened.userIdx) ?? opened);
-  const showComingSoon = () => toast(tCommon("status.comingSoon"));
   const openRating = (row: CreatorPerformanceRow) => {
     setOpened(row);
     setIsRatingOpen(true);
@@ -98,11 +111,15 @@ export function ResultCreators({ campaignIdx, platform }: ResultCreatorsProps) {
         window.open(row.postingUrl, "_blank", "noopener,noreferrer")
       }
     >
-      <Link2 />
+      <SquareArrowOutUpRight />
     </button>
   );
-  const detailButton = (
-    <Button variant="outline-foreground" size="sm" onClick={showComingSoon}>
+  const detailButton = (row: CreatorPerformanceRow) => (
+    <Button
+      variant="outline-foreground"
+      size="sm"
+      onClick={() => openDetail(row)}
+    >
       {t("creators.detail")}
     </Button>
   );
@@ -153,19 +170,31 @@ export function ResultCreators({ campaignIdx, platform }: ResultCreatorsProps) {
       detailHeader={t("creators.column.posting")}
       isDesktop={isDesktop}
       label={t("creators.label")}
-      onOpenDetail={showComingSoon}
+      onOpenDetail={openDetail}
       profileClassName="w-62"
       detailClassName="w-24"
       renderDetail={(row, isTable) =>
         isTable ? (
           postingButton(row)
-        ) : (
+        ) : isTabletUp ? (
           <div className="flex items-center gap-2">
             {postingButton(row)}
-            {detailButton}
+            {detailButton(row)}
             {ratingButton(row)}
           </div>
-        )
+        ) : null
+      }
+      // MO 시안: 이름 아래 한 줄 [평가하기 · 포스팅 확인 · 상세 보기], 양쪽 버튼이 남는 폭을 나눔.
+      renderCardFooter={
+        isTabletUp
+          ? undefined
+          : (row) => (
+              <div className="flex items-center gap-2 [&>*:not(:nth-child(2))]:flex-1">
+                {ratingButton(row)}
+                {postingButton(row)}
+                {detailButton(row)}
+              </div>
+            )
       }
       trailingColumns={[
         {
@@ -173,7 +202,7 @@ export function ResultCreators({ campaignIdx, platform }: ResultCreatorsProps) {
           header: "",
           className: "w-25",
           isCentered: true,
-          render: () => detailButton,
+          render: detailButton,
         },
         {
           id: "rating",
@@ -199,6 +228,15 @@ export function ResultCreators({ campaignIdx, platform }: ResultCreatorsProps) {
     />
   );
 
+  const detail = detailOpened && (
+    <CreatorPerformanceDetail
+      key={detailOpened.userIdx}
+      row={detailOpened}
+      recentPostings={renderRecentPostings(detailOpened)}
+      onClose={() => setIsDetailOpen(false)}
+    />
+  );
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
@@ -210,13 +248,15 @@ export function ResultCreators({ campaignIdx, platform }: ResultCreatorsProps) {
             maxLength={SEARCH_MAX_LENGTH}
             className="min-w-0 flex-1 desktop:w-71.75 desktop:flex-none"
           />
+          {/* 시안: PC·TAB 120, MO 100(오른쪽 끝). */}
           <PageSizePicker
+            className="w-25 shrink-0 tablet:w-30"
             pageSize={{
               value: params.pageSize,
               options: PAGE_SIZE_OPTIONS,
               onChange: params.setPageSize,
             }}
-            isShort={!isDesktop}
+            isShort={!isTabletUp}
           />
         </div>
         {body}
@@ -229,6 +269,18 @@ export function ResultCreators({ campaignIdx, platform }: ResultCreatorsProps) {
           buildHref={params.buildPageHref}
           onChangePage={params.setPage}
         />
+      )}
+      {isDesktop ? (
+        <CreatorSheet
+          isOpen={isDetailOpen}
+          title={t("detail.title")}
+          onClose={() => setIsDetailOpen(false)}
+          className="w-129.75"
+        >
+          {detail}
+        </CreatorSheet>
+      ) : (
+        isDetailOpen && <CreatorFullScreen>{detail}</CreatorFullScreen>
       )}
       {isDesktop ? (
         <CreatorSheet

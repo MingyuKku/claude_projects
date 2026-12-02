@@ -60,6 +60,60 @@
   },
   "examples": {
     "contentGuide": "コンテンツ概要",
-    "contentGuidePlaceholder": "コンテンツの概要を入力してください。"
+    "contentGuidePlaceholder": "コンテンツの概要を入力してください。",
+    "section": {
+      "IMAGE": "画像例の添付",
+      "VIDEO": "動画例の添付"
+    },
+    "add": {
+      "IMAGE": "画像例を追加",
+      "VIDEO": "動画例を追加"
+    },
+    "addFile": "追加する",
+    "title": {
+      "IMAGE": "画像タイトル",
+      "VIDEO": "動画タイトル"
+    },
+    "titlePlaceholder": {
+      "IMAGE": "画像タイトルを入力してください。",
+      "VIDEO": "動画タイトルを入力してください。"
+    },
+    "comment": {
+      "IMAGE": "画像コメント",
+      "VIDEO": "動画コメント"
+    },
+    "commentPlaceholder": {
+      "IMAGE": "画像の簡単な説明を入力してください。",
+      "VIDEO": "動画の簡単な説明を入力してください。"
+    },
+    "removeCard": "{{index}}番目の例を削除",
+    "removeFile": "{{index}}番目のファイルを削除",
+    "file": "{{index}}番目のファイル",
+    "reorderCard": "{{index}}番目の例の順番を変更",
+    "reorderFile": "{{index}}番目のファイルの順番を変更",
+    "reorder": {
+      "guide": "スペースキーで掴み、矢印キーで移動し、スペースキーで離します。",
+      "pickedUp": "{{index}}番目の項目を掴みました。",
+      "moved": "{{index}}番目に移動しました。",
+      "dropped": "{{index}}番目に置きました。",
+      "cancelled": "並べ替えを取り消しました。"
+    },
+    "timecode": {
+      "label": "タイムコード入力",
+      "start": "区間開始",
+      "end": "区間終了",
+      "minute": "分",
+      "second": "秒",
+      "add": "区間を追加",
+      "remove": "区間を削除",
+      "invalid": "区間終了は区間開始より後にしてください。"
+    },
+    "toast": {
+      "failed": "例を保存できませんでした。しばらくしてから再度お試しください。",
+      "tooLarge": {
+        "IMAGE": "画像は10MBまでアップロードできます。",
+        "VIDEO": "動画は500MBまでアップロードできます。"
+      }
+    }
   }
 }

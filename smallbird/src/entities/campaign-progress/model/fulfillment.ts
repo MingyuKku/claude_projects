@@ -45,6 +45,13 @@ export interface DeliveryDetail
   extends FulfillmentCreator, StatusValue<DeliveryStatus> {
   productName: string;
   quantity: string | null;
+  productImageUrl: string | null;
+  /** 구매 금액(원). 없으면 null. */
+  productPrice: number | null;
+  /** 크리에이터 SNS 채널(지원 플랫폼만). */
+  platformUrl: string | null;
+  /** 배송 정보를 마지막으로 확인한 시각("최근 업데이트"). */
+  lastCheckedAt: string | null;
   deliveryCompany: string | null;
   invoiceNumber: string | null;
   /** 상품 준비 0 · 배송 시작 1 · 배송 중 2 · 배송 완료 3. */
@@ -62,8 +69,10 @@ export interface VisitRow extends FulfillmentCreator, StatusValue<VisitStatus> {
 
 export interface VisitDetail
   extends FulfillmentCreator, StatusValue<VisitStatus> {
+  platformUrl: string | null;
   storeName: string | null;
   storeAddress: string | null;
+  /** 방문 예정 일시(2026-11-27부터 시각 포함, 예전 값은 00:00:00). */
   scheduledDate: string | null;
   visitedAt: string | null;
 }

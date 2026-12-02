@@ -37,13 +37,20 @@
       "invoiceUpload": "送り状一括登録",
       "deliveryListShort": "配送リスト",
       "invoiceTemplateShort": "送り状様式",
-      "invoiceUploadShort": "一括登録"
+      "invoiceUploadShort": "一括登録",
+      "downloadFailed": "ファイルをダウンロードできませんでした。しばらくしてから再度お試しください。",
+      "uploadFailed": "送り状をアップロードできませんでした。テンプレートファイルか確認してください。",
+      "uploadResult": "送り状{{success}}件登録、{{fail}}件失敗",
+      "recipientsFileName": "配送名簿.xlsx",
+      "invoiceFormFileName": "送り状テンプレート.xlsx"
     },
     "field": {
       "status": "配送状況",
       "company": "配送業者",
       "invoice": "送り状番号",
-      "quantity": "数量"
+      "quantity": "数量",
+      "price": "購入金額",
+      "won": "{{amount}}ウォン"
     },
     "detail": {
       "title": "配送照会",
@@ -53,7 +60,8 @@
       "refreshLabel": "更新",
       "needsInput": "登録が必要",
       "notice": "配送情報は配送業者APIで自動照会され、一定時間ごとに更新されます。",
-      "refreshFailed": "配送情報を更新できませんでした。再度お試しください。"
+      "refreshFailed": "配送情報を更新できませんでした。再度お試しください。",
+      "noticeUpdated": "配送情報は宅配会社APIで自動照会され、一定時間ごとに自動更新されます。（最終更新：{{time}}）"
     },
     "stage": {
       "prepare": "商品準備",

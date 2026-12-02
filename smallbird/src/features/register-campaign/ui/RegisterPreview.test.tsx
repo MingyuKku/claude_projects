@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { applyDraftDefaults } from "../model/draft-defaults";
 import { useOpenPreview } from "../model/use-open-preview";
 import { useRegisterWizardStore } from "../model/wizard-context";
 import { RegisterBottomBar } from "./RegisterBottomBar";
+import { RegisterPreviewDialog } from "./RegisterPreviewDialog";
 import { RegisterWizardProvider } from "./RegisterWizardProvider";
 
 import type { CampaignDetail } from "@/entities/campaign";
@@ -18,27 +19,22 @@ vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));
 
+// 개발자 PC 의 .env.local(VITE_INFLUENCER_ORIGIN)에 테스트가 휘둘리지 않게 비워 둠.
+vi.mock("@/shared/config/env", () => ({
+  ENV: { influencerOrigin: undefined },
+}));
+
 vi.mock("@/entities/campaign", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   saveCampaignStep: vi.fn(),
 }));
 
 const PREVIEW_URL =
-  "https://stage.bigbird.co.kr/detail/?code=PB-00000000000015&previewMode=true";
-
-interface FakeWindow {
-  opener: unknown;
-  location: { href: string };
-  close: ReturnType<typeof vi.fn>;
-}
-
-let fakeWindow: FakeWindow;
+  "https://stage.bigbird.co.kr/detail/?code=PB-00000000000015&previewMode=true&embed=true";
 
 beforeEach(() => {
   vi.mocked(saveCampaignStep).mockReset().mockResolvedValue(undefined);
   vi.mocked(toast.error).mockReset();
-  fakeWindow = { opener: {}, location: { href: "" }, close: vi.fn() };
-  vi.spyOn(window, "open").mockReturnValue(fakeWindow as unknown as Window);
 });
 
 afterEach(() => {
@@ -76,7 +72,7 @@ function createDetail(): CampaignDetail {
 let editCount = 0;
 
 function Harness() {
-  const openPreview = useOpenPreview();
+  const { previewUrl, openPreview, closePreview } = useOpenPreview();
   const pendingSave = useRegisterWizardStore((state) => state.pendingSave);
   const patchStepDraft = useRegisterWizardStore(
     (state) => state.patchStepDraft,
@@ -104,6 +100,7 @@ function Harness() {
         onClickPrevious={() => {}}
         onClickNext={() => {}}
       />
+      <RegisterPreviewDialog url={previewUrl} onClose={closePreview} />
     </>
   );
 }
@@ -139,7 +136,7 @@ function holdSave() {
 }
 
 describe("5단계 미리보기", () => {
-  it("누르면 바로 빈 탭을 열고, 저장이 끝나면 인플루언서 상세 주소를 넣는다", async () => {
+  it("누르면 저장한 뒤 인플루언서 상세 화면을 모달 안 iframe 으로 연다", async () => {
     const user = userEvent.setup();
     renderWizard();
     const finish = holdSave();
@@ -147,16 +144,22 @@ describe("5단계 미리보기", () => {
     await user.click(screen.getByRole("button", { name: "값 바꾸기" }));
     await user.click(screen.getByRole("button", { name: "미리보기" }));
 
-    expect(window.open).toHaveBeenCalledWith("", "_blank");
-    expect(fakeWindow.opener).toBeNull();
-    expect(fakeWindow.location.href).toBe("");
+    // 저장이 끝나기 전에는 열리지 않음.
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     finish();
-    await waitFor(() => expect(fakeWindow.location.href).toBe(PREVIEW_URL));
-    expect(fakeWindow.close).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("dialog", { name: "미리보기" });
+    expect(within(dialog).getByTitle("미리보기")).toHaveAttribute(
+      "src",
+      PREVIEW_URL,
+    );
+    expect(within(dialog).getByTitle("미리보기")).toHaveAttribute(
+      "allow",
+      "clipboard-write",
+    );
   });
 
-  it("저장하는 동안 버튼을 막아 다시 눌러도 탭을 한 번만 연다", async () => {
+  it("저장하는 동안 버튼을 막아 다시 눌러도 저장을 한 번만 한다", async () => {
     const user = userEvent.setup();
     renderWizard();
     const finish = holdSave();
@@ -165,14 +168,32 @@ describe("5단계 미리보기", () => {
     await user.click(screen.getByRole("button", { name: "미리보기" }));
     expect(screen.getByRole("button", { name: "미리보기" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "미리보기" }));
-    expect(window.open).toHaveBeenCalledTimes(1);
+    expect(saveCampaignStep).toHaveBeenCalledTimes(1);
 
     finish();
-    await waitFor(() => expect(fakeWindow.location.href).toBe(PREVIEW_URL));
-    expect(screen.getByRole("button", { name: "미리보기" })).toBeEnabled();
+    await screen.findByRole("dialog", { name: "미리보기" });
   });
 
-  it("저장에 실패하면 열어 둔 탭을 닫고 실패 토스트를 띄운다", async () => {
+  it("닫기를 누르면 모달이 닫히고, 다시 누르면 새로 연다", async () => {
+    const user = userEvent.setup();
+    renderWizard();
+
+    await user.click(screen.getByRole("button", { name: "값 바꾸기" }));
+    await user.click(screen.getByRole("button", { name: "미리보기" }));
+    const dialog = await screen.findByRole("dialog", { name: "미리보기" });
+
+    await user.click(within(dialog).getByRole("button", { name: "닫기" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+
+    await user.click(screen.getByRole("button", { name: "미리보기" }));
+    expect(
+      await screen.findByRole("dialog", { name: "미리보기" }),
+    ).toBeInTheDocument();
+  });
+
+  it("저장에 실패하면 모달을 열지 않고 실패 토스트를 띄운다", async () => {
     const user = userEvent.setup();
     renderWizard();
     vi.mocked(saveCampaignStep).mockRejectedValueOnce(new Error("fail"));
@@ -180,24 +201,11 @@ describe("5단계 미리보기", () => {
     await user.click(screen.getByRole("button", { name: "값 바꾸기" }));
     await user.click(screen.getByRole("button", { name: "미리보기" }));
 
-    await waitFor(() => expect(fakeWindow.close).toHaveBeenCalled());
-    expect(fakeWindow.location.href).toBe("");
-    expect(toast.error).toHaveBeenCalledWith(
-      "저장에 실패하였습니다. 다시 시도해 주세요.",
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "저장에 실패하였습니다. 다시 시도해 주세요.",
+      ),
     );
-  });
-
-  it("팝업이 차단되면 저장하지 않고 안내 토스트를 띄운다", async () => {
-    const user = userEvent.setup();
-    vi.mocked(window.open).mockReturnValue(null);
-    renderWizard();
-
-    await user.click(screen.getByRole("button", { name: "값 바꾸기" }));
-    await user.click(screen.getByRole("button", { name: "미리보기" }));
-
-    expect(toast.error).toHaveBeenCalledWith(
-      "팝업이 차단되었습니다. 팝업을 허용한 뒤 다시 시도해 주세요.",
-    );
-    expect(saveCampaignStep).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

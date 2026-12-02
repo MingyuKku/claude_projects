@@ -115,6 +115,48 @@ beforeEach(() => {
     if (path === "/campaign/20/result") return resultResponse();
     if (path === "/campaign/20/result/creator-performance")
       return Promise.resolve(CREATORS);
+    if (path === "/campaign/20/result/creator-performance/1/recent-postings")
+      return Promise.resolve({
+        list: [
+          {
+            tmiIdx: 7,
+            articleUrl: "https://example.com/a/1",
+            video: false,
+            thumbnailUrl: null,
+            content: "최근 글 본문",
+            articleDate: "2026-11-29",
+            viewCount: 10,
+            likeCount: 2,
+            commentCount: 1,
+            shareCount: 0,
+          },
+        ],
+        hasMore: false,
+      });
+    if (
+      path ===
+      "/campaign/20/result/creator-performance/1/recent-postings/detail"
+    )
+      return Promise.resolve({
+        video: false,
+        mediaUrls: [],
+        content: "최근 글 전체 본문",
+        articleDate: "2026-11-29",
+        viewCount: 10,
+        likeCount: 2,
+        commentCount: 1,
+        shareCount: 0,
+      });
+    if (
+      path ===
+      "/campaign/20/result/creator-performance/1/recent-postings/comment"
+    )
+      return Promise.resolve({
+        list: [
+          { nickname: "팬1", content: "좋아요!", commentDate: "2026-11-29" },
+        ],
+        hasMore: false,
+      });
     if (path === "/campaign/20/result/representative-postings")
       return postingsResponse();
     return fake.get(path, config);
@@ -273,5 +315,43 @@ describe("캠페인 결과", () => {
     );
     expect(screen.getByRole("radio", { name: "4점" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "평가 등록하기" })).toBeNull();
+  });
+
+  it("상세 보기는 성과 요약과 최근 포스팅(이 캠페인 크리에이터 피드)을 보인다", async () => {
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const user = userEvent.setup();
+    await renderRoute("/campaign/20/progress/result?tab=creators");
+
+    const list = (
+      await screen.findAllByLabelText("크리에이터별 성과 목록")
+    )[0] as HTMLElement;
+    await user.click(
+      within(list).getAllByRole("button", { name: "상세 보기" })[0]!,
+    );
+    expect(
+      await screen.findByText("크리에이터 성과 상세보기"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("1,200").length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("tab", { name: "최근 포스팅" }));
+    expect(await screen.findByText("최근 글 본문")).toBeInTheDocument();
+    expect(vi.mocked(serverApiV3.get)).toHaveBeenCalledWith(
+      "/campaign/20/result/creator-performance/1/recent-postings",
+      { params: { offset: 0, limit: 15 } },
+    );
+
+    await user.click(screen.getByRole("button", { name: /최근 글 본문/ }));
+    expect(await screen.findByText("좋아요!")).toBeInTheDocument();
+    expect(vi.mocked(serverApiV3.get)).toHaveBeenCalledWith(
+      "/campaign/20/result/creator-performance/1/recent-postings/detail",
+      { params: { articleUrl: "https://example.com/a/1", tmiIdx: 7 } },
+    );
   });
 });
