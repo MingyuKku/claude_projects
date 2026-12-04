@@ -7,7 +7,12 @@ import { ROUTES } from "@/shared/config";
 
 import { createFilledDetailResponse } from "./campaign-fixtures";
 import { createCampaignServerFake } from "./campaign-server-fake";
-import { mockV3Get, renderRoute, resetSession } from "./test-utils";
+import {
+  mockSessionError,
+  mockV3Get,
+  renderRoute,
+  resetSession,
+} from "./test-utils";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -238,7 +243,7 @@ beforeEach(() => {
         shortfallAmount: 10000,
         alreadyPaid: false,
       });
-    if (/\/posting-guide\/preview$/.test(path))
+    if (/\/posting-guide\/(public-)?preview$/.test(path))
       return Promise.resolve({
         campaignName: "반려다움 부드러운 덴탈츄 프리미엄형 인스타그램 캠페인",
         campaignType: "제품발송형",
@@ -454,6 +459,41 @@ describe("캠페인 진행 단계 진입", () => {
       await screen.findByText(
         "반려다움 부드러운 덴탈츄 프리미엄형 인스타그램 캠페인",
       ),
+    ).toBeInTheDocument();
+  });
+
+  it("token이 붙은 가이드 미리보기는 로그인하지 않아도 공개 미리보기를 그린다", async () => {
+    guide = guideResponse();
+    mockSessionError(new ApiError(401, undefined));
+    await renderRoute("/campaign/20/progress/guide/preview?token=20.1.sig");
+
+    expect(
+      await screen.findByText(
+        "반려다움 부드러운 덴탈츄 프리미엄형 인스타그램 캠페인",
+      ),
+    ).toBeInTheDocument();
+    expect(serverApiV3.get).toHaveBeenCalledWith(
+      "/campaign/20/posting-guide/public-preview",
+      { params: { token: "20.1.sig" } },
+    );
+  });
+
+  it("token이 무효·만료면 찾을 수 없음 화면을 보인다", async () => {
+    mockSessionError(new ApiError(401, undefined));
+    mockV3Get(() => Promise.reject(new ApiError(404, { result: false })));
+    await renderRoute("/campaign/20/progress/guide/preview?token=expired");
+
+    expect(
+      await screen.findByText("페이지를 찾을 수 없습니다"),
+    ).toBeInTheDocument();
+  });
+
+  it("token 없는 가이드 미리보기는 로그인하지 않았으면 로그인으로 보낸다", async () => {
+    mockSessionError(new ApiError(401, undefined));
+    await renderRoute("/campaign/20/progress/guide/preview");
+
+    expect(
+      await screen.findByRole("button", { name: "로그인" }),
     ).toBeInTheDocument();
   });
 

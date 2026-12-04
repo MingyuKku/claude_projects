@@ -317,11 +317,14 @@ ${body}
 ---
 비교 범위: ${BASE_SHA} → ${HEAD_SHA} · 판정: ${result} · 로컬 리뷰 결과이며 MR 에는 게시되지 않습니다."
   else
+    # 스레드 처리 안내는 지적이 있을 때만 붙인다. 지적이 없는 리뷰에는 읽을 이유가 없는 문단이다.
+    local guide=""
+    if [ -s "$WORK/findings.jsonl" ]; then
+      guide=" · 필수 수정 스레드는 해결 처리해야 병합할 수 있으며(AI 지적이 틀렸다면 사유를 남기고 해결), 권장 수정은 병합을 막지 않습니다. 지적에 대한 답글은 해당 인라인 스레드에 달아 주세요(이 노트에 단 답글은 다음 리뷰 때 자동 해결되며, 그 전에 병합하려면 답글을 달 때 해결 처리를 함께 선택)."
+    fi
     note+="
 ---
-이 리뷰가 도움이 됐으면 👍, 틀렸거나 불필요했으면 👎 를 이 노트에 남겨 주세요. 반응 수를 모아 리뷰 기준을 조정합니다.
-
-<sub>비교 범위: ${BASE_SHA} → ${HEAD_SHA} · 판정: ${result} · 필수 수정 스레드는 해결 처리해야 병합할 수 있으며(AI 지적이 틀렸다면 사유를 남기고 해결), 권장 수정은 병합을 막지 않습니다. 지적에 대한 답글은 해당 인라인 스레드에 달아 주세요(이 노트에 단 답글은 다음 리뷰 때 자동 해결되며, 그 전에 병합하려면 답글을 달 때 해결 처리를 함께 선택). 리뷰 기준은 MR 브랜치 버전(내부 팀 신뢰 전제)입니다.</sub>"
+<sub>비교 범위: ${BASE_SHA} → ${HEAD_SHA} · 판정: ${result}${guide} · 리뷰 기준은 MR 브랜치 버전(내부 팀 신뢰 전제)입니다.</sub>"
   fi
 
   if [ "$DRY_RUN" = "1" ]; then
@@ -908,13 +911,20 @@ while [ "$i" -le "$CHUNK_COUNT" ]; do
   C_RESULT="$(cat "$WORK/res-${i}")"
   C_BODY="$(cat "$WORK/body-${i}")"
   if [ "$(cat "$WORK/insert-${i}")" = "1" ]; then
-    # 필수·권장 수정 절은 findings 로 만들어 '확인 필요' 앞에 끼운다(없으면 본문 끝).
+    # 필수·권장 수정 절은 findings 로 만들어 '확인 필요'·'리뷰 범위 밖'·검증 근거 앞에 끼운다(없으면 본문 끝).
+    # 지적이 없으면 빈 절 두 개 대신 한 줄만 둔다.
+    blocker_lines="$(render_section "$i" blocker | sed '/^$/d')"
+    rec_lines="$(render_section "$i" recommended)"
     {
-      printf '## 필수 수정 (Blocker)\n\n%s\n\n' "$(render_section "$i" blocker | sed '/^$/d' | { grep . || echo '- 발견 사항 없음'; })"
-      printf '## 권장 수정\n\n%s\n\n' "$(render_section "$i" recommended | { grep . || echo '- 없음'; })"
+      if [ -z "$blocker_lines" ] && [ -z "${rec_lines//[[:space:]]/}" ]; then
+        printf '## 지적 사항\n\n- 필수 수정·권장 수정 없음\n\n'
+      else
+        if [ -n "$blocker_lines" ]; then printf '## 필수 수정 (Blocker)\n\n%s\n\n' "$blocker_lines"; fi
+        if [ -n "${rec_lines//[[:space:]]/}" ]; then printf '## 권장 수정\n\n%s\n\n' "$rec_lines"; fi
+      fi
     } >"$WORK/sections-${i}"
     C_BODY="$(printf '%s\n' "$C_BODY" | awk -v ins="$WORK/sections-${i}" '
-      /^## 확인 필요/ && !done { while ((getline l < ins) > 0) print l; done = 1 }
+      (/^## (확인 필요|리뷰 범위 밖)/ || /^<details>/) && !done { while ((getline l < ins) > 0) print l; done = 1 }
       { print }
       END { if (!done) { print ""; while ((getline l < ins) > 0) print l } }')"
   fi

@@ -28,6 +28,7 @@ React Router는 **data mode**(`createBrowserRouter` + `RouterProvider`)로 `app`
 - 확인된 세션은 레이아웃 `loader`가 넘기고 레이아웃이 `<Outlet context>`로 화면에 내립니다. 화면은 `useOutletContext<SessionViewModel>()`로 받고 세션을 다시 요청하지 않습니다.
 - 로그인이 선택인 화면(홈 등)은 `loader`가 확인을 기다리지 않고 Promise로 넘겨 화면을 먼저 그리고, 셸만 결과에 따라 바꿉니다.
 - 보호 화면 묶음 안에서 일부 화면만 비로그인을 받아야 하면(마이페이지 구독) middleware의 `GUEST_ALLOWED_PATHS`에 넣습니다. 비로그인이면 401을 로그인으로 보내지 않고 세션을 `null`로 넘기며, 화면은 `useOutletContext<SessionViewModel | null>()`로 받아 로그인 전용 API를 부르지 않습니다. 로그인한 사용자는 다른 보호 화면과 같은 확인(권한·Sub ID 차단)을 받습니다.
+- 서버가 발급한 token으로 여는 공개 화면(인플루언서 앱 "가이드보기"의 포스팅 가이드 미리보기 `?token=`)은 middleware가 경로와 값 있는 `token`을 보고 세션 확인 없이 세션을 `null`로 넘깁니다. 로그인 여부와 관계없이 화면은 그 token으로 공개 API만 부르고, token이 없으면 다른 보호 화면과 같이 확인합니다.
 - 새 보호 화면은 `routes.tsx`의 `requireSessionRoute`로 묶습니다.
 
 ## 에러·404

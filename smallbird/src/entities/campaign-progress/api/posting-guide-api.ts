@@ -76,14 +76,21 @@ export async function savePostingGuideContent(
   );
 }
 
-/** 미리보기(캠페인 정보 + 지금까지 저장한 가이드). */
+/**
+ * 미리보기(캠페인 정보 + 지금까지 저장한 가이드).
+ * `token`이 있으면 인플루언서 공개용 API로 로그인 없이 읽음(응답 모양은 같음, 무효·만료면 404).
+ */
 export async function fetchPostingGuidePreview(
   campaignIdx: number,
+  token?: string,
 ): Promise<PostingGuidePreview> {
+  const response = token
+    ? await serverApiV3.get(guidePath(campaignIdx, "/public-preview"), {
+        params: { token },
+      })
+    : await serverApiV3.get(guidePath(campaignIdx, "/preview"));
   return transformPostingGuidePreview(
-    postingGuidePreviewSchema.parse(
-      await serverApiV3.get(guidePath(campaignIdx, "/preview")),
-    ),
+    postingGuidePreviewSchema.parse(response),
   );
 }
 

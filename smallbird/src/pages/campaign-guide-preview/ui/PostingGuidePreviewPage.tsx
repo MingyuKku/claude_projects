@@ -1,7 +1,8 @@
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 
 import { parseCampaignIdx } from "@/entities/campaign";
 import { usePostingGuidePreview } from "@/entities/campaign-progress";
+import { isApiError } from "@/shared/api";
 import { SubHeader } from "@/shared/components/app-header";
 import { Inform } from "@/shared/components/inform";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
@@ -22,6 +23,7 @@ import {
 export function PostingGuidePreviewPage() {
   const { t } = useTranslation("pages/campaign-guide-preview");
   const params = useParams();
+  const [searchParams] = useSearchParams();
   const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   const campaignIdx = parseCampaignIdx(params.campaignIdx);
   if (campaignIdx === null) throw new NotFoundError();
@@ -42,15 +44,25 @@ export function PostingGuidePreviewPage() {
             ]}
             className="w-full"
           />
-          <PreviewBody campaignIdx={campaignIdx} />
+          <PreviewBody
+            campaignIdx={campaignIdx}
+            token={searchParams.get("token") ?? undefined}
+          />
         </main>
       </ScrollPanel>
     </div>
   );
 }
 
-function PreviewBody({ campaignIdx }: { campaignIdx: number }) {
-  const { preview, error } = usePostingGuidePreview(campaignIdx);
+interface PreviewBodyProps {
+  campaignIdx: number;
+  token?: string;
+}
+
+function PreviewBody({ campaignIdx, token }: PreviewBodyProps) {
+  const { preview, error } = usePostingGuidePreview(campaignIdx, token);
+  // 404는 가이드가 없거나 token이 무효·만료된 것이라 다시 시도해도 같아 "찾을 수 없음" 화면으로 보냄.
+  if (isApiError(error) && error.status === 404) throw new NotFoundError();
   if (error) throw error;
   if (!preview) {
     return (
