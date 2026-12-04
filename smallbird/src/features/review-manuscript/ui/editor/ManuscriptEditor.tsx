@@ -97,6 +97,12 @@ function LoadedEditor({
   const [title, setTitle] = useState(initial.title);
   const [text, setText] = useState(initial.content);
   const [isDirty, setIsDirty] = useState(false);
+  // 이 편집에서 고치거나 임시 저장한 적이 있는지. 없으면 원고 수정 요청을 막음(시안 주석). 임시 저장해도 남음.
+  const [hasChanges, setHasChanges] = useState(false);
+  const markDirty = () => {
+    setIsDirty(true);
+    setHasChanges(true);
+  };
   const [isSent, setIsSent] = useState(false);
   // 서식 본문이 비었는지(필수 *). 처음 값은 저장된 HTML에 글자나 이미지가 있는지로 봄.
   const [isRichEmpty, setIsRichEmpty] = useState(
@@ -115,7 +121,7 @@ function LoadedEditor({
   const body = useBodyMedia();
   const changeMedia = (change: () => void) => {
     change();
-    setIsDirty(true);
+    markDirty();
   };
   const saver = useEditorSave({
     campaignIdx: props.campaignIdx,
@@ -215,7 +221,7 @@ function LoadedEditor({
             disabled={isBusy}
             onChange={(value) => {
               setTitle(value);
-              setIsDirty(true);
+              markDirty();
             }}
           />
         )}
@@ -233,7 +239,7 @@ function LoadedEditor({
               onInsertMedia={(files) => void handleInsertMedia(files)}
               onChange={(isEmpty) => {
                 setIsRichEmpty(isEmpty);
-                setIsDirty(true);
+                markDirty();
               }}
             />
           ) : (
@@ -249,7 +255,7 @@ function LoadedEditor({
               disabled={isBusy}
               onChange={(event) => {
                 setText(event.target.value);
-                setIsDirty(true);
+                markDirty();
               }}
             />
           )}
@@ -267,7 +273,10 @@ function LoadedEditor({
             className="flex-1"
             isLoading={saver.pending === "request"}
             disabled={
-              isBusy || isBodyEmpty || (hasTitle && title.trim() === "")
+              isBusy ||
+              !hasChanges ||
+              isBodyEmpty ||
+              (hasTitle && title.trim() === "")
             }
             onClick={() => void handleRequest()}
           >

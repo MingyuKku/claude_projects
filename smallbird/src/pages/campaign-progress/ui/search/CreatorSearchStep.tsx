@@ -102,7 +102,7 @@ export function CreatorSearchStep({
     `${tab}:${folderIdx ?? "all"}:${categoryIdxs.join(",")}:${params.keyword}:${JSON.stringify({ ...detailFilter, ...cost })}`,
   );
   const overlays = useCreatorOverlays({
-    // 캠페인 진행의 제안은 이 캠페인 전용 API라 매칭 화면 설정(개발 서버만)과 따로 켬.
+    // 종료 캠페인(후속 처리 기간부터)은 신규 제안을 막음.
     isProposalEnabled: !isReadOnly,
     // 즐겨찾기 탭에서 폴더를 골랐으면 해제는 그 폴더에서만.
     folderIdx: isBookmarkTab ? folderIdx : null,

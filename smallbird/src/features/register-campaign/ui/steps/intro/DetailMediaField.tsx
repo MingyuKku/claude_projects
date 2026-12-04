@@ -3,6 +3,7 @@ import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useTranslation } from "@/shared/i18n";
+import { formatDuration } from "@/shared/lib/format-duration";
 import { SortableGrid, SortableItem } from "@/shared/lib/sortable";
 import { cn } from "@/shared/lib/utils";
 
@@ -42,12 +43,6 @@ function getMediaId(media: CampaignMedia) {
 
 function isFileDrag(event: DragEvent) {
   return event.dataTransfer.types.includes("Files");
-}
-
-function formatDuration(seconds: number) {
-  const total = Math.floor(seconds);
-  const minutes = String(Math.floor(total / 60)).padStart(2, "0");
-  return `${minutes}:${String(total % 60).padStart(2, "0")}`;
 }
 
 // PC는 왼쪽 메인 이미지와 높이를 맞추려고 업로드 칸이 남는 높이를 채움.

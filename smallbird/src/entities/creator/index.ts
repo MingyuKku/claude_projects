@@ -73,7 +73,7 @@ export type {
   MatchingPlatformCode,
   ProposalCampaign,
 } from "./model/types";
-export { FOLDER_NAME_MAX_LENGTH, IS_PROPOSAL_ENABLED } from "./model/constants";
+export { FOLDER_NAME_MAX_LENGTH } from "./model/constants";
 export { useCreatorLabels } from "./api/use-creator-labels";
 export { isSameTargets, toTargetsKey } from "./lib/is-same-targets";
 export { focusOnMount } from "./lib/focus-on-mount";

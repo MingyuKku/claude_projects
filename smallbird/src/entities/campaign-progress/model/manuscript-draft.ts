@@ -6,6 +6,8 @@ export interface ManuscriptMedia {
   url: string;
   fileName: string | null;
   isVideo: boolean;
+  /** 영상 길이(초). 서버가 안 주면(사진 포함) null. */
+  duration: number | null;
 }
 
 /**

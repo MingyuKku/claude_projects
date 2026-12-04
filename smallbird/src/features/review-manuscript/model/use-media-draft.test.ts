@@ -18,6 +18,7 @@ const PHOTO: ManuscriptMedia = {
   url: "https://cdn/a.png",
   fileName: "a.png",
   isVideo: false,
+  duration: null,
 };
 const VIDEO: ManuscriptMedia = {
   id: 2,
@@ -25,6 +26,7 @@ const VIDEO: ManuscriptMedia = {
   url: "https://cdn/v.jpg",
   fileName: "v.mp4",
   isVideo: true,
+  duration: null,
 };
 
 /** 서버 목록 응답(사진·영상 따로). */
@@ -94,6 +96,7 @@ describe("useMediaDraft.save", () => {
         url: "https://cdn/b.png",
         fileName: "b.png",
         isVideo: false,
+        duration: null,
       },
     ]);
     expect(result.current.items.every((item) => "existing" in item)).toBe(true);

@@ -509,8 +509,22 @@ describe("원고 상세", () => {
       expect(toast).toHaveBeenCalledWith("임시 저장이 완료되었습니다.");
     });
 
+    it("원고 수정 요청은 고친 것이 있어야 켜지고, 임시 저장해도 켜진 채로 남는다", async () => {
+      const user = await openEditor();
+      const request = screen.getByRole("button", { name: "원고 수정 요청" });
+      expect(request).toBeDisabled();
+      await user.type(await screen.findByLabelText(/원고 제목/), "!");
+      expect(request).toBeEnabled();
+      await user.click(screen.getByRole("button", { name: "임시 저장" }));
+      await waitFor(() =>
+        expect(toast).toHaveBeenCalledWith("임시 저장이 완료되었습니다."),
+      );
+      expect(request).toBeEnabled();
+    });
+
     it("원고 수정 요청은 저장 뒤 수정 완료를 보내고, 완료 알럿을 닫으면 대화로 돌아간다", async () => {
       const user = await openEditor();
+      await user.type(await screen.findByLabelText(/원고 제목/), "!");
       await user.click(screen.getByRole("button", { name: "원고 수정 요청" }));
 
       expect(await screen.findByText("수정사항 전달 완료")).toBeInTheDocument();
@@ -542,6 +556,7 @@ describe("원고 상세", () => {
           ? Promise.reject(new Error("network"))
           : Promise.resolve({}),
       );
+      await user.type(await screen.findByLabelText(/원고 제목/), "!");
       await user.click(screen.getByRole("button", { name: "원고 수정 요청" }));
 
       await waitFor(() =>
@@ -656,10 +671,10 @@ describe("원고 상세", () => {
       const body = await screen.findByRole("textbox", { name: "원고 본문" });
       expect(body.tagName).toBe("TEXTAREA");
       expect(screen.queryByLabelText(/원고 제목/)).toBeNull();
-      // 크리에이터가 올린 사진·동영상은 보기만(v2 업로드 상자 자리).
-      expect(
-        screen.getByRole("region", { name: "사진 및 동영상" }),
-      ).toHaveTextContent("사진 및 동영상 (1)");
+      const region = screen.getByRole("region", { name: "원고 이미지/동영상" });
+      expect(region).toHaveTextContent(
+        "포스팅 순서대로 업로드해 주세요. (이미지 최대 4개, 동영상 최대 1개)",
+      );
       expect(screen.getByRole("img", { name: "사진 1" })).toHaveAttribute(
         "src",
         "https://cdn/a.png",
@@ -696,14 +711,14 @@ describe("원고 상세", () => {
       });
       const user = await openEditor();
       const region = await screen.findByRole("region", {
-        name: "사진 및 동영상",
+        name: "원고 이미지/동영상",
       });
       const input = region.querySelector<HTMLInputElement>(
         'input[type="file"]',
       ) as HTMLInputElement;
       const photo = new File(["b"], "b.png", { type: "image/png" });
       await user.upload(input, photo);
-      expect(region).toHaveTextContent("사진 및 동영상 (2)");
+      expect(within(region).getAllByRole("listitem")).toHaveLength(2);
       await user.click(
         within(region).getByRole("button", { name: "사진 2 앞으로" }),
       );
@@ -733,6 +748,60 @@ describe("원고 상세", () => {
         "/campaign/20/posting/10/videos",
         expect.anything(),
       );
+    });
+
+    it("유튜브 원고는 동영상만 4개까지 받고, 서버가 준 영상 길이를 보여 준다", async () => {
+      response = {
+        ...APPLIED,
+        list: [
+          { ...APPLIED.list[0], postingPlatform: "YOUTUBE" },
+          APPLIED.list[1],
+        ],
+      };
+      const get = vi.mocked(serverApiV3.get).getMockImplementation();
+      vi.mocked(serverApiV3.get).mockImplementation((path: string) =>
+        path === "/campaign/20/posting/10/videos"
+          ? Promise.resolve([
+              {
+                id: 5,
+                videoIndex: 0,
+                thumbnailUrl: "https://cdn/v.jpg",
+                duration: 65,
+              },
+              { id: 6, videoIndex: 1, thumbnailUrl: "https://cdn/w.jpg" },
+            ])
+          : (get?.(path) ?? Promise.resolve({})),
+      );
+      const { createObjectURL, revokeObjectURL } = URL;
+      URL.createObjectURL = vi.fn(() => "blob:new");
+      URL.revokeObjectURL = vi.fn();
+      onTestFinished(() => {
+        URL.createObjectURL = createObjectURL;
+        URL.revokeObjectURL = revokeObjectURL;
+      });
+      const user = await openEditor();
+      const region = await screen.findByRole("region", { name: "원고 동영상" });
+      expect(region).toHaveTextContent("동영상 최대 4개까지 업로드 가능");
+      // 길이를 준 영상만 표시(B-70 전에는 서버 값이 없어 숨김).
+      expect(within(region).getAllByText(/^\d\d:\d\d$/)).toHaveLength(1);
+      expect(region).toHaveTextContent("01:05");
+
+      const input = region.querySelector<HTMLInputElement>(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      const clip = (name: string) =>
+        new File(["v"], name, { type: "video/mp4" });
+      await user.upload(input, [clip("a.mp4"), clip("b.mp4"), clip("c.mp4")]);
+      // 서버 사진 1장 + 영상 2개 + 새 영상 2개(셋째는 4개를 넘어 뺌).
+      expect(within(region).getAllByRole("listitem")).toHaveLength(5);
+      expect(toast.error).toHaveBeenCalledWith(
+        "동영상은 최대 4개까지 올릴 수 있어요.",
+      );
+      expect(
+        within(region).getByRole("button", {
+          name: /포스팅 순서대로 업로드 해주세요/,
+        }),
+      ).toBeDisabled();
     });
 
     it("유튜브 원고는 제목과 글자 본문을 고친다", async () => {

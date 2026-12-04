@@ -6,7 +6,7 @@ const existing = (id: number, index: number, isVideo = false) => ({
   key: `m${String(id)}`,
   isVideo,
   url: `https://cdn/${String(id)}`,
-  existing: { id, index, url: "", fileName: null, isVideo },
+  existing: { id, index, url: "", fileName: null, isVideo, duration: null },
 });
 
 describe("buildMediaChanges", () => {
@@ -27,7 +27,14 @@ describe("buildMediaChanges", () => {
       existing(3, 2),
     ];
     const removed = [
-      { id: 1, index: 0, url: "", fileName: null, isVideo: false },
+      {
+        id: 1,
+        index: 0,
+        url: "",
+        fileName: null,
+        isVideo: false,
+        duration: null,
+      },
     ];
     expect(buildMediaChanges(items, removed)).toEqual({
       images: {

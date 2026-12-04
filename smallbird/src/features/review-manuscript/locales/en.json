@@ -176,12 +176,23 @@
       "more": "More"
     },
     "media": {
-      "all": "Photos & videos",
-      "video": "Videos",
-      "orderHint": "Upload in posting order.",
-      "add": "Add",
-      "emptyAll": "Add photos and videos for the post.",
-      "emptyVideo": "Add videos for the post.",
+      "label": {
+        "all": "Images/videos",
+        "video": "Videos"
+      },
+      "hint": {
+        "all": "Upload in posting order. (Up to 4 images, 1 video)",
+        "video": "Upload in posting order. (Up to 4 videos)"
+      },
+      "upload": "Upload in posting order.",
+      "uploadLimit": {
+        "all": "Up to 4 images and 1 video",
+        "video": "Up to 4 videos"
+      },
+      "limit": {
+        "all": "You can add up to 4 images and 1 video.",
+        "video": "You can add up to 4 videos."
+      },
       "videoOnly": "Only video files can be added.",
       "mediaOnly": "Only photo and video files can be added.",
       "videoFailed": "Couldn't read the video. Try another file.",

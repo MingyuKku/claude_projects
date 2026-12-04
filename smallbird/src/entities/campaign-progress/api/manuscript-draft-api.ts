@@ -45,6 +45,7 @@ export async function fetchManuscriptMedia(
       url: file.imageUrl ?? "",
       fileName: file.fileName ?? null,
       isVideo: false,
+      duration: null,
     })),
     ...manuscriptVideosSchema.parse(videos).map((file) => ({
       id: file.id,
@@ -52,6 +53,7 @@ export async function fetchManuscriptMedia(
       url: file.thumbnailUrl ?? "",
       fileName: file.fileName ?? null,
       isVideo: true,
+      duration: file.duration ?? null,
     })),
   ].sort((a, b) => a.index - b.index);
 }

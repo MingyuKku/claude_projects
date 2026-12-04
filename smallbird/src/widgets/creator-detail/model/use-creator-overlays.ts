@@ -1,10 +1,6 @@
 import { useState } from "react";
 
-import {
-  IS_PROPOSAL_ENABLED,
-  isSameTargets,
-  useRefreshCreatorDetail,
-} from "@/entities/creator";
+import { isSameTargets, useRefreshCreatorDetail } from "@/entities/creator";
 
 import type { CreatorViewModel } from "@/entities/creator";
 
@@ -15,7 +11,7 @@ interface UseCreatorOverlaysOptions {
   onReloadList: () => void;
   /** 해제한 크리에이터를 선택에서 뺌. */
   onDeselect: (keys: string[]) => void;
-  /** 캠페인 제안을 켬. 기본은 매칭 화면의 설정(개발 서버만). 캠페인 진행은 stage에서도 켬. */
+  /** 캠페인 제안을 켬(기본 켬). 캠페인 진행은 종료 캠페인이면 끔. */
   isProposalEnabled?: boolean;
 }
 
@@ -24,7 +20,7 @@ export function useCreatorOverlays({
   folderIdx,
   onReloadList,
   onDeselect,
-  isProposalEnabled = IS_PROPOSAL_ENABLED,
+  isProposalEnabled = true,
 }: UseCreatorOverlaysOptions) {
   const refreshDetail = useRefreshCreatorDetail();
   const [detailCreator, setDetailCreator] = useState<CreatorViewModel | null>(

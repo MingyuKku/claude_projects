@@ -19,6 +19,7 @@ const media = (
   url: `https://cdn/${fileName}`,
   fileName,
   isVideo,
+  duration: null,
 });
 
 const img = (alt: string, title = alt) =>

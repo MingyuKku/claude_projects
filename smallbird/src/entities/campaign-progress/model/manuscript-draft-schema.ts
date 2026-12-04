@@ -31,6 +31,8 @@ export const manuscriptVideosSchema = z
       videoIndex: z.number().nullish(),
       thumbnailUrl: z.string().nullish(),
       fileName: z.string().nullish(),
+      /** 영상 길이(초). 백엔드 요청 B-70(2026-12-04)으로 받을 예정, 아직 안 옴. */
+      duration: z.number().nullish(),
     }),
   )
   .nullish()

@@ -70,4 +70,5 @@ export type { MockFile } from "./mock-files";
 export { NotFoundError } from "./not-found-error";
 export { SortableGrid, SortableItem } from "./sortable";
 export { formatFileSize } from "./format-file-size";
+export { formatDuration } from "./format-duration";
 export { getCountryFlagUrl } from "./country-flag";
