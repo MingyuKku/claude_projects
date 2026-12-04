@@ -9,7 +9,7 @@ const UPLOAD_TOAST_ID = "register-campaign-upload";
 
 /**
  * 5단계 파일을 올리는 동안 진행("n/m")을 토스트로 알리고, 탭 닫기·새로고침 때 브라우저가 확인을 묻게 함.
- * 앱 안 이동은 저장이 끝나야 나가므로(useSaveBeforeLeave) 막지 않아도 됨. 마법사가 열려 있는 동안 늘 마운트된 곳에서 부름.
+ * 앱 안 이동은 떠날 때 저장(useSaveBeforeLeave)이 맡아 여기서 막지 않음. 마법사가 열려 있는 동안 늘 마운트된 곳에서 부름.
  */
 export function useUploadGuard() {
   const { t } = useTranslation("features/register-campaign");

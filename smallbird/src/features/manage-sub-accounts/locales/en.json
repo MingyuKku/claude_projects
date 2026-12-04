@@ -70,15 +70,14 @@
     },
     "error": {
       "identifier": {
-        "format": "6–20 characters: letters, numbers, underscores, dots.",
+        "format": "6–20 characters; combine at least two of letters, numbers, underscores, dots.",
         "taken": "This ID is already taken.",
         "needCheck": "Check ID availability.",
         "check": "Couldn't check the ID."
       },
       "password": {
         "format": "8–20 characters with letters, numbers and symbols.",
-        "containsId": "Must not contain your ID",
-        "repeated": "No repeated or sequential characters"
+        "containsId": "Must not contain your ID"
       },
       "passwordCheck": {
         "mismatch": "Passwords don't match."

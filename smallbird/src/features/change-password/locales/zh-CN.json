@@ -7,8 +7,7 @@
   "submit": "修改",
   "passwordError": {
     "format": "字母、数字、符号组合，8-20位",
-    "containsId": "不可包含账号",
-    "repeated": "不可重复或连续使用相同字符"
+    "containsId": "不可包含账号"
   },
   "submitError": {
     "submitRequired": "输入密码",

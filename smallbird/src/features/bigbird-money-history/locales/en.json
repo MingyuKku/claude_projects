@@ -79,8 +79,8 @@
     "usageDetail": {
       "contractPick": "Creator contract fee (PICK)",
       "contractRecruit": "Creator contract fee (Recruitment)",
-      "manuscriptConfirm": "Add-on (AI Draft Review)",
-      "postingGuide": "Add-on (AI Posting Guide)"
+      "manuscriptConfirm": "Add-on (Draft Review)",
+      "postingGuide": "Add-on (Posting Guide)"
     }
   },
   "charge": {

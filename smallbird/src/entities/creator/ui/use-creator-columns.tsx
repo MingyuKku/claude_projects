@@ -5,6 +5,7 @@ import { useCreatorLabels } from "../api/use-creator-labels";
 import { useCreatorMetricTexts } from "../lib/use-creator-metric-texts";
 import { useCreatorTerms } from "../lib/use-creator-terms";
 import { CreatorPlatform } from "./CreatorPlatform";
+import { TruncatedText } from "./TruncatedText";
 
 import type { SearchSortKey } from "../model/search-query";
 import type { CreatorViewModel, MatchingPlatformCode } from "../model/types";
@@ -90,10 +91,17 @@ export function useCreatorColumns(
       sortKey: "CATEGORY",
       header: term("category"),
       className: COLUMN_CLASS_NAMES.category,
-      cellClassName: "max-w-0 truncate",
-      // 속한 카테고리를 모두 잇고 칸을 넘으면 말줄임(사용자 12-01).
-      render: (creator) =>
-        findCreatorCategoryNames(creator).join(", ") || EMPTY_VALUE,
+      cellClassName: "max-w-0",
+      // 속한 카테고리를 모두 잇고 칸을 넘으면 말줄임(사용자 12-01), 호버하면 전체를 툴팁으로(시안 15348:81334).
+      render: (creator) => {
+        const text = findCreatorCategoryNames(creator).join(", ");
+        if (!text) return EMPTY_VALUE;
+        return (
+          <TruncatedText text={text}>
+            <span className="block truncate">{text}</span>
+          </TruncatedText>
+        );
+      },
     },
     brandIndex,
     groupBuyIndex,

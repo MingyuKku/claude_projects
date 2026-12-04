@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { RealtimeComposer } from "./RealtimeComposer";
@@ -7,51 +7,51 @@ const box = () => screen.getByRole("textbox");
 
 describe("RealtimeComposer", () => {
   it("Enter로 보내면 입력을 바로 비운다", async () => {
+    const user = userEvent.setup();
     const onSend = vi.fn().mockResolvedValue(true);
     render(<RealtimeComposer canSend onSend={onSend} onSendFiles={vi.fn()} />);
-    fireEvent.change(box(), { target: { value: "안녕하세요" } });
-    fireEvent.keyDown(box(), { key: "Enter" });
+    await user.type(box(), "안녕하세요{Enter}");
     await vi.waitFor(() => expect(onSend).toHaveBeenCalledWith("안녕하세요"));
     await vi.waitFor(() => expect(box()).toHaveValue(""));
   });
 
-  it("Shift+Enter는 보내지 않고, 보내기에 실패하면 입력을 되돌린다", async () => {
+  it("Shift+Enter는 보내지 않고 줄을 바꾸며, 보내기에 실패하면 입력을 되돌린다", async () => {
+    const user = userEvent.setup();
     const onSend = vi.fn().mockResolvedValue(false);
     render(<RealtimeComposer canSend onSend={onSend} onSendFiles={vi.fn()} />);
-    fireEvent.change(box(), { target: { value: "내용" } });
-    fireEvent.keyDown(box(), { key: "Enter", shiftKey: true });
+    await user.type(box(), "내용{Shift>}{Enter}{/Shift}");
     expect(onSend).not.toHaveBeenCalled();
-    fireEvent.keyDown(box(), { key: "Enter" });
+    expect(box()).toHaveValue("내용\n");
+    await user.keyboard("{Enter}");
     await vi.waitFor(() => expect(onSend).toHaveBeenCalledOnce());
-    await vi.waitFor(() => expect(box()).toHaveValue("내용"));
+    await vi.waitFor(() => expect(box()).toHaveValue("내용\n"));
   });
 
   it("전송이 끝나기 전에 쓴 다음 글은 지워지지 않고 바로 보낼 수 있다", async () => {
+    const user = userEvent.setup();
     const resolvers: ((ok: boolean) => void)[] = [];
     const onSend = vi.fn<(body: string) => Promise<boolean>>(
       () => new Promise((resolve) => resolvers.push(resolve)),
     );
     render(<RealtimeComposer canSend onSend={onSend} onSendFiles={vi.fn()} />);
-    fireEvent.change(box(), { target: { value: "첫째" } });
-    fireEvent.keyDown(box(), { key: "Enter" });
+    await user.type(box(), "첫째{Enter}");
     expect(box()).toHaveValue("");
     // 첫 전송이 아직 끝나지 않은 상태에서 다음 글을 쓴다.
-    fireEvent.change(box(), { target: { value: "둘째" } });
-    fireEvent.keyDown(box(), { key: "Enter" });
+    await user.type(box(), "둘째{Enter}");
     expect(onSend.mock.calls.map(([body]) => body)).toEqual(["첫째", "둘째"]);
     resolvers.forEach((resolve) => resolve(true));
     await vi.waitFor(() => expect(box()).toHaveValue(""));
   });
 
   it("실패했을 때 그 사이 새로 쓴 글이 있으면 덮어쓰지 않는다", async () => {
+    const user = userEvent.setup();
     let fail: (ok: boolean) => void = () => {};
     const onSend = vi.fn<(body: string) => Promise<boolean>>(
       () => new Promise((resolve) => (fail = resolve)),
     );
     render(<RealtimeComposer canSend onSend={onSend} onSendFiles={vi.fn()} />);
-    fireEvent.change(box(), { target: { value: "첫째" } });
-    fireEvent.keyDown(box(), { key: "Enter" });
-    fireEvent.change(box(), { target: { value: "새로 쓰는 중" } });
+    await user.type(box(), "첫째{Enter}");
+    await user.type(box(), "새로 쓰는 중");
     fail(false);
     await vi.waitFor(() => expect(onSend).toHaveBeenCalledOnce());
     expect(box()).toHaveValue("새로 쓰는 중");

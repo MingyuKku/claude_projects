@@ -6,7 +6,6 @@ import {
   idFormatSchema,
   isAllowedUploadExtension,
   getPasswordError,
-  isContinuedValue,
   isDeniedId,
   isValidCompanyUrl,
   isValidEmailFormat,
@@ -19,6 +18,14 @@ describe("isValidIdFormat", () => {
   it("영문·숫자·밑줄·점 6~20자 통과", () =>
     expect(isValidIdFormat("user_1.2")).toBe(true));
   it("6자 미만 거부", () => expect(isValidIdFormat("abc")).toBe(false));
+  it.each(["123456", "abcdef", "______"])(
+    "한 종류의 문자로만 이루어진 %s 거부",
+    (id) => expect(isValidIdFormat(id)).toBe(false),
+  );
+  it.each(["abc123", "abc_def", "123.456"])(
+    "두 종류 이상 조합한 %s 통과",
+    (id) => expect(isValidIdFormat(id)).toBe(true),
+  );
   it("허용되지 않은 문자 거부", () =>
     expect(isValidIdFormat("user!name")).toBe(false));
 });
@@ -26,6 +33,10 @@ describe("isValidIdFormat", () => {
 describe("isDeniedId", () => {
   it("금지어를 포함하면 거부", () => expect(isDeniedId("myadmin")).toBe(true));
   it("대소문자 무관하게 거부", () => expect(isDeniedId("MyAdmin")).toBe(true));
+  it.each(["biglink01", "my_petplay", "CelePick99"])(
+    "플랫폼 사칭 우려 금지어 %s 거부",
+    (id) => expect(isDeniedId(id)).toBe(true),
+  );
   it("멀쩡한 아이디는 통과", () => expect(isDeniedId("hong1234")).toBe(false));
 });
 
@@ -33,17 +44,6 @@ describe("isValidEmailFormat", () => {
   it("통과", () => expect(isValidEmailFormat("a.b@c.com")).toBe(true));
   it("최상위 도메인이 없으면 거부", () =>
     expect(isValidEmailFormat("a@b")).toBe(false));
-});
-
-describe("isContinuedValue", () => {
-  it("오름차순 4연속 탐지", () =>
-    expect(isContinuedValue("ab1234cd")).toBe(true));
-  it("내림차순 4연속 탐지", () =>
-    expect(isContinuedValue("zk4321")).toBe(true));
-  it("3연속은 통과 — 경계값", () =>
-    expect(isContinuedValue("ab123x")).toBe(false));
-  it("연속이 없으면 통과", () =>
-    expect(isContinuedValue("a1b3c5")).toBe(false));
 });
 
 describe("getPasswordError", () => {
@@ -55,8 +55,12 @@ describe("getPasswordError", () => {
     expect(getPasswordError("hong1234!Ab", "hong1234")).toBe("containsId"));
   it("아이디를 모르면(빈 문자열) 포함 검사를 건너뛴다", () =>
     expect(getPasswordError("hong5819!Ab", "")).toBeNull());
-  it("같은 문자 4회 반복은 repeated", () =>
-    expect(getPasswordError("Aaaa1!bc", "hong1234")).toBe("repeated"));
+  it("공백이 있으면 format", () =>
+    expect(getPasswordError("Abc 12!@x", "hong1234")).toBe("format"));
+  it("반복·연속 문자는 명세에서 빠져 통과", () => {
+    expect(getPasswordError("Aaaa1!bc", "hong1234")).toBeNull();
+    expect(getPasswordError("Ab1234!x", "hong1234")).toBeNull();
+  });
 });
 
 describe("isValidCompanyUrl", () => {

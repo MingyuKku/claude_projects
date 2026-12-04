@@ -3,12 +3,13 @@ import { useState } from "react";
 import { FeedTab } from "@/widgets/creator-detail";
 
 import type { CampaignPlatform } from "@/entities/campaign";
-import type { CreatorFeedPost, MatchingPlatformCode } from "@/entities/creator";
+import type { CreatorFeedPost } from "@/entities/creator";
+import type { SnsPlatform } from "@/shared/components/cards";
 
 // 매칭 플랫폼 번호(1~5, 서버 고정값)와 코드. 캠페인 결과 피드는 주소가 캠페인·크리에이터라 번호는 캐시 키에만 씀.
 const MATCHING_PLATFORMS: Record<
   CampaignPlatform,
-  { code: MatchingPlatformCode; platformIdx: number }
+  { code: SnsPlatform; platformIdx: number }
 > = {
   INSTAGRAM: { code: "instagram", platformIdx: 1 },
   REELS: { code: "instagram", platformIdx: 1 },

@@ -10,6 +10,11 @@ import {
 
 import type { ProposalStatus } from "@/entities/campaign-progress";
 
+/** 매칭 단계에서 이 제안들의 결제 화면을 여는 주소 쿼리. */
+export function getMatchingPaymentSearch(proposalIdxList: number[]) {
+  return `?${new URLSearchParams({ [QUERY.pay]: proposalIdxList.join(",") })}`;
+}
+
 function toPositiveInt(value: string | null) {
   const number = Number(value);
   return Number.isInteger(number) && number > 0 ? number : null;

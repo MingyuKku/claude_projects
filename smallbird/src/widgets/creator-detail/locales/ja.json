@@ -21,14 +21,32 @@
       "activityIndex": "活動指数",
       "demographic": "年齢層比率",
       "trend": "最近の活動推移",
-      "topCommenters": "コメント投稿 TOP 10"
+      "topCommenters": "コメント投稿 TOP 10",
+      "gender": "性別比率"
     },
     "change": "前月比",
     "categoryDetail": "カテゴリ別指数の詳細",
     "axis": {
       "reach": "リーチ数"
     },
-    "commentCount": "{{value}}件"
+    "commentCount": "{{value}}件",
+    "gender": {
+      "male": "男性",
+      "female": "女性"
+    },
+    "trend": {
+      "view": "再生数",
+      "like": "いいね数"
+    },
+    "followerMix": {
+      "etc": "その他",
+      "basis": {
+        "followerCountry": "フォロワーの国別",
+        "subscriberCountry": "登録者の国別(チャンネル開設以降)",
+        "viewerCountry": "直近90日の視聴者の国別",
+        "followerLanguage": "フォロワーの言語別"
+      }
+    }
   },
   "intro": {
     "region": "主な活動地域",
@@ -56,6 +74,7 @@
     "previous": "前のメディア",
     "next": "次のメディア",
     "empty": "最近の投稿はありません。",
-    "likes": "いいね"
+    "likes": "いいね",
+    "noImage": "登録された画像がありません。"
   }
 }

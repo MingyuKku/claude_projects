@@ -38,6 +38,8 @@ export const ROUTES = {
   legacyMain: "/main",
   creatorSearch: "/creators/search",
   creatorManage: "/creators/manage",
+  creatorChat: "/creators/chat",
+  creatorChatRoom: "/creators/chat/:proposalIdx?",
   find: "/find",
   findEmailSent: "/find/email-sent",
   join: "/join",

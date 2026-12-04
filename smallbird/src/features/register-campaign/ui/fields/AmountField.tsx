@@ -16,6 +16,8 @@ interface AmountFieldProps {
   value: number | null;
   onChangeValue: (value: number | null) => void;
   disabled?: boolean;
+  /** 필수값 오류. 문구 없이 테두리만 빨갛게 함. */
+  isInvalid?: boolean;
   "aria-label"?: string;
 }
 
@@ -23,11 +25,13 @@ interface AmountFieldProps {
 export function AmountField({
   value,
   onChangeValue,
+  isInvalid,
   ...props
 }: AmountFieldProps) {
   return (
     <PriceField
       {...props}
+      isInvalid={isInvalid}
       value={value === null ? "" : formatNumber(value)}
       onChange={(event) => {
         const digits = event.target.value

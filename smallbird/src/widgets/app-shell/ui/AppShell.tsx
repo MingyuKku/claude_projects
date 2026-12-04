@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 
+import { useNavigateToLogin } from "@/entities/session";
 import { useWebPush } from "@/features/enable-web-push";
 import { AppHeader } from "@/shared/components/app-header";
 import { LoginRequiredAlert } from "@/shared/components/login-required-alert";
@@ -97,6 +98,7 @@ export function AppShell({
   const { t } = useTranslation("widgets/app-shell");
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const navigateToLogin = useNavigateToLogin();
   const {
     rootProps: keyboardRootProps,
     gapPaintStyle,
@@ -108,7 +110,7 @@ export function AppShell({
   const [topSlot, setTopSlot] = useState<HTMLElement | null>(null);
   useScrollRestoration(mainRef);
   useWebPush(session);
-  const [isLoginAlertOpen, setIsLoginAlertOpen] = useState(false);
+  const [loginAlertTarget, setLoginAlertTarget] = useState<string | null>(null);
   const {
     items: shellItems,
     activeNavItem,
@@ -171,7 +173,7 @@ export function AppShell({
   function handleClickRegisterCampaign() {
     closeMenu();
     if (!session) {
-      setIsLoginAlertOpen(true);
+      setLoginAlertTarget(ROUTES.campaignCreate);
       return;
     }
     void navigate(ROUTES.campaignCreate);
@@ -212,7 +214,6 @@ export function AppShell({
   };
 
   const navigationContextValue = {
-    showLoginRequired: () => setIsLoginAlertOpen(true),
     isAuthenticated: session !== null,
     canAccessSubscribe: session !== null && session.authority !== "SUB",
     permissions: session?.permissions ?? null,
@@ -325,12 +326,12 @@ export function AppShell({
           </Sheet>
         </div>
         <LoginRequiredAlert
-          open={isLoginAlertOpen}
-          onCancel={() => setIsLoginAlertOpen(false)}
+          open={loginAlertTarget !== null}
+          onCancel={() => setLoginAlertTarget(null)}
           onLogin={() => {
-            setIsLoginAlertOpen(false);
+            setLoginAlertTarget(null);
             closeMenu();
-            void navigate(ROUTES.login);
+            navigateToLogin(loginAlertTarget ?? undefined);
           }}
         />
         {gapPaintStyle && (

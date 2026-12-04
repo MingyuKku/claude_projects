@@ -16,8 +16,7 @@
     "photoUnit": "장 이상",
     "videoCount": "영상 수 (최소)",
     "videoUnit": "개 이상",
-    "keywords": "필수 키워드",
-    "hashtags": "필수 해시태그",
+    "keywords": "필수 키워드(해시태그)",
     "notice": "유의사항",
     "referenceUrl": "참고 URL"
   },

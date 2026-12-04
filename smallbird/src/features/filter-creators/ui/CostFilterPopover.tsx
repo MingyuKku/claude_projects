@@ -5,9 +5,9 @@ import { useState } from "react";
 import { COST_FILTER_RULE } from "@/entities/creator";
 import { formatNumber, useTranslation } from "@/shared/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { selectTriggerVariants } from "@/shared/ui/select";
 
 import { isInvalidRange } from "../lib/range-value";
-import { FILTER_TRIGGER_CLASS_NAME } from "./filter-menu";
 import { RangeFilterField } from "./RangeFilterField";
 
 import type { RangeValue } from "@/entities/creator";
@@ -62,7 +62,7 @@ export function CostFilterPopover({
                 ? t("toolbar.selected", { label, value: getTriggerText() })
                 : label
             }
-            className={FILTER_TRIGGER_CLASS_NAME}
+            className={selectTriggerVariants()}
           >
             <span className="truncate">{getTriggerText()}</span>
             <ChevronDown aria-hidden className="size-4 shrink-0" />

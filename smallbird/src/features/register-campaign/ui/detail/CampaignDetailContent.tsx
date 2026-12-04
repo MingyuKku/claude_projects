@@ -20,6 +20,8 @@ import {
 import { Button } from "@/shared/ui/button";
 
 import { useApprovalActions } from "../../model/use-approval-actions";
+import { RegisterStepDrawer } from "../RegisterStepDrawer";
+import { CampaignDetailStepNav } from "./CampaignDetailSidebar";
 import { DemoNotice } from "./DemoNotice";
 import { DetailSections } from "./DetailSections";
 import { DevReviewTools } from "./DevReviewTools";
@@ -89,7 +91,21 @@ export function CampaignDetailContent({
       <SubHeader
         variant="list"
         className="tablet:hidden"
-        title={<h2 className="truncate">{t("detail.title")}</h2>}
+        title={
+          <span className="flex min-w-0 items-center gap-3">
+            <RegisterStepDrawer>
+              {(close) => (
+                <CampaignDetailStepNav
+                  detail={detail}
+                  canManage={canManage}
+                  size="sm"
+                  onSelected={close}
+                />
+              )}
+            </RegisterStepDrawer>
+            <h2 className="truncate">{t("detail.title")}</h2>
+          </span>
+        }
       />
       <ScrollPanel
         {...pullRefreshAreaProps}

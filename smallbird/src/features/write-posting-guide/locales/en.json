@@ -24,17 +24,27 @@
     "photoUnit": "or more",
     "videoCount": "Videos (min.)",
     "videoUnit": "or more",
-    "keywords": "Required keywords",
+    "keywords": "Required keywords (hashtags)",
     "keywordsPlaceholder": "Enter a keyword.",
-    "hashtags": "Required hashtags",
-    "hashtagsPlaceholder": "Enter a hashtag.",
     "removeKeyword": "Remove {{keyword}}",
     "notice": "Notes",
     "noticePlaceholder": "Write any notes.",
     "referenceUrl": "Reference URL",
     "referenceUrlPlaceholder": "Enter a reference URL.",
     "addUrl": "Add",
-    "removeUrl": "Delete"
+    "removeUrl": "Delete",
+    "editor": {
+      "toolbar": "Formatting",
+      "bold": "Bold",
+      "color": "Text color",
+      "colorReset": "Default",
+      "colorOption": "Text color {{color}}",
+      "link": "Link",
+      "linkPlaceholder": "Enter URL",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "taskList": "Checklist"
+    }
   },
   "action": {
     "skip": "Skip",
@@ -50,7 +60,7 @@
   "dialog": {
     "skip": {
       "title": "Skip posting guide",
-      "description": "The guide is optional. Without it, creators' posts may be lower quality. If you already used the AI Posting Guide, its fee won't be refunded.",
+      "description": "The guide is optional. Without it, creators' posts may be lower quality. If you already used the Posting Guide, its fee won't be refunded.",
       "action": "Skip"
     },
     "confirm": {

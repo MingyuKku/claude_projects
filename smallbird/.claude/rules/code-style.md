@@ -6,7 +6,7 @@ paths:
 
 # 코드 스타일
 
-React 공식 문서와 널리 쓰이는 모범 사례를 따릅니다. 포맷, import 정렬, `any`·type import, `enum`·default export 금지, 훅 규칙, 접근성 기본 검사는 Prettier/ESLint가 집행하므로 여기에 적지 않습니다. 파일·변수·타입의 대소문자 규칙도 주변 코드를 따릅니다. 이 문서는 도구가 판단하지 못하는 규칙만 다룹니다.
+포맷, import 정렬, `any`·type import, `enum`·default export 금지, 훅 규칙, 접근성 기본 검사는 Prettier/ESLint가 집행하므로 여기에 적지 않습니다. 파일·변수·타입의 대소문자 규칙도 주변 코드를 따릅니다. 이 문서는 도구가 판단하지 못하는 규칙만 다룹니다.
 
 ## 이벤트 핸들러 이름
 

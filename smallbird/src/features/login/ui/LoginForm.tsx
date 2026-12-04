@@ -1,6 +1,6 @@
 import { tryit } from "radash";
 import { useId, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import {
   stashLoginCredential,
@@ -40,6 +40,7 @@ export function LoginForm({
   const { t } = useTranslation("features/login");
   const { t: tCommon } = useTranslation();
   const navigate = useNavigate();
+  const { search } = useLocation();
   const { trigger, isMutating } = useFormLogin();
   const navigateToLanding = useNavigateToLanding();
   const messageId = useId();
@@ -78,7 +79,7 @@ export function LoginForm({
       if (mapped.isExpired) {
         // 비밀번호를 라우터 state에 넣으면 히스토리로 디스크에 기록되므로 넣지 않음.
         stashLoginCredential({ id, password });
-        void navigate(ROUTES.expired);
+        void navigate({ pathname: ROUTES.expired, search });
         return;
       }
       setMessage(mapped.message);
@@ -121,7 +122,6 @@ export function LoginForm({
           name="loginId"
           autoComplete="username"
           aria-label={tCommon("field.id")}
-          className="aria-invalid:border-destructive"
           aria-invalid={isIdInvalid || undefined}
           aria-describedby={isIdInvalid ? messageId : undefined}
           placeholder={tCommon("field.id")}
@@ -137,7 +137,6 @@ export function LoginForm({
             name="password"
             autoComplete="current-password"
             aria-label={passwordLabel}
-            className="aria-invalid:border-destructive"
             aria-invalid={isPasswordInvalid || undefined}
             aria-describedby={isPasswordInvalid ? messageId : undefined}
             placeholder={passwordLabel}

@@ -2,33 +2,44 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 
-import {
-  requestCardIssuance,
-  submitIssuanceForm,
-} from "@/entities/subscription";
+import { payApi, serverApiV3 } from "@/shared/api";
 
 import { RegisterCardDialog } from "./RegisterCardDialog";
 
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { error: vi.fn() }),
 }));
-vi.mock("@/entities/subscription", () => ({
-  requestCardIssuance: vi.fn(),
-  submitIssuanceForm: vi.fn(),
+vi.mock("@/shared/api", () => ({
+  serverApiV3: { get: vi.fn() },
+  payApi: { post: vi.fn() },
 }));
 
-const ISSUANCE_FORM = {
-  action: "https://pay.example/register",
-  fields: { a: "1" },
+const CARD_REGISTER_PATH = "/v3/subscription/billing/cards/register";
+
+// 결제 서버가 준 결제창 값. 결제창 주소 외의 값은 이름 그대로 form에 실림.
+const ISSUANCE_RESPONSE = {
+  issuanceUrl: "https://pay.example/register",
+  mid: "m1",
 };
 
 const RETURN_PARAMS_KEY = "billing-card-return-params";
 
+function submittedForm() {
+  return document.querySelector("form");
+}
+
 beforeEach(() => {
   sessionStorage.clear();
-  vi.mocked(requestCardIssuance).mockReset();
-  vi.mocked(submitIssuanceForm).mockReset();
+  vi.mocked(serverApiV3.get).mockReset().mockResolvedValue({ token: "t1" });
+  vi.mocked(payApi.post).mockReset();
+  // 이니시스로 떠나는 form 제출. jsdom은 페이지 이동을 못 해 막고 제출된 form만 확인함.
+  vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {});
   vi.mocked(toast.error).mockReset();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.querySelectorAll("form").forEach((form) => form.remove());
 });
 
 function setup(returnParams?: Record<string, string>) {
@@ -54,23 +65,31 @@ describe("RegisterCardDialog", () => {
   });
 
   it("결제 카드 등록하기를 누르면 카드 등록 결제창으로 이동하고 안내는 닫히지 않는다", async () => {
-    vi.mocked(requestCardIssuance).mockResolvedValue(ISSUANCE_FORM);
+    vi.mocked(payApi.post).mockResolvedValue(ISSUANCE_RESPONSE);
     const { user, onCancel } = setup();
 
     await user.click(
       screen.getByRole("button", { name: "결제 카드 등록하기" }),
     );
 
-    expect(requestCardIssuance).toHaveBeenCalledWith({
-      redirectUri: "/mypage/subscribe",
-    });
-    expect(submitIssuanceForm).toHaveBeenCalledWith(ISSUANCE_FORM);
+    expect(payApi.post).toHaveBeenCalledWith(
+      CARD_REGISTER_PATH,
+      expect.objectContaining({
+        token: "t1",
+        redirectUri: "/mypage/subscribe",
+      }),
+    );
+    expect(submittedForm()?.action).toBe("https://pay.example/register");
+    expect(
+      submittedForm()?.querySelector<HTMLInputElement>("[name=mid]")?.value,
+    ).toBe("m1");
+    expect(HTMLFormElement.prototype.submit).toHaveBeenCalledOnce();
     expect(onCancel).not.toHaveBeenCalled();
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
   it("결제창 값을 받지 못하면 토스트로 알리고 다시 누를 수 있다", async () => {
-    vi.mocked(requestCardIssuance).mockRejectedValue(new Error("fail"));
+    vi.mocked(payApi.post).mockRejectedValue(new Error("fail"));
     const { user } = setup();
 
     await user.click(
@@ -80,14 +99,14 @@ describe("RegisterCardDialog", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "카드를 등록하지 못했습니다. 다시 시도해 주세요.",
     );
-    expect(submitIssuanceForm).not.toHaveBeenCalled();
+    expect(HTMLFormElement.prototype.submit).not.toHaveBeenCalled();
     expect(
       screen.getByRole("button", { name: "결제 카드 등록하기" }),
     ).toBeEnabled();
   });
 
   it("돌아올 쿼리를 받으면 이니시스로 떠나기 전에 남긴다", async () => {
-    vi.mocked(requestCardIssuance).mockResolvedValue(ISSUANCE_FORM);
+    vi.mocked(payApi.post).mockResolvedValue(ISSUANCE_RESPONSE);
     const { user } = setup({ panel: "checkout", plan: "pick" });
 
     await user.click(
@@ -100,7 +119,7 @@ describe("RegisterCardDialog", () => {
   });
 
   it("결제창 값을 받지 못하면 남긴 쿼리를 지운다", async () => {
-    vi.mocked(requestCardIssuance).mockRejectedValue(new Error("fail"));
+    vi.mocked(payApi.post).mockRejectedValue(new Error("fail"));
     const { user } = setup({ panel: "checkout", plan: "pick" });
 
     await user.click(

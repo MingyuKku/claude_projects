@@ -4,6 +4,7 @@ import {
   transformCategories,
   transformCreatorDetail,
   transformCreatorMetrics,
+  transformFollowerMix,
   transformFeedComment,
   transformFeedDetail,
   transformFeedPost,
@@ -41,11 +42,14 @@ describe("transformPlatform", () => {
   it("platformIdx를 플랫폼 코드로, 모르는 idx는 null로", () => {
     expect(transformPlatform({ platformIdx: 4, name: "X" }).code).toBe("x");
     expect(transformPlatform({ platformIdx: 9, name: "?" }).code).toBeNull();
+    expect(transformPlatform({ platformIdx: 11, name: "페이스북" }).code).toBe(
+      "facebook",
+    );
   });
 });
 
 describe("transformCreatorDetail", () => {
-  it("플랫폼 탭은 시안 순서이고 모르는 플랫폼은 맨 뒤", () => {
+  it("플랫폼 탭은 시안 순서(인스타그램·네이버 블로그·페이스북·유튜브·틱톡·X)이고 모르는 번호는 맨 뒤", () => {
     const detail = transformCreatorDetail({
       userIdx: 1,
       platformIdx: 2,
@@ -55,13 +59,13 @@ describe("transformCreatorDetail", () => {
       categoryIdx: 3,
       influencerServiceIdx: null,
       bookmarked: false,
-      linkedPlatforms: [9, 4, 5, 3, 1].map((platformIdx) => ({
+      linkedPlatforms: [9, 11, 4, 5, 3, 1].map((platformIdx) => ({
         platformIdx,
         platformId: "haru",
       })),
     });
     expect(detail.platforms.map((item) => item.platformIdx)).toEqual([
-      1, 3, 5, 2, 4, 9,
+      1, 2, 11, 3, 5, 4, 9,
     ]);
   });
 });
@@ -140,5 +144,38 @@ describe("merged 피드", () => {
       nickname: null,
       likeCount: 0,
     });
+  });
+});
+
+describe("transformFollowerMix", () => {
+  it("비율 큰 순서로, 값 없는 항목은 빼고 출처를 구분한다", () => {
+    expect(
+      transformFollowerMix({
+        keyType: "COUNTRY",
+        composition: { US: 6.1, KR: 82.4, JP: null, FR: 0 },
+        detail: "YOUTUBE_VIEWERS_90D",
+      }),
+    ).toEqual({
+      keyType: "country",
+      basis: "viewerCountry",
+      items: [
+        { code: "KR", ratio: 82.4 },
+        { code: "US", ratio: 6.1 },
+      ],
+    });
+    expect(
+      transformFollowerMix({ keyType: "LANGUAGE", composition: { ko: 90 } })
+        ?.basis,
+    ).toBe("followerLanguage");
+    expect(
+      transformFollowerMix({
+        keyType: "COUNTRY",
+        composition: { KR: 1 },
+        detail: "INSTAGRAM_FOLLOWERS",
+      })?.basis,
+    ).toBe("followerCountry");
+    expect(
+      transformFollowerMix({ keyType: null, composition: null }),
+    ).toBeNull();
   });
 });

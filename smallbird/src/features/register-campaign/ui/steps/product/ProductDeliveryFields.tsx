@@ -5,11 +5,13 @@ import { useTranslation } from "@/shared/i18n";
 import { Input } from "@/shared/ui/input";
 
 import { RENTAL_MIN_PRODUCT_PRICE } from "../../../model/step-completion";
+import { useInvalidFields } from "../../../model/use-invalid-fields";
 import { useRegisterWizardStore } from "../../../model/wizard-context";
 import { AddressField } from "../../fields/AddressField";
 import { AmountField } from "../../fields/AmountField";
 import { ChoiceField } from "../../fields/ChoiceField";
 import { ColumnFields } from "../../fields/ColumnFields";
+import { toInvalidProps } from "../../fields/invalid";
 import { TextInputField } from "../../fields/TextInputField";
 
 /** 협찬제품명·연락처 최대 글자 수(API A-5.2). */
@@ -30,6 +32,7 @@ export function ProductDeliveryFields() {
   const patchStepDraft = useRegisterWizardStore(
     (state) => state.patchStepDraft,
   );
+  const invalid = useInvalidFields("product");
 
   const canChooseRental =
     product.productPrice !== null &&
@@ -62,6 +65,7 @@ export function ProductDeliveryFields() {
         <div className="flex flex-col gap-2">
           <Input
             {...control}
+            {...toInvalidProps(invalid.has("productName"))}
             value={product.productName}
             maxLength={PRODUCT_NAME_MAX_LENGTH}
             placeholder={t("product.delivery.namePlaceholder")}
@@ -70,6 +74,7 @@ export function ProductDeliveryFields() {
           <AmountField
             aria-label={t("product.delivery.quantityLabel")}
             unit={t("unit.count")}
+            isInvalid={invalid.has("quantityPerCreator")}
             placeholder={t("product.delivery.quantityPlaceholder")}
             value={product.quantityPerCreator}
             onChangeValue={(quantityPerCreator) =>
@@ -86,6 +91,7 @@ export function ProductDeliveryFields() {
       label={t("product.delivery.priceLabel")}
       isRequired
       unit={t("unit.won")}
+      isInvalid={invalid.has("productPrice")}
       placeholder={t("product.delivery.pricePlaceholder")}
       value={product.productPrice}
       onChangeValue={handleChangePrice}
@@ -112,6 +118,7 @@ export function ProductDeliveryFields() {
           <AddressField
             label={t("product.return.addressLabel")}
             placeholder={t("product.return.addressPlaceholder")}
+            isInvalid={invalid.has("returnAddress")}
             value={product.returnAddress}
             onChangeValue={(returnAddress) => patch({ returnAddress })}
           />
@@ -120,6 +127,7 @@ export function ProductDeliveryFields() {
               label={t("product.return.feeLabel")}
               isRequired
               unit={t("unit.won")}
+              isInvalid={invalid.has("returnShippingFee")}
               placeholder={t("product.return.feePlaceholder")}
               value={product.returnShippingFee}
               onChangeValue={(returnShippingFee) =>
@@ -131,6 +139,7 @@ export function ProductDeliveryFields() {
               inputMode="tel"
               maxLength={CONTACT_MAX_LENGTH}
               placeholder={t("product.contactPlaceholder")}
+              isInvalid={invalid.has("returnContact")}
               value={product.returnContact}
               normalize={toContact}
               onChangeValue={(returnContact) => patch({ returnContact })}
@@ -168,6 +177,7 @@ export function ProductDeliveryFields() {
           <AddressField
             label={t("product.rental.addressLabel")}
             placeholder={t("product.return.addressPlaceholder")}
+            isInvalid={invalid.has("rentalReturnAddress")}
             value={product.rentalReturnAddress}
             onChangeValue={(rentalReturnAddress) =>
               patch({ rentalReturnAddress })
@@ -178,6 +188,7 @@ export function ProductDeliveryFields() {
               label={t("product.rental.feeLabel")}
               isRequired
               unit={t("unit.won")}
+              isInvalid={invalid.has("rentalReturnShippingFee")}
               placeholder={t("product.rental.feePlaceholder")}
               value={product.rentalReturnShippingFee}
               onChangeValue={(rentalReturnShippingFee) =>
@@ -189,6 +200,7 @@ export function ProductDeliveryFields() {
               inputMode="tel"
               maxLength={CONTACT_MAX_LENGTH}
               placeholder={t("product.contactPlaceholder")}
+              isInvalid={invalid.has("rentalReturnContact")}
               value={product.rentalReturnContact}
               normalize={toContact}
               onChangeValue={(rentalReturnContact) =>

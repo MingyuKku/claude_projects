@@ -14,3 +14,14 @@ export const fieldOpenRingClassName =
 /** 테두리 박스 안의 입력이 포커스될 때 박스에 링을 그림(금액 칸). 박스에는 transition이 따로 없어 함께 둠. */
 export const fieldWithinRingClassName =
   "transition-shadow has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2";
+
+// 오류(aria-invalid)인 칸은 평소 빨간 테두리. 포커스·열림 중에는 테두리를 원래 색으로 돌려 오류 여부와 상관없이 같은 포커스 모양을 보임.
+// 테두리 색이 바로 바뀌지 않게 칸의 transition에 border-color를 함께 둠.
+
+/** 오류인 입력칸·드롭다운 트리거. */
+export const fieldInvalidBorderClassName =
+  "aria-invalid:border-destructive aria-invalid:focus-visible:border-input aria-invalid:data-[state=open]:border-input";
+
+/** 테두리 박스 안의 입력이 오류일 때 박스 테두리(금액 칸). */
+export const fieldWithinInvalidBorderClassName =
+  "border-destructive has-focus-visible:border-input";

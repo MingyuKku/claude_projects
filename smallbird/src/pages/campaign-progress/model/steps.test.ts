@@ -30,6 +30,15 @@ describe("getProgressMenuSteps", () => {
     ]);
   });
 
+  it("원고컨펌 부가서비스를 신청하지 않으면 원고 컨펌 단계가 없다", () => {
+    expect(getProgressMenuSteps(detailOf("PRESS"), false)).toEqual([
+      "guide",
+      "search",
+      "matching",
+      "posting",
+    ]);
+  });
+
   it("기자단형은 배송·방문 단계가 없다", () => {
     expect(getProgressMenuSteps(detailOf("PRESS"))).toEqual([
       "guide",

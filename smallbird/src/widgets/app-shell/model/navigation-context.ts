@@ -3,8 +3,6 @@ import { createContext } from "react";
 import type { MenuPermissions } from "@/entities/session";
 
 export const NavigationContext = createContext<{
-  /** 비로그인이 로그인이 필요한 메뉴를 눌렀을 때 로그인 안내 알럿을 띄움. */
-  showLoginRequired: () => void;
   isAuthenticated: boolean;
   /** 구독은 Master(MASTER·ADMIN)만. Sub ID는 권한과 관계없이 들어갈 수 없음(비로그인은 로그인으로 보냄). */
   canAccessSubscribe: boolean;
@@ -14,7 +12,6 @@ export const NavigationContext = createContext<{
    */
   permissions: MenuPermissions | null;
 }>({
-  showLoginRequired: () => {},
   isAuthenticated: false,
   canAccessSubscribe: false,
   permissions: null,

@@ -1,6 +1,9 @@
 import { useId } from "react";
 
-import { fieldWithinRingClassName } from "@/shared/lib/field-ring";
+import {
+  fieldWithinInvalidBorderClassName,
+  fieldWithinRingClassName,
+} from "@/shared/lib/field-ring";
 import { cn } from "@/shared/lib/utils";
 import { Label } from "@/shared/ui/label";
 
@@ -14,6 +17,8 @@ interface PriceFieldProps extends Omit<ComponentProps<"input">, "children"> {
   isRequired?: boolean;
   unit: string;
   action?: ReactNode;
+  /** 필수값 오류. 문구 없이 테두리를 빨갛게 하고(포커스 중에는 원래 테두리 + 빨간 링) 입력에 `aria-invalid`를 줌. */
+  isInvalid?: boolean;
 }
 
 export function PriceField({
@@ -21,6 +26,7 @@ export function PriceField({
   isRequired = false,
   unit,
   action,
+  isInvalid = false,
   id,
   disabled,
   className,
@@ -52,11 +58,14 @@ export function PriceField({
           className={cn(
             "flex h-10 min-w-0 flex-1 items-center rounded-md border border-input bg-background px-3 py-2",
             fieldWithinRingClassName,
+            "transition-[box-shadow,border-color]",
+            isInvalid && fieldWithinInvalidBorderClassName,
           )}
         >
           <input
             inputMode="numeric"
             {...props}
+            aria-invalid={isInvalid || props["aria-invalid"]}
             id={inputId}
             disabled={disabled}
             className="min-w-0 flex-1 bg-transparent text-sm leading-5 text-ellipsis text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed supports-[-webkit-touch-callout:none]:text-base"

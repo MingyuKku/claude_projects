@@ -165,17 +165,42 @@ describe("JoinWizard 진행·이동", () => {
     expect(screen.getByTestId("path")).toHaveTextContent("/login");
   });
 
-  it("가입 정보·회사 정보 단계의 뒤로가기도 이전 단계가 아니라 로그인으로 나간다", async () => {
+  it("가입 정보 단계의 뒤로가기는 로그인으로 나간다", async () => {
     const user = userEvent.setup();
     renderWizardWithRoutes();
-    await skipToCompany(user);
-    expect(screen.getByText("2. 회사 정보")).toBeInTheDocument();
+    await skipToInfo(user);
+    expect(screen.getByText("1. 가입 정보 입력")).toBeInTheDocument();
 
     await user.click(
       nth(screen.getAllByRole("button", { name: "뒤로가기" }), 0),
     );
 
     expect(screen.getByTestId("path")).toHaveTextContent("/login");
+  });
+
+  it("약관·회사 정보 단계의 뒤로가기는 이전 단계로 돌아가고 입력값이 남아 있다", async () => {
+    const user = userEvent.setup();
+    renderWizardWithRoutes();
+    await skipToCompany(user);
+    await user.type(screen.getByRole("textbox", { name: "회사명" }), "테스트");
+    await user.click(
+      screen.getByRole("button", { name: /다음 단계로 건너뛰기/ }),
+    );
+    expect(screen.getByText("3. 약관 동의")).toBeInTheDocument();
+
+    await user.click(
+      nth(screen.getAllByRole("button", { name: "뒤로가기" }), 0),
+    );
+    expect(screen.getByText("2. 회사 정보")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "회사명" })).toHaveValue(
+      "테스트",
+    );
+
+    await user.click(
+      nth(screen.getAllByRole("button", { name: "뒤로가기" }), 0),
+    );
+    expect(screen.getByText("1. 가입 정보 입력")).toBeInTheDocument();
+    expect(screen.getByTestId("path")).not.toHaveTextContent("/login");
   });
 });
 
@@ -285,7 +310,20 @@ describe("JoinWizard 회사 정보 단계", () => {
     });
   }
 
-  it("필수 항목을 모두 채우고 이메일 확인이 끝나야 다음이 열린다", async () => {
+  it("필수 항목(회사 분류 포함)을 모두 채우고 이메일 확인이 끝나야 다음이 열린다", async () => {
+    // TAB 이상(팝오버)으로 고름. jsdom에는 matchMedia가 없어 화면 폭을 흉내 냄.
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("min-width"),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
     const user = userEvent.setup();
     post.mockImplementation((path: string) =>
       Promise.resolve(path.startsWith("/check/email") ? { result: 0 } : {}),
@@ -316,6 +354,11 @@ describe("JoinWizard 회사 정보 단계", () => {
       new File(["x"], "license.pdf", { type: "application/pdf" }),
     );
     expect(await screen.findByText("license.pdf")).toBeInTheDocument();
+    // 회사 분류도 필수라 고르기 전에는 열리지 않음.
+    expect(next).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: /대분류/ }));
+    await user.click(await screen.findByRole("option", { name: "뷰티" }));
     expect(next).toBeEnabled();
   });
 
@@ -379,6 +422,19 @@ describe("JoinWizard 회사 정보 단계", () => {
   });
 
   it("회사 분류를 목록에서 고르면 선택한 값이 보인다", async () => {
+    // TAB 이상(팝오버)으로 고름. jsdom에는 matchMedia가 없어 화면 폭을 흉내 냄.
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("min-width"),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
     const user = userEvent.setup();
     renderWizardWithRoutes();
     await skipToCompany(user);

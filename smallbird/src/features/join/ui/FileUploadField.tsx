@@ -13,6 +13,7 @@ import {
 } from "@/shared/components/auth";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
+import { inputVariants } from "@/shared/ui/input";
 
 import type { ChangeEvent } from "react";
 
@@ -85,15 +86,17 @@ export function FileUploadField({
             onClick={handleClickPicker}
             aria-label={t("upload.pick", { label })}
             aria-describedby={error ? errorId : undefined}
-            className="flex h-11 min-w-0 flex-1 items-center rounded-lg border border-line1 bg-light px-3"
+            className={cn(
+              inputVariants(),
+              "flex h-11 flex-1 items-center rounded-lg text-left",
+              error && "border-destructive focus-visible:border-input",
+            )}
           >
-            <AuthText
-              as="span"
-              size="sm"
-              className={cn("truncate", !fileName && "text-disabled")}
+            <span
+              className={cn("truncate", !fileName && "text-muted-foreground")}
             >
               {fileName || t("upload.placeholder")}
-            </AuthText>
+            </span>
           </button>
           <div className="h-11 min-w-19.5 shrink-0">
             <AuthButton

@@ -168,7 +168,6 @@ export function CampaignProgressPage() {
                     title={detail.draft.info.name}
                     myName={session.displayName}
                     isReadOnly={locks.isFinalEnded}
-                    draft={null}
                     layout={layout}
                     onChanged={() => undefined}
                   />

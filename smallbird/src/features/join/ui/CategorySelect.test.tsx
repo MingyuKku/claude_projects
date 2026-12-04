@@ -19,7 +19,7 @@ function stubMobile(isMobile: boolean) {
   vi.stubGlobal(
     "matchMedia",
     vi.fn().mockImplementation((query: string) => ({
-      matches: isMobile,
+      matches: query.includes("min-width") ? !isMobile : isMobile,
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -37,6 +37,13 @@ function renderSelect(onChangeCategory = vi.fn()) {
   );
   return { onChangeCategory };
 }
+
+beforeAll(() => {
+  // MO 시트(vaul)가 드래그를 시작할 때 쓰는 포인터 캡처가 jsdom에 없음.
+  Element.prototype.setPointerCapture = () => {};
+  Element.prototype.releasePointerCapture = () => {};
+  Element.prototype.hasPointerCapture = () => false;
+});
 
 describe("CategorySelect", () => {
   beforeEach(() => {
@@ -92,5 +99,16 @@ describe("CategorySelect", () => {
 
     expect(onChangeCategory).toHaveBeenCalledWith("1");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("목록을 불러오지 못하면 안내 문구를 보인다", async () => {
+    stubMobile(false);
+    get.mockReset();
+    get.mockRejectedValue(new Error("fail"));
+    renderSelect();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "분류 목록을 불러오지 못했어요",
+    );
   });
 });

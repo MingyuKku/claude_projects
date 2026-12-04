@@ -16,8 +16,7 @@
     "photoUnit": "or more",
     "videoCount": "Videos (min.)",
     "videoUnit": "or more",
-    "keywords": "Required keywords",
-    "hashtags": "Required hashtags",
+    "keywords": "Required keywords (hashtags)",
     "notice": "Notes",
     "referenceUrl": "Reference URL"
   },

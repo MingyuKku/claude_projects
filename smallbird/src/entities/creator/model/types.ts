@@ -1,13 +1,17 @@
-/** 매칭 플랫폼 코드. 서버 platformIdx 1~5 고정값과 1:1. */
-export const MATCHING_PLATFORM_CODES = [
-  "instagram",
-  "naver",
-  "youtube",
-  "x",
-  "tiktok",
-] as const;
+/** 서버 platformIdx 고정값과 매칭 플랫폼 코드. 페이스북은 번호가 이어지지 않음. */
+export const MATCHING_PLATFORM_CODE_BY_IDX: Readonly<
+  Record<number, MatchingPlatformCode>
+> = {
+  1: "instagram",
+  2: "naver",
+  3: "youtube",
+  4: "x",
+  5: "tiktok",
+  11: "facebook",
+};
 
-export type MatchingPlatformCode = (typeof MATCHING_PLATFORM_CODES)[number];
+export type MatchingPlatformCode =
+  "instagram" | "naver" | "youtube" | "x" | "tiktok" | "facebook";
 
 export interface MatchingPlatform {
   platformIdx: number;
@@ -176,7 +180,24 @@ export interface CreatorMetrics extends CreatorMetricValues {
   topCommenters: { rank: number; nickname: string; commentCount: number }[];
   /** 노출수·좋아요·공유·조회·댓글 순서 고정. */
   activityIndex: { value: number | null }[];
-  recentActivityTrend: { yearMonth: string; followerCount: number | null }[];
+  recentActivityTrend: {
+    yearMonth: string;
+    avgViewCount: number | null;
+    avgLikeCount: number | null;
+  }[];
+  genderRatio: { male: number; female: number } | null;
+}
+
+/** 팔로워 국가(공식 API) 또는 언어(크롤링) 비율. 큰 비율부터. */
+export interface CreatorFollowerMix {
+  keyType: "country" | "language";
+  /** 무엇을 센 값인지(캡션 구분용). */
+  basis:
+    | "followerCountry"
+    | "subscriberCountry"
+    | "viewerCountry"
+    | "followerLanguage";
+  items: { code: string; ratio: number }[];
 }
 
 export interface CreatorIntro {

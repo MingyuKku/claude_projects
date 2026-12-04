@@ -38,11 +38,21 @@ export interface CreateFormErrors {
   email: "format" | null;
 }
 
-export function validateCreateForm(values: CreateFormValues): CreateFormErrors {
+/**
+ * `savedIdentifier`는 수정 화면에서 지금 저장된 아이디. 그대로 두면 형식을 다시 따지지 않는다.
+ * 규칙이 바뀌기 전에 만든 아이디가 새 규칙에 걸려 다른 정보를 고칠 수 없게 되는 것을 막음.
+ */
+export function validateCreateForm(
+  values: CreateFormValues,
+  savedIdentifier?: string,
+): CreateFormErrors {
+  const isSavedIdentifier = values.identifier.trim() === savedIdentifier;
   return {
     // 비어 있으면 아직 입력 전이라 오류로 보지 않음(생성 버튼이 막아 줌).
     identifier:
-      values.identifier && !isValidIdFormat(values.identifier)
+      values.identifier &&
+      !isSavedIdentifier &&
+      !isValidIdFormat(values.identifier)
         ? "format"
         : null,
     password: values.password

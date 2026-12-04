@@ -17,6 +17,10 @@ import {
 import { useTranslation } from "@/shared/i18n";
 
 import { calculateDraftPayment } from "./payment";
+import {
+  getFirstUnagreedPolicyStep,
+  isPolicyGroupAgreed,
+} from "./policy-groups";
 import { getFirstIncompleteStep } from "./step-status";
 import { useSaveResultHandler } from "./use-save-result-handler";
 import { useDraftSaver, useRegisterWizardStoreApi } from "./wizard-context";
@@ -74,11 +78,23 @@ export function usePaymentFlow(steps: readonly RegisterStepDefinition[]) {
     void navigate(getCampaignDetailPath(campaignIdx), { replace: true });
   }
 
+  /** 필수 항목 미입력 알럿. 이후 미완 단계의 빈 칸에 오류 테두리를 보이게 함. */
+  function showRequiredDialog(targetStep: CampaignRegisterStep) {
+    store.getState().markPaymentAttempted();
+    setDialog({ type: "required", targetStep });
+  }
+
+  /** 잔액 부족 알럿. 충전 영역이 숨겨져 있어도 알럿이 그 영역으로 이동하므로 보이게 함. */
+  function showInsufficientBalanceDialog() {
+    store.getState().markChargeForced();
+    setDialog({ type: "insufficientBalance" });
+  }
+
   async function handleFailedPayment(error: unknown) {
     const paymentError = readCampaignPaymentError(error);
     switch (paymentError?.reason) {
       case "INSUFFICIENT_BALANCE":
-        setDialog({ type: "insufficientBalance" });
+        showInsufficientBalanceDialog();
         return;
       case "INCOMPLETE_DRAFT": {
         const [firstMissing] = paymentError.missingSteps;
@@ -88,11 +104,13 @@ export function usePaymentFlow(steps: readonly RegisterStepDefinition[]) {
             : toRegisterStep(firstMissing, steps);
         const targetStep =
           missingStep ?? getFirstIncompleteStep(steps, store.getState().draft);
-        setDialog({ type: "required", targetStep });
+        showRequiredDialog(targetStep);
         return;
       }
       case "POLICY_NOT_AGREED":
-        setDialog({ type: "required", targetStep: "policy" });
+        showRequiredDialog(
+          getFirstUnagreedPolicyStep(store.getState().draft.policy) ?? "policy",
+        );
         return;
       case "INVALID_START_DATE":
         setDialog({ type: "invalidStartDate" });
@@ -123,17 +141,21 @@ export function usePaymentFlow(steps: readonly RegisterStepDefinition[]) {
     const { draft, serviceType, campaignIdx, isDemo } = store.getState();
     const firstIncomplete = getFirstIncompleteStep(steps, draft);
     if (firstIncomplete !== "payment") {
-      setDialog({ type: "required", targetStep: firstIncomplete });
+      showRequiredDialog(firstIncomplete);
       return;
     }
     if (isDemo) {
       setDialog({ type: "demoConfirm" });
       return;
     }
+    if (!isPolicyGroupAgreed(draft.policy, "payment")) {
+      showRequiredDialog("payment");
+      return;
+    }
     const { totalAmount } = calculateDraftPayment(serviceType, draft);
     // 0원이면 잔액과 관계없이 승인 요청으로 보냄. 잔액을 아직 못 읽었으면 서버 검사에 맡김.
     if (totalAmount > 0 && balance && balance.amount < totalAmount) {
-      setDialog({ type: "insufficientBalance" });
+      showInsufficientBalanceDialog();
       return;
     }
     setIsPaying(true);
@@ -193,7 +215,11 @@ export function usePaymentFlow(steps: readonly RegisterStepDefinition[]) {
     const { draft, campaignIdx } = store.getState();
     const firstIncomplete = getFirstIncompleteStep(steps, draft);
     if (firstIncomplete !== "payment") {
-      setDialog({ type: "required", targetStep: firstIncomplete });
+      showRequiredDialog(firstIncomplete);
+      return;
+    }
+    if (!isPolicyGroupAgreed(draft.policy, "payment")) {
+      showRequiredDialog("payment");
       return;
     }
     setIsPaying(true);

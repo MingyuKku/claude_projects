@@ -13,7 +13,10 @@ function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status });
 }
 
-function renderForm(onAccountLocked = vi.fn()) {
+function renderForm(
+  onAccountLocked = vi.fn(),
+  initialEntry: string = ROUTES.login,
+) {
   const router = createMemoryRouter(
     [
       {
@@ -21,9 +24,10 @@ function renderForm(onAccountLocked = vi.fn()) {
         element: <LoginForm onAccountLocked={onAccountLocked} />,
       },
       { path: ROUTES.main, element: <p>main page</p> },
+      { path: ROUTES.campaign, element: <p>campaign page</p> },
       { path: ROUTES.expired, element: <p>expired page</p> },
     ],
-    { initialEntries: [ROUTES.login] },
+    { initialEntries: [initialEntry] },
   );
   render(<RouterProvider router={router} />);
   return { onAccountLocked };
@@ -65,6 +69,19 @@ describe("LoginForm", () => {
     expect(await screen.findByText("main page")).toBeInTheDocument();
     const body = fetchMock.mock.calls[0]?.[1]?.body;
     expect(body).toBeInstanceOf(FormData);
+  });
+
+  it("로그인 화면이 실어 온 원래 화면이 있으면 그 화면으로 이동한다", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, { result: true, authority: "MASTER", userIdx: 1 }),
+    );
+    renderForm(
+      vi.fn(),
+      `${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.campaign)}`,
+    );
+    await submit("tester", "pw1234!");
+
+    expect(await screen.findByText("campaign page")).toBeInTheDocument();
   });
 
   it("엔터 키로 폼을 제출해 로그인한다", async () => {

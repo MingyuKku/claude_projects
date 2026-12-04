@@ -12,7 +12,6 @@ import { Button } from "@/shared/ui/button";
 
 import { buildCreatorSearchUrl } from "../lib/build-search-url";
 import {
-  DEFAULT_PLATFORM,
   EXPAND_ACTION_MIN_LINES,
   MOBILE_EXPAND_ACTION_MIN_LINES,
 } from "../model/constants";
@@ -86,7 +85,7 @@ export function CreatorSearchForm({ className }: CreatorSearchFormProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [query, setQuery] = useState("");
-  const [platform, setPlatform] = useState<CreatorPlatform>(DEFAULT_PLATFORM);
+  const [platform, setPlatform] = useState<CreatorPlatform>();
   const isTouch = useMediaQuery(MEDIA_QUERY.touch);
   const isMobile = useMediaQuery(MEDIA_QUERY.mobile);
   const expand = useInlineExpand({ formRef });

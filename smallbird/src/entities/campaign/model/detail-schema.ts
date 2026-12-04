@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { flag, list, nullable } from "./schema-helpers";
+import { richTextDocSchema } from "@/shared/lib/rich-text";
 
-import type { RichTextDoc } from "@/shared/lib/rich-text";
+import { flag, list, nullable } from "./schema-helpers";
 
 // 캠페인 생성(A-1)·상세 조회(A-3) 응답. 코드는 모르는 값도 읽도록 문자열로 받고 트랜스포머가 거름.
 // "구현 예정"·"프론트 요청" 필드(rejectReason·policy·payment)는 아직 실제 응답에 없을 수 있어 nullish로 받음.
@@ -27,15 +27,6 @@ export const campaignMediaSchema = z.object({
   url: z.string(),
   mediaType: z.string(),
 });
-
-/** 서식 원본(tiptap JSON). 서버는 `type`이 "doc"인 객체인지만 보고 받은 그대로 돌려줌(A-5.6). */
-const richTextDocSchema = z.custom<RichTextDoc>(
-  (value) =>
-    typeof value === "object" &&
-    value !== null &&
-    "type" in value &&
-    value.type === "doc",
-);
 
 export const campaignDetailSchema = z.object({
   campaignIdx: z.number().int(),

@@ -23,6 +23,8 @@ const FULFILLMENT_STEP: Record<CampaignType, ProgressMenuStep | null> = {
 
 export function getProgressMenuSteps(
   detail: CampaignDetail,
+  /** 원고컨펌 부가서비스를 신청했는지. 아니면 원고 컨펌을 숨김(REQ-14-0143). 모르면 true로 둠(진입 검사). */
+  isManuscriptAddOnApplied = true,
 ): ProgressMenuStep[] {
   const fulfillment = detail.draft.info.campaignType
     ? FULFILLMENT_STEP[detail.draft.info.campaignType]
@@ -32,8 +34,8 @@ export function getProgressMenuSteps(
     "search",
     "matching",
     ...(fulfillment ? [fulfillment] : []),
-    // 원고 컨펌은 신청 여부와 상관없이 항상 있음(미신청이면 안내 화면, 기획 2026-11-26).
-    "manuscript",
+    // 원고컨펌 부가서비스를 신청했을 때만(REQ-14-0143, 사용자 2026-12-03). 미신청 화면은 주소로 직접 들어옴.
+    ...(isManuscriptAddOnApplied ? (["manuscript"] as const) : []),
     "posting",
   ];
 }

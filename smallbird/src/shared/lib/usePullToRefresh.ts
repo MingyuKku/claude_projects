@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
 /** 표시가 이만큼 내려온 뒤 손을 떼면 새로고침함. */
-export const PULL_TO_REFRESH_THRESHOLD = 72;
-const MAX_DISTANCE = 112;
+export const PULL_TO_REFRESH_THRESHOLD = 96;
+const MAX_DISTANCE = 136;
 // 브라우저가 늘여 주지 않을 때(Android 등) 손가락이 움직인 거리 대비 표시가 내려오는 비율과, 기준을 넘은 뒤의 저항.
 const PULL_RATIO = 0.5;
 const OVER_THRESHOLD_RATIO = 0.4;

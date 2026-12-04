@@ -1,9 +1,11 @@
+import { cva, type VariantProps } from "class-variance-authority"
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
 import * as React from "react"
 
 import {
   fieldFocusRingClassName,
+  fieldInvalidBorderClassName,
   fieldOpenRingClassName,
 } from "@/shared/lib/field-ring"
 import { cn } from "@/shared/lib/utils"
@@ -27,20 +29,34 @@ function SelectValue({
 }
 
 // 행간만 ds 변수로 둠. ds-text 묶음은 뒤에 넘긴 굵기(font-medium 등)와 병합되지 않아 둘 다 남음.
+// 다시 눌러 해제하는 메뉴처럼 Radix Select를 못 쓰는 트리거도 같은 모양을 쓰도록 꺼내 둠.
+const selectTriggerVariants = cva(
+  ["flex w-full items-center justify-between ds-gap-4 rounded-md border border-input bg-background px-3 text-sm leading-(--ds-leading-5) whitespace-nowrap text-foreground transition-[color,box-shadow,border-color] outline-none", fieldFocusRingClassName, fieldOpenRingClassName, fieldInvalidBorderClassName, "disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"],
+  {
+    variants: {
+      size: {
+        default: "h-10",
+        sm: "h-9",
+      },
+    },
+    defaultVariants: { size: "default" },
+  }
+)
+
 function SelectTrigger({
   className,
   size = "default",
   children,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
-  size?: "sm" | "default"
-}) {
+}: React.ComponentProps<typeof SelectPrimitive.Trigger> &
+  VariantProps<typeof selectTriggerVariants>) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-full items-center justify-between ds-gap-4 rounded-md border border-input bg-background px-3 text-sm leading-(--ds-leading-5) whitespace-nowrap text-foreground transition-[color,box-shadow] outline-none", fieldFocusRingClassName, fieldOpenRingClassName, "aria-invalid:focus-visible:ring-destructive aria-invalid:data-[state=open]:ring-destructive disabled:cursor-not-allowed data-[size=default]:h-10 data-[size=sm]:h-9 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate *:data-[slot=select-value]:[&_img]:mr-1.5 *:data-[slot=select-value]:[&_img]:inline-block *:data-[slot=select-value]:[&_img]:align-middle *:data-[slot=select-value]:[&_svg]:mr-1.5 *:data-[slot=select-value]:[&_svg]:inline-block *:data-[slot=select-value]:[&_svg]:align-middle [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        selectTriggerVariants({ size }),
+        "*:data-[slot=select-value]:block *:data-[slot=select-value]:truncate *:data-[slot=select-value]:[&_img]:mr-1.5 *:data-[slot=select-value]:[&_img]:inline-block *:data-[slot=select-value]:[&_img]:align-middle *:data-[slot=select-value]:[&_svg]:mr-1.5 *:data-[slot=select-value]:[&_svg]:inline-block *:data-[slot=select-value]:[&_svg]:align-middle",
         className
       )}
       {...props}
@@ -192,4 +208,5 @@ export {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
+  selectTriggerVariants,
 }

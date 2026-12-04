@@ -59,6 +59,7 @@ export function JoinTermsStep({ onLinkSocial }: JoinTermsStepProps) {
   const terms = useJoinStore((state) => state.terms);
   const tokenData = useJoinStore((state) => state.tokenData);
   const patchTerms = useJoinStore((state) => state.patchTerms);
+  const setStage = useJoinStore((state) => state.setStage);
   const navigate = useNavigate();
   const { isJoinFailed, isSubmitting, submit } = useSubmitJoin({
     payload: buildJoinPayload(account, company, terms),
@@ -76,7 +77,7 @@ export function JoinTermsStep({ onLinkSocial }: JoinTermsStepProps) {
   const viewingItem = TERMS_ITEMS.find((item) => item.key === viewingTerm);
 
   function handleClickBack() {
-    void navigate(ROUTES.login);
+    setStage("company");
   }
 
   function handleClickAll() {

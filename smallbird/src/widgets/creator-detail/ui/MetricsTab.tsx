@@ -91,7 +91,7 @@ export function MetricsTab({ target }: MetricsTabProps) {
           <MetricComingSoon />
         </MetricCard>
       </section>
-      <ActivitySection metrics={metrics} />
+      <ActivitySection target={target} metrics={metrics} />
     </div>
   );
 }

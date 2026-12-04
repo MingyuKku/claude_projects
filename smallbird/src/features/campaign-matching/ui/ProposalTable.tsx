@@ -1,4 +1,5 @@
 import { useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Checkbox } from "@/shared/ui/checkbox";
 import {
   Table,
@@ -32,6 +33,14 @@ interface ProposalTableProps extends ProposalRowActions {
 }
 
 const COLUMN_COUNT = 9;
+
+/** 줄 클릭 중 안쪽 컨트롤(버튼·링크·체크박스)을 누른 경우. */
+function isInsideControl(target: EventTarget) {
+  return (
+    target instanceof Element &&
+    target.closest("button, a, input, [role='checkbox']") !== null
+  );
+}
 
 // PC 표. 고정 폭 열 외에는 프로필 열이 남는 폭을 차지함.
 export function ProposalTable({
@@ -92,12 +101,19 @@ export function ProposalTable({
           proposals.map((proposal) => {
             const name = getProposalName(proposal);
             const isSelectable = selection.isSelectable(proposal);
+            const canToggle = !actions.isReadOnly && isSelectable;
             return (
               <TableRow
                 key={proposal.proposalIdx}
                 data-state={
                   selection.isSelected(proposal) ? "selected" : undefined
                 }
+                // 줄 어디를 눌러도 선택(결제 대기만). 안쪽 버튼·체크박스는 제 동작만 함. 키보드는 체크박스로.
+                className={cn(canToggle && "cursor-pointer")}
+                onClick={(event) => {
+                  if (!canToggle || isInsideControl(event.target)) return;
+                  selection.toggle(proposal, !selection.isSelected(proposal));
+                }}
               >
                 <TableCell>
                   <Checkbox

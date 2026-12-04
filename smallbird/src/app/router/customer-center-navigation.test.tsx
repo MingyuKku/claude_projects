@@ -58,13 +58,29 @@ async function openNavGroup(
 
 describe("고객센터 진입", () => {
   it.each([
-    { label: "빅버드 문의", isMobileMenu: false },
-    { label: "구매자 문의", isMobileMenu: false },
-    { label: "빅버드 문의", isMobileMenu: true },
-    { label: "구매자 문의", isMobileMenu: true },
+    {
+      label: "빅버드 문의",
+      href: ROUTES.customerCenterBigbird,
+      isMobileMenu: false,
+    },
+    {
+      label: "구매자 문의",
+      href: ROUTES.customerCenterBuyer,
+      isMobileMenu: false,
+    },
+    {
+      label: "빅버드 문의",
+      href: ROUTES.customerCenterBigbird,
+      isMobileMenu: true,
+    },
+    {
+      label: "구매자 문의",
+      href: ROUTES.customerCenterBuyer,
+      isMobileMenu: true,
+    },
   ])(
     "비로그인 $label 클릭은 로그인으로 이동한다 (전체 메뉴: $isMobileMenu)",
-    async ({ label, isMobileMenu }) => {
+    async ({ label, href, isMobileMenu }) => {
       mockSessionError(new ApiError(401, undefined));
       const user = userEvent.setup();
       const router = await renderRoute(ROUTES.main);
@@ -76,7 +92,10 @@ describe("고객센터 진입", () => {
         : screen.getByRole("navigation", { name: "주 메뉴" });
       await openNavGroup(user, menu, "고객센터");
       const link = within(menu).getByRole("link", { name: label });
-      expect(link).toHaveAttribute("href", ROUTES.login);
+      expect(link).toHaveAttribute(
+        "href",
+        `${ROUTES.login}?redirect=${encodeURIComponent(href)}`,
+      );
       await user.click(link);
       await screen.findByLabelText("아이디");
       expect(router.state.location.pathname).toBe(ROUTES.login);

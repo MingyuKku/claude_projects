@@ -1,0 +1,32 @@
+{
+  "listTitle": "Chats",
+  "searchPlaceholder": "Enter a search term",
+  "empty": "No chats yet.",
+  "loadError": "Couldn't load chats.",
+  "conversation": "Conversation",
+  "conversationError": "Couldn't load the conversation.",
+  "noMessages": "No messages.",
+  "backToList": "Back to chats",
+  "detail": "Creator info",
+  "closeDetail": "Close creator info",
+  "advertiser": "Advertiser",
+  "deletedMessage": "Message deleted.",
+  "messagePlaceholder": "Enter your message (up to 3,000 characters)",
+  "send": "Send",
+  "sendFailed": "Something went wrong. Please try again.",
+  "status": {
+    "negotiation": "Negotiating",
+    "inProgress": "In progress",
+    "contentConfirm": "Draft Review",
+    "ended": "Campaign ended"
+  },
+  "card": {
+    "title": "{{campaignName}} inquiry",
+    "unread": "Unread message"
+  },
+  "decision": {
+    "reject": "Decline",
+    "counter": "Counter",
+    "accept": "Accept"
+  }
+}

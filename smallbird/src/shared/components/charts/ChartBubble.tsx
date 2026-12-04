@@ -3,74 +3,61 @@ import { cva } from "class-variance-authority";
 import { packCircles } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 
-// Figma Chart Base / Bubble(7243:158170): 크기별로 지름·배경·글자 크기가 함께 바뀜.
+import type { ReactNode } from "react";
+
+// 팔로워 구성 버블 시안(15295:513161): 크기별로 지름·배경이 바뀌고 글자는 모두 같음.
 const bubbleVariants = cva(
-  "flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-full leading-none whitespace-nowrap",
+  "flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-full ds-p-1.5 whitespace-nowrap",
   {
     variants: {
       size: {
-        xxs: "size-9 bg-slate-300 text-foreground",
-        xs: "size-12 bg-slate-400 text-background",
-        sm: "size-14 bg-sky-300 text-background",
-        md: "size-16 bg-sky-400 text-background",
-        lg: "size-20 bg-primary text-background shadow-md",
+        xxs: "size-13 bg-slate-300 text-foreground",
+        xs: "size-16 bg-slate-400 text-background",
+        sm: "size-18 bg-sky-300 text-background",
+        md: "size-22 bg-sky-400 text-background",
+        lg: "size-25 bg-primary text-background",
       },
     },
     defaultVariants: { size: "xxs" },
   },
 );
 
-const labelVariants = cva("font-medium", {
-  variants: {
-    size: {
-      xxs: "text-[7px]",
-      xs: "text-[9px]",
-      sm: "text-[9px]",
-      md: "text-[10px]",
-      lg: "text-xs",
-    },
-  },
-});
-
-const valueVariants = cva("font-bold", {
-  variants: {
-    size: {
-      xxs: "text-[8px]",
-      xs: "text-[10px]",
-      sm: "text-[11px]",
-      md: "text-xs",
-      lg: "text-sm",
-    },
-  },
-});
-
 export type ChartBubbleSize = "xxs" | "xs" | "sm" | "md" | "lg";
 
 const BUBBLE_DIAMETER: Record<ChartBubbleSize, number> = {
-  xxs: 36,
-  xs: 48,
-  sm: 56,
-  md: 64,
-  lg: 80,
+  xxs: 52,
+  xs: 64,
+  sm: 72,
+  md: 88,
+  lg: 100,
 };
 
 export interface ChartBubbleItemProps {
   label: string;
+  /** 이름 위에 그리는 아이콘(국기 등). */
+  icon?: ReactNode;
   value: string;
   size?: ChartBubbleSize;
   className?: string;
 }
 
+// 이름이 원보다 길면 말줄임하고 전체 이름은 title로 보임.
 export function ChartBubbleItem({
   label,
+  icon,
   value,
   size = "xxs",
   className,
 }: ChartBubbleItemProps) {
   return (
     <div className={cn(bubbleVariants({ size }), className)}>
-      <span className={labelVariants({ size })}>{label}</span>
-      <span className={valueVariants({ size })}>{value}</span>
+      {icon}
+      <div className="flex max-w-full min-w-0 flex-col items-center">
+        <span title={label} className="max-w-full truncate ds-text-xs-4-normal">
+          {label}
+        </span>
+        <span className="ds-text-xs-4-semibold">{value}</span>
+      </div>
     </div>
   );
 }

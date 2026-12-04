@@ -16,8 +16,7 @@
     "photoUnit": "张以上",
     "videoCount": "视频数(最少)",
     "videoUnit": "个以上",
-    "keywords": "必填关键词",
-    "hashtags": "必填话题标签",
+    "keywords": "必填关键词（话题标签）",
     "notice": "注意事项",
     "referenceUrl": "参考URL"
   },

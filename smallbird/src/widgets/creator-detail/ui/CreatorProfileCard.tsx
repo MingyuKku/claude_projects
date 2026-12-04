@@ -60,7 +60,11 @@ export function CreatorProfileCard({
     <div className="flex h-19 min-w-0 items-end">
       <div className="flex min-w-0 items-center gap-3 self-center">
         <Avatar size="3xl">
-          <AvatarImage src={detail.profileImageUrl ?? undefined} alt="" />
+          <AvatarImage
+            src={detail.profileImageUrl ?? undefined}
+            alt=""
+            referrerPolicy="no-referrer"
+          />
           <AvatarPlaceholder />
         </Avatar>
         <div className="flex min-w-0 flex-col gap-1.5">

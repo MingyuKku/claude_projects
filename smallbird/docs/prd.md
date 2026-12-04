@@ -156,7 +156,7 @@ bigbird는 **광고주가 자사 상품(서비스)에 적합한 크리에이터�
 | Master ID / Sub ID | 광고주 대표 계정 / 대표 계정이 만든 하위 계정 | Master ID / Sub ID | マスターID / サブID | 主账号 / 子账号 |
 | 라이브커머스형 / 라이브클래스형 | 라이브형의 세부 유형(추후 구독 모델) | Live Commerce / Live Class | ライブコマース型 / ライブクラス型 | 直播带货型 / 直播课程型 |
 | OTA형 / 소상공인형 | 어플리에이터형의 세부 유형 | OTA / Small Business | OTA型 / 小規模事業者型 | OTA型 / 小微商家型 |
-| AI 포스팅 가이드 / 원고컨펌(2026-11-13 "AI 원고 컨펌"에서 이름 변경, 영·일·중 표기는 `docs/glossary-questions.md` 확인 중) | 빅버드 머니로 결제하는 부가 서비스 | AI Posting Guide / AI Draft Review | AI投稿ガイド / AI原稿チェック | AI发帖指南 / AI稿件审核 |
+| 포스팅 가이드 / 원고컨펌(2026-11-13 "AI 원고 컨펌"에서 이름 변경, 2026-12-02 "AI"를 떼어 통일) | 빅버드 머니로 결제하는 부가 서비스 | Posting Guide / Draft Review | 投稿ガイド / 原稿チェック | 发帖指南 / 稿件审核 |
 | 크리에이터 매칭 / 크리에이터 마켓 | LNB 메뉴·Sub ID 권한 항목 | Matching(LNB) / Creator Market | マッチング / マーケット | 创作者匹配 / 创作者市场 |
 
 ## 8. 미해결 질문

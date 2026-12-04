@@ -26,7 +26,7 @@
     "passwordPlaceholder": "含字母和数字，至少8位",
     "checkLabel": "确认密码",
     "checkPlaceholder": "确认密码",
-    "idHint": "使用字母、数字、下划线、点，6-20位",
+    "idHint": "字母、数字、下划线、点至少组合两种，6-20位",
     "empty": "未输入内容。",
     "passwordHint": "字母、数字、符号组合，8-20位",
     "passwordMismatch": "不一致，请重新输入。",
@@ -39,8 +39,7 @@
     },
     "passwordError": {
       "format": "字母、数字、符号组合，8-20位",
-      "containsId": "不可包含账号",
-      "repeated": "不可重复或连续使用相同字符"
+      "containsId": "不可包含账号"
     },
     "serverPasswordError": {
       "containsId": "不可包含账号",
@@ -73,6 +72,7 @@
     "regionHint": "编号含韩文时才填写韩文",
     "classification": "公司分类",
     "categoryPlaceholder": "大类",
+    "categoryLoadError": "无法加载分类。请刷新页面后重试。",
     "url": "公司网址",
     "urlError": "网址格式不正确。"
   },

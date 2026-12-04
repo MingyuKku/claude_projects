@@ -7,6 +7,7 @@ import { useMediaQuery } from "@/shared/lib";
 import { isLockedInRevision } from "../model/revision";
 import { isStepStarted } from "../model/step-completion";
 import { STEP_LABEL_KEYS } from "../model/step-labels";
+import { useFlagWarnedSteps } from "../model/use-flag-warned-steps";
 import { useIntroGenerationNotice } from "../model/use-intro-generation";
 import { useOpenPreview } from "../model/use-open-preview";
 import { usePaymentFlow } from "../model/use-payment-flow";
@@ -57,7 +58,8 @@ export function RegisterWizardContent({
   } = useWizardNavigation();
   const payment = usePaymentFlow(steps);
   useSyncCurrentStep();
-  useSaveBeforeLeave();
+  useFlagWarnedSteps();
+  const leave = useSaveBeforeLeave();
   useUploadGuard();
   useIntroGenerationNotice(currentStep);
   const { previewUrl, openPreview, closePreview } = useOpenPreview();
@@ -92,7 +94,7 @@ export function RegisterWizardContent({
     return (
       <>
         <RegisterPanelContent panel={panel} />
-        <RegisterWizardDialogs />
+        <RegisterWizardDialogs leave={leave} />
       </>
     );
   }
@@ -160,7 +162,7 @@ export function RegisterWizardContent({
           onClickNext={nextStep === null ? () => void payment.pay() : goNext}
         />
       )}
-      <RegisterWizardDialogs />
+      <RegisterWizardDialogs leave={leave} />
       <RegisterPreviewDialog url={previewUrl} onClose={closePreview} />
       <PaymentDialogs
         dialog={payment.dialog}

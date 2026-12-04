@@ -23,13 +23,17 @@ export async function fetchManuscriptFiles(
   );
 }
 
-/** 원고 파일(HTML). 브라우저에서는 파일 이름 헤더를 읽을 수 없어(CORS) 이름은 파일 정보 값을 씀. */
+/**
+ * 원고 파일. `format`(PDF·WORD)을 안 주면 HTML. 브라우저에서는 파일 이름 헤더를 읽을 수 없어(CORS) 이름은
+ * 파일 정보 값을 씀.
+ */
 export async function downloadManuscriptFile(
   campaignIdx: number,
   manuscriptMapId: number,
   version: string,
+  format?: string,
 ) {
   return serverApiV3.download(downloadPath(campaignIdx, manuscriptMapId), {
-    params: { version },
+    params: { version, format },
   });
 }

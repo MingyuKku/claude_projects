@@ -1,13 +1,8 @@
-import { XIcon } from "lucide-react";
-import { useState } from "react";
-
 import { SubHeader } from "@/shared/components/app-header";
-import { AlignJustifyIcon } from "@/shared/components/icons";
-import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { useTranslation } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/shared/ui/sheet";
 
+import { RegisterStepDrawer } from "./RegisterStepDrawer";
 import { RegisterStepNav } from "./RegisterStepNav";
 
 import type { PendingSaveAction } from "../model/store";
@@ -23,7 +18,6 @@ interface RegisterMobileHeaderProps {
   pendingSave: PendingSaveAction | null;
 }
 
-// 드로어는 왼쪽 222px(Figma `Sidebar / Sub / Mobile`), 단계를 고르면 닫힘.
 export function RegisterMobileHeader({
   title,
   preview,
@@ -31,8 +25,6 @@ export function RegisterMobileHeader({
   pendingSave,
 }: RegisterMobileHeaderProps) {
   const { t } = useTranslation("features/register-campaign");
-  const { t: tCommon } = useTranslation();
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   return (
     <>
@@ -41,14 +33,9 @@ export function RegisterMobileHeader({
         className="tablet:hidden"
         title={
           <span className="flex min-w-0 items-center gap-3">
-            <Button
-              variant="outline-foreground"
-              size="icon-sm"
-              aria-label={t("nav.open")}
-              onClick={() => setIsDrawerOpen(true)}
-            >
-              <AlignJustifyIcon className="size-4" />
-            </Button>
+            <RegisterStepDrawer>
+              {(close) => <RegisterStepNav size="sm" onSelected={close} />}
+            </RegisterStepDrawer>
             <h2 className="truncate">{title}</h2>
           </span>
         }
@@ -79,34 +66,6 @@ export function RegisterMobileHeader({
           </span>
         }
       />
-      <Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
-        <SheetContent
-          side="left"
-          showCloseButton={false}
-          className="w-55.5 max-w-none border-r-0 tablet:max-w-none"
-        >
-          <SheetTitle className="sr-only">{t("nav.label")}</SheetTitle>
-          <div className="flex h-full flex-col bg-muted/40">
-            <div className="flex h-11 shrink-0 items-center justify-end pt-1 pr-0.5">
-              <SheetClose asChild>
-                <Button
-                  variant="ghost-muted"
-                  size="icon"
-                  aria-label={tCommon("action.close")}
-                >
-                  <XIcon className="size-4 text-foreground" />
-                </Button>
-              </SheetClose>
-            </div>
-            <ScrollPanel className="flex-1" contentClassName="px-4 pt-1 pb-4">
-              <RegisterStepNav
-                size="sm"
-                onSelected={() => setIsDrawerOpen(false)}
-              />
-            </ScrollPanel>
-          </div>
-        </SheetContent>
-      </Sheet>
     </>
   );
 }

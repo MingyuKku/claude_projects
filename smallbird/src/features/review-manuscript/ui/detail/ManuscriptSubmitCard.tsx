@@ -11,6 +11,8 @@ interface ManuscriptSubmitCardProps {
   manuscriptMapId: number;
   /** 원고 제목(없으면 기본 문구). */
   title: string | null;
+  /** MO는 내려받기 메뉴를 드로어로. */
+  isMobile: boolean;
   /** 결정 전 회차만 수정·원고 승인을 보임. 지난 원고는 내려받기만. */
   isDecisionShown: boolean;
   canDecide: boolean;
@@ -23,6 +25,7 @@ export function ManuscriptSubmitCard({
   campaignIdx,
   manuscriptMapId,
   title,
+  isMobile,
   isDecisionShown,
   canDecide,
   onEdit,
@@ -38,6 +41,7 @@ export function ManuscriptSubmitCard({
         <ManuscriptDownloadMenu
           campaignIdx={campaignIdx}
           manuscriptMapId={manuscriptMapId}
+          isDrawer={isMobile}
         />
       </div>
       {isDecisionShown && (

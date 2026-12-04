@@ -39,6 +39,11 @@
     "uploading": "ファイルをアップロード中 ({{done}}/{{total}})"
   },
   "dialog": {
+    "leaveConfirm": {
+      "title": "作成した内容を保存しますか？",
+      "description": "保存せずに退出すると、最後の保存以降の変更内容は失われます。",
+      "leave": "退出"
+    },
     "requiredInfo": {
       "title": "必須項目未入力",
       "description": "このページの全項目を入力しないとキャンペーンを登録できません。"
@@ -79,7 +84,8 @@
         "groupBuy": "共同購入希望開始日"
       },
       "placeholder": "日付を選択してください。",
-      "help": "終了日は自動で{{days}}日後に設定されます。"
+      "help": "終了日は自動で{{days}}日後に設定されます。",
+      "helpWithEnd": "終了予定日は{{date}}です。(開始日から{{days}}日後に自動設定)"
     }
   },
   "brands": {
@@ -210,11 +216,11 @@
     },
     "category": {
       "label": "共同購入商品 大分類",
-      "placeholder": "電子商取引等の商品情報提供告示に該当する大分類を選択してください。"
+      "placeholder": "共同購入商品の大分類を選択してください。"
     },
     "middleCategory": {
       "label": "共同購入商品 中分類",
-      "placeholder": "電子商取引等の商品情報提供告示に該当する中分類を選択してください。"
+      "placeholder": "共同購入商品の中分類を選択してください。"
     },
     "recommendedPrice": {
       "label": "希望小売価格",
@@ -274,7 +280,7 @@
     "noticeTitle": "オプションは任意です。",
     "noticeText": "必要な場合のみ選択でき、選択しなくても次のステップに進めます。",
     "POSTING_GUIDE": {
-      "name": "AI投稿ガイド",
+      "name": "投稿ガイド",
       "price": "10,000ウォン",
       "description": "キャンペーンの目的と商品に合った最適な投稿ガイドを自動で作成します。"
     },
@@ -312,7 +318,8 @@
       "label": "メイン画像",
       "title": "募集ページ上部に表示される代表画像をアップロードしてください。",
       "description": "JPG、PNG、10MB以下（推奨サイズ1200 x 630）",
-      "remove": "メイン画像を削除"
+      "remove": "メイン画像を削除",
+      "preview": "メイン画像を拡大"
     },
     "detailMedia": {
       "label": "商品詳細画像/動画",
@@ -328,7 +335,8 @@
       "pickedUp": "{{index}}番目のファイルを選択しました。",
       "moved": "{{index}}番目の位置に移動しました。",
       "dropped": "{{index}}番目の位置に配置しました。",
-      "cancelled": "並べ替えをキャンセルしました。"
+      "cancelled": "並べ替えをキャンセルしました。",
+      "preview": "画像 {{index}} を拡大"
     },
     "description": {
       "label": "キャンペーン説明",
@@ -356,6 +364,9 @@
       "bulletList": "箇条書き",
       "orderedList": "番号付きリスト",
       "taskList": "チェックリスト"
+    },
+    "viewer": {
+      "title": "プレビュー"
     }
   },
   "conditions": {
@@ -403,13 +414,18 @@
       "addOnItems": "付加サービス決済商品",
       "addOnAmount": "付加サービス金額",
       "total": "合計決済金額",
+      "deferredItem": "{{name}}(マッチング時に決済)",
       "notice": "決済はビッグバードマネーでのみ行われます。",
+      "totalPaid": "決済済み金額",
+      "revisionNotice": "再承認の依頼に追加の決済はありません。",
       "demoNotice": "デモモードでは実際の決済は行われず、表示金額は実際のキャンペーン登録時に変わる場合があります。"
     },
     "method": {
       "title": "決済方法",
       "bigbirdMoney": "ビッグバードマネー",
-      "required": "必須"
+      "required": "必須",
+      "paymentAmount": "決済予定金額",
+      "expectedBalance": "決済後の予想残高"
     },
     "terms": {
       "title": "規約への同意"
@@ -555,8 +571,7 @@
     }
   },
   "revision": {
-    "lockedAmount": "決済金額に影響する値のため修正できません。",
-    "lockedCompleted": "決済済みの内容のため修正できません。"
+    "lockedAmount": "決済金額に影響する値のため修正できません。"
   },
   "demo": {
     "notice": "現在デモモードでキャンペーンを作成しています。実際の決済や承認リクエストは行われません。",

@@ -1,30 +1,28 @@
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/shared/lib";
+import { Input } from "@/shared/ui/input";
 
 import type { VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
 /**
- * 인증 화면 입력창. AuthButton과 같은 이유로 shadcn `Input`을 쓰지 않음.
- * 높이와 테두리 색이 상품 토큰이 아니라 회원 Figma 값이기 때문.
- *
- * 시안의 입력 7개 상태는 `state`(default·success·error), 값 유무(placeholder),
- * `disabled`의 조합으로 나타냄. 값이 있으면 글자가 진해지고 없으면 placeholder 색.
+ * 인증 화면 입력창. 색·포커스·오류 모양은 `Input`을 그대로 쓰고, 회원 시안의 높이·모서리만 덮어 씀.
+ * `Input`에는 비활성 모양이 없어 회원 시안의 비활성 배경·글자색을 둠.
  */
 
 const authInputVariants = cva(
   [
-    "bg-light caret-heading h-11 w-full shrink-0 rounded-lg border px-3 text-sm leading-normal text-ellipsis font-normal text-heading outline-none",
-    "placeholder:text-disabled placeholder:font-normal",
-    "disabled:bg-hover disabled:border-line1! disabled:cursor-not-allowed disabled:text-gray-500 disabled:placeholder:text-gray-500",
+    "h-11 shrink-0 rounded-lg",
+    "disabled:bg-hover disabled:text-gray-500 disabled:placeholder:text-gray-500",
   ],
   {
     variants: {
       state: {
-        default: "border-line1",
+        default: "",
         success: "border-primary",
-        error: "border-negative",
+        // 빨간 테두리는 `Input`이 aria-invalid로 그림
+        error: "",
       },
     },
     defaultVariants: { state: "default" },
@@ -37,7 +35,7 @@ export interface AuthInputProps
 
 export function AuthInput({ state, className, ...props }: AuthInputProps) {
   return (
-    <input
+    <Input
       {...props}
       aria-invalid={state === "error" || undefined}
       className={cn(authInputVariants({ state }), className)}

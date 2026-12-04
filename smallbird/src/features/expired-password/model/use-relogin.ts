@@ -1,5 +1,5 @@
 import { tryit } from "radash";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import {
   clearLoginCredential,
@@ -14,17 +14,18 @@ import { ROUTES } from "@/shared/config";
  */
 export function useRelogin() {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const navigateToLanding = useNavigateToLanding();
 
   return async function relogin(id: string, password: string | undefined) {
     if (!password) {
-      void navigate(ROUTES.login);
+      void navigate({ pathname: ROUTES.login, search });
       return;
     }
     const [error, data] = await tryit(formLogin)(id, password);
     clearLoginCredential();
     if (error || !data.result) {
-      void navigate(ROUTES.login);
+      void navigate({ pathname: ROUTES.login, search });
       return;
     }
     navigateToLanding();

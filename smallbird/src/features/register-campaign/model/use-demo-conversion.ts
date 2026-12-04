@@ -26,9 +26,9 @@ export function useDemoConversion(campaignIdx: number) {
   async function convert() {
     setIsConverting(true);
     const [error] = await tryit(convertCampaignDemo)(campaignIdx);
-    setIsConverting(false);
     setIsConfirmOpen(false);
     if (error) {
+      setIsConverting(false);
       toast.error(
         t(
           readApiErrorReason(error) === "SUBSCRIPTION_REQUIRED"
@@ -39,6 +39,7 @@ export function useDemoConversion(campaignIdx: number) {
       void mutate(campaignDetailKey(campaignIdx));
       return;
     }
+    // 성공하면 이동이 끝나 이 화면이 사라질 때까지 `isConverting`을 유지해 버튼 재클릭(이미 전환된 캠페인에 재요청)을 막음.
     void navigate(getCampaignRegisterPath(campaignIdx, "campaign-info"), {
       replace: true,
     });

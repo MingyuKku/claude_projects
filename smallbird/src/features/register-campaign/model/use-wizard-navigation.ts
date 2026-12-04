@@ -52,7 +52,7 @@ export function useWizardNavigation() {
     if (pendingSave !== null) return null;
     startPendingSave(action);
     try {
-      return await saver.save({ skipUnseenDefaults: true });
+      return await saver.save();
     } finally {
       store.getState().endPendingSave(action);
     }
@@ -73,7 +73,8 @@ export function useWizardNavigation() {
       if (!canLeave || !canLeaveOnFail) return;
     }
     // 저장을 기다리는 사이 떠나기를 눌렀으면 옮기지 않음. 옮기면 라우터가 막아 둔 떠나기를 풀어 떠나지 못함.
-    if (store.getState().pendingSaves.includes("leave")) return;
+    const { pendingSaves, dialog } = store.getState();
+    if (pendingSaves.includes("leave") || dialog === "leaveConfirm") return;
     setSearchParams(
       (prev) => {
         const params = new URLSearchParams(prev);
@@ -123,12 +124,11 @@ export function useWizardNavigation() {
 
 /**
  * 주소의 단계가 없거나 열 수 없으면 실제로 연 단계로 바꿔(replace) 새로고침해도 같은 단계가 열리게 함.
- * 연 단계는 기본 선택을 사용자가 본 것으로 보고 저장을 미루지 않음. 마법사 본문에서 한 번만 부름.
+ * 마법사 본문에서 한 번만 부름.
  */
 export function useSyncCurrentStep() {
   const [, setSearchParams] = useSearchParams();
-  const { steps, requested, currentStep } = useWizardNavigation();
-  const markStepShown = useRegisterWizardStore((state) => state.markStepShown);
+  const { requested, currentStep } = useWizardNavigation();
 
   useEffect(() => {
     if (requested === currentStep) return;
@@ -141,10 +141,4 @@ export function useSyncCurrentStep() {
       { replace: true },
     );
   }, [requested, currentStep, setSearchParams]);
-
-  const currentDraftStep =
-    steps.find(({ step }) => step === currentStep)?.draftStep ?? null;
-  useEffect(() => {
-    if (currentDraftStep) markStepShown(currentDraftStep);
-  }, [currentDraftStep, markStepShown]);
 }

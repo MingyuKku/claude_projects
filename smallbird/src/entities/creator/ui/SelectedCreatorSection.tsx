@@ -58,6 +58,7 @@ export function SelectedCreatorSection({
                         <AvatarImage
                           src={item.profileImageUrl ?? undefined}
                           alt=""
+                          referrerPolicy="no-referrer"
                         />
                         <AvatarPlaceholder />
                       </Avatar>

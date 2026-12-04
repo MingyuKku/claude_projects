@@ -1,13 +1,19 @@
 import { buildInfluencerPreviewUrl, getInfluencerOrigin } from "./preview-url";
 
 describe("getInfluencerOrigin", () => {
-  it("운영 광고주 사이트에서는 운영 인플루언서 사이트를 연다", () => {
+  it("운영 광고주 사이트(biz·옛 client)에서는 운영 인플루언서 사이트를 연다", () => {
+    expect(getInfluencerOrigin("biz.bigbird.co.kr")).toBe(
+      "https://bigbird.co.kr",
+    );
     expect(getInfluencerOrigin("client.bigbird.co.kr")).toBe(
       "https://bigbird.co.kr",
     );
   });
 
   it("stage와 로컬에서는 stage 인플루언서 사이트를 연다", () => {
+    expect(getInfluencerOrigin("stage.biz.bigbird.co.kr")).toBe(
+      "https://stage.bigbird.co.kr",
+    );
     expect(getInfluencerOrigin("stage.client.bigbird.co.kr")).toBe(
       "https://stage.bigbird.co.kr",
     );

@@ -91,8 +91,23 @@ function setup(
             ],
             topCommenters: [{ rank: 1, nickname: "jina", commentCount: 99 }],
             activityIndex: [],
-            recentActivityTrend: [],
+            recentActivityTrend: [
+              {
+                yearMonth: "2026-11",
+                followerCount: 1,
+                avgViewCount: 48500,
+                avgLikeCount: 3200,
+              },
+            ],
+            genderRatio: { male: 48, female: 52 },
           },
+        });
+      case "/matching/influencer/merged/follower-country":
+        return Promise.resolve({
+          source: "API",
+          keyType: "COUNTRY",
+          composition: { US: 6.1, KR: 82.4, JP: null },
+          detail: "YOUTUBE_SUBSCRIBERS_LIFETIME",
         });
       case "/matching/influencer/intro":
         return Promise.resolve({
@@ -157,6 +172,7 @@ function setup(
           result: true,
           list: [
             { platformIdx: 1, name: "인스타그램" },
+            { platformIdx: 2, name: "네이버 블로그" },
             { platformIdx: 3, name: "유튜브" },
           ],
         });
@@ -194,6 +210,40 @@ describe("CreatorDetailPanel", () => {
     expect(screen.getAllByText("-").length).toBeGreaterThan(0);
     expect(await screen.findByText("브랜드형")).toBeInTheDocument();
     expect(screen.getByText("99개")).toBeInTheDocument();
+  });
+
+  it("팔로워 구성은 국기와 화면 언어 이름으로, 성별 비율과 조회수·좋아요 추이를 보인다", async () => {
+    setup();
+
+    expect(await screen.findByText("대한민국")).toBeInTheDocument();
+    expect(screen.getByText("82.4%")).toBeInTheDocument();
+    expect(screen.getByText("미국")).toBeInTheDocument();
+    expect(
+      screen.getByText("구독자 국가 기준(채널 개설 이후)"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("48%")).toBeInTheDocument();
+    expect(screen.getByText("52%")).toBeInTheDocument();
+    expect(
+      screen.getByRole("progressbar", { name: "성별 비율" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("조회수")).toBeInTheDocument();
+    expect(screen.getByText("좋아요 수")).toBeInTheDocument();
+  });
+
+  it("팔로워 구성 조회가 실패하면 다시 시도할 수 있다", async () => {
+    setup();
+    const getMock = vi.mocked(serverApiV3.get).getMockImplementation();
+    vi.mocked(serverApiV3.get).mockImplementation(((path: string, options) =>
+      path === "/matching/influencer/merged/follower-country"
+        ? Promise.reject(new Error("follower-country"))
+        : getMock?.(path, options)) as typeof serverApiV3.get);
+
+    expect(
+      await screen.findByRole("button", { name: "다시 시도" }),
+    ).toBeInTheDocument();
+    vi.mocked(serverApiV3.get).mockImplementation(getMock as never);
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+    expect(await screen.findByText("대한민국")).toBeInTheDocument();
   });
 
   it("카테고리별 지수 상세는 누르면 두 카드가 함께 펼쳐진다", async () => {
@@ -269,6 +319,9 @@ describe("CreatorDetailPanel", () => {
       );
       expect(await screen.findByText("세럼 후기 전체")).toBeInTheDocument();
       expect(screen.getByText("#뷰티")).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: /^haru$|하루뷰티/ }),
+      ).toHaveAttribute("href", "https://instagram.com/p/1");
       expect(await screen.findByText("색다른 조합이에요")).toBeInTheDocument();
 
       await user.click(
@@ -279,6 +332,74 @@ describe("CreatorDetailPanel", () => {
       ).toHaveFocus();
     },
   );
+
+  it("원본 게시물 주소가 http(s)가 아니면 작성자를 링크로 만들지 않는다", async () => {
+    const { user } = setup();
+    const getMock = vi.mocked(serverApiV3.get).getMockImplementation();
+    vi.mocked(serverApiV3.get).mockImplementation((async (
+      path: string,
+      options,
+    ) => {
+      const response = await getMock?.(path, options);
+      if (path !== "/matching/influencer/merged/feed") return response;
+      const feed = response as unknown as { list: { articleUrl: string }[] };
+      return {
+        ...feed,
+        list: feed.list.map((post) => ({
+          ...post,
+          articleUrl: "javascript:alert(1)",
+        })),
+      };
+    }) as typeof serverApiV3.get);
+
+    await user.click(await screen.findByRole("tab", { name: "최근 피드" }));
+    await user.click(
+      await screen.findByRole("button", { name: "세럼 후기 2026. 09. 30" }),
+    );
+    expect(await screen.findByText("세럼 후기 전체")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /haru|하루뷰티/ })).toBeNull();
+  });
+
+  it("네이버 블로그는 팔로워 구성 카드를 그리지 않고 팔로워 국가도 요청하지 않는다", async () => {
+    setup("desktop", { ...creator, key: "2:haru", platformIdx: 2 });
+
+    expect(await screen.findByText("73,027")).toBeInTheDocument();
+    expect(await screen.findByText("52%")).toBeInTheDocument();
+    expect(screen.queryByText("팔로워 구성")).not.toBeInTheDocument();
+    expect(serverApiV3.get).not.toHaveBeenCalledWith(
+      "/matching/influencer/merged/follower-country",
+      expect.anything(),
+    );
+  });
+
+  it.each([
+    ["인스타그램은 이미지가 없어도 회색 이미지 칸을 둔다", creator, true],
+    [
+      "네이버 블로그는 이미지가 없으면 이미지 칸을 뺀다",
+      { ...creator, key: "2:haru", platformIdx: 2 },
+      false,
+    ],
+  ] as const)("피드 카드: %s", async (_name, row, hasBlankImage) => {
+    const { user } = setup("desktop", row);
+
+    await user.click(await screen.findByRole("tab", { name: "최근 피드" }));
+    await screen.findByRole("button", { name: "세럼 후기 2026. 09. 30" });
+    expect(document.querySelector('img[src^="data:image/gif"]') !== null).toBe(
+      hasBlankImage,
+    );
+  });
+
+  it("PC 게시물 상세는 이미지가 없으면 빈 이미지 안내를 보인다", async () => {
+    const { user } = setup();
+
+    await user.click(await screen.findByRole("tab", { name: "최근 피드" }));
+    await user.click(
+      await screen.findByRole("button", { name: "세럼 후기 2026. 09. 30" }),
+    );
+    expect(
+      await screen.findByText("등록된 이미지가 없습니다."),
+    ).toBeInTheDocument();
+  });
 
   it("다른 플랫폼을 읽는 동안에도 플랫폼 탭이 남는다", async () => {
     const { user } = setup();

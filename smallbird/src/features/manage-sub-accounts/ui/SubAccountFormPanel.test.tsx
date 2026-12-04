@@ -167,7 +167,7 @@ describe("SubAccountFormPanel 생성", () => {
     await user.type(field(/아이디/), "ab");
     expect(
       screen.getByText(
-        "영문, 숫자, 밑줄, 점을 이용하여 6-20자로 입력해 주세요.",
+        "영문, 숫자, 밑줄, 점 중 2가지 이상을 조합해 6-20자로 입력해 주세요.",
       ),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "중복 확인" }));

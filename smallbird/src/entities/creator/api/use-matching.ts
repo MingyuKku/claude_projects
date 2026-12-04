@@ -9,6 +9,7 @@ import {
   fetchBookmarkPage,
   fetchCreatorDetail,
   fetchCreatorFilterOptions,
+  fetchCreatorFollowerMix,
   fetchCreatorIntro,
   fetchCreatorMetrics,
   fetchCreatorSearchPage,
@@ -221,6 +222,19 @@ export function useRefreshCreatorDetail() {
       (key) =>
         Array.isArray(key) && key[0] === MATCHING_KEY && key[1] === "detail",
     );
+}
+
+export function useCreatorFollowerMix(target: CreatorTarget) {
+  const { data, error, isLoading, mutate } = useSWR(
+    [MATCHING_KEY, "follower-mix", target.platformIdx, target.platformId],
+    () => fetchCreatorFollowerMix(target),
+  );
+  return {
+    followerMix: data ?? null,
+    isLoading,
+    isError: Boolean(error) && data === undefined,
+    reload: () => mutate(),
+  };
 }
 
 export function useCreatorMetrics(target: CreatorDetailTarget) {

@@ -1,0 +1,32 @@
+{
+  "listTitle": "채팅 목록",
+  "searchPlaceholder": "원하는 조건을 입력해 보세요.",
+  "empty": "채팅이 존재하지 않습니다.",
+  "loadError": "채팅 목록을 불러오지 못했습니다.",
+  "conversation": "대화",
+  "conversationError": "대화를 불러오지 못했습니다.",
+  "noMessages": "대화 내역이 없습니다.",
+  "backToList": "채팅 목록으로 돌아가기",
+  "detail": "크리에이터 정보",
+  "closeDetail": "크리에이터 정보 닫기",
+  "advertiser": "광고주",
+  "deletedMessage": "삭제된 메시지입니다",
+  "messagePlaceholder": "문의 내용을 입력하세요. (최대 3,000자)",
+  "send": "전송",
+  "sendFailed": "처리하지 못했습니다. 다시 시도해 주세요.",
+  "status": {
+    "negotiation": "제안·협상",
+    "inProgress": "캠페인 진행 중",
+    "contentConfirm": "원고 컨펌",
+    "ended": "캠페인 완료"
+  },
+  "card": {
+    "title": "{{campaignName}} 문의",
+    "unread": "읽지 않은 메시지"
+  },
+  "decision": {
+    "reject": "거절",
+    "counter": "다시 제안",
+    "accept": "수락"
+  }
+}

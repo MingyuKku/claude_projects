@@ -34,9 +34,18 @@ export function getShortMonth(yearMonth: string) {
   return MONTHS[Number(yearMonth.split("-")[1]) - 1] ?? yearMonth;
 }
 
-/** 크롤링이 안 된 달은 값이 없어 뺌. */
-export function getFollowerTrend(metrics: CreatorMetrics) {
-  return metrics.recentActivityTrend.flatMap(({ yearMonth, followerCount }) =>
-    followerCount === null ? [] : [{ yearMonth, followerCount }],
+/** 크롤링이 안 된 달은 값이 없어 뺌. 한쪽만 없으면 그 선만 끊김. */
+export function getActivityTrend(metrics: CreatorMetrics) {
+  return metrics.recentActivityTrend.flatMap(
+    ({ yearMonth, avgViewCount, avgLikeCount }) =>
+      avgViewCount === null && avgLikeCount === null
+        ? []
+        : [
+            {
+              yearMonth,
+              ...(avgViewCount !== null && { avgViewCount }),
+              ...(avgLikeCount !== null && { avgLikeCount }),
+            },
+          ],
   );
 }

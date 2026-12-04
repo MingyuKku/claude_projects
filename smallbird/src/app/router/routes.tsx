@@ -207,6 +207,10 @@ export const routes: RouteObject[] = [
           async () =>
             (await import("@/pages/creator-manage")).CreatorManagePage,
         ),
+        page(
+          ROUTES.creatorChatRoom,
+          async () => (await import("@/pages/creator-chat")).CreatorChatPage,
+        ),
       ]),
 
       // 마이페이지. 셸은 MypageLayout이 맡음.

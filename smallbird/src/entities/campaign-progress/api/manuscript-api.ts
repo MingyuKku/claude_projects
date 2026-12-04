@@ -6,7 +6,7 @@ import { manuscriptListSchema } from "../model/manuscript-schema";
 export interface ManuscriptListQuery {
   campaignIdx: number;
   keyword: string;
-  /** 서버 `status` 쿼리 값(형식 확인 전, 스펙 §5). 없으면 전체. */
+  /** 서버 `status` 쿼리 값(B-33). 없으면 전체. */
   status: string | null;
   page: number;
   pageSize: number;

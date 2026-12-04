@@ -9,7 +9,9 @@ export {
   readLoginCredential,
   stashLoginCredential,
 } from "./lib/login-handoff";
+export { buildLoginHref } from "./lib/login-redirect";
 export { useNavigateToLanding } from "./lib/use-navigate-to-landing";
+export { useNavigateToLogin } from "./lib/use-navigate-to-login";
 export { transformSessionToViewModel } from "./lib/transform-session";
 export { formLoginResultSchema, sessionSchema } from "./model/schema";
 export type {

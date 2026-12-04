@@ -18,6 +18,10 @@ import { cn } from "@/shared/lib/utils";
 import { Separator } from "@/shared/ui/separator";
 import { Toggle } from "@/shared/ui/toggle";
 
+import {
+  RICH_TEXT_CONTENT_CLASS_NAME,
+  RICH_TEXT_TOOLBAR_TOGGLE_CLASS_NAME,
+} from "./class-names";
 import { ColorPopover } from "./ColorPopover";
 import { LinkPopover } from "./LinkPopover";
 
@@ -53,19 +57,10 @@ interface RichTextEditorProps {
   "aria-invalid"?: true;
 }
 
-// 시안 툴바의 눌림 상태는 회색 배경이라, 흰 배경 + 파란 링인 공용 Toggle 선택 상태를 덮음.
-const toolbarToggleClassName =
-  "data-[state=on]:bg-muted data-[state=on]:ring-0 data-[state=on]:ring-offset-0";
-
-// 목록 기호 · 링크 · 빈 문서 안내 문구는 tiptap이 그리는 요소라 컨테이너에서 하위 선택자로 꾸밈.
-// 편집 중인 체크리스트 항목(li)에는 data-type이 없어(저장 HTML에만 붙음) 목록(ul)의 자식으로 고름.
+// 빈 문서 안내 문구도 tiptap이 그리는 요소라 하위 선택자로 꾸밈.
 const contentClassName = cn(
   "min-h-full ds-text-base-6-normal text-foreground outline-none",
-  "[&_ul]:list-disc [&_ol]:list-decimal [&_ol,&_ul]:pl-6",
-  "[&_a]:text-primary [&_a]:underline",
-  "[&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pl-0",
-  "[&_ul[data-type=taskList]>li]:flex [&_ul[data-type=taskList]>li]:gap-2 [&_ul[data-type=taskList]>li>div]:flex-1",
-  "[&_input[type=checkbox]]:size-4 [&_input[type=checkbox]]:accent-primary [&_ul[data-type=taskList]>li>label]:flex [&_ul[data-type=taskList]>li>label]:h-lh [&_ul[data-type=taskList]>li>label]:items-center",
+  RICH_TEXT_CONTENT_CLASS_NAME,
   "[&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-left [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-muted-foreground [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
 );
 
@@ -98,22 +93,21 @@ export function RichTextEditor({
     () => createRichTextExtensions({ placeholder, maxLength }),
     [placeholder, maxLength],
   );
+  const attributes = {
+    ...(id ? { id } : {}),
+    role: "textbox",
+    "aria-multiline": "true",
+    ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
+    ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}),
+    ...(ariaInvalid ? { "aria-invalid": "true" } : {}),
+    class: contentClassName,
+  };
   const editor = useEditor(
     {
       extensions,
       content: value,
       editable: !disabled,
-      editorProps: {
-        attributes: {
-          ...(id ? { id } : {}),
-          role: "textbox",
-          "aria-multiline": "true",
-          ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
-          ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}),
-          ...(ariaInvalid ? { "aria-invalid": "true" } : {}),
-          class: contentClassName,
-        },
-      },
+      editorProps: { attributes },
       onUpdate: ({ editor: current }) =>
         onChangeValue(normalizeRichTextDoc(current.getJSON())),
     },
@@ -135,6 +129,17 @@ export function RichTextEditor({
       .setContent(value ?? "", { emitUpdate: false })
       .run();
   }, [editor, value]);
+
+  // 편집기는 처음 만들 때만 속성을 읽어서, 입력으로 오류(`aria-invalid`)가 풀려도 그대로 남음. 값이 바뀌면 다시 넣음.
+  const attributesKey = JSON.stringify(attributes);
+  useEffect(() => {
+    if (!editor) return;
+    editor.setOptions({
+      editorProps: {
+        attributes: JSON.parse(attributesKey) as typeof attributes,
+      },
+    });
+  }, [editor, attributesKey]);
 
   // setEditable은 기본으로 update를 보내 값이 바뀐 것처럼 저장 대상이 되므로 알리지 않음.
   useEffect(() => {
@@ -172,9 +177,12 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-lg border border-input bg-background transition-shadow",
+        "flex w-full flex-col overflow-hidden rounded-lg border border-input bg-background transition-[box-shadow,border-color]",
         // 입력칸과 같은 링. 툴바 버튼은 자기 링이 있어 본문(textbox)이 포커스될 때만 박스에 그림.
-        "has-[[role=textbox]:focus-visible]:ring-2 has-[[role=textbox]:focus-visible]:ring-primary has-[[role=textbox]:focus-visible]:ring-offset-2 has-[[role=textbox][aria-invalid=true]:focus-visible]:ring-destructive",
+        "has-[[role=textbox]:focus-visible]:ring-2 has-[[role=textbox]:focus-visible]:ring-primary has-[[role=textbox]:focus-visible]:ring-offset-2",
+        // 오류(`aria-invalid`)면 문구 없이 테두리를 빨갛게 하고, 본문 포커스 중에는 원래 테두리로 돌림.
+        ariaInvalid &&
+          "border-destructive has-[[role=textbox]:focus-visible]:border-input",
         disabled && "cursor-not-allowed",
       )}
     >
@@ -275,7 +283,7 @@ function ToolbarToggle({ label, className, ...props }: ToolbarToggleProps) {
     <Toggle
       size="sm"
       aria-label={label}
-      className={cn(toolbarToggleClassName, className)}
+      className={cn(RICH_TEXT_TOOLBAR_TOGGLE_CLASS_NAME, className)}
       {...props}
     />
   );

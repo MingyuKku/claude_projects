@@ -21,14 +21,32 @@
       "activityIndex": "Activity index",
       "demographic": "Age groups",
       "trend": "Recent trend",
-      "topCommenters": "Top 10 commenters"
+      "topCommenters": "Top 10 commenters",
+      "gender": "Gender"
     },
     "change": "vs last month",
     "categoryDetail": "Index by category",
     "axis": {
       "reach": "Reach"
     },
-    "commentCount": "{{value}}"
+    "commentCount": "{{value}}",
+    "gender": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "trend": {
+      "view": "Views",
+      "like": "Likes"
+    },
+    "followerMix": {
+      "etc": "Other",
+      "basis": {
+        "followerCountry": "By follower country",
+        "subscriberCountry": "By subscriber country (since launch)",
+        "viewerCountry": "By viewer country (last 90 days)",
+        "followerLanguage": "By follower language"
+      }
+    }
   },
   "intro": {
     "region": "Main region",
@@ -56,6 +74,7 @@
     "previous": "Previous media",
     "next": "Next media",
     "empty": "No recent posts.",
-    "likes": "Likes"
+    "likes": "Likes",
+    "noImage": "No images."
   }
 }

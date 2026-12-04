@@ -164,7 +164,6 @@ describe("PostingGuideStep", () => {
     await user.type(screen.getByLabelText(/사진 수/), "2");
     await user.type(screen.getByLabelText(/영상 수/), "1");
     await user.type(screen.getByLabelText(/필수 키워드/), " #수분크림{Enter}");
-    await user.type(screen.getByLabelText(/필수 해시태그/), "초록숲{Enter}");
     // 예시 탭의 콘텐츠 개요도 필수(*).
     expect(confirmButton).toBeDisabled();
     await user.click(
@@ -189,9 +188,12 @@ describe("PostingGuideStep", () => {
         postingCount: 1,
         minPhotoCount: 2,
         minVideoCount: 1,
+        // 필수 키워드(해시태그) 한 칸의 값을 키워드·해시태그 둘 다에 보냄(REQ-14-0018).
         requiredKeywords: ["수분크림"],
-        requiredHashtags: ["초록숲"],
+        requiredHashtags: ["수분크림"],
         notice: null,
+        noticeDoc: null,
+        noticeHtml: null,
         referenceUrls: [],
         photoType: null,
         videoType: null,
@@ -201,6 +203,25 @@ describe("PostingGuideStep", () => {
       "/campaign/20/posting-guide/examples",
       { contentGuide: "사용 후기" },
     );
+  });
+
+  it("저장된 필수 키워드와 필수 해시태그를 한 칸(필수 키워드(해시태그))에 합쳐 보인다", async () => {
+    guide = guideResponse({
+      requiredKeywords: ["수분크림", "초록숲"],
+      requiredHashtags: ["초록숲", "보습"],
+    });
+    renderStep();
+
+    expect(
+      await screen.findByRole("button", { name: "수분크림 삭제" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "초록숲 삭제" })).toHaveLength(
+      1,
+    );
+    expect(
+      screen.getByRole("button", { name: "보습 삭제" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/필수 해시태그/)).toBeNull();
   });
 
   it("확정은 묻고 나서 저장·확정하고, 확정 뒤에는 고칠 수 없다", async () => {

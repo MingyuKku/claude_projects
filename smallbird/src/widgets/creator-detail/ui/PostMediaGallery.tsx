@@ -15,8 +15,19 @@ import type { CarouselApi } from "@/shared/ui/carousel";
 
 interface PostMediaGalleryProps {
   urls: string[];
-  /** 영상 게시물. 서버는 대표 이미지만 주므로 첫 항목에 재생 표시만 함. */
+  /** 영상 게시물. 영상 파일 주소가 아니면 첫 항목에 재생 표시만 함. */
   isVideo: boolean;
+}
+
+const VIDEO_URL_PATTERN = /\.(mp4|mov|m4v|webm)$/i;
+
+// 서버가 영상 게시물에 대표 이미지 대신 영상 파일(Instagram CDN .mp4)을 주기도 함.
+function isVideoUrl(url: string) {
+  try {
+    return VIDEO_URL_PATTERN.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
 }
 
 export function PostMediaGallery({ urls, isVideo }: PostMediaGalleryProps) {
@@ -49,12 +60,27 @@ export function PostMediaGallery({ urls, isVideo }: PostMediaGalleryProps) {
               key={`${index}-${url}`}
               className="relative flex items-center justify-center pl-0"
             >
-              <img
-                src={url}
-                alt={t("feed.mediaItem", { order: index + 1 })}
-                className="size-50 object-contain tablet:size-96.5"
-              />
-              {isVideo && !hasMany && (
+              {isVideoUrl(url) ? (
+                <video
+                  src={url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={t("feed.mediaItem", { order: index + 1 })}
+                  className="size-full object-contain"
+                >
+                  {/* SNS 영상에는 자막 파일이 없어 빈 트랙만 둠. */}
+                  <track kind="captions" />
+                </video>
+              ) : (
+                <img
+                  src={url}
+                  referrerPolicy="no-referrer"
+                  alt={t("feed.mediaItem", { order: index + 1 })}
+                  className="size-50 object-contain tablet:size-96.5"
+                />
+              )}
+              {isVideo && !hasMany && !isVideoUrl(url) && (
                 <img
                   src={playIcon}
                   alt=""
@@ -89,12 +115,16 @@ export function PostMediaGallery({ urls, isVideo }: PostMediaGalleryProps) {
                 className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-white"
                 onClick={() => api?.scrollTo(index)}
               >
-                <FileThumbnail
-                  size="md"
-                  type={isVideo && index === 0 ? "video" : "image"}
-                  src={url}
-                  alt=""
-                />
+                {isVideoUrl(url) ? (
+                  <FileThumbnail size="md" type="video" videoSrc={url} alt="" />
+                ) : (
+                  <FileThumbnail
+                    size="md"
+                    type={isVideo && index === 0 ? "video" : "image"}
+                    src={url}
+                    alt=""
+                  />
+                )}
               </button>
             </li>
           ))}

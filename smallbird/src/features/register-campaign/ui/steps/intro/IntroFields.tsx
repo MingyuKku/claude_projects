@@ -1,12 +1,14 @@
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { FormField } from "@/shared/components/form-field";
 import { KeywordInput } from "@/shared/components/keyword-input";
+import { MediaViewer } from "@/shared/components/media-viewer";
 import { RichTextEditor } from "@/shared/components/rich-text-editor";
 import { ThumbnailUpload } from "@/shared/components/thumbnail-upload";
 import { useTranslation } from "@/shared/i18n";
 import { docToPlainText, plainTextToDoc } from "@/shared/lib/rich-text";
+import { cn } from "@/shared/lib/utils";
 
 import { checkImageFile, IMAGE_ACCEPT } from "../../../model/file-rules";
 import {
@@ -17,10 +19,13 @@ import {
   INTRO_TEXT_MAX_LENGTH,
   needsTitleHashtags,
 } from "../../../model/step-completion";
+import { useInvalidFields } from "../../../model/use-invalid-fields";
 import { useRegisterWizardStore } from "../../../model/wizard-context";
+import { toInvalidProps } from "../../fields/invalid";
 import { DetailMediaField } from "./DetailMediaField";
 
 import type { CampaignIntroDraft } from "@/entities/campaign";
+import type { MediaViewerItem } from "@/shared/components/media-viewer";
 import type { RichTextEditorLabels } from "@/shared/components/rich-text-editor";
 import type { RichTextDoc } from "@/shared/lib/rich-text";
 
@@ -38,6 +43,7 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
   const { t } = useTranslation("features/register-campaign");
   const { t: tCommon } = useTranslation();
   const mainImageLabelId = useId();
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const intro = useRegisterWizardStore((state) => state.draft.intro);
   const platform = useRegisterWizardStore(
     (state) => state.draft.creator.platform,
@@ -45,6 +51,7 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
   const patchStepDraft = useRegisterWizardStore(
     (state) => state.patchStepDraft,
   );
+  const invalid = useInvalidFields("intro");
   const isUploading = useRegisterWizardStore(
     (state) => state.uploadProgress !== null,
   );
@@ -70,6 +77,31 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
     orderedList: t("intro.editor.orderedList"),
     taskList: t("intro.editor.taskList"),
   };
+
+  // 메인 이미지와 상세 이미지·동영상을 한 목록으로 묶어 뷰어에서 이전·다음으로 넘겨 봄.
+  const detailOffset = intro.mainImage ? 1 : 0;
+  const viewerItems: MediaViewerItem[] = [
+    ...(intro.mainImage
+      ? [
+          {
+            type: "image" as const,
+            src: intro.mainImage.url,
+            name: t("intro.mainImage.label"),
+          },
+        ]
+      : []),
+    ...intro.detailMedia.map((media, index) => ({
+      type:
+        media.mediaType === "VIDEO" ? ("video" as const) : ("image" as const),
+      src: media.url,
+      name: t(
+        media.mediaType === "VIDEO"
+          ? "intro.detailMedia.video"
+          : "intro.detailMedia.image",
+        { index: index + 1 },
+      ),
+    })),
+  ];
 
   const patch = (value: Partial<CampaignIntroDraft>) =>
     patchStepDraft("intro", value);
@@ -114,13 +146,18 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
           </p>
           <ThumbnailUpload
             aria-labelledby={mainImageLabelId}
-            className="aspect-1200/630"
+            className={cn(
+              "aspect-1200/630 transition-[border-color]",
+              invalid.has("mainImage") && "border-destructive",
+            )}
             imageFit="contain"
             imageUrl={intro.mainImage?.url}
             title={t("intro.mainImage.title")}
             description={t("intro.mainImage.description")}
             accept={IMAGE_ACCEPT}
             removeLabel={t("intro.mainImage.remove")}
+            previewLabel={t("intro.mainImage.preview")}
+            onPreview={() => setViewerIndex(0)}
             disabled={disabled || isUploading}
             onPickFile={handlePickMainImage}
             onRemove={handleRemoveMainImage}
@@ -129,7 +166,9 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
         <DetailMediaField
           value={intro.detailMedia}
           onChangeValue={(detailMedia) => patch({ detailMedia })}
+          onPreview={(index) => setViewerIndex(detailOffset + index)}
           disabled={disabled || isUploading}
+          isInvalid={invalid.has("detailMedia")}
         />
       </div>
       <FormField
@@ -140,6 +179,7 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
         {(control) => (
           <RichTextEditor
             {...control}
+            {...toInvalidProps(invalid.has("description"))}
             aria-label={t("intro.description.label")}
             value={descriptionDoc}
             onChangeValue={handleChangeDescription}
@@ -153,6 +193,7 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
         {(control) => (
           <RichTextEditor
             {...control}
+            {...toInvalidProps(invalid.has("notice"))}
             aria-label={t("intro.notice.label")}
             value={noticeDoc}
             onChangeValue={handleChangeNotice}
@@ -171,6 +212,7 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
             placeholder={t("intro.hashtag.placeholder")}
             removeLabel={(keyword) => t("intro.hashtag.remove", { keyword })}
             disabled={disabled}
+            isInvalid={invalid.has("titleHashtags")}
           />
           <KeywordInput
             label={t("intro.hashtag.content")}
@@ -179,6 +221,7 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
             placeholder={t("intro.hashtag.placeholder")}
             removeLabel={(keyword) => t("intro.hashtag.remove", { keyword })}
             disabled={disabled}
+            isInvalid={invalid.has("contentHashtags")}
           />
         </>
       ) : (
@@ -189,8 +232,24 @@ export function IntroFields({ disabled }: IntroFieldsProps) {
           placeholder={t("intro.hashtag.placeholder")}
           removeLabel={(keyword) => t("intro.hashtag.remove", { keyword })}
           disabled={disabled}
+          isInvalid={invalid.has("contentHashtags")}
         />
       )}
+      <MediaViewer
+        items={viewerItems}
+        index={
+          viewerIndex !== null && viewerIndex < viewerItems.length
+            ? viewerIndex
+            : null
+        }
+        onChangeIndex={setViewerIndex}
+        onClose={() => setViewerIndex(null)}
+        title={t("intro.viewer.title")}
+        downloadLabel=""
+        closeLabel={tCommon("action.close")}
+        prevLabel={tCommon("attachment.viewer.prev")}
+        nextLabel={tCommon("attachment.viewer.next")}
+      />
     </div>
   );
 }

@@ -21,6 +21,8 @@ interface KeywordInputProps {
   maxCount?: number;
   isRequired?: boolean;
   disabled?: boolean;
+  /** 필수값 오류. 문구 없이 입력창 테두리를 빨갛게 하고(포커스 중에는 원래 테두리 + 빨간 링) `aria-invalid`를 줌. */
+  isInvalid?: boolean;
 }
 
 // 키워드를 입력하고 Enter로 칩을 더함(Figma Input + Button xs Secondary 칩 줄).
@@ -33,6 +35,7 @@ export function KeywordInput({
   maxCount,
   isRequired = true,
   disabled,
+  isInvalid = false,
 }: KeywordInputProps) {
   const [input, setInput] = useState("");
   const isFull = maxCount !== undefined && value.length >= maxCount;
@@ -53,6 +56,7 @@ export function KeywordInput({
           <div className="relative">
             <Input
               {...control}
+              aria-invalid={isInvalid || control["aria-invalid"]}
               placeholder={placeholder}
               value={input}
               className={cn(maxCount !== undefined && "pr-14")}

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { richTextDocSchema } from "@/shared/lib/rich-text";
+
 // 포스팅 가이드 API 응답(stage Swagger 2.2.4.12, `/v3/campaign/{campaignIdx}/posting-guide`).
 // 코드는 모르는 값도 읽도록 문자열로 받고 트랜스포머가 거름. 비어 있는 값은 null·빈 배열로 채움.
 
@@ -58,6 +60,7 @@ export const postingGuideSchema = z.object({
   requiredKeywords: stringList,
   requiredHashtags: stringList,
   notice: nullableString,
+  noticeDoc: richTextDocSchema.nullish().transform((value) => value ?? null),
   referenceUrls: stringList,
   contentGuide: nullableString,
   examples: z

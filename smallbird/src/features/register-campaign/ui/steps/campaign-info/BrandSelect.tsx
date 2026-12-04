@@ -5,11 +5,7 @@ import { useBrands } from "@/entities/brand";
 import { FormField } from "@/shared/components/form-field";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import {
-  fieldFocusRingClassName,
-  fieldOpenRingClassName,
-  useMediaQuery,
-} from "@/shared/lib";
+import { useMediaQuery } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import {
@@ -20,19 +16,23 @@ import {
 } from "@/shared/ui/drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { ScrollArea } from "@/shared/ui/scroll-area";
+import { selectTriggerVariants } from "@/shared/ui/select";
 
 import { useRegisterWizardStore } from "../../../model/wizard-context";
+import { toInvalidProps } from "../../fields/invalid";
 
 import type { FormFieldControlProps } from "@/shared/components/form-field";
 
 interface BrandSelectProps {
   /** 맨 위 "브랜드 관리"(시안 3.0.5). 넘기지 않으면 그리지 않음. */
   onClickManage?: () => void;
+  /** 필수값 오류. 문구 없이 테두리만 빨갛게 함. */
+  isInvalid?: boolean;
 }
 
 // 브랜드명 선택(시안 13320:130043). 맨 위 "브랜드 관리" 아래 등록 브랜드 목록이고 8개를 넘으면 목록 안에서 스크롤함(주석 원문).
 // PC·TAB은 입력 아래 팝오버, MO는 바텀시트(MO 주석 "브랜드명 인풋 클릭 > Drawer 호출").
-export function BrandSelect({ onClickManage }: BrandSelectProps) {
+export function BrandSelect({ onClickManage, isInvalid }: BrandSelectProps) {
   const { t } = useTranslation("features/register-campaign");
   const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   const { brands } = useBrands();
@@ -59,13 +59,13 @@ export function BrandSelect({ onClickManage }: BrandSelectProps) {
     return (
       <button
         {...control}
+        {...toInvalidProps(isInvalid)}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={cn(
-          "flex h-10 w-full items-center gap-4 rounded-md border border-input bg-background px-3 text-left text-sm leading-5 text-foreground transition-[color,background-color,border-color,box-shadow] outline-none hover:bg-accent",
-          fieldFocusRingClassName,
-          fieldOpenRingClassName,
+          selectTriggerVariants(),
+          "text-left transition-[color,background-color,border-color,box-shadow] hover:bg-accent",
         )}
       >
         <span className="min-w-0 flex-1 truncate">

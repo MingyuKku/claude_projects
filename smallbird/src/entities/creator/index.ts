@@ -12,6 +12,7 @@ export {
   useCampaignCreatorSearch,
   useCreatorDetail,
   useCreatorFilterOptions,
+  useCreatorFollowerMix,
   useCreatorIntro,
   useCreatorMetrics,
   useCreatorSearch,
@@ -60,6 +61,7 @@ export type {
   CreatorFeedScope,
   CreatorFeedTarget,
   CreatorFilterOptions,
+  CreatorFollowerMix,
   CreatorIntro,
   CreatorListView,
   CreatorMetrics,
@@ -79,7 +81,7 @@ export { isInteractiveTarget } from "./lib/is-interactive-target";
 export { useCreatorTerms } from "./lib/use-creator-terms";
 export type { CreatorTerm } from "./lib/use-creator-terms";
 export { usePlatformName } from "./lib/use-platform-name";
-export { creatorKey } from "./lib/transform";
+export { creatorKey, getPlatformCode } from "./lib/transform";
 export { useCheckedTargets } from "./lib/use-checked-targets";
 export { useLastValue } from "./lib/use-last-value";
 export { useRowSelection } from "./lib/use-row-selection";

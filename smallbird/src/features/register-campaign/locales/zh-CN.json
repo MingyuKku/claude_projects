@@ -39,6 +39,11 @@
     "uploading": "正在上传文件 ({{done}}/{{total}})"
   },
   "dialog": {
+    "leaveConfirm": {
+      "title": "是否保存已填写的内容？",
+      "description": "不保存直接离开，上次保存之后的修改内容将会丢失。",
+      "leave": "离开"
+    },
     "requiredInfo": {
       "title": "必填项未填写",
       "description": "请填写本页所有项目，否则无法注册活动。"
@@ -79,7 +84,8 @@
         "groupBuy": "团购期望开始日期"
       },
       "placeholder": "请选择日期。",
-      "help": "结束日期将自动设为{{days}}天后。"
+      "help": "结束日期将自动设为{{days}}天后。",
+      "helpWithEnd": "预计结束日期为{{date}}。(自动设为开始日期后{{days}}天)"
     }
   },
   "brands": {
@@ -210,11 +216,11 @@
     },
     "category": {
       "label": "团购商品大类",
-      "placeholder": "请选择符合电子商务商品信息公告的大类。"
+      "placeholder": "请选择团购商品大类。"
     },
     "middleCategory": {
       "label": "团购商品中类",
-      "placeholder": "请选择符合电子商务商品信息公告的中类。"
+      "placeholder": "请选择团购商品中类。"
     },
     "recommendedPrice": {
       "label": "建议零售价",
@@ -274,7 +280,7 @@
     "noticeTitle": "附加服务为可选项。",
     "noticeText": "仅在需要时选择，不选择也可进入下一步。",
     "POSTING_GUIDE": {
-      "name": "AI发帖指南",
+      "name": "发帖指南",
       "price": "10,000韩元",
       "description": "根据活动目的和产品自动生成最合适的发帖指南。"
     },
@@ -312,7 +318,8 @@
       "label": "主图",
       "title": "请上传显示在招募页面顶部的主图。",
       "description": "JPG、PNG，10MB以下（建议尺寸1200 x 630）",
-      "remove": "删除主图"
+      "remove": "删除主图",
+      "preview": "放大主图"
     },
     "detailMedia": {
       "label": "商品详情图片/视频",
@@ -328,7 +335,8 @@
       "pickedUp": "已拾取第{{index}}个文件。",
       "moved": "已移至第{{index}}位。",
       "dropped": "已放在第{{index}}位。",
-      "cancelled": "已取消调整顺序。"
+      "cancelled": "已取消调整顺序。",
+      "preview": "放大图片 {{index}}"
     },
     "description": {
       "label": "活动说明",
@@ -356,6 +364,9 @@
       "bulletList": "项目符号列表",
       "orderedList": "编号列表",
       "taskList": "清单"
+    },
+    "viewer": {
+      "title": "预览"
     }
   },
   "conditions": {
@@ -403,13 +414,18 @@
       "addOnItems": "增值服务支付商品",
       "addOnAmount": "增值服务金额",
       "total": "支付总额",
+      "deferredItem": "{{name}}(匹配时支付)",
       "notice": "仅可使用 Bigbird 余额支付。",
+      "totalPaid": "已支付金额",
+      "revisionNotice": "申请重新审批无需额外支付。",
       "demoNotice": "演示模式下不会进行实际支付，所示金额在实际登记活动时可能会变化。"
     },
     "method": {
       "title": "支付方式",
       "bigbirdMoney": "Bigbird 余额",
-      "required": "必选"
+      "required": "必选",
+      "paymentAmount": "预计支付金额",
+      "expectedBalance": "支付后预计余额"
     },
     "terms": {
       "title": "同意条款"
@@ -555,8 +571,7 @@
     }
   },
   "revision": {
-    "lockedAmount": "该值会影响支付金额，无法修改。",
-    "lockedCompleted": "已完成支付，无法修改。"
+    "lockedAmount": "该值会影响支付金额，无法修改。"
   },
   "demo": {
     "notice": "当前正在以演示模式撰写活动。不会进行实际支付和审批申请。",

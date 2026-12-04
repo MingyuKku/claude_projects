@@ -10,7 +10,11 @@ import { PlatformIcon } from "@/shared/components/platform-icon";
 import { useTranslation } from "@/shared/i18n";
 import { Card } from "@/shared/ui/card";
 
-import { applyAllOptionRule } from "../../../model/all-option";
+import {
+  applyAgeGroupRule,
+  applyAllOptionRule,
+  toDisplayedAgeGroups,
+} from "../../../model/all-option";
 import {
   CAMPAIGN_PLATFORM_OPTIONS,
   getPlatformLabelKey,
@@ -18,13 +22,12 @@ import {
 } from "../../../model/platform";
 import { needsTitleHashtags } from "../../../model/step-completion";
 import { getTopicLabelKey } from "../../../model/topics";
+import { useInvalidFields } from "../../../model/use-invalid-fields";
 import { useRegisterWizardStore } from "../../../model/wizard-context";
 import { ChoiceField } from "../../fields/ChoiceField";
 import { MultiChoiceField } from "../../fields/MultiChoiceField";
 
-import type { CampaignPlatform, CreatorAgeGroup } from "@/entities/campaign";
-
-const ALL_AGE_GROUP: CreatorAgeGroup = "ALL";
+import type { CampaignPlatform } from "@/entities/campaign";
 
 // 3단계 크리에이터 조건. 플랫폼·성별은 하나, 연령대·주제는 여러 개.
 // 숏츠·릴스는 브랜드형·공구형 모두 보임. 주제는 서버가 받는 9개(브랜드형 시안과 다름, P-25).
@@ -34,6 +37,7 @@ export function CreatorStep() {
   const creator = useRegisterWizardStore((state) => state.draft.creator);
   const productType = useRegisterWizardStore((state) => state.productType);
   const { topics: topicOptions, error } = usePostingTopics();
+  const invalid = useInvalidFields("creator");
   const patchStepDraft = useRegisterWizardStore(
     (state) => state.patchStepDraft,
   );
@@ -65,6 +69,7 @@ export function CreatorStep() {
       <ChoiceField
         label={t("creator.platform")}
         value={creator.platform}
+        isInvalid={invalid.has("platform")}
         options={CAMPAIGN_PLATFORM_OPTIONS.map((platform) => ({
           value: platform,
           label: t(getPlatformLabelKey(platform, productType)),
@@ -80,6 +85,7 @@ export function CreatorStep() {
       <ChoiceField
         label={t("creator.gender.label")}
         value={creator.gender}
+        isInvalid={invalid.has("gender")}
         options={CREATOR_GENDERS.map((gender) => ({
           value: gender,
           label: t(`creator.gender.${gender}`),
@@ -88,24 +94,22 @@ export function CreatorStep() {
       />
       <MultiChoiceField
         label={t("creator.ageGroup.label")}
-        value={creator.ageGroups}
+        value={toDisplayedAgeGroups(creator.ageGroups)}
+        isInvalid={invalid.has("ageGroups")}
         options={CREATOR_AGE_GROUPS.map((ageGroup) => ({
           value: ageGroup,
           label: t(`creator.ageGroup.${ageGroup}`),
         }))}
         onChangeValue={(ageGroups) =>
           patchStepDraft("creator", {
-            ageGroups: applyAllOptionRule(
-              creator.ageGroups,
-              ageGroups,
-              ALL_AGE_GROUP,
-            ),
+            ageGroups: applyAgeGroupRule(creator.ageGroups, ageGroups),
           })
         }
       />
       <MultiChoiceField
         label={t("creator.topic.label")}
         value={creator.topics}
+        isInvalid={invalid.has("topics")}
         options={(topicOptions ?? []).map((topic) => ({
           value: topic,
           label: t(getTopicLabelKey(topic, productType)),

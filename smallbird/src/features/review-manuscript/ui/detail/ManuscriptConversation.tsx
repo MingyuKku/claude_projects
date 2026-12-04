@@ -46,8 +46,11 @@ function formatTime(value: string | null) {
   return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-/** 인플루언서가 제출했고 광고주가 아직 결정하지 않은 회차. */
-const UNDECIDED_STATUS = "CHECK";
+/**
+ * 광고주가 아직 결정하지 않은 회차: 제출됨(CHECK), 직권 수정을 시작해 임시 저장만 한 상태(EDITING).
+ * 수정 요청을 보낸 뒤(PROCEEDING)·승인 뒤는 결정이 끝난 것(B-9).
+ */
+const UNDECIDED_STATUSES = ["CHECK", "EDITING"];
 
 interface ManuscriptConversationProps {
   campaignIdx: number;
@@ -58,8 +61,6 @@ interface ManuscriptConversationProps {
   title: string;
   myName: string;
   isReadOnly: boolean;
-  /** 포스트잇에서 "메모 전송"을 누르면 입력창에 넣을 글(바뀔 때마다 덮어씀). */
-  draft: { text: string; key: number } | null;
   /** 머리줄 "메모". 없으면 머리줄을 그리지 않음(포스팅 확인 문의처럼 대화만 쓸 때). */
   onClickMemo?: () => void;
   /** TAB·MO "상세 정보"(크리에이터 정보 화면으로). PC는 오른쪽에 늘 보여 없음. */
@@ -69,6 +70,8 @@ interface ManuscriptConversationProps {
   layout: "desktop" | "tablet" | "mobile";
   /** 승인·전송 뒤 목록 상태를 다시 읽음. */
   onChanged: () => void;
+  /** 원고 카드 "수정"(직권 수정 편집기). 없으면 준비 중 안내(포스팅 확인 문의). */
+  onEdit?: (isEditing: boolean) => void;
 }
 
 // 원고 전달 대화(매칭과 같은 통합 스레드). 메시지 메타가 있으면 제출 메시지마다 원고 카드, 없으면(예전 대화) chat-anchor의 가장 최근 제출에만.
@@ -78,12 +81,12 @@ export function ManuscriptConversation({
   title,
   myName,
   isReadOnly,
-  draft,
   onClickMemo,
   onClickInfo,
   onBack,
   layout,
   onChanged,
+  onEdit,
 }: ManuscriptConversationProps) {
   const { t } = useTranslation("features/review-manuscript");
   const { t: tCommon } = useTranslation();
@@ -102,12 +105,6 @@ export function ManuscriptConversation({
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messageCount]);
-  // 포스트잇 "메모 전송": 입력창에 그 글을 넣음(보내기는 사람이 누름).
-  const [lastDraftKey, setLastDraftKey] = useState(draft?.key);
-  if (draft && draft.key !== lastDraftKey) {
-    setLastDraftKey(draft.key);
-    setText(draft.text.slice(0, MESSAGE_MAX_LENGTH));
-  }
 
   async function run(action: () => Promise<void>, onDone?: () => void) {
     setIsBusy(true);
@@ -148,15 +145,20 @@ export function ManuscriptConversation({
       campaignIdx={campaignIdx}
       manuscriptMapId={submission?.manuscriptMapId ?? mapId}
       title={submission?.title ?? null}
+      isMobile={isMobile}
       // 회차 정보가 없는 예전 대화는 가장 최근 제출에만 카드를 붙여 결정 버튼을 보임.
       // 결정은 지금 연 회차에만(승인·수정 API가 이 회차 기준).
       isDecisionShown={
         !submission ||
-        (submission.status === UNDECIDED_STATUS &&
+        (UNDECIDED_STATUSES.includes(submission.status) &&
           submission.manuscriptMapId === mapId)
       }
       canDecide={canDecide}
-      onEdit={() => toast(tCommon("status.comingSoon"))}
+      onEdit={() =>
+        onEdit
+          ? onEdit(conversation?.isEditing ?? false)
+          : toast(tCommon("status.comingSoon"))
+      }
       onApprove={() =>
         void run(
           () => approveManuscript(campaignIdx, mapId),

@@ -9,6 +9,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Separator } from "@/shared/ui/separator";
 import { toggleVariants } from "@/shared/ui/toggle";
 
+import type { ReactNode } from "react";
+
 interface ColorPopoverProps {
   /** 지금 글자에 적용된 색. 없으면 기본 글자색. */
   value: string | null;
@@ -18,6 +20,8 @@ interface ColorPopoverProps {
   resetLabel: string;
   colorLabel: (color: string) => string;
   disabled?: boolean;
+  /** 버튼 아이콘. 없으면 팔레트(글자색). */
+  icon?: ReactNode;
 }
 
 export function ColorPopover({
@@ -28,6 +32,7 @@ export function ColorPopover({
   resetLabel,
   colorLabel,
   disabled,
+  icon,
 }: ColorPopoverProps) {
   const [isOpen, setIsOpen] = useState(false);
   const selected = value?.toUpperCase() ?? null;
@@ -50,7 +55,7 @@ export function ColorPopover({
         disabled={disabled}
         className={cn(toggleVariants({ size: "sm" }), fieldOpenRingClassName)}
       >
-        <Palette />
+        {icon ?? <Palette />}
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-auto flex-col gap-5">
         <div className="grid grid-cols-9 gap-2">

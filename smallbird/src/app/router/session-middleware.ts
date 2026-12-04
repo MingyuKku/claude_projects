@@ -1,7 +1,7 @@
 import { tryit } from "radash";
 import { createContext, data, redirect, replace } from "react-router";
 
-import { fetchSession } from "@/entities/session";
+import { buildLoginHref, fetchSession } from "@/entities/session";
 import { isApiError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 
@@ -111,7 +111,7 @@ export const requireSession: MiddlewareFunction = async ({
         context.set(sessionContext, null);
         return;
       }
-      throw redirect(ROUTES.login);
+      throw redirect(buildLoginHref(`${url.pathname}${url.search}`));
     }
     if (isApiError(error) && error.status === 403) forbidden(url.pathname);
     // 서버 오류·네트워크 실패는 로그아웃으로 오해하지 않게 에러 화면(다시 시도)으로 보냄.

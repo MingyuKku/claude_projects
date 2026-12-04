@@ -8,11 +8,9 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
+import { selectTriggerVariants } from "@/shared/ui/select";
 
-import {
-  FILTER_MENU_ITEM_CLASS_NAME,
-  FILTER_TRIGGER_CLASS_NAME,
-} from "./filter-menu";
+import { FILTER_MENU_ITEM_CLASS_NAME } from "./filter-menu";
 import { FilterMenuContent } from "./FilterMenuContent";
 
 import type { MatchingPlatform } from "@/entities/creator";
@@ -68,7 +66,7 @@ export function PlatformSelect({
                   })
                 : term("platform")
             }
-            className={FILTER_TRIGGER_CLASS_NAME}
+            className={selectTriggerVariants()}
           >
             {selected ? (
               renderLabel(selected)

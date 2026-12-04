@@ -1,4 +1,4 @@
-import { getCategoryIndexes, getFollowerTrend, getShortMonth } from "./metrics";
+import { getCategoryIndexes, getActivityTrend, getShortMonth } from "./metrics";
 
 import type { CreatorMetrics } from "@/entities/creator";
 
@@ -18,8 +18,9 @@ const metrics = {
     },
   ],
   recentActivityTrend: [
-    { yearMonth: "2026-09", followerCount: 10 },
-    { yearMonth: "2026-10", followerCount: null },
+    { yearMonth: "2026-09", avgViewCount: 10, avgLikeCount: null },
+    { yearMonth: "2026-10", avgViewCount: null, avgLikeCount: null },
+    { yearMonth: "2026-11", avgViewCount: 20, avgLikeCount: 3 },
   ],
 } as CreatorMetrics;
 
@@ -32,10 +33,11 @@ describe("getCategoryIndexes", () => {
   });
 });
 
-describe("getFollowerTrend", () => {
-  it("값이 없는 달은 뺀다", () => {
-    expect(getFollowerTrend(metrics)).toEqual([
-      { yearMonth: "2026-09", followerCount: 10 },
+describe("getActivityTrend", () => {
+  it("값이 없는 달은 빼고, 한쪽만 없으면 그 값만 뺀다", () => {
+    expect(getActivityTrend(metrics)).toEqual([
+      { yearMonth: "2026-09", avgViewCount: 10 },
+      { yearMonth: "2026-11", avgViewCount: 20, avgLikeCount: 3 },
     ]);
   });
 });

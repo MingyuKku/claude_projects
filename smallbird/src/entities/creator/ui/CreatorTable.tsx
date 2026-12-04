@@ -18,6 +18,7 @@ import {
 
 import { isInteractiveTarget } from "../lib/is-interactive-target";
 import { CreatorRowActions } from "./CreatorRowActions";
+import { TruncatedText } from "./TruncatedText";
 
 import type { SearchSort, SearchSortKey } from "../model/search-query";
 import type { CreatorViewModel } from "../model/types";
@@ -184,20 +185,25 @@ export function CreatorTable({
                     <AvatarImage
                       src={item.profileImageUrl ?? undefined}
                       alt=""
+                      referrerPolicy="no-referrer"
                     />
                     <AvatarPlaceholder />
                   </Avatar>
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <button
-                      type="button"
-                      className="-mb-1 truncate pb-1 text-left ds-text-sm-none-medium text-foreground outline-none focus-visible:underline"
-                      onClick={() => onClickItem(item)}
-                    >
-                      {item.nickname}
-                    </button>
-                    <p className="truncate ds-text-xs-4-normal text-muted-foreground">
-                      @{item.platformId}
-                    </p>
+                    <TruncatedText text={item.nickname}>
+                      <button
+                        type="button"
+                        className="-mb-1 truncate pb-1 text-left ds-text-sm-none-medium text-foreground outline-none focus-visible:underline"
+                        onClick={() => onClickItem(item)}
+                      >
+                        {item.nickname}
+                      </button>
+                    </TruncatedText>
+                    <TruncatedText text={`@${item.platformId}`}>
+                      <p className="truncate ds-text-xs-4-normal text-muted-foreground">
+                        @{item.platformId}
+                      </p>
+                    </TruncatedText>
                   </div>
                 </div>
               </TableCell>

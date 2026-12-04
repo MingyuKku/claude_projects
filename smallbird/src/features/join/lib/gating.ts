@@ -55,6 +55,7 @@ export function canProceedFromCompany(
     | "companyContact"
     | "companyRegistrationUploaded"
     | "companyRegistrationNumber"
+    | "classification"
   >,
 ) {
   return Boolean(
@@ -62,6 +63,7 @@ export function canProceedFromCompany(
     company.companyContact &&
     company.companyRegistrationUploaded &&
     company.companyRegistrationNumber &&
+    company.classification &&
     account.email &&
     account.emailStatus === "possible",
   );

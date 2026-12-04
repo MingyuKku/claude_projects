@@ -201,11 +201,11 @@ export function CampaignStatusPage() {
     <div className="flex min-h-full flex-col">
       {/* 탭은 스크롤 영역 밖 고정 영역에 그려, 겹치는 스크롤 막대가 탭 아래에서 시작함. */}
       <ShellTopSlot>
-        <div className="mx-auto w-full max-w-302.5 ds-px-5 pt-2">
+        <div className="ds-px-5 pt-2">
           <StatusTabs value={params.tab} onChange={params.setTab} />
         </div>
       </ShellTopSlot>
-      {/* 1440보다 넓은 화면은 1440일 때 폭(본문 1170 + 좌우 여백 20씩)을 유지하고 가운데 둠(사용자 12-02, 탭 줄도 같음). */}
+      {/* 1440보다 넓은 화면은 1440일 때 폭(본문 1170 + 좌우 여백 20씩)을 유지하고 가운데 둠(사용자 12-02). 탭 줄은 마이페이지처럼 폭을 제한하지 않고 화면 끝까지 그림. */}
       <div className="mx-auto flex w-full max-w-302.5 flex-1 flex-col gap-4 ds-px-5 ds-pt-6 ds-pb-5 desktop:gap-3">
         {!isTabletUp && registerButton}
         <FilterToolbar

@@ -2,6 +2,7 @@ import { Image, Video } from "lucide-react";
 
 import { DetailRow } from "@/features/register-campaign";
 import { CountCard } from "@/shared/components/cards";
+import { RichTextView } from "@/shared/components/rich-text-editor";
 import { useTranslation } from "@/shared/i18n";
 
 import type { PostingGuidePreview } from "@/entities/campaign-progress";
@@ -73,7 +74,7 @@ export function CampaignInfoSection({
               <img
                 src={preview.brandImageUrl}
                 alt={preview.brandName ?? ""}
-                className="size-20 rounded-md border border-border object-cover"
+                className="size-20 rounded-md border border-border object-contain"
               />
             ) : (
               "-"
@@ -119,13 +120,17 @@ export function BasicConditionSection({
         <DetailRow label={t("basic.keywords")}>
           <ChipList items={basicCondition.requiredKeywords} />
         </DetailRow>
-        <DetailRow label={t("basic.hashtags")}>
-          <ChipList items={basicCondition.requiredHashtags} />
-        </DetailRow>
         {/* 유의사항·참고 URL은 선택 항목이라 비었으면 행을 숨김(시안 캡션 14165:273339). */}
         {basicCondition.notice && (
           <DetailRow label={t("basic.notice")}>
-            <p className="whitespace-pre-line">{basicCondition.notice}</p>
+            {basicCondition.noticeDoc ? (
+              <RichTextView
+                doc={basicCondition.noticeDoc}
+                label={t("basic.notice")}
+              />
+            ) : (
+              <p className="whitespace-pre-line">{basicCondition.notice}</p>
+            )}
           </DetailRow>
         )}
         {basicCondition.referenceUrls.length > 0 && (

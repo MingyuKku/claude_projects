@@ -9,6 +9,7 @@ import {
   transformCreatorMetrics,
   transformCreatorToViewModel,
   transformFilterOptions,
+  transformFollowerMix,
   transformPlatform,
 } from "../lib/transform";
 import {
@@ -18,6 +19,7 @@ import {
   bookmarkListSchema,
   creatorDetailSchema,
   creatorFilterOptionsSchema,
+  creatorFollowerMixSchema,
   creatorIntroSchema,
   creatorMetricsSchema,
   creatorProfileSchema,
@@ -241,6 +243,16 @@ export async function fetchCreatorMetrics(target: CreatorDetailTarget) {
     creatorMetricsSchema.parse(
       await serverApiV3.get("/matching/influencer/merged/account-metrics", {
         params: { ...target },
+      }),
+    ),
+  );
+}
+
+export async function fetchCreatorFollowerMix(target: CreatorTarget) {
+  return transformFollowerMix(
+    creatorFollowerMixSchema.parse(
+      await serverApiV3.get("/matching/influencer/merged/follower-country", {
+        params: toTarget(target),
       }),
     ),
   );

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { BalanceCard, useBigbirdMoneyBalance } from "@/entities/bigbird-money";
 import {
   getCampaignEndDate,
@@ -27,12 +29,30 @@ interface PaymentStepProps {
 
 export function PaymentStep({ chargeSlot }: PaymentStepProps) {
   const isDemo = useRegisterWizardStore((state) => state.isDemo);
+  const isRevisionMode = useRegisterWizardStore(
+    (state) => state.isRevisionMode,
+  );
 
   if (isDemo) {
     return (
       <div className="grid ds-gap-5 desktop:grid-cols-2">
         <CampaignSummaryCard />
         <PaymentSummaryCard />
+      </div>
+    );
+  }
+
+  // 반려 뒤 수정 모드의 마지막 단계는 결제 없이 재승인을 요청함. 결제 수단은 그리지 않고 결제 요약은 이미 낸 금액으로 보임.
+  if (isRevisionMode) {
+    return (
+      <div className="grid ds-gap-5 desktop:grid-cols-2">
+        <CampaignSummaryCard />
+        <PaymentSummaryCard isPaid />
+        <PaymentCard title="terms">
+          <div className="ds-px-6 ds-pb-6">
+            <PolicyAgreementList group="payment" className="ds-gap-5" />
+          </div>
+        </PaymentCard>
       </div>
     );
   }
@@ -47,7 +67,7 @@ export function PaymentStep({ chargeSlot }: PaymentStepProps) {
       />
       <PaymentCard title="terms" className="order-4 desktop:order-0">
         <div className="ds-px-6 ds-pb-6">
-          <PolicyAgreementList className="ds-gap-5" />
+          <PolicyAgreementList group="payment" className="ds-gap-5" />
         </div>
       </PaymentCard>
     </div>
@@ -148,7 +168,13 @@ function CampaignSummaryCard() {
   );
 }
 
-function PaymentSummaryCard({ className }: { className?: string }) {
+interface PaymentSummaryCardProps {
+  className?: string;
+  /** 이미 결제를 마친 금액을 보임(반려 뒤 재승인 요청). 합계 라벨과 안내 문구가 달라짐. */
+  isPaid?: boolean;
+}
+
+function PaymentSummaryCard({ className, isPaid }: PaymentSummaryCardProps) {
   const { t } = useTranslation("features/register-campaign");
   const serviceType = useRegisterWizardStore((state) => state.serviceType);
   const draft = useRegisterWizardStore((state) => state.draft);
@@ -156,6 +182,18 @@ function PaymentSummaryCard({ className }: { className?: string }) {
 
   const { addOnItems, totalAmount } = calculateDraftPayment(serviceType, draft);
   const addOnAmount = addOnItems.reduce((sum, item) => sum + item.amount, 0);
+  // 고른 부가서비스 중 등록 결제에 들어가지 않는 것(PICK형 원고컨펌)은 매칭 단계에서 결제함.
+  const deferredAddOns = draft.addOns.filter(
+    (addOn) => !addOnItems.some((item) => item.addOn === addOn),
+  );
+  const addOnNames = [
+    ...addOnItems.map(({ addOn }) => t(`addOns.${addOn}.name`)),
+    ...deferredAddOns.map((addOn) =>
+      t("payment.paymentSummary.deferredItem", {
+        name: t(`addOns.${addOn}.name`),
+      }),
+    ),
+  ];
   const won = (amount: number) =>
     t("payment.won", { amount: formatNumber(amount) });
 
@@ -164,16 +202,19 @@ function PaymentSummaryCard({ className }: { className?: string }) {
       <div className="flex flex-col gap-1.5 ds-px-5 pb-3">
         <div className="flex flex-col">
           <SummaryRow label={t("payment.paymentSummary.addOnItems")}>
-            {addOnItems.length > 0
-              ? addOnItems
-                  .map(({ addOn }) => t(`addOns.${addOn}.name`))
-                  .join(", ")
-              : "-"}
+            {addOnNames.length > 0 ? addOnNames.join(", ") : "-"}
           </SummaryRow>
           <SummaryRow label={t("payment.paymentSummary.addOnAmount")}>
             {won(addOnAmount)}
           </SummaryRow>
-          <SummaryRow label={t("payment.paymentSummary.total")} isEmphasized>
+          <SummaryRow
+            label={t(
+              isPaid
+                ? "payment.paymentSummary.totalPaid"
+                : "payment.paymentSummary.total",
+            )}
+            isEmphasized
+          >
             {won(totalAmount)}
           </SummaryRow>
         </div>
@@ -185,7 +226,9 @@ function PaymentSummaryCard({ className }: { className?: string }) {
               text: t(
                 isDemo
                   ? "payment.paymentSummary.demoNotice"
-                  : "payment.paymentSummary.notice",
+                  : isPaid
+                    ? "payment.paymentSummary.revisionNotice"
+                    : "payment.paymentSummary.notice",
               ),
             },
           ]}
@@ -203,6 +246,24 @@ interface PaymentMethodCardProps {
 function PaymentMethodCard({ chargeSlot, className }: PaymentMethodCardProps) {
   const { t } = useTranslation("features/register-campaign");
   const { balance } = useBigbirdMoneyBalance();
+  const serviceType = useRegisterWizardStore((state) => state.serviceType);
+  const draft = useRegisterWizardStore((state) => state.draft);
+  const isChargeForced = useRegisterWizardStore(
+    (state) => state.isChargeForced,
+  );
+  const [isChargeShown, setIsChargeShown] = useState(false);
+
+  const { totalAmount } = calculateDraftPayment(serviceType, draft);
+  const won = (amount: number) =>
+    t("payment.won", { amount: formatNumber(amount) });
+  const expectedBalance =
+    balance === undefined ? undefined : balance.amount - totalAmount;
+  // 잔액이 부족하거나 아직 못 읽었을 때만 충전 영역을 보임(결제 금액 0원이면 충전이 필요 없음).
+  const isShort =
+    balance === undefined || (totalAmount > 0 && balance.amount < totalAmount);
+  // 한 번 보이면 입력 중에 잔액이 늘어도 사라지지 않게 둠.
+  if ((isShort || isChargeForced) && !isChargeShown) setIsChargeShown(true);
+  const isChargeVisible = isShort || isChargeForced || isChargeShown;
 
   return (
     <PaymentCard title="method" className={className}>
@@ -223,7 +284,21 @@ function PaymentMethodCard({ chargeSlot, className }: PaymentMethodCardProps) {
       </p>
       <div className="flex flex-col ds-gap-4 ds-px-5 ds-pb-5">
         <BalanceCard amount={balance?.amount} titleAs="h3" />
-        <div id={CHARGE_AREA_ID}>{chargeSlot}</div>
+        <div className="flex flex-col">
+          <SummaryRow label={t("payment.method.paymentAmount")}>
+            {won(totalAmount)}
+          </SummaryRow>
+          <SummaryRow label={t("payment.method.expectedBalance")}>
+            {expectedBalance === undefined ? (
+              "—"
+            ) : (
+              <span className={cn(expectedBalance < 0 && "text-destructive")}>
+                {won(expectedBalance)}
+              </span>
+            )}
+          </SummaryRow>
+        </div>
+        {isChargeVisible && <div id={CHARGE_AREA_ID}>{chargeSlot}</div>}
       </div>
     </PaymentCard>
   );

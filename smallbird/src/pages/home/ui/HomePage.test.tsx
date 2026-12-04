@@ -32,7 +32,8 @@ const session = {
 };
 
 function LocationProbe() {
-  return <div data-testid="location">{useLocation().pathname}</div>;
+  const { pathname, search } = useLocation();
+  return <div data-testid="location">{`${pathname}${search}`}</div>;
 }
 
 // 실제 앱에서는 라우터 loader가 세션 확인을 시작해 Outlet context로 넘김(app/router/session-middleware.ts).
@@ -79,7 +80,7 @@ describe("HomePage", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("textbox")).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "플랫폼" })).toHaveTextContent(
-      "인스타그램",
+      "플랫폼",
     );
     expect(
       screen.getByRole("button", { name: "내 프로필" }),
@@ -160,9 +161,12 @@ describe("HomePage", () => {
       );
     });
 
-    it.each([/크리에이터 추천/, /캠페인 등록\/운영/])(
-      "%s 카드를 누르면 이동하지 않고 로그인 안내 알럿을 띄운다",
-      async (name) => {
+    it.each([
+      { name: /크리에이터 추천/, to: ROUTES.creatorSearch },
+      { name: /캠페인 등록\/운영/, to: ROUTES.campaign },
+    ])(
+      "$name 카드를 누르면 이동하지 않고 로그인 안내 알럿을 띄우고, 로그인하러 가면 카드 화면을 실어 보낸다",
+      async ({ name, to }) => {
         const user = userEvent.setup();
         renderHome();
         await screen.findByRole("heading", { level: 2 });
@@ -173,7 +177,9 @@ describe("HomePage", () => {
         await user.click(
           within(alert).getByRole("button", { name: "로그인하러 가기" }),
         );
-        expect(screen.getByTestId("location")).toHaveTextContent("/login");
+        expect(screen.getByTestId("location")).toHaveTextContent(
+          `${ROUTES.login}?redirect=${encodeURIComponent(to)}`,
+        );
       },
     );
 

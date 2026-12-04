@@ -24,17 +24,27 @@
     "photoUnit": "枚以上",
     "videoCount": "動画数(最小)",
     "videoUnit": "本以上",
-    "keywords": "必須キーワード",
+    "keywords": "必須キーワード（ハッシュタグ）",
     "keywordsPlaceholder": "キーワードを入力してください。",
-    "hashtags": "必須ハッシュタグ",
-    "hashtagsPlaceholder": "ハッシュタグを入力してください。",
     "removeKeyword": "{{keyword}}を削除",
     "notice": "注意事項",
     "noticePlaceholder": "注意事項を入力してください。",
     "referenceUrl": "参考URL",
     "referenceUrlPlaceholder": "参考URLを入力してください。",
     "addUrl": "追加",
-    "removeUrl": "削除"
+    "removeUrl": "削除",
+    "editor": {
+      "toolbar": "書式ツール",
+      "bold": "太字",
+      "color": "文字色",
+      "colorReset": "デフォルト",
+      "colorOption": "文字色 {{color}}",
+      "link": "リンク",
+      "linkPlaceholder": "URLを入力",
+      "bulletList": "箇条書き",
+      "orderedList": "番号付きリスト",
+      "taskList": "チェックリスト"
+    }
   },
   "action": {
     "skip": "スキップ",
@@ -50,7 +60,7 @@
   "dialog": {
     "skip": {
       "title": "投稿ガイドをスキップ",
-      "description": "ガイド作成は任意です。ガイドがないとクリエイターの投稿の質が下がる場合があります。また、AI投稿ガイドを既に利用した場合、その利用料金は返金されません。",
+      "description": "ガイド作成は任意です。ガイドがないとクリエイターの投稿の質が下がる場合があります。また、投稿ガイドを既に利用した場合、その利用料金は返金されません。",
       "action": "スキップ"
     },
     "confirm": {

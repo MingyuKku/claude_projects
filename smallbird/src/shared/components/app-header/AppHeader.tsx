@@ -82,10 +82,11 @@ export function AppHeader({
           <span className="mr-2 flex shrink-0 tablet:mr-0">{titleBadge}</span>
         )}
         {title && (
+          // truncate의 overflow hidden이 leading-none(줄 높이 20px)에서 g·p·y 아래쪽을 자르므로, 위아래 여백을 주고 같은 만큼 음수 마진으로 배치는 그대로 둠.
           <h1
             className={cn(
-              "truncate text-base leading-6 font-semibold text-foreground tablet:not-sr-only tablet:text-xl tablet:leading-none tablet:tracking-[-0.6px]",
-              !isTitleVisibleOnMobile && "sr-only",
+              "truncate text-base leading-6 font-semibold text-foreground tablet:-my-0.5 tablet:py-0.5 tablet:text-xl tablet:leading-none tablet:tracking-[-0.6px]",
+              !isTitleVisibleOnMobile && "max-tablet:sr-only",
             )}
           >
             {title}

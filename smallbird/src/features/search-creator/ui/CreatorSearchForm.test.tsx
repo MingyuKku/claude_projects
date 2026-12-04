@@ -65,13 +65,13 @@ describe("CreatorSearchForm", () => {
     expect(getSubmit()).toBeEnabled();
   });
 
-  it("버튼으로 제출하면 기본 플랫폼(인스타그램)으로 검색 경로로 이동한다", async () => {
+  it("플랫폼을 고르지 않고 제출하면 플랫폼 없이(전체) 검색 경로로 이동한다", async () => {
     const user = userEvent.setup();
     renderForm();
     await user.type(screen.getByRole("textbox"), " 스킨케어 ");
     await user.click(getSubmit());
     expect(await screen.findByTestId("location")).toHaveTextContent(
-      "/creators/search?keyword=%EC%8A%A4%ED%82%A8%EC%BC%80%EC%96%B4&platform=instagram",
+      "/creators/search?keyword=%EC%8A%A4%ED%82%A8%EC%BC%80%EC%96%B4",
     );
   });
 
@@ -85,9 +85,7 @@ describe("CreatorSearchForm", () => {
       expect(router.state.location.pathname).toBe("/");
       await user.keyboard("{Enter}");
       expect(router.state.location.pathname).toBe("/creators/search");
-      expect(router.state.location.search).toBe(
-        "?keyword=a%0Ab&platform=instagram",
-      );
+      expect(router.state.location.search).toBe("?keyword=a%0Ab");
     });
 
     it("한글 조합 중 Enter는 제출하지 않는다", () => {
@@ -112,9 +110,10 @@ describe("CreatorSearchForm", () => {
   describe("플랫폼", () => {
     const getPlatform = () => screen.getByRole("combobox", { name: "플랫폼" });
 
-    it("처음에는 인스타그램이 선택되어 있다", () => {
+    it("처음에는 아무 플랫폼도 고르지 않고 `플랫폼`을 보여 준다", () => {
       renderForm();
-      expect(getPlatform()).toHaveTextContent("인스타그램");
+      expect(getPlatform()).toHaveTextContent("플랫폼");
+      expect(getPlatform()).not.toHaveTextContent("인스타그램");
     });
 
     it("항상 버튼에 이름이 보이고 플랫폼을 바꾸면 쿼리의 platform도 바뀐다", async () => {

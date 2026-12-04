@@ -3,6 +3,7 @@ import { ChevronsUpDown, Plus } from "lucide-react";
 import { useId, useState } from "react";
 
 import { FormField } from "@/shared/components/form-field";
+import { fieldFocusRingClassName } from "@/shared/lib/field-ring";
 import { useMediaQuery } from "@/shared/lib/useMediaQuery";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -24,10 +25,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
 import type { ComponentProps, ReactNode } from "react";
 
-// Figma 디자인 시스템 Combobox(6777:61876). Size md 40 / sm 36, 오류 문구가 있으면 Destructive.
+// Figma 디자인 시스템 Combobox(6777:61876). Size md 40 / sm 36, 오류 문구가 있으면 빨간 테두리.
 // 열림 링은 PC 팝오버(tablet 이상)에만 둠. MO 하단 시트가 열린 동안에는 시안(11315:50999)에 링이 없음.
 export const comboboxTriggerVariants = cva(
-  "flex w-full items-center rounded-md border border-input bg-background px-3 text-left text-sm leading-5 text-foreground outline-none transition-[color,background-color,border-color,box-shadow] hover:bg-accent focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-background tablet:data-[state=open]:ring-2 tablet:data-[state=open]:ring-primary tablet:data-[state=open]:ring-offset-2",
+  [
+    "flex w-full items-center rounded-md border border-input bg-background px-3 text-left text-sm leading-5 text-foreground outline-none transition-[color,background-color,border-color,box-shadow] hover:bg-accent focus-visible:bg-background",
+    fieldFocusRingClassName,
+    "disabled:pointer-events-none data-[state=open]:bg-background tablet:data-[state=open]:ring-2 tablet:data-[state=open]:ring-primary tablet:data-[state=open]:ring-offset-2",
+  ],
   {
     variants: {
       size: {
@@ -35,7 +40,7 @@ export const comboboxTriggerVariants = cva(
         sm: "h-9 py-2",
       },
       isInvalid: {
-        true: "focus-visible:ring-destructive tablet:data-[state=open]:ring-destructive",
+        true: "border-destructive focus-visible:border-input data-[state=open]:border-input",
         false: "",
       },
     },

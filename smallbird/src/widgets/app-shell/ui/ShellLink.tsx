@@ -1,6 +1,7 @@
 import { use } from "react";
 import { Link, useNavigation, useResolvedPath } from "react-router";
 
+import { buildLoginHref } from "@/entities/session";
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
@@ -22,6 +23,7 @@ const PERMISSION_BY_HREF: Record<string, keyof MenuPermissions> = {
   [ROUTES.campaign]: "campaign",
   [ROUTES.creatorSearch]: "creatorMatching",
   [ROUTES.creatorManage]: "creatorMatching",
+  [ROUTES.creatorChat]: "creatorMatching",
   [ROUTES.mypageMoney]: "bigbirdMoney",
   [ROUTES.customerCenterBuyer]: "purchaserQuestion",
   [ROUTES.customerCenterCreator]: "creatorQuestion",
@@ -34,12 +36,10 @@ const LOGIN_REQUIRED_HREFS = new Set<string>([
   ROUTES.customerCenterCreator,
   ROUTES.creatorSearch,
   ROUTES.creatorManage,
+  ROUTES.creatorChat,
   ROUTES.mypageAccount,
   ROUTES.mypageMoney,
 ]);
-
-// 화면이 아직 없는 메뉴. 비로그인이 누르면 로그인 안내 알럿을 띄우고, 로그인한 사용자에게는 "준비 중"으로 비활성임.
-const LOGIN_ALERT_NAV_IDS = new Set<string>(["chat"]);
 
 interface ShellLinkProps extends ComponentProps<"a"> {
   href: string;
@@ -56,12 +56,8 @@ export function ShellLink({
 }: ShellLinkProps) {
   const { t } = useTranslation("widgets/app-shell");
   const navigation = useNavigation();
-  const {
-    showLoginRequired,
-    canAccessSubscribe,
-    permissions,
-    isAuthenticated,
-  } = use(NavigationContext);
+  const { canAccessSubscribe, permissions, isAuthenticated } =
+    use(NavigationContext);
 
   const permissionKey = PERMISSION_BY_HREF[href];
   const isSubscribe = href === ROUTES.mypageSubscribe;
@@ -73,7 +69,7 @@ export function ShellLink({
   const isEnabledLink =
     ENABLED_HREFS.has(href) || isPermissionAvailable || isSubscribeAvailable;
   const isLoginRequired = LOGIN_REQUIRED_HREFS.has(href) && !isAuthenticated;
-  const to = isLoginRequired ? ROUTES.login : href;
+  const to = isLoginRequired ? buildLoginHref(href) : href;
   // 이 링크의 목적지로 옮기는 중(세션 확인 등). 메뉴가 아이콘 자리에 스피너를 보여 줌(SidebarNavItem).
   // 쿼리·해시가 붙은 href도 맞도록 경로 부분만 비교함.
   const targetPathname = useResolvedPath(to).pathname;
@@ -81,34 +77,11 @@ export function ShellLink({
   // 권한·역할로 막힌 메뉴는 "준비 중" 툴팁을 달지 않음.
   const isGatedLink = permissionKey !== undefined || isSubscribe;
 
-  const isLoginAlertLink =
-    !isAuthenticated && navId !== undefined && LOGIN_ALERT_NAV_IDS.has(navId);
-
-  function handleClickLoginAlertLink(
-    event: Parameters<NonNullable<typeof onClick>>[0],
-  ) {
-    event.preventDefault();
-    onClick?.(event);
-    showLoginRequired();
-  }
-
-  if (isLoginAlertLink) {
-    return (
-      <a
-        {...props}
-        href={href}
-        className={className}
-        onClick={handleClickLoginAlertLink}
-      >
-        {children}
-      </a>
-    );
-  }
-
   if (!isEnabledLink) {
     return (
       <span
         {...props}
+        data-nav-id={navId}
         role="link"
         aria-disabled="true"
         title={isGatedLink ? undefined : t("comingSoon")}
@@ -122,6 +95,7 @@ export function ShellLink({
   return (
     <Link
       {...props}
+      data-nav-id={navId}
       className={className}
       to={to}
       onClick={onClick}

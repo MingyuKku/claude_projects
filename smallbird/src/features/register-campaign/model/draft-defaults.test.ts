@@ -3,23 +3,20 @@ import { createEmptyDraft } from "@/entities/campaign";
 import { applyDraftDefaults } from "./draft-defaults";
 
 describe("applyDraftDefaults", () => {
-  it("비어 있는 선택 칸을 시안의 기본 선택으로 채운다", () => {
+  it("비어 있는 캠페인 유형만 제품발송형으로 채운다", () => {
     const draft = applyDraftDefaults(createEmptyDraft());
 
     expect(draft.info.campaignType).toBe("PRODUCT_DELIVERY");
-    expect(draft.creator).toEqual({
-      platform: "INSTAGRAM",
-      gender: "FEMALE",
-      ageGroups: ["ALL"],
-      topics: ["All"],
-    });
-    expect(draft.conditions).toMatchObject({
-      postingPeriodMonths: 1,
-      secondaryCopyright: true,
-    });
   });
 
-  it("서버에 저장된 값은 그대로 두고 비어 있는 칸만 채운다", () => {
+  it("3·4단계 선택 칸은 기본 선택 없이 비워 둔다", () => {
+    const draft = applyDraftDefaults(createEmptyDraft());
+
+    expect(draft.creator).toEqual(createEmptyDraft().creator);
+    expect(draft.conditions).toEqual(createEmptyDraft().conditions);
+  });
+
+  it("서버에 저장된 값은 그대로 둔다", () => {
     const saved = createEmptyDraft();
     saved.info.campaignType = "STORE_VISIT";
     saved.creator = {
@@ -34,14 +31,8 @@ describe("applyDraftDefaults", () => {
     const draft = applyDraftDefaults(saved);
 
     expect(draft.info.campaignType).toBe("STORE_VISIT");
-    expect(draft.creator).toEqual({
-      platform: "YOUTUBE",
-      gender: "FEMALE",
-      ageGroups: ["AGE_40S"],
-      topics: ["All"],
-    });
-    expect(draft.conditions.secondaryCopyright).toBe(false);
-    expect(draft.conditions.postingPeriodMonths).toBe(12);
+    expect(draft.creator).toEqual(saved.creator);
+    expect(draft.conditions).toEqual(saved.conditions);
   });
 
   it("서버가 모르는 유형이면 유형은 채우지 않는다", () => {

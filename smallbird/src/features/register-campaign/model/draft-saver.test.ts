@@ -3,7 +3,11 @@ import { ApiError } from "@/shared/api";
 
 import { uploadCampaignFile } from "../api/upload-campaign-file";
 import { applyDraftDefaults } from "./draft-defaults";
-import { createDraftSaver, getChangedSteps } from "./draft-saver";
+import {
+  createDraftSaver,
+  getChangedSteps,
+  hasUserChanges,
+} from "./draft-saver";
 import { createPendingMedia } from "./pending-media";
 import { createRegisterWizardStore } from "./store";
 
@@ -93,14 +97,32 @@ describe("getChangedSteps", () => {
     expect(saveCampaignStep).not.toHaveBeenCalled();
   });
 
-  it("서버에 값이 없어 기본 선택으로 채운 단계도 저장할 단계로 고른다", () => {
+  it("서버에 값이 없어 기본 선택으로 채운 캠페인 유형도 저장할 단계로 고른다", () => {
     const store = createStore(createEmptyDraft());
 
-    expect(getChangedSteps(store.getState())).toEqual([
-      "info",
-      "creator",
-      "conditions",
-    ]);
+    expect(getChangedSteps(store.getState())).toEqual(["info"]);
+  });
+});
+
+describe("hasUserChanges", () => {
+  it("기본 선택으로 채운 캠페인 유형만 다르면 사용자가 바꾼 것이 없다", () => {
+    const store = createStore(createEmptyDraft());
+
+    expect(hasUserChanges(store.getState())).toBe(false);
+  });
+
+  it("기본 선택과 함께 사용자가 입력한 값이 있으면 바꾼 것이 있다", () => {
+    const store = createStore(createEmptyDraft());
+    store.getState().patchStepDraft("info", { name: "캠페인" });
+
+    expect(hasUserChanges(store.getState())).toBe(true);
+  });
+
+  it("사용자가 캠페인 유형을 기본 선택과 다르게 고르면 바꾼 것이 있다", () => {
+    const store = createStore(createEmptyDraft());
+    store.getState().changeCampaignType("PRESS");
+
+    expect(hasUserChanges(store.getState())).toBe(true);
   });
 });
 
@@ -180,10 +202,10 @@ describe("createDraftSaver", () => {
     vi.mocked(saveCampaignStep).mockClear();
     await saver.save();
 
-    // 서버가 비운 3·6단계는 화면의 기본 선택과 달라져서 이어서 다시 저장함.
+    // 서버가 비운 단계는 화면도 비어 있어 1단계만 다시 저장함.
     expect(
       vi.mocked(saveCampaignStep).mock.calls.map(([, step]) => step),
-    ).toEqual(["info", "creator", "conditions"]);
+    ).toEqual(["info"]);
     expect(store.getState().savedDraft.product.productName).toBe("");
   });
 
@@ -341,111 +363,5 @@ describe("createDraftSaver", () => {
       expect(store.getState().draft.intro.mainImage).toBeNull();
       expect(store.getState().draft.intro.detailMedia).toEqual([]);
     });
-  });
-});
-
-describe("열지 않은 단계의 기본 선택 미루기", () => {
-  // 서버에 1단계만 저장된 새 캠페인. 3·4단계는 화면에서 기본 선택으로 채움.
-  function createNewCampaignStore() {
-    const draft = createEmptyDraft();
-    draft.info = {
-      name: "봄 체험단",
-      brandIdx: 1,
-      campaignType: "PRODUCT_DELIVERY",
-      startDate: "2026-12-01",
-    };
-    return createRegisterWizardStore({
-      campaignIdx: 9,
-      campaignCode: "PB-00000000000009",
-      serviceType: "PICK",
-      productType: "BRAND",
-      isDemo: false,
-      rawCampaignType: "PRODUCT_DELIVERY",
-      draft,
-    } as CampaignDetail);
-  }
-
-  // 서버에 3단계까지 저장된 캠페인(기본 선택과 다른 값).
-  function createSavedCreatorStore() {
-    return createStore(
-      applyDraftDefaults({
-        ...createEmptyDraft(),
-        creator: {
-          platform: "YOUTUBE",
-          gender: "MALE",
-          ageGroups: ["AGE_20S"],
-          topics: ["Food"],
-        },
-      }),
-    );
-  }
-
-  const savedSteps = () =>
-    vi.mocked(saveCampaignStep).mock.calls.map(([, step]) => step);
-
-  it("열지 않은 단계의 기본 선택은 이동 저장에서 미루고, 옵션 없는 저장(결제 쪽)에서는 보낸다", async () => {
-    const store = createNewCampaignStore();
-    const saver = createDraftSaver(store);
-    store.getState().patchStepDraft("product", { productName: "로션" });
-
-    await saver.save({ skipUnseenDefaults: true });
-    expect(savedSteps()).toEqual(["product"]);
-
-    vi.mocked(saveCampaignStep).mockClear();
-    await saver.save();
-    expect(savedSteps()).toEqual(["creator", "conditions"]);
-  });
-
-  it("연 단계와 고친 단계는 미루지 않는다", () => {
-    const store = createNewCampaignStore();
-    store.getState().markStepShown("creator");
-    store.getState().patchStepDraft("conditions", { postingPeriodMonths: 3 });
-
-    expect(
-      getChangedSteps(store.getState(), { skipUnseenDefaults: true }),
-    ).toEqual(["creator", "conditions"]);
-  });
-
-  it("미룬 단계만 남으면 떠날 때 바뀐 것이 없다고 본다", () => {
-    const saver = createDraftSaver(createNewCampaignStore());
-
-    expect(saver.hasChanges({ skipUnseenDefaults: true })).toBe(false);
-    expect(saver.hasChanges()).toBe(true);
-  });
-
-  it("유형을 바꾸면 서버가 단계를 비운 뒤에만 기본 선택을 미룬다", async () => {
-    const store = createSavedCreatorStore();
-    const saver = createDraftSaver(store);
-    store.getState().changeCampaignType("PRESS");
-
-    // 서버에는 아직 이전 값이 있어, 그 값과 다른 기본 선택은 미룰 수 없음.
-    expect(
-      getChangedSteps(store.getState(), { skipUnseenDefaults: true }),
-    ).toEqual(["info", "creator"]);
-
-    // 1단계 저장으로 서버가 2~6단계를 비우면 3단계 기본 선택은 다시 들어와도 같으므로 미룸.
-    await saver.save({ skipUnseenDefaults: true });
-    expect(savedSteps()).toEqual(["info"]);
-  });
-
-  it("유형을 바꿨다가 되돌리면 서버 값과 다른 기본 선택을 미루지 않는다", () => {
-    const store = createSavedCreatorStore();
-    store.getState().changeCampaignType("PRESS");
-    store.getState().changeCampaignType("PRODUCT_DELIVERY");
-
-    expect(
-      getChangedSteps(store.getState(), { skipUnseenDefaults: true }),
-    ).toEqual(["creator"]);
-  });
-
-  it("이전 캠페인 불러오기로 다시 채운 기본 선택도 미룬다", () => {
-    const store = createNewCampaignStore();
-    store
-      .getState()
-      .replaceDraft(createNewCampaignStore().getState().savedDraft);
-
-    expect(
-      getChangedSteps(store.getState(), { skipUnseenDefaults: true }),
-    ).toEqual([]);
   });
 });

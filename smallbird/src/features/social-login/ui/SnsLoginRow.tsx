@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
+import { useNavigateToLanding } from "@/entities/session";
 import { SnsButton } from "@/shared/components/auth";
 import { ROUTES } from "@/shared/config";
 
@@ -26,6 +27,7 @@ export function SnsLoginRow({
   onInterceptAction,
 }: SnsLoginRowProps) {
   const navigate = useNavigate();
+  const navigateToLanding = useNavigateToLanding();
 
   // 애플은 팝업이라 클릭 직후에 열려야 브라우저가 막지 않음. 미리 불러 두고 실패는 클릭할 때 다시 시도해 알림.
   useEffect(() => {
@@ -36,7 +38,7 @@ export function SnsLoginRow({
   async function startAppleLogin() {
     const outcome = await loginWithApple();
     if (outcome.status === "success") {
-      void navigate(ROUTES.main);
+      navigateToLanding();
     } else if (outcome.status === "needsLink") {
       void navigate(ROUTES.snsLink, { state: { snsData: outcome.snsData } });
     } else if (outcome.status === "failed") {

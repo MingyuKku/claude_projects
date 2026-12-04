@@ -4,9 +4,10 @@ import { MemoryRouter } from "react-router";
 
 import { createEmptyDraft } from "@/entities/campaign";
 
+import { useRegisterWizardStore } from "../../model/wizard-context";
 import { RegisterWizardProvider } from "../RegisterWizardProvider";
 import { ConditionsStep } from "./conditions/ConditionsStep";
-import { PolicyStep } from "./policy/PolicyStep";
+import { PolicyAgreementList, PolicyStep } from "./policy/PolicyStep";
 
 import type { CampaignDetail, CampaignDraft } from "@/entities/campaign";
 import type { ReactNode } from "react";
@@ -77,6 +78,39 @@ describe("ConditionsStep", () => {
 });
 
 describe("PolicyStep", () => {
+  it("결제하기로 막힌 뒤에는 동의하지 않은 약관을 오류로 표시하고, 동의하면 풀린다", async () => {
+    const user = userEvent.setup();
+
+    function AttemptButton() {
+      const markPaymentAttempted = useRegisterWizardStore(
+        (state) => state.markPaymentAttempted,
+      );
+      return (
+        <button type="button" onClick={markPaymentAttempted}>
+          결제 시도
+        </button>
+      );
+    }
+
+    renderStep(
+      <>
+        <AttemptButton />
+        <PolicyStep />
+      </>,
+    );
+    const all = screen.getByRole("checkbox", { name: "약관 전체 동의" });
+
+    expect(all).not.toHaveAttribute("aria-invalid");
+
+    await user.click(screen.getByRole("button", { name: "결제 시도" }));
+
+    expect(all).toHaveAttribute("aria-invalid", "true");
+
+    await user.click(all);
+
+    expect(all).not.toHaveAttribute("aria-invalid");
+  });
+
   it("약관 전체 동의는 4개를 한꺼번에 켜고 끈다", async () => {
     const user = userEvent.setup();
     renderStep(<PolicyStep />);
@@ -94,26 +128,23 @@ describe("PolicyStep", () => {
     }
   });
 
-  it("4개를 하나씩 모두 켜면 전체 동의도 켜진다", async () => {
+  it("7단계는 캠페인 정책만 받고, 켜면 전체 동의도 켜진다", async () => {
     const user = userEvent.setup();
     renderStep(<PolicyStep />);
 
-    for (const name of [
-      "서비스 이용약관 동의",
-      "개인정보 처리방침 동의",
-      "캠페인 운영 정책 동의",
-      "리워드 및 결제 관련 정책 동의",
-    ]) {
-      await user.click(screen.getByRole("checkbox", { name }));
-    }
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+
+    await user.click(
+      screen.getByRole("checkbox", { name: "캠페인 운영 정책 동의" }),
+    );
 
     expect(
       screen.getByRole("checkbox", { name: "약관 전체 동의" }),
     ).toBeChecked();
   });
 
-  it("전문이 있는 서비스 이용약관·개인정보 처리방침에만 전문 보기가 있다", () => {
-    renderStep(<PolicyStep />);
+  it("전문이 있는 서비스 이용약관·개인정보 처리방침은 8단계 정책에 있다", () => {
+    renderStep(<PolicyAgreementList group="payment" />);
 
     expect(
       screen.getByRole("button", { name: "서비스 이용약관" }),
@@ -122,5 +153,44 @@ describe("PolicyStep", () => {
       screen.getByRole("button", { name: "개인정보 처리방침" }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(
+      screen.queryByRole("checkbox", { name: "캠페인 운영 정책 동의" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("7단계와 8단계 정책은 서로 다른 동의라 한쪽 전체 동의가 다른 쪽을 켜지 않는다", async () => {
+    const user = userEvent.setup();
+    renderStep(
+      <>
+        <PolicyStep />
+        <PolicyAgreementList group="payment" />
+      </>,
+    );
+
+    await user.click(
+      screen.getAllByRole("checkbox", { name: "약관 전체 동의" })[0]!,
+    );
+
+    expect(
+      screen.getByRole("checkbox", { name: "캠페인 운영 정책 동의" }),
+    ).toBeChecked();
+    for (const name of [
+      "서비스 이용약관 동의",
+      "개인정보 처리방침 동의",
+      "리워드 및 결제 관련 정책 동의",
+    ]) {
+      expect(screen.getByRole("checkbox", { name })).not.toBeChecked();
+    }
+
+    await user.click(
+      screen.getAllByRole("checkbox", { name: "약관 전체 동의" })[1]!,
+    );
+    await user.click(
+      screen.getAllByRole("checkbox", { name: "약관 전체 동의" })[1]!,
+    );
+
+    expect(
+      screen.getByRole("checkbox", { name: "캠페인 운영 정책 동의" }),
+    ).toBeChecked();
   });
 });

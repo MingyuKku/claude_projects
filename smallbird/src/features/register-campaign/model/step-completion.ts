@@ -4,6 +4,7 @@ import { z } from "zod";
 import { CAMPAIGN_TYPES, createEmptyDraft } from "@/entities/campaign";
 
 import { applyDraftDefaults } from "./draft-defaults";
+import { isPolicyGroupAgreed } from "./policy-groups";
 
 import type {
   CampaignDraft,
@@ -146,11 +147,65 @@ const STEP_CHECKERS: Record<
   intro: isIntroComplete,
   conditions: ({ conditions }) =>
     conditionsSchema.safeParse(conditions).success,
-  policy: ({ policy }) => Object.values(policy).every(Boolean),
+  policy: ({ policy }) => isPolicyGroupAgreed(policy, "policy"),
 };
 
 export function isStepComplete(step: CampaignDraftStep, draft: CampaignDraft) {
   return STEP_CHECKERS[step](draft);
+}
+
+/** 스키마 검사에서 실패한 칸 이름(초안 필드 이름). 중첩 값(주소 등)은 맨 앞 이름으로 셈. */
+function failedFields(schema: z.ZodType, value: unknown): string[] {
+  const result = schema.safeParse(value);
+  return result.success
+    ? []
+    : result.error.issues.map(({ path }) => String(path[0]));
+}
+
+function getInvalidProductFields({ info, product }: CampaignDraft): string[] {
+  switch (info.campaignType) {
+    case "PRODUCT_DELIVERY":
+      return [
+        ...failedFields(deliveryBaseSchema, product),
+        ...(product.returnRequired ? failedFields(returnSchema, product) : []),
+        ...(product.rental ? failedFields(rentalSchema, product) : []),
+      ];
+    case "STORE_VISIT":
+      return failedFields(storeVisitSchema, product);
+    case "PRESS":
+    case null:
+      return [];
+  }
+}
+
+const INVALID_FIELD_FINDERS: Record<
+  CampaignDraftStep,
+  (draft: CampaignDraft) => string[]
+> = {
+  info: ({ info }) => failedFields(infoSchema, info),
+  product: getInvalidProductFields,
+  creator: ({ creator }) => failedFields(creatorSchema, creator),
+  groupBuy: ({ groupBuy }) => failedFields(groupBuySchema, groupBuy),
+  addOns: () => [],
+  intro: ({ creator, intro }) => [
+    ...failedFields(introSchema, intro),
+    ...(needsTitleHashtags(creator.platform) && intro.titleHashtags.length === 0
+      ? ["titleHashtags"]
+      : []),
+  ],
+  conditions: ({ conditions }) => failedFields(conditionsSchema, conditions),
+  policy: ({ policy }) =>
+    Object.entries(policy).flatMap(([name, isAgreed]) =>
+      isAgreed ? [] : [name],
+    ),
+};
+
+/** 필수값이 비었거나 올바르지 않은 칸. 단계 완료 판정(`isStepComplete`)과 같은 스키마로 가려냄. */
+export function getInvalidFields(
+  step: CampaignDraftStep,
+  draft: CampaignDraft,
+): ReadonlySet<string> {
+  return new Set(INVALID_FIELD_FINDERS[step](draft));
 }
 
 // 기본 선택만 채워진 초안. 기본 선택은 사용자가 입력한 값이 아니라서 "입력을 시작함"의 기준으로 씀.

@@ -6,23 +6,31 @@ import { z } from "zod";
  */
 
 export const ID_PATTERN = /^[A-Za-z0-9_.]{6,20}$/;
-export const ID_DENYLIST = ["admin", "concepters", "samsung"];
+export const ID_DENYLIST = [
+  "admin",
+  "concepters",
+  "samsung",
+  "biglink",
+  "petplay",
+  "celepick",
+];
 export const EMAIL_PATTERN =
   /^[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*@[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*\.[a-zA-Z]{2,3}$/i;
-/** 8-20 chars with at least one digit, letter and special character. */
+/** 8-20 chars, no whitespace, with at least one digit, letter and special character. */
 export const PASSWORD_PATTERN =
-  /^.*(?=^.{8,20}$)(?=.*[0-9])(?=.*[a-zA-Z])(?=.*[!@#$%&^/*\-+=?_{}()[\]]).*$/;
-
-/** Same character four times in a row. */
-const REPEAT_PATTERN = /(\w)\1\1\1/i;
+  /^(?!.*\s)(?=.{8,20}$)(?=.*[0-9])(?=.*[a-zA-Z])(?=.*[!@#$%&^/*\-+=?_{}()[\]]).*$/;
 
 // 문구는 두지 않음. 판정 결과(boolean·코드)만 돌려주고, 화면이 자기 번역 키로 문구를 만듦.
 export const idFormatSchema = z.string().regex(ID_PATTERN);
 export const emailFormatSchema = z.string().regex(EMAIL_PATTERN);
 export const passwordFormatSchema = z.string().regex(PASSWORD_PATTERN);
 
+/** 아이디에 쓰는 문자 종류. 한 종류로만 이루어진 아이디는 막음. */
+const ID_CHAR_KINDS = [/[A-Za-z]/, /[0-9]/, /[_.]/];
+
 export function isValidIdFormat(id: string): boolean {
-  return idFormatSchema.safeParse(id).success;
+  if (!idFormatSchema.safeParse(id).success) return false;
+  return ID_CHAR_KINDS.filter((kind) => kind.test(id)).length >= 2;
 }
 
 export function isDeniedId(id: string): boolean {
@@ -33,23 +41,8 @@ export function isValidEmailFormat(email: string): boolean {
   return emailFormatSchema.safeParse(email).success;
 }
 
-/** Detects four consecutive characters, ascending or descending. */
-export function isContinuedValue(value: string): boolean {
-  for (let index = 0; index + 3 < value.length; index++) {
-    const [first = 0, second = 0, third = 0, fourth = 0] = [0, 1, 2, 3].map(
-      (offset) => value.charCodeAt(index + offset),
-    );
-    const ascending =
-      second - first === 1 && third - second === 1 && fourth - third === 1;
-    const descending =
-      first - second === 1 && second - third === 1 && third - fourth === 1;
-    if (ascending || descending) return true;
-  }
-  return false;
-}
-
 /** 비밀번호 규칙 위반 종류. 화면이 자기 번역 키(`…Error.{code}`)로 문구를 만듦. */
-export type PasswordErrorCode = "format" | "containsId" | "repeated";
+export type PasswordErrorCode = "format" | "containsId";
 
 /** Returns null when valid, otherwise which rule failed. */
 export function getPasswordError(
@@ -59,9 +52,6 @@ export function getPasswordError(
   const format = passwordFormatSchema.safeParse(password);
   if (!format.success) return "format";
   if (id && password.includes(id)) return "containsId";
-  if (REPEAT_PATTERN.test(password) || isContinuedValue(password)) {
-    return "repeated";
-  }
   return null;
 }
 

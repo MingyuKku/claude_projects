@@ -26,7 +26,7 @@
     "passwordPlaceholder": "8+ characters, letters and numbers",
     "checkLabel": "Confirm password",
     "checkPlaceholder": "Confirm password",
-    "idHint": "6–20 characters: letters, numbers, underscores, periods.",
+    "idHint": "6–20 characters; combine at least two of letters, numbers, underscores, periods.",
     "empty": "Nothing entered.",
     "passwordHint": "8–20 characters with letters, numbers and symbols.",
     "passwordMismatch": "Doesn't match. Re-enter.",
@@ -39,8 +39,7 @@
     },
     "passwordError": {
       "format": "8–20 characters with letters, numbers and symbols.",
-      "containsId": "Must not contain your ID",
-      "repeated": "No repeated or sequential characters"
+      "containsId": "Must not contain your ID"
     },
     "serverPasswordError": {
       "containsId": "Must not contain your ID",
@@ -73,6 +72,7 @@
     "regionHint": "Enter Korean only if the number contains Korean",
     "classification": "Company category",
     "categoryPlaceholder": "Category",
+    "categoryLoadError": "Couldn't load categories. Refresh the page and try again.",
     "url": "Company URL",
     "urlError": "Invalid URL format."
   },

@@ -79,8 +79,8 @@
     "usageDetail": {
       "contractPick": "クリエイター契約費用(PICK型)",
       "contractRecruit": "クリエイター契約費用(募集型)",
-      "manuscriptConfirm": "付加サービス(AI原稿チェック)",
-      "postingGuide": "付加サービス(AI投稿ガイド)"
+      "manuscriptConfirm": "付加サービス(原稿チェック)",
+      "postingGuide": "付加サービス(投稿ガイド)"
     }
   },
   "charge": {

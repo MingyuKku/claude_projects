@@ -1,11 +1,13 @@
 import { ChevronLeft, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useReloadManuscriptConversation } from "@/entities/campaign-progress";
 import { EmptyState } from "@/shared/components/empty-state";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
+import { ManuscriptEditor } from "../editor/ManuscriptEditor";
 import { ManuscriptConversation } from "./ManuscriptConversation";
 import { ManuscriptConversationHeader } from "./ManuscriptConversationHeader";
 import { PostitPanel } from "./PostitPanel";
@@ -32,6 +34,10 @@ interface ManuscriptDetailProps {
   onClose: () => void;
   /** PC에서 응대 메모를 열고 닫을 때(시안: 메모가 열리면 드로어 810 → 918). */
   onMemoOpenChange?: (isOpen: boolean) => void;
+  /** PC에서 원고 수정 에디터를 열고 닫을 때(시안 드로어 719, 메모와 함께 1018). */
+  onEditorOpenChange?: (isOpen: boolean) => void;
+  /** 에디터에 고친 내용이 있는지(드로어를 닫을 때 묻기 위해). */
+  onEditorDirtyChange?: (isDirty: boolean) => void;
   onChanged: () => void;
 }
 
@@ -46,16 +52,23 @@ export function ManuscriptDetail({
   renderCreatorInfo,
   onClose,
   onMemoOpenChange,
+  onEditorOpenChange,
+  onEditorDirtyChange,
   onChanged,
 }: ManuscriptDetailProps) {
   const { t } = useTranslation("features/review-manuscript");
   const { t: tCommon } = useTranslation();
+  const reloadConversation = useReloadManuscriptConversation(campaignIdx);
   const isDesktop = layout === "desktop";
   const [side, setSide] = useState<Side>("info");
   const [view, setView] = useState<CompactView>("chat");
-  const [draft, setDraft] = useState<{ text: string; key: number } | null>(
-    null,
-  );
+  // 직권 수정 에디터. 대화 자리를 덮고, 대화는 숨기기만 해 입력 중인 글을 남김.
+  const [editor, setEditor] = useState<{ isEditing: boolean } | null>(null);
+  const changeEditor = (next: { isEditing: boolean } | null) => {
+    setEditor(next);
+    onEditorOpenChange?.(next !== null);
+  };
+  useEffect(() => () => onEditorOpenChange?.(false), [onEditorOpenChange]);
   const isMobile = layout === "mobile";
   const changeSide = (next: Side) => {
     setSide(next);
@@ -98,22 +111,39 @@ export function ManuscriptDetail({
         title={campaignName}
         myName={myName}
         isReadOnly={isReadOnly}
-        draft={draft}
         onClickMemo={openMemo}
         onClickInfo={onClickInfo}
         onBack={onBack}
         layout={layout}
         onChanged={onChanged}
+        onEdit={
+          isReadOnly ? undefined : (isEditing) => changeEditor({ isEditing })
+        }
       />
     );
+  const editorView = editor && manuscriptMapId !== null && (
+    <ManuscriptEditor
+      campaignIdx={campaignIdx}
+      manuscriptMapId={manuscriptMapId}
+      platform={row.platform}
+      isEditing={editor.isEditing}
+      layout={layout}
+      onClickMemo={openMemo}
+      onDirtyChange={onEditorDirtyChange}
+      onClose={() => {
+        changeEditor(null);
+        if (isDesktop) changeSide("info");
+      }}
+      onChanged={() => {
+        onChanged();
+        // 대화는 숨은 채 남아 있어 다시 읽어야 원고 카드 상태(수정 중·결정됨)가 맞음.
+        void reloadConversation(manuscriptMapId);
+      }}
+    />
+  );
   const postit = (
     <PostitPanel
       campaignIdx={campaignIdx}
-      myName={myName}
-      onSend={(text) => {
-        setDraft((prev) => ({ text, key: (prev?.key ?? 0) + 1 }));
-        if (!isDesktop) setView("chat");
-      }}
       onClose={backToInfo}
       isPlain={!isDesktop}
       className={isDesktop ? "w-94.75 shrink-0" : "flex-1"}
@@ -165,11 +195,25 @@ export function ManuscriptDetail({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      {header}
+      {/* 에디터는 자기 머리줄(뒤로·메모·임시 저장)이 있어 상세 머리줄을 숨김. */}
+      {!editorView && header}
       {isDesktop ? (
-        <div className="flex min-h-0 flex-1 gap-4 px-5 pt-4 pb-5">
-          {conversation}
-          {side === "memo" ? postit : info}
+        // 대화는 에디터가 열려도 같은 자리에 숨겨 두어 입력 중인 글을 남김.
+        <div
+          className={cn(
+            "flex min-h-0 flex-1",
+            !editorView && "gap-4 px-5 pt-4 pb-5",
+          )}
+        >
+          {editorView}
+          <div className={editorView ? "hidden" : "contents"}>
+            {conversation}
+          </div>
+          {editorView
+            ? side === "memo" && <div className="flex py-5 pr-5">{postit}</div>
+            : side === "memo"
+              ? postit
+              : info}
         </div>
       ) : (
         <div
@@ -181,11 +225,20 @@ export function ManuscriptDetail({
         >
           {/* 대화는 숨기기만 해 스크롤·입력 중인 글을 남김. */}
           <div
-            hidden={view !== "chat"}
+            hidden={view !== "chat" || editorView !== null}
             className="flex min-h-0 flex-1 flex-col"
           >
             {conversation}
           </div>
+          {/* 에디터도 메모·정보를 볼 때 숨기기만 해 고치던 내용을 남김. */}
+          {editorView && (
+            <div
+              hidden={view !== "chat"}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              {editorView}
+            </div>
+          )}
           {view === "info" && (
             <>
               {subHeader(t("detail.creatorInfo"))}

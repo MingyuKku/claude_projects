@@ -7,7 +7,7 @@ import {
   MANUSCRIPT_STATUSES,
   useManuscripts,
 } from "@/entities/campaign-progress";
-import { CreatorSheet, LoadError } from "@/entities/creator";
+import { LoadError } from "@/entities/creator";
 import {
   ListEmptyState,
   ListPagination,
@@ -29,6 +29,7 @@ import { useMediaQuery } from "@/shared/lib";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
+import { detailDrawerWidth } from "../lib/drawer-width";
 import { useAddonPaymentParam } from "../lib/use-addon-payment-param";
 import {
   STATUS_QUERY,
@@ -38,6 +39,7 @@ import {
 import { AddOnEmpty } from "./addon/AddOnEmpty";
 import { ManuscriptAddonPaymentView } from "./addon/ManuscriptAddonPaymentView";
 import { ManuscriptDetail } from "./detail/ManuscriptDetail";
+import { ManuscriptDetailSheet } from "./ManuscriptDetailSheet";
 import { ManuscriptMetrics } from "./ManuscriptMetrics";
 import { ManuscriptMobileToolbar } from "./ManuscriptMobileToolbar";
 import { useManuscriptColumns } from "./use-manuscript-columns";
@@ -101,6 +103,8 @@ export function ManuscriptStep({
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   // PC 응대 메모가 열려 있으면 드로어를 넓힘(시안 810 → 918).
   const [isMemoOpen, setIsMemoOpen] = useState(false);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [isEditorDirty, setIsEditorDirty] = useState(false);
   const openedRow =
     opened &&
     (list?.rows.find((row) => row.userIdx === opened.userIdx) ?? opened);
@@ -116,6 +120,8 @@ export function ManuscriptStep({
       renderCreatorInfo={renderCreatorInfo}
       onClose={() => setIsDetailOpen(false)}
       onMemoOpenChange={setIsMemoOpen}
+      onEditorOpenChange={setIsEditorOpen}
+      onEditorDirtyChange={setIsEditorDirty}
       onChanged={() => void mutate()}
     />
   );
@@ -304,14 +310,15 @@ export function ManuscriptStep({
           {pagination}
         </section>
       </ScrollPanel>
-      <CreatorSheet
+      <ManuscriptDetailSheet
         isOpen={isDetailOpen}
         title={t("detail.title")}
+        isDirty={isEditorDirty}
         onClose={() => setIsDetailOpen(false)}
-        className={isMemoOpen ? "w-229.5" : "w-202.5"}
+        className={detailDrawerWidth(isEditorOpen, isMemoOpen)}
       >
         {detail}
-      </CreatorSheet>
+      </ManuscriptDetailSheet>
     </div>
   );
 }

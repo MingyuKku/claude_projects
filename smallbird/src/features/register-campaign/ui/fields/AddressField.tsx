@@ -7,6 +7,8 @@ import { openPostcodeSearch } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
+import { toInvalidProps } from "./invalid";
+
 import type { CampaignAddress } from "@/entities/campaign";
 
 interface AddressFieldProps {
@@ -14,6 +16,8 @@ interface AddressFieldProps {
   placeholder: string;
   value: CampaignAddress | null;
   onChangeValue: (value: CampaignAddress | null) => void;
+  /** 필수값 오류. 문구 없이 주소 칸 테두리만 빨갛게 함. */
+  isInvalid?: boolean;
 }
 
 // 주소 칸: 읽기 전용 주소 + "주소 검색"(Daum 우편번호 팝업) + 상세 주소 직접 입력(스펙 §3 2단계).
@@ -23,6 +27,7 @@ export function AddressField({
   placeholder,
   value,
   onChangeValue,
+  isInvalid,
 }: AddressFieldProps) {
   const { t } = useTranslation("features/register-campaign");
 
@@ -50,6 +55,7 @@ export function AddressField({
           <div className="flex gap-2">
             <Input
               {...control}
+              {...toInvalidProps(isInvalid)}
               readOnly
               value={value?.address ?? ""}
               placeholder={placeholder}

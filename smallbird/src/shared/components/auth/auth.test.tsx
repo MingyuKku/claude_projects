@@ -144,7 +144,7 @@ describe("AlertPopup", () => {
 describe("AuthSupportText", () => {
   it("상태별 글자색을 쓴다", () => {
     render(<AuthSupportText state="error">오류</AuthSupportText>);
-    expect(screen.getByText("오류")).toHaveClass("text-negative");
+    expect(screen.getByText("오류")).toHaveClass("text-destructive");
   });
 });
 

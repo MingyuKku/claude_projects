@@ -21,14 +21,32 @@
       "activityIndex": "活动指数",
       "demographic": "年龄段占比",
       "trend": "近期活动趋势",
-      "topCommenters": "评论 TOP 10"
+      "topCommenters": "评论 TOP 10",
+      "gender": "性别占比"
     },
     "change": "环比",
     "categoryDetail": "分类指数详情",
     "axis": {
       "reach": "曝光数"
     },
-    "commentCount": "{{value}}条"
+    "commentCount": "{{value}}条",
+    "gender": {
+      "male": "男性",
+      "female": "女性"
+    },
+    "trend": {
+      "view": "播放量",
+      "like": "点赞数"
+    },
+    "followerMix": {
+      "etc": "其他",
+      "basis": {
+        "followerCountry": "按粉丝国家",
+        "subscriberCountry": "按订阅者国家(频道创建以来)",
+        "viewerCountry": "按近90天观众国家",
+        "followerLanguage": "按粉丝语言"
+      }
+    }
   },
   "intro": {
     "region": "主要活动地区",
@@ -56,6 +74,7 @@
     "previous": "上一个媒体",
     "next": "下一个媒体",
     "empty": "暂无最近帖子。",
-    "likes": "点赞"
+    "likes": "点赞",
+    "noImage": "暂无图片。"
   }
 }

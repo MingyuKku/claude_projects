@@ -1,5 +1,4 @@
 import { useId, useState } from "react";
-import { useNavigate } from "react-router";
 
 import { digitsOnly, isValidCompanyUrl } from "@/entities/account";
 import {
@@ -9,7 +8,6 @@ import {
   AuthText,
   AuthTextButton,
 } from "@/shared/components/auth";
-import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 
 import {
@@ -24,7 +22,9 @@ import {
 import { useEmailDuplicateCheck } from "../lib/use-email-duplicate-check";
 import {
   BUSINESS_NUMBER_DIGITS,
+  COMPANY_NAME_MAX_LENGTH,
   CONTACT_MAX_DIGITS,
+  EMAIL_MAX_LENGTH,
   JOIN_STEP_PROGRESS,
 } from "../model/constants";
 import { useJoinStore } from "../model/join-store-context";
@@ -42,7 +42,6 @@ export function JoinCompanyStep() {
   const patchAccount = useJoinStore((state) => state.patchAccount);
   const patchCompany = useJoinStore((state) => state.patchCompany);
   const setStage = useJoinStore((state) => state.setStage);
-  const navigate = useNavigate();
   const emailMessageId = useId();
   const urlMessageId = useId();
   const { emailError, changeEmail, blurEmail } = useEmailDuplicateCheck({
@@ -70,7 +69,7 @@ export function JoinCompanyStep() {
   const canSubmit = canProceedFromCompany(account, company);
 
   function handleClickBack() {
-    void navigate(ROUTES.login);
+    setStage("info");
   }
 
   function handleClickNext() {
@@ -107,6 +106,7 @@ export function JoinCompanyStep() {
               <AuthInput
                 aria-label={t("company.name")}
                 placeholder={t("company.name")}
+                maxLength={COMPANY_NAME_MAX_LENGTH}
                 value={company.companyName}
                 onChange={(event) =>
                   patchCompany({ companyName: event.target.value })
@@ -146,6 +146,7 @@ export function JoinCompanyStep() {
                   aria-label={t("company.email")}
                   aria-describedby={emailMessage ? emailMessageId : undefined}
                   placeholder={t("company.emailPlaceholder")}
+                  maxLength={EMAIL_MAX_LENGTH}
                   value={account.email}
                   onChange={handleChangeEmail}
                   onBlur={blurEmail}
@@ -218,7 +219,9 @@ export function JoinCompanyStep() {
             />
 
             <div className="flex flex-col gap-2.5">
-              <AuthText size="md">{t("company.classification")}</AuthText>
+              <AuthText size="md" isRequired>
+                {t("company.classification")}
+              </AuthText>
               <CategorySelect
                 value={company.classification}
                 onChangeCategory={(classification) =>

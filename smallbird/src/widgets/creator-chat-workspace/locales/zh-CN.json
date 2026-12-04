@@ -1,0 +1,32 @@
+{
+  "listTitle": "聊天列表",
+  "searchPlaceholder": "输入搜索条件",
+  "empty": "暂无聊天。",
+  "loadError": "无法加载聊天列表。",
+  "conversation": "对话",
+  "conversationError": "无法加载对话。",
+  "noMessages": "暂无对话。",
+  "backToList": "返回列表",
+  "detail": "创作者信息",
+  "closeDetail": "关闭创作者信息",
+  "advertiser": "广告主",
+  "deletedMessage": "消息已删除。",
+  "messagePlaceholder": "输入咨询内容（最多3,000字）",
+  "send": "发送",
+  "sendFailed": "处理失败，请重试。",
+  "status": {
+    "negotiation": "提案·协商",
+    "inProgress": "活动进行中",
+    "contentConfirm": "稿件审核",
+    "ended": "活动已结束"
+  },
+  "card": {
+    "title": "{{campaignName}} 咨询",
+    "unread": "未读消息"
+  },
+  "decision": {
+    "reject": "拒绝",
+    "counter": "重新提案",
+    "accept": "接受"
+  }
+}

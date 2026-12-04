@@ -39,6 +39,11 @@
     "uploading": "Uploading files ({{done}}/{{total}})"
   },
   "dialog": {
+    "leaveConfirm": {
+      "title": "Save your changes?",
+      "description": "If you leave without saving, changes made since the last save will be lost.",
+      "leave": "Leave"
+    },
     "requiredInfo": {
       "title": "Required fields missing",
       "description": "Fill in all fields on this page to register the campaign."
@@ -79,7 +84,8 @@
         "groupBuy": "Preferred group buy start date"
       },
       "placeholder": "Select a date.",
-      "help": "The end date is set {{days}} days later automatically."
+      "help": "The end date is set {{days}} days later automatically.",
+      "helpWithEnd": "The expected end date is {{date}}. (Set automatically {{days}} days after the start date.)"
     }
   },
   "brands": {
@@ -211,11 +217,11 @@
     },
     "category": {
       "label": "Group buy main category",
-      "placeholder": "Select the main category under the e-commerce product info notice."
+      "placeholder": "Select the group buy main category."
     },
     "middleCategory": {
       "label": "Group buy sub category",
-      "placeholder": "Select the sub category under the e-commerce product info notice."
+      "placeholder": "Select the group buy sub category."
     },
     "recommendedPrice": {
       "label": "Recommended retail price",
@@ -275,7 +281,7 @@
     "noticeTitle": "Add-ons are optional.",
     "noticeText": "Choose them only if needed. You can move on without selecting any.",
     "POSTING_GUIDE": {
-      "name": "AI Posting Guide",
+      "name": "Posting Guide",
       "price": "10,000 KRW",
       "description": "Automatically creates the best posting guide for your campaign goals and product."
     },
@@ -313,7 +319,8 @@
       "label": "Main image",
       "title": "Upload the main image shown at the top of the page.",
       "description": "JPG, PNG, up to 10MB (1200 x 630 recommended)",
-      "remove": "Remove main image"
+      "remove": "Remove main image",
+      "preview": "Enlarge main image"
     },
     "detailMedia": {
       "label": "Product images/videos",
@@ -329,7 +336,8 @@
       "pickedUp": "Picked up file {{index}}.",
       "moved": "Moved to position {{index}}.",
       "dropped": "Dropped at position {{index}}.",
-      "cancelled": "Reorder cancelled."
+      "cancelled": "Reorder cancelled.",
+      "preview": "Enlarge image {{index}}"
     },
     "description": {
       "label": "Campaign description",
@@ -357,6 +365,9 @@
       "bulletList": "Bulleted list",
       "orderedList": "Numbered list",
       "taskList": "Checklist"
+    },
+    "viewer": {
+      "title": "Preview"
     }
   },
   "conditions": {
@@ -405,13 +416,18 @@
       "addOnItems": "Add-on services",
       "addOnAmount": "Add-on amount",
       "total": "Total",
+      "deferredItem": "{{name}} (paid at matching)",
       "notice": "Payment is made with Bigbird Money only.",
+      "totalPaid": "Amount paid",
+      "revisionNotice": "No additional payment is required to request re-approval.",
       "demoNotice": "No real payment is made in demo mode, and the amount may change when you register a real campaign."
     },
     "method": {
       "title": "Payment method",
       "bigbirdMoney": "Bigbird Money",
-      "required": "Required"
+      "required": "Required",
+      "paymentAmount": "Amount to pay",
+      "expectedBalance": "Balance after payment"
     },
     "terms": {
       "title": "Terms"
@@ -559,8 +575,7 @@
     }
   },
   "revision": {
-    "lockedAmount": "This affects the payment amount, so it can't be changed.",
-    "lockedCompleted": "You've already paid, so this can't be changed."
+    "lockedAmount": "This affects the payment amount, so it can't be changed."
   },
   "demo": {
     "notice": "You're writing a campaign in demo mode. No real payment or approval request is made.",

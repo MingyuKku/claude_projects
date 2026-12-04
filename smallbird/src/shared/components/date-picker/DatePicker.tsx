@@ -21,7 +21,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
 import type { ComponentProps, ReactNode } from "react";
 
-// Figma 디자인 시스템 Date Picker(6901:49560). 높이 40, 오류 문구가 있으면 Destructive 링.
+// Figma 디자인 시스템 Date Picker(6901:49560). 높이 40, 오류 문구가 있으면 빨간 테두리.
 const triggerVariants = cva(
   [
     "flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-left text-sm leading-5 text-foreground outline-none transition-[color,background-color,border-color,box-shadow] hover:bg-accent focus-visible:bg-background",
@@ -32,11 +32,16 @@ const triggerVariants = cva(
   {
     variants: {
       isInvalid: {
-        true: "focus-visible:ring-destructive data-[state=open]:ring-destructive",
+        true: "border-destructive focus-visible:border-input data-[state=open]:border-input",
+        false: "",
+      },
+      // 필수값 오류(`isInvalid` prop). 문구 없이 오류 테두리만 보임.
+      isMarked: {
+        true: "border-destructive focus-visible:border-input data-[state=open]:border-input",
         false: "",
       },
     },
-    defaultVariants: { isInvalid: false },
+    defaultVariants: { isInvalid: false, isMarked: false },
   },
 );
 
@@ -54,6 +59,8 @@ interface DatePickerProps extends Omit<
   isRequired?: boolean;
   helpText?: string;
   errorText?: string;
+  /** 필수값 오류를 문구 없이 표시함. 트리거에 `aria-invalid`와 빨간 테두리를 줌. */
+  isInvalid?: boolean;
   icon?: ReactNode;
   disabled?: boolean;
   /** 캘린더 팝오버를 트리거의 어느 쪽에 맞출지. 기본은 가운데이고, 시안이 오른쪽 정렬이면 end. */
@@ -76,6 +83,7 @@ export function DatePicker({
   isRequired = false,
   helpText,
   errorText,
+  isInvalid = false,
   icon,
   disabled = false,
   popoverAlign,
@@ -98,8 +106,14 @@ export function DatePicker({
       <button
         {...triggerProps}
         {...control}
+        {...(isInvalid ? { "aria-invalid": true } : {})}
         type="button"
-        className={cn(triggerVariants({ isInvalid: Boolean(errorText) }))}
+        className={cn(
+          triggerVariants({
+            isInvalid: Boolean(errorText) || isInvalid,
+            isMarked: isInvalid,
+          }),
+        )}
       >
         {icon && (
           <span className="mr-2 flex shrink-0 [&_svg]:size-4">{icon}</span>

@@ -4,7 +4,7 @@ import { mockMypageAccount } from "./support/mypage";
 // 로그아웃·계정 전환은 이전 계정의 서버 캐시와 진행 중 요청을 버리려고 페이지를 새로 불러온다(shared/lib hardNavigate).
 // jsdom은 페이지를 새로 불러올 수 없어 이 흐름은 여기서만 확인한다.
 
-test("세션이 만료된 채 계정 설정에 들어가면 로그인으로 가고, 로그인한 뒤에는 계정 설정에 들어갈 수 있다", async ({
+test("세션이 만료된 채 계정 설정에 들어가면 로그인으로 가고, 로그인하면 계정 설정으로 돌아온다", async ({
   api,
   page,
 }) => {
@@ -28,11 +28,8 @@ test("세션이 만료된 채 계정 설정에 들어가면 로그인으로 가�
   await page.getByLabel("아이디").fill("tester");
   await page.getByLabel("비밀번호", { exact: true }).fill("test-password");
   await page.getByRole("button", { name: "로그인" }).click();
-  await expect(page).toHaveURL("/");
 
   // 만료 때 거부된 화면이라도 로그인 뒤 첫 진입은 세션을 다시 확인해 들어간다.
-  await page.getByRole("button", { name: "내 프로필" }).click();
-  await page.getByRole("menuitem", { name: "계정 설정" }).click();
   await expect(page).toHaveURL("/mypage/account");
   await expect(page.getByText("홍길동")).toBeVisible();
 });

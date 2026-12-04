@@ -227,6 +227,34 @@ function renderStep(
 }
 
 describe("크리에이터 매칭", () => {
+  it("PC 표는 결제 대기 줄을 눌러도 선택·해제하고, 다른 줄은 눌러도 고르지 않는다", async () => {
+    // PC 폭(모든 미디어 쿼리 참). 이 테스트에서만 바꾸고 되돌림.
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    onTestFinished(() => {
+      window.matchMedia = originalMatchMedia;
+    });
+    const user = userEvent.setup();
+    renderStep("/?tab=list");
+    const table = await screen.findByRole("table");
+    const row = (name: string) =>
+      within(table).getByText(name).closest("tr") as HTMLTableRowElement;
+    const checkbox = (name: string) => within(row(name)).getByRole("checkbox");
+
+    await user.click(within(row("초록숲")).getByText("초록숲"));
+    expect(checkbox("초록숲")).toBeChecked();
+    await user.click(row("초록숲").cells[3] as HTMLElement);
+    expect(checkbox("초록숲")).not.toBeChecked();
+
+    await user.click(within(row("하루뷰티")).getByText("하루뷰티"));
+    expect(checkbox("하루뷰티")).not.toBeChecked();
+  });
+
   it("집계와 목록을 보이고, 결제 대기만 골라 개수를 센다", async () => {
     const user = userEvent.setup();
     const router = renderStep("/?tab=list");

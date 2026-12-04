@@ -7,8 +7,10 @@ import {
 } from "@/entities/creator";
 import { SubHeader } from "@/shared/components/app-header";
 import { SnsIcon, SnsMetricList } from "@/shared/components/cards";
+import { EmptyState } from "@/shared/components/empty-state";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
 
@@ -17,20 +19,22 @@ import { PostComments } from "./PostComments";
 import { PostMediaGallery } from "./PostMediaGallery";
 import { TabLoading } from "./TabStatus";
 
-import type {
-  CreatorFeedScope,
-  CreatorFeedTarget,
-  MatchingPlatformCode,
-} from "@/entities/creator";
+import type { CreatorFeedScope, CreatorFeedTarget } from "@/entities/creator";
+import type { SnsPlatform } from "@/shared/components/cards";
 
 interface PostDetailProps {
   target: CreatorFeedTarget;
-  platformCode: MatchingPlatformCode;
+  platformCode: SnsPlatform;
   author: string;
   onClickBack: () => void;
   /** 캠페인 결과의 최근 포스팅이면 그 캠페인·크리에이터. */
   scope?: CreatorFeedScope;
 }
+
+// 서버 값이라 http(s)일 때만 링크로 씀.
+const WEB_URL = /^https?:\/\//i;
+const AUTHOR_CLASS_NAME =
+  "flex min-w-0 items-center gap-2 ds-text-sm-5-semibold text-foreground";
 
 // PC는 미디어와 글이 나란히 같은 높이이고 글만 안에서 스크롤함. TAB·MO는 위아래로 이어짐.
 export function PostDetail({
@@ -51,17 +55,42 @@ export function PostDetail({
     if (isLoading || !post) return <TabLoading className="h-160 w-full" />;
 
     const { text, hashtags } = splitHashtags(post.content);
+    const authorLabel = (
+      <>
+        <SnsIcon platform={platformCode} className="size-5" />
+        <span className="truncate">{author}</span>
+      </>
+    );
     return (
       <div className="flex flex-col ds-gap-5 desktop:h-160 desktop:flex-row">
-        {post.mediaUrls.length > 0 && (
+        {post.mediaUrls.length > 0 ? (
           <PostMediaGallery urls={post.mediaUrls} isVideo={post.isVideo} />
+        ) : (
+          // 시안: 이미지가 없으면 PC만 빈 칸에 안내를 두고, TAB·MO는 칸을 뺌.
+          <section
+            aria-label={t("feed.media")}
+            className="hidden flex-1 items-center justify-center rounded-lg border bg-background desktop:flex"
+          >
+            <EmptyState type="no-image" title={t("feed.noImage")} />
+          </section>
         )}
         <section className="flex min-w-0 flex-col rounded-lg border bg-background desktop:flex-1">
           <header className="flex h-15 shrink-0 items-center justify-between border-b ds-px-5">
-            <p className="flex min-w-0 items-center gap-2 ds-text-sm-5-semibold text-foreground">
-              <SnsIcon platform={platformCode} className="size-5" />
-              <span className="truncate">{author}</span>
-            </p>
+            {WEB_URL.test(target.articleUrl) ? (
+              <a
+                href={target.articleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  AUTHOR_CLASS_NAME,
+                  "rounded-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                )}
+              >
+                {authorLabel}
+              </a>
+            ) : (
+              <p className={AUTHOR_CLASS_NAME}>{authorLabel}</p>
+            )}
             <time
               dateTime={post.articleDate ?? undefined}
               className="ds-text-xs-4-normal text-muted-foreground"

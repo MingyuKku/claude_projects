@@ -289,7 +289,7 @@ describe("CreatorSearchPage", () => {
   });
 
   it("주소의 플랫폼을 따르고, 모르는 값이면 전체 플랫폼으로 본다", async () => {
-    setup("/creators/search?platform=facebook");
+    setup("/creators/search?platform=threads");
 
     await screen.findByText("하루뷰티");
     expect(lastSearchParams().platformIdx).toBeUndefined();

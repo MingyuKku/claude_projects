@@ -38,38 +38,31 @@ const STEPS_CLEARED_BY_TYPE_CHANGE: readonly CampaignDraftStep[] = [
 export function getChangedSteps(
   state: Pick<
     RegisterWizardState,
-    "draft" | "savedDraft" | "serviceType" | "productType" | "shownSteps"
+    "draft" | "savedDraft" | "serviceType" | "productType"
   >,
-  { skipUnseenDefaults = false }: SaveOptions = {},
 ): CampaignDraftStep[] {
-  // 저장한 값에 기본 선택을 채운 것과 같으면 다시 들어와도 같은 화면이 되므로, 열지 않은 단계는 미뤄도 보이는 값이 같음.
-  const savedWithDefaults = skipUnseenDefaults
-    ? applyDraftDefaults(state.savedDraft)
-    : null;
   return getRegisterSteps(state.serviceType, state.productType).flatMap(
     ({ draftStep }) => {
       if (draftStep === null || draftStep === "policy") return [];
-      if (!isStepChanged(state, draftStep)) return [];
-      const isUnseenDefault =
-        savedWithDefaults !== null &&
-        !state.shownSteps.includes(draftStep) &&
-        isEqual(state.draft[draftStep], savedWithDefaults[draftStep]);
-      return isUnseenDefault ? [] : [draftStep];
+      return isStepChanged(state, draftStep) ? [draftStep] : [];
     },
   );
 }
 
-export interface SaveOptions {
-  /**
-   * 열지 않은 단계의 기본 선택은 보내지 않음. 단계 이동·임시저장·떠날 때 사용자가 보지 않은 단계를 미리 저장하느라 늦어지지
-   * 않게 하려고 씀. 결제 쪽 저장은 이 옵션 없이 모두 보냄.
-   */
-  skipUnseenDefaults?: boolean;
+/**
+ * 사용자가 바꾼 단계가 있는지. 진입할 때 채운 기본 선택(캠페인 유형)만 저장한 값과 다르면 바꾼 것으로 보지 않음.
+ * 캠페인은 개설할 때 이미 만들어져, 기본 선택을 저장하지 않고 떠나도 다음 진입 때 다시 채워짐.
+ */
+export function hasUserChanges(state: Parameters<typeof getChangedSteps>[0]) {
+  const savedWithDefaults = applyDraftDefaults(state.savedDraft);
+  return getChangedSteps(state).some(
+    (step) => !isEqual(state.draft[step], savedWithDefaults[step]),
+  );
 }
 
 export interface DraftSaver {
-  save: (options?: SaveOptions) => Promise<SaveResult>;
-  hasChanges: (options?: SaveOptions) => boolean;
+  save: () => Promise<SaveResult>;
+  hasChanges: () => boolean;
 }
 
 /**
@@ -79,10 +72,10 @@ export interface DraftSaver {
 export function createDraftSaver(store: RegisterWizardStoreApi): DraftSaver {
   let queue: Promise<SaveResult> = Promise.resolve({ ok: true });
 
-  async function saveChangedSteps(options: SaveOptions): Promise<SaveResult> {
+  async function saveChangedSteps(): Promise<SaveResult> {
     for (;;) {
       let state = store.getState();
-      const [step] = getChangedSteps(state, options);
+      const [step] = getChangedSteps(state);
       if (!step) break;
       if (step === "intro") {
         const uploaded = await uploadPendingIntroMedia(store);
@@ -111,12 +104,11 @@ export function createDraftSaver(store: RegisterWizardStoreApi): DraftSaver {
   }
 
   return {
-    save: (options = {}) => {
-      const run = () => saveChangedSteps(options);
+    save: () => {
+      const run = () => saveChangedSteps();
       queue = queue.then(run, run);
       return queue;
     },
-    hasChanges: (options) =>
-      getChangedSteps(store.getState(), options).length > 0,
+    hasChanges: () => getChangedSteps(store.getState()).length > 0,
   };
 }

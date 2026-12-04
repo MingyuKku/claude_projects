@@ -260,7 +260,7 @@ beforeEach(() => {
     }
     if (path === "/campaign/20/posting") {
       manuscriptRequests.push(config);
-      return Promise.resolve(APPLIED);
+      return Promise.resolve({ ...APPLIED, addOnApplied: isAddOnApplied });
     }
     if (path === "/campaign/20/result") return Promise.resolve(RESULT);
     if (/\/delivery$/.test(path))
@@ -307,6 +307,11 @@ beforeEach(() => {
   vi.mocked(serverApiV3.post).mockReset();
 });
 
+let isAddOnApplied = true;
+beforeEach(() => {
+  isAddOnApplied = true;
+});
+
 function stepNames() {
   const nav = screen.getByRole("navigation", { name: "진행 단계" });
   return within(nav)
@@ -324,15 +329,18 @@ describe("캠페인 진행", () => {
       await screen.findAllByRole("heading", { name: "기본 정보" }),
     ).not.toHaveLength(0);
     // 유형별 단계 구성은 steps.test.ts가 검사함. 여기서는 그 구성이 번호와 함께 메뉴로 그려지는지만 봄.
-    expect(stepNames()).toEqual([
-      "기본정보",
-      "1포스팅 가이드 작성",
-      "2크리에이터 탐색",
-      "3크리에이터 매칭",
-      "4제품 배송 관리",
-      "5원고 컨펌",
-      "6포스팅 확인",
-    ]);
+    await waitFor(() =>
+      expect(stepNames()).toEqual([
+        "기본정보",
+        "1포스팅 가이드 작성",
+        "2크리에이터 탐색",
+        "3크리에이터 매칭",
+        "4제품 배송 관리",
+        "5원고 컨펌",
+        "6포스팅 확인",
+        "캠페인 결과",
+      ]),
+    );
 
     await user.click(screen.getByRole("button", { name: /크리에이터 탐색/ }));
     await waitFor(() =>
@@ -354,6 +362,23 @@ describe("캠페인 진행", () => {
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe("/campaign/22/progress"),
+    );
+  });
+
+  it("원고컨펌 부가서비스를 신청하지 않았으면 원고 컨펌 메뉴를 숨긴다", async () => {
+    isAddOnApplied = false;
+    await renderRoute("/campaign/20/progress");
+
+    await waitFor(() =>
+      expect(stepNames()).toEqual([
+        "기본정보",
+        "1포스팅 가이드 작성",
+        "2크리에이터 탐색",
+        "3크리에이터 매칭",
+        "4제품 배송 관리",
+        "5포스팅 확인",
+        "캠페인 결과",
+      ]),
     );
   });
 

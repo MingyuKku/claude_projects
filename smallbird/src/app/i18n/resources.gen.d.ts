@@ -53,6 +53,7 @@ import type pagesCampaignRegister from "../../pages/campaign-register/locales/ko
 import type pagesCampaignStatus from "../../pages/campaign-status/locales/ko.json";
 import type pagesCertSuccess from "../../pages/cert-success/locales/ko.json";
 import type pagesChangePassword from "../../pages/change-password/locales/ko.json";
+import type pagesCreatorChat from "../../pages/creator-chat/locales/ko.json";
 import type pagesCreatorManage from "../../pages/creator-manage/locales/ko.json";
 import type pagesCreatorSearch from "../../pages/creator-search/locales/ko.json";
 import type pagesCustomerCenterBigbirdNew from "../../pages/customer-center-bigbird-new/locales/ko.json";
@@ -77,6 +78,7 @@ import type common from "../../shared/i18n/locales/ko.json";
 import type widgetsAppShell from "../../widgets/app-shell/locales/ko.json";
 import type widgetsBigbirdInquiryWorkspace from "../../widgets/bigbird-inquiry-workspace/locales/ko.json";
 import type widgetsBuyerInquiryWorkspace from "../../widgets/buyer-inquiry-workspace/locales/ko.json";
+import type widgetsCreatorChatWorkspace from "../../widgets/creator-chat-workspace/locales/ko.json";
 import type widgetsCreatorDetail from "../../widgets/creator-detail/locales/ko.json";
 
 declare module "i18next" {
@@ -137,6 +139,7 @@ declare module "i18next" {
       "pages/campaign-status": typeof pagesCampaignStatus;
       "pages/cert-success": typeof pagesCertSuccess;
       "pages/change-password": typeof pagesChangePassword;
+      "pages/creator-chat": typeof pagesCreatorChat;
       "pages/creator-manage": typeof pagesCreatorManage;
       "pages/creator-search": typeof pagesCreatorSearch;
       "pages/customer-center-bigbird": typeof pagesCustomerCenterBigbird;
@@ -160,6 +163,7 @@ declare module "i18next" {
       "widgets/app-shell": typeof widgetsAppShell;
       "widgets/bigbird-inquiry-workspace": typeof widgetsBigbirdInquiryWorkspace;
       "widgets/buyer-inquiry-workspace": typeof widgetsBuyerInquiryWorkspace;
+      "widgets/creator-chat-workspace": typeof widgetsCreatorChatWorkspace;
       "widgets/creator-detail": typeof widgetsCreatorDetail;
     };
   }

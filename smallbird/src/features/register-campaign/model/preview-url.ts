@@ -1,4 +1,5 @@
-const PROD_ADVERTISER_HOSTNAME = "client.bigbird.co.kr";
+// 운영 광고주 사이트 호스트. biz 가 v3 접속 주소이고, client 는 옛 광고주 사이트 주소라 함께 운영으로 봄.
+const PROD_ADVERTISER_HOSTNAMES = ["biz.bigbird.co.kr", "client.bigbird.co.kr"];
 const STAGE_INFLUENCER_ORIGIN = "https://stage.bigbird.co.kr";
 const PROD_INFLUENCER_ORIGIN = "https://bigbird.co.kr";
 
@@ -11,7 +12,7 @@ export function getInfluencerOrigin(
   originOverride?: string,
 ) {
   if (originOverride) return originOverride;
-  return hostname === PROD_ADVERTISER_HOSTNAME
+  return PROD_ADVERTISER_HOSTNAMES.includes(hostname)
     ? PROD_INFLUENCER_ORIGIN
     : STAGE_INFLUENCER_ORIGIN;
 }

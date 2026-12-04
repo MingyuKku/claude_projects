@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const resultSchema = z.object({ result: z.boolean() });
 
-/** `GET /v3/matching/platform`. 서버 고정 5개(platformIdx 오름차순). */
+/** `GET /v3/matching/platform`. 서버 고정값(platformIdx 오름차순, 페이스북은 11). */
 export const matchingPlatformListSchema = resultSchema.extend({
   list: z.array(z.object({ platformIdx: z.number(), name: z.string() })),
 });
@@ -181,8 +181,17 @@ const crawlerMetricsSchema = z.object({
     .array(z.object({ label: z.string(), value: metricSchema }))
     .default([]),
   recentActivityTrend: z
-    .array(z.object({ yearMonth: z.string(), followerCount: metricSchema }))
+    .array(
+      z.object({
+        yearMonth: z.string(),
+        followerCount: metricSchema,
+        avgViewCount: metricSchema.optional(),
+        avgLikeCount: metricSchema.optional(),
+      }),
+    )
     .default([]),
+  /** 공식 API 값이라 연동한 인스타그램·유튜브만 있음. */
+  genderRatio: z.object({ male: z.number(), female: z.number() }).nullish(),
 });
 
 /**
@@ -198,6 +207,21 @@ export const creatorMetricsSchema = z.object({
 });
 
 export type CreatorMetricsResponse = z.infer<typeof creatorMetricsSchema>;
+
+/**
+ * `GET /v3/matching/influencer/merged/follower-country`. 키는 `keyType`이 COUNTRY면 ISO 국가 코드,
+ * LANGUAGE(크롤링)면 언어 코드. `source`가 NONE이면 composition이 null.
+ */
+export const creatorFollowerMixSchema = z.object({
+  keyType: z.string().nullish(),
+  composition: z.record(z.string(), z.number().nullable()).nullish(),
+  /** 무엇을 센 값인지: INSTAGRAM_FOLLOWERS · YOUTUBE_SUBSCRIBERS_LIFETIME · YOUTUBE_VIEWERS_90D. */
+  detail: z.string().nullish(),
+});
+
+export type CreatorFollowerMixResponse = z.infer<
+  typeof creatorFollowerMixSchema
+>;
 
 const introTextSchema = z.string().nullable();
 const introListSchema = z.array(z.string()).default([]);

@@ -1,12 +1,15 @@
-import { useCreatorTerms } from "@/entities/creator";
+import { getPlatformCode, useCreatorTerms } from "@/entities/creator";
 import { ChartLine, ChartRadar } from "@/shared/components/charts";
 import { formatNumber, useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 
-import { getFollowerTrend, getShortMonth } from "../lib/metrics";
-import { MetricCard, MetricComingSoon, MetricEmpty } from "./MetricCard";
+import { getActivityTrend, getShortMonth } from "../lib/metrics";
+import { DemographicCard } from "./DemographicCard";
+import { FollowerMixCard } from "./FollowerMixCard";
+import { MetricCard, MetricEmpty, MetricLegend } from "./MetricCard";
 
-import type { CreatorMetrics } from "@/entities/creator";
+import type { CreatorMetrics, CreatorTarget } from "@/entities/creator";
 
 // 서버가 주는 축 순서.
 const AXES = ["reach", "like", "share", "view", "reply"] as const;
@@ -17,12 +20,15 @@ const AXIS_TERMS = {
   reply: "avgCommentCount",
 } as const;
 const HIGHLIGHT_RANK = 3;
+// 시안: 네이버 블로그·X는 팔로워 구성 카드 없이 두 칸으로 놓음.
+const NO_FOLLOWER_MIX_PLATFORMS = new Set(["naver", "x"]);
 
 interface ActivitySectionProps {
+  target: CreatorTarget;
   metrics: CreatorMetrics;
 }
 
-export function ActivitySection({ metrics }: ActivitySectionProps) {
+export function ActivitySection({ target, metrics }: ActivitySectionProps) {
   const { t } = useTranslation("widgets/creator-detail");
   const { term } = useCreatorTerms();
 
@@ -30,7 +36,14 @@ export function ActivitySection({ metrics }: ActivitySectionProps) {
     return axis === "reach" ? t("metrics.axis.reach") : term(AXIS_TERMS[axis]);
   }
 
-  const trend = getFollowerTrend(metrics);
+  const trend = getActivityTrend(metrics);
+  const trendSeries = [
+    { key: "avgViewCount", label: t("metrics.trend.view"), tone: "blue" },
+    { key: "avgLikeCount", label: t("metrics.trend.like"), tone: "green" },
+  ] as const;
+  const hasFollowerMix = !NO_FOLLOWER_MIX_PLATFORMS.has(
+    getPlatformCode(target.platformIdx) ?? "",
+  );
   const hasActivityIndex = metrics.activityIndex.some(
     (axis) => axis.value !== null,
   );
@@ -40,10 +53,15 @@ export function ActivitySection({ metrics }: ActivitySectionProps) {
       <h3 className="ds-text-sm-none-semibold text-foreground">
         {t("metrics.title.activity")}
       </h3>
-      <div className="grid grid-cols-1 gap-3 tablet:gap-4 desktop:grid-cols-[298fr_322fr_298fr] desktop:*:min-h-88.5">
-        <MetricCard title={t("metrics.title.followerMix")}>
-          <MetricComingSoon />
-        </MetricCard>
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-3 *:min-h-88.5 tablet:gap-4",
+          hasFollowerMix
+            ? "desktop:grid-cols-[298fr_322fr_298fr]"
+            : "desktop:grid-cols-2",
+        )}
+      >
+        {hasFollowerMix && <FollowerMixCard target={target} />}
         <MetricCard title={t("metrics.title.activityIndex")}>
           {hasActivityIndex ? (
             <div className="flex min-h-73 flex-1 items-center justify-center">
@@ -59,23 +77,19 @@ export function ActivitySection({ metrics }: ActivitySectionProps) {
             <MetricEmpty />
           )}
         </MetricCard>
-        <MetricCard title={t("metrics.title.demographic")}>
-          <MetricComingSoon />
-        </MetricCard>
+        <DemographicCard genderRatio={metrics.genderRatio} />
       </div>
       <div className="grid grid-cols-1 gap-3 tablet:grid-cols-2 tablet:gap-4 tablet:*:min-h-57.5">
-        <MetricCard title={t("metrics.title.trend")}>
+        <MetricCard
+          title={t("metrics.title.trend")}
+          legend={trend.length > 0 && <MetricLegend items={[...trendSeries]} />}
+        >
           {trend.length > 0 ? (
             <ChartLine
               data={trend}
               xKey="yearMonth"
               formatXTick={getShortMonth}
-              series={[
-                {
-                  key: "followerCount",
-                  label: term("followerCount"),
-                },
-              ]}
+              series={trendSeries.map(({ key, label }) => ({ key, label }))}
               className="pl-5"
             />
           ) : (

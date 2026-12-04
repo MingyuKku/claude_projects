@@ -11,12 +11,12 @@ import type {
   CreatorFeedPost,
   CreatorFeedScope,
   CreatorTarget,
-  MatchingPlatformCode,
 } from "@/entities/creator";
+import type { SnsPlatform } from "@/shared/components/cards";
 
 interface FeedTabProps {
   target: CreatorTarget;
-  platformCode: MatchingPlatformCode;
+  platformCode: SnsPlatform;
   /** 탭 안에서 보는 게시물. null이면 목록. */
   post: CreatorFeedPost | null;
   /** MO에서 게시물 상세가 목록을 덮고 있음. */

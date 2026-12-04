@@ -17,6 +17,13 @@ interface ThumbnailUploadProps {
   /** 업로드 버튼의 접근 가능한 이름(보이는 라벨이 따로 있으면 그 id를 넘김). */
   "aria-labelledby"?: string;
   removeLabel: string;
+  /**
+   * 있으면 이미지가 있을 때 미리보기를 눌러도 파일을 다시 고르지 않고 이 함수를 부름(교체는 "×"로 지운 뒤 다시 올림).
+   * 이미지가 없을 때의 업로드 동작은 그대로임.
+   */
+  onPreview?: () => void;
+  /** `onPreview`를 쓸 때 미리보기 버튼의 접근 가능한 이름. */
+  previewLabel?: string;
   onPickFile: (file: File) => void;
   onRemove: () => void;
   disabled?: boolean;
@@ -34,6 +41,8 @@ export function ThumbnailUpload({
   description,
   accept,
   removeLabel,
+  onPreview,
+  previewLabel,
   onPickFile,
   onRemove,
   disabled,
@@ -42,6 +51,7 @@ export function ThumbnailUpload({
   "aria-labelledby": labelledBy,
 }: ThumbnailUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isPreviewButton = Boolean(imageUrl && onPreview);
 
   function handleChangeFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -60,8 +70,11 @@ export function ThumbnailUpload({
       <button
         type="button"
         disabled={disabled}
-        aria-labelledby={labelledBy}
-        onClick={() => fileInputRef.current?.click()}
+        aria-labelledby={isPreviewButton ? undefined : labelledBy}
+        aria-label={isPreviewButton ? previewLabel : undefined}
+        onClick={() =>
+          isPreviewButton ? onPreview?.() : fileInputRef.current?.click()
+        }
         className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-1.5 p-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed"
       >
         {imageUrl ? (
@@ -102,7 +115,7 @@ export function ThumbnailUpload({
           aria-label={removeLabel}
           disabled={disabled}
           onClick={onRemove}
-          className="absolute top-1 right-1 flex size-5 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-foreground opacity-0 transition-opacity outline-none group-focus-within/thumbnail:opacity-100 group-hover/thumbnail:opacity-100 focus-visible:ring-2 focus-visible:ring-primary"
+          className="absolute top-1 right-1 flex size-5 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-foreground opacity-0 transition-opacity outline-none group-focus-within/thumbnail:opacity-100 group-hover/thumbnail:opacity-100 focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:opacity-100"
         >
           <X aria-hidden className="size-4" />
         </button>

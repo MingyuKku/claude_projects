@@ -40,14 +40,12 @@ export function PostingMetrics({
   );
 }
 
-/** 하단 바: 결과 페이지 안내 + 캠페인 결과 확인(완료 승인 1건 이상이면 켜짐, 백엔드 확정 2026-11-24). */
+/** 하단 바: 결과 페이지 안내 + 캠페인 결과 확인(언제든 켜짐, 완료 승인이 없으면 결과 지표가 "-". REQ-14-0125, 사용자 2026-12-02). */
 export function PostingFooter({
   isDesktop,
-  isResultAvailable,
   onOpenResult,
 }: {
   isDesktop: boolean;
-  isResultAvailable: boolean;
   onOpenResult: () => void;
 }) {
   const { t } = useTranslation("features/confirm-posting");
@@ -64,11 +62,7 @@ export function PostingFooter({
           },
         ]}
       />
-      <Button
-        className="ml-auto"
-        disabled={!isResultAvailable}
-        onClick={onOpenResult}
-      >
+      <Button className="ml-auto" onClick={onOpenResult}>
         <Handshake />
         {t("footer.result")}
       </Button>

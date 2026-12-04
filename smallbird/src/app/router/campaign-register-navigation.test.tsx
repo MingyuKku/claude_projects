@@ -305,7 +305,7 @@ describe("작성 주소의 상태별 진입", () => {
 // 여기서는 화면을 떠나는 이동(방문 기록) 하나만 봄. 방문 기록은 원래 E2E 대상이지만 등록 API가 서버(stage 인증 필요)에 있어
 // 빌드로 도는 E2E에서 열 수 없어 가짜 서버로 검증함(스펙 §9).
 describe("등록 마법사 골격", () => {
-  it("입력을 바꾼 채 앱 안에서 떠나면 먼저 저장하고 한 번만 이동한다", async () => {
+  it("입력을 바꾼 채 뒤로가기를 하면 저장할지 묻고, '저장'을 누르면 저장한 뒤 한 번만 이동한다", async () => {
     const user = userEvent.setup();
     const { campaignIdx } = await createCampaign({
       serviceType: "PICK",
@@ -322,12 +322,37 @@ describe("등록 마법사 골격", () => {
     );
 
     await router.navigate(-1);
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "저장",
+      }),
+    );
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(ROUTES.campaign),
     );
     const { draft } = await fetchCampaignDetail(campaignIdx);
     expect(draft.info.name).toBe("떠나기 전 저장");
+  });
+
+  it("지나온 현황 기록이 없어 헤더 '<'가 현황으로 새로 이동할 때도 저장할지 묻는다", async () => {
+    const user = userEvent.setup();
+    const { campaignIdx } = await createCampaign({
+      serviceType: "PICK",
+      productType: "BRAND",
+      demo: false,
+    });
+    const registerPath = `${ROUTES.campaignRegister}/${campaignIdx}`;
+    const router = await renderRoute(`${registerPath}?step=campaign-info`);
+    await user.type(
+      await screen.findByRole("textbox", { name: /캠페인명/ }),
+      "헤더로 떠나기",
+    );
+
+    await user.click(screen.getByRole("button", { name: "뒤로가기" }));
+
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(registerPath);
   });
 });
 
@@ -452,7 +477,7 @@ describe("반려 뒤 수정 모드", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("checkbox", { name: /AI 포스팅 가이드/ }),
+      screen.getByRole("checkbox", { name: /포스팅 가이드/ }),
     ).toBeDisabled();
     expect(screen.queryByRole("button", { name: "임시저장" })).toBeNull();
     expect(screen.getByRole("button", { name: /이전/ })).toBeInTheDocument();
@@ -478,9 +503,11 @@ describe("반려 뒤 수정 모드", () => {
     expect(agreeAll).not.toBeChecked();
     await user.click(agreeAll);
     await user.click(screen.getByRole("button", { name: /다음/ }));
-    await user.click(
-      await screen.findByRole("button", { name: "재승인 요청" }),
-    );
+    const reapprove = await screen.findByRole("button", {
+      name: "재승인 요청",
+    });
+    await user.click(screen.getByRole("checkbox", { name: "약관 전체 동의" }));
+    await user.click(reapprove);
 
     expect(
       await screen.findByText("재승인 요청이 완료되었습니다."),
@@ -497,6 +524,28 @@ describe("반려 뒤 수정 모드", () => {
       operation: true,
       reward: true,
     });
+  });
+
+  it("8단계 정책에 동의하지 않고 재승인을 요청하면 필수 항목 알럿 뒤 8단계에 머문다", async () => {
+    const user = userEvent.setup();
+    const campaignIdx = rejectFilledCampaign();
+    const router = await renderRoute(
+      `${ROUTES.campaignRegister}/${campaignIdx}?step=policy`,
+    );
+
+    await user.click(
+      await screen.findByRole("checkbox", { name: "약관 전체 동의" }),
+    );
+    await user.click(screen.getByRole("button", { name: /다음/ }));
+    await user.click(
+      await screen.findByRole("button", { name: "재승인 요청" }),
+    );
+    await user.click(await screen.findByRole("button", { name: "확인" }));
+
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("step=payment"),
+    );
+    expect((await fetchCampaignDetail(campaignIdx)).stage).toBe("REJECTED");
   });
 
   it("동의 없이 8단계에서 재승인을 요청하면 필수 항목 알럿 뒤 7단계로 보낸다", async () => {

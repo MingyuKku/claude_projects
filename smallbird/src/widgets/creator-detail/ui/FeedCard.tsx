@@ -1,16 +1,25 @@
 import { SnsPostCard } from "@/shared/components/cards";
+import { cn } from "@/shared/lib/utils";
 
 import { formatPostDate, getPostMetrics } from "../lib/feed";
 
-import type { CreatorFeedPost, MatchingPlatformCode } from "@/entities/creator";
+import type { CreatorFeedPost } from "@/entities/creator";
+import type { SnsPlatform } from "@/shared/components/cards";
 
-// 이미지가 없는 게시물은 공용 카드의 회색 바탕만 보임.
+// 글만 있는 게시물이 있는 플랫폼. 이미지가 없으면 카드가 이미지 칸을 빼고 글로 채움.
+const TEXT_FIRST_PLATFORMS: ReadonlySet<SnsPlatform> = new Set([
+  "naver",
+  "x",
+  "facebook",
+]);
+
+// 인스타그램·유튜브·틱톡은 이미지·영상이 늘 있어 이미지가 없으면 회색 바탕만 보임.
 const BLANK_IMAGE =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 interface FeedCardProps {
   post: CreatorFeedPost;
-  platformCode: MatchingPlatformCode;
+  platformCode: SnsPlatform;
   author: string;
   onClick: () => void;
 }
@@ -24,9 +33,9 @@ export function FeedCard({
   const { content } = post;
   const date = formatPostDate(post.articleDate);
   // 시안: 유튜브는 제목만 보임. 제목이 없으면(크롤링 게시물) 본문을 제목 자리에 보임.
-  // 시안: X·블로그 본문은 3줄, 나머지는 2줄.
-  const isLongText = platformCode === "x" || platformCode === "naver";
+  // 시안: 인스타그램·틱톡 본문은 2줄. 블로그·X·페이스북 줄 수는 카드가 정함.
   const isTitleOnly = platformCode === "youtube";
+  const isTextFirst = TEXT_FIRST_PLATFORMS.has(platformCode);
   const title = isTitleOnly ? (post.title ?? content) : post.title;
 
   return (
@@ -38,12 +47,12 @@ export function FeedCard({
         title={title}
         text={
           isTitleOnly ? undefined : (
-            <span className={isLongText ? "line-clamp-3" : "line-clamp-2"}>
+            <span className={cn(!isTextFirst && "line-clamp-2")}>
               {content}
             </span>
           )
         }
-        imageSrc={post.thumbnailUrl ?? BLANK_IMAGE}
+        imageSrc={post.thumbnailUrl ?? (isTextFirst ? undefined : BLANK_IMAGE)}
         imageAlt=""
         isVideo={post.isVideo}
         metrics={getPostMetrics(post)}

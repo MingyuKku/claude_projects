@@ -5,6 +5,7 @@ import { useTranslation } from "@/shared/i18n";
 import { Card } from "@/shared/ui/card";
 
 import { POSTING_PERIOD_RANGE } from "../../../model/step-completion";
+import { useInvalidFields } from "../../../model/use-invalid-fields";
 import { useRegisterWizardStore } from "../../../model/wizard-context";
 import { ChoiceField } from "../../fields/ChoiceField";
 
@@ -39,6 +40,7 @@ function isOutOfRange(months: number | null) {
 export function ConditionsStep() {
   const { t } = useTranslation("features/register-campaign");
   const errorId = useId();
+  const invalid = useInvalidFields("conditions");
   const conditions = useRegisterWizardStore((state) => state.draft.conditions);
   const patchStepDraft = useRegisterWizardStore(
     (state) => state.patchStepDraft,
@@ -55,6 +57,7 @@ export function ConditionsStep() {
     : (POSTING_PERIOD_PRESETS.find((preset) => Number(preset) === months) ??
       null);
   const hasRangeError = isDirectInput && isOutOfRange(months);
+  const isPeriodInvalid = invalid.has("postingPeriodMonths");
 
   const patch = (value: Partial<CampaignConditionsDraft>) =>
     patchStepDraft("conditions", value);
@@ -75,6 +78,7 @@ export function ConditionsStep() {
         <ChoiceField
           label={t("conditions.period.label")}
           value={periodChoice}
+          isInvalid={!isDirectInput && isPeriodInvalid}
           options={[
             ...POSTING_PERIOD_PRESETS.map((preset) => ({
               value: preset,
@@ -90,7 +94,7 @@ export function ConditionsStep() {
               unit={t("conditions.period.unit")}
               aria-label={t("conditions.period.label")}
               placeholder={t("conditions.period.placeholder")}
-              aria-invalid={hasRangeError || undefined}
+              isInvalid={hasRangeError || isPeriodInvalid}
               aria-describedby={hasRangeError ? errorId : undefined}
               value={months === null ? "" : String(months)}
               onChange={(event) => {
@@ -111,6 +115,7 @@ export function ConditionsStep() {
       <ChoiceField
         label={t("conditions.copyright.label")}
         value={toCopyrightChoice(conditions.secondaryCopyright)}
+        isInvalid={invalid.has("secondaryCopyright")}
         options={[
           { value: "USE", label: t("conditions.copyright.use") },
           { value: "NOT_USE", label: t("conditions.copyright.notUse") },

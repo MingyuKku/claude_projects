@@ -21,7 +21,7 @@ import type {
 // 마법사가 작성 중 초안을 소유함(스펙 §5, "서버 데이터를 Zustand에 복사하지 않음"의 예외). 진입할 때 상세 조회로 한 번만
 // 채우고, 저장 응답으로 다시 채우지 않음(입력 중인 값이 되돌아가지 않게). 캠페인마다 Provider가 새로 만들고 떠나면 버림.
 
-export type WizardDialog = "requiredInfo" | "notEditable";
+export type WizardDialog = "requiredInfo" | "notEditable" | "leaveConfirm";
 
 /** 5단계 작성 방식. 서버에 저장되지 않음. */
 export type IntroMode = "AI" | "MANUAL";
@@ -70,8 +70,12 @@ export interface RegisterWizardState {
   draft: CampaignDraft;
   /** 단계별 마지막으로 저장한 값. 바뀐 단계만 보내려고 둠. */
   savedDraft: CampaignDraft;
-  /** 화면에 연 단계. 연 단계는 기본 선택만 있어도 사용자가 본 값이라 이동할 때 저장함(`getChangedSteps`). */
-  shownSteps: CampaignDraftStep[];
+  /** 사이드바 경고가 붙었던 단계. 이 단계를 열면 빈 필수 칸에 오류 테두리를 보임(스펙 §3 필수값 검증). */
+  flaggedSteps: CampaignDraftStep[];
+  /** "결제하기"로 막힌 적이 있음. 이후에는 모든 미완 단계에 오류 테두리를 보임. */
+  isPaymentAttempted: boolean;
+  /** 서버가 잔액 부족으로 응답함. 화면 잔액이 충분해 보여도 충전 영역을 보임(부족 알럿이 그 영역으로 이동하므로). */
+  isChargeForced: boolean;
   /** 저장 없이 나가도 되는 상태(수정 불가 안내 뒤 등록 내역으로 갈 때). */
   isLeaveAllowed: boolean;
   dialog: WizardDialog | null;
@@ -93,7 +97,9 @@ export interface RegisterWizardActions {
     step: S,
     patch: Partial<CampaignDraft[S]>,
   ) => void;
-  markStepShown: (step: CampaignDraftStep) => void;
+  markStepFlagged: (step: CampaignDraftStep) => void;
+  markPaymentAttempted: () => void;
+  markChargeForced: () => void;
   markSaved: <S extends CampaignDraftStep>(
     step: S,
     value: CampaignDraft[S],
@@ -151,7 +157,9 @@ export function createRegisterWizardStore(detail: CampaignDetail) {
           hasServerCampaignType: detail.rawCampaignType !== null,
         }),
         savedDraft: detail.draft,
-        shownSteps: [],
+        flaggedSteps: [],
+        isPaymentAttempted: false,
+        isChargeForced: false,
         isLeaveAllowed: false,
         dialog: null,
         introMode: getInitialIntroMode(detail.draft),
@@ -168,12 +176,14 @@ export function createRegisterWizardStore(detail: CampaignDetail) {
               [step]: { ...state.draft[step], ...patch },
             },
           })),
-        markStepShown: (step) =>
+        markStepFlagged: (step) =>
           set((state) =>
-            state.shownSteps.includes(step)
+            state.flaggedSteps.includes(step)
               ? {}
-              : { shownSteps: [...state.shownSteps, step] },
+              : { flaggedSteps: [...state.flaggedSteps, step] },
           ),
+        markPaymentAttempted: () => set({ isPaymentAttempted: true }),
+        markChargeForced: () => set({ isChargeForced: true }),
         markSaved: (step, value) =>
           set((state) => ({
             savedDraft: { ...state.savedDraft, [step]: value },

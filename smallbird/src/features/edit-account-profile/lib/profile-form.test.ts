@@ -32,9 +32,15 @@ describe("validateProfileForm", () => {
     expect(
       evaluate({ ...empty, password: "hong1234!Ab" }).errors.password,
     ).toBe("containsId");
-    expect(evaluate({ ...empty, password: "Aaaaa111!" }).errors.password).toBe(
-      "repeated",
+    expect(evaluate({ ...empty, password: "Abc 12!@x" }).errors.password).toBe(
+      "format",
     );
+  });
+
+  it("반복·연속 문자는 명세에서 빠져 막지 않는다", () => {
+    expect(
+      evaluate({ ...empty, password: "Aaaaa111!" }).errors.password,
+    ).toBeNull();
   });
 
   it("확인 칸이 다르면 mismatch, 비어 있으면 알리지 않는다", () => {

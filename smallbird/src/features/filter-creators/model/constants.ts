@@ -9,6 +9,7 @@ import type {
 const PLATFORM_MENU_ORDER: readonly MatchingPlatformCode[] = [
   "instagram",
   "naver",
+  "facebook",
   "youtube",
   "tiktok",
   "x",

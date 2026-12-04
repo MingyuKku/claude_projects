@@ -21,14 +21,32 @@
       "activityIndex": "활동 지수",
       "demographic": "연령대 비율",
       "trend": "최근 활동 추이",
-      "topCommenters": "댓글 작성 TOP 10"
+      "topCommenters": "댓글 작성 TOP 10",
+      "gender": "성별 비율"
     },
     "change": "전월 대비",
     "categoryDetail": "카테고리별 지수 상세",
     "axis": {
       "reach": "노출수"
     },
-    "commentCount": "{{value}}개"
+    "commentCount": "{{value}}개",
+    "gender": {
+      "male": "남성",
+      "female": "여성"
+    },
+    "trend": {
+      "view": "조회수",
+      "like": "좋아요 수"
+    },
+    "followerMix": {
+      "etc": "기타",
+      "basis": {
+        "followerCountry": "팔로워 국가 기준",
+        "subscriberCountry": "구독자 국가 기준(채널 개설 이후)",
+        "viewerCountry": "최근 90일 시청자 국가 기준",
+        "followerLanguage": "팔로워 언어 기준"
+      }
+    }
   },
   "intro": {
     "region": "주요 활동지역",
@@ -56,6 +74,7 @@
     "previous": "이전 미디어",
     "next": "다음 미디어",
     "empty": "최근 게시물이 없습니다.",
-    "likes": "좋아요"
+    "likes": "좋아요",
+    "noImage": "등록된 이미지가 없습니다."
   }
 }

@@ -1,26 +1,24 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
+import { SWRConfig } from "swr";
 
-import { cancelSubscription } from "@/entities/subscription";
+import { ApiError, serverApiV3 } from "@/shared/api";
 
 import { SubscribedProductTable } from "./SubscribedProductTable";
 
 import type { Subscription } from "@/entities/subscription";
+import type * as SharedApi from "@/shared/api";
 
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { error: vi.fn() }),
 }));
-vi.mock("@/entities/subscription", () => ({
-  cancelSubscription: vi.fn(),
-  useSubscriptions: () => ({ mutate: vi.fn().mockResolvedValue(undefined) }),
-  readApiErrorReason: (error: unknown) => (error as { reason?: string }).reason,
-  usePaymentMethodLabel: () => (value: string) =>
-    value === "card" ? "신용카드(일반)" : value,
-  useSubscriptionProductName:
-    () => (_type: unknown, _period: unknown, name: string) =>
-      name,
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof SharedApi>()),
+  serverApiV3: { get: vi.fn(), post: vi.fn() },
 }));
+
+const CANCEL_PATH = "/mypage/subscription/subscriptions/sub-1/cancel";
 
 const active: Subscription = {
   id: "sub-1",
@@ -38,12 +36,20 @@ const active: Subscription = {
 };
 
 function setup(subscriptions: Subscription[]) {
-  vi.mocked(cancelSubscription).mockReset().mockResolvedValue({
+  // 해지 뒤 다시 읽는 구독 목록. 표는 prop으로 받은 목록을 그려 응답 내용은 보지 않음.
+  vi.mocked(serverApiV3.get).mockReset().mockResolvedValue([]);
+  vi.mocked(serverApiV3.post).mockReset().mockResolvedValue({
     subscriptionId: "sub-1",
+    productType: "recruit",
+    canceledAt: "2026-10-15T10:00:00",
     serviceEndAt: "2026-10-31",
   });
   vi.mocked(toast.error).mockReset();
-  render(<SubscribedProductTable subscriptions={subscriptions} />);
+  render(
+    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+      <SubscribedProductTable subscriptions={subscriptions} />
+    </SWRConfig>,
+  );
   return userEvent.setup();
 }
 
@@ -61,7 +67,7 @@ describe("SubscribedProductTable", () => {
       await screen.findByRole("alertdialog", { name: "구독 해지" }),
     ).toHaveTextContent("2026년 10월 31일까지는 구독이 유지됩니다.");
     await user.click(screen.getByRole("button", { name: "해지" }));
-    expect(cancelSubscription).toHaveBeenCalledWith("sub-1");
+    expect(serverApiV3.post).toHaveBeenCalledWith(CANCEL_PATH);
     expect(
       await screen.findByRole("alertdialog", { name: "구독 해지 완료" }),
     ).toBeVisible();
@@ -69,9 +75,9 @@ describe("SubscribedProductTable", () => {
 
   it("이미 해지된 구독이면 토스트로 알리고 완료 알럿을 열지 않는다", async () => {
     const user = setup([active]);
-    vi.mocked(cancelSubscription).mockRejectedValue({
-      reason: "ALREADY_CANCELED",
-    });
+    vi.mocked(serverApiV3.post).mockRejectedValue(
+      new ApiError(409, { result: false, reason: "ALREADY_CANCELED" }),
+    );
     await user.click(screen.getByRole("button", { name: "구독해지" }));
     await user.click(await screen.findByRole("button", { name: "해지" }));
     await vi.waitFor(() =>

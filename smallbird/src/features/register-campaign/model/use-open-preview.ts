@@ -21,7 +21,7 @@ export function useOpenPreview() {
 
     store.getState().startPendingSave("preview");
     try {
-      const result = await saver.save({ skipUnseenDefaults: true });
+      const result = await saver.save();
       if (!result.ok) {
         handleFailedSave(result);
         return;

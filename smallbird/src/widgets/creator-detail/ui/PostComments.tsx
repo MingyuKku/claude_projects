@@ -52,7 +52,11 @@ export function PostComments({ target, count, scope }: PostCommentsProps) {
           >
             <Avatar size="sm">
               {comment.avatarUrl && (
-                <AvatarImage src={comment.avatarUrl} alt="" />
+                <AvatarImage
+                  src={comment.avatarUrl}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                />
               )}
               <AvatarPlaceholder />
             </Avatar>

@@ -1,22 +1,19 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
+import { SWRConfig } from "swr";
 
-import {
-  usePaymentRecords,
-  usePaymentScrollList,
-} from "@/entities/subscription";
+import { serverApiV3 } from "@/shared/api";
+import { resetListSync } from "@/shared/lib";
 
 import { PaymentHistory } from "./PaymentHistory";
 
-import type { PaymentRecord } from "@/entities/subscription";
-
-vi.mock("@/entities/subscription", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  usePaymentRecords: vi.fn(),
-  usePaymentScrollList: vi.fn(),
+vi.mock("@/shared/api", () => ({
+  serverApiV3: { get: vi.fn() },
+  payApi: {},
 }));
 
+const PAYMENTS_PATH = "/mypage/subscription/payments";
 const TABLET_UP_QUERY = "(min-width: 768px)";
 
 // jsdom에는 matchMedia가 없어 기본은 MO 폭. TAB 폭은 tabletUp만 맞게 함.
@@ -30,38 +27,25 @@ function stubTabletWidth() {
 
 function renderHistory(initialEntry: string) {
   render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <Routes>
-        <Route path="/" element={<PaymentHistory />} />
-      </Routes>
-    </MemoryRouter>,
+    <SWRConfig
+      value={{
+        provider: () => new Map(),
+        dedupingInterval: 0,
+        shouldRetryOnError: false,
+      }}
+    >
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Routes>
+          <Route path="/" element={<PaymentHistory />} />
+        </Routes>
+      </MemoryRouter>
+    </SWRConfig>,
   );
   return userEvent.setup();
 }
 
-type ScrollList = ReturnType<typeof usePaymentScrollList>;
-
-function scrollList(overrides: Partial<ScrollList> = {}): ScrollList {
-  return {
-    records: [],
-    totalCount: 0,
-    hasData: true,
-    hasMore: false,
-    isLoading: false,
-    isLoadingMore: false,
-    isError: false,
-    isLoadMoreError: false,
-    loadMore: vi.fn(),
-    reload: vi.fn(),
-    revalidatePages: vi.fn(),
-    ...overrides,
-  };
-}
-
-function record(
-  id: number,
-  overrides: Partial<PaymentRecord> = {},
-): PaymentRecord {
+// 결제 내역 응답의 한 항목.
+function record(id: number) {
   return {
     id: `pay-${id}`,
     paidAt: new Date(2026, 9, 28 - id).toISOString(),
@@ -73,39 +57,55 @@ function record(
     cardKind: "credit",
     status: "paid",
     receiptUrl: "https://example.com/receipt",
-    ...overrides,
   };
 }
 
-function setup(
-  records: PaymentRecord[],
+function page(items: ReturnType<typeof record>[], totalCount = items.length) {
+  return { totalCount, items };
+}
+
+/** 마지막 결제 내역 요청의 조건. */
+function lastQuery() {
+  const call = vi.mocked(serverApiV3.get).mock.lastCall;
+  return (call?.[1] as { params?: unknown } | undefined)?.params;
+}
+
+async function setup(
+  items: ReturnType<typeof record>[],
   initialEntry = "/",
-  totalCount = records.length,
+  totalCount = items.length,
 ) {
-  vi.mocked(usePaymentRecords).mockReturnValue({
-    data: { totalCount, records },
-    isLoading: false,
-    isError: false,
-    mutate: vi.fn(),
+  vi.mocked(serverApiV3.get)
+    .mockReset()
+    .mockResolvedValue(page(items, totalCount));
+  const user = renderHistory(initialEntry);
+  await settleRequests();
+  return user;
+}
+
+/** 지금까지 보낸 요청의 응답을 화면에 반영함. */
+async function settleRequests() {
+  await act(async () => {
+    await Promise.allSettled(
+      vi.mocked(serverApiV3.get).mock.results.map(({ value }) => value),
+    );
   });
-  vi.mocked(usePaymentScrollList).mockReturnValue(scrollList());
-  return renderHistory(initialEntry);
 }
 
 describe("PaymentHistory (PC·TAB)", () => {
   beforeEach(stubTabletWidth);
   afterEach(() => vi.unstubAllGlobals());
 
-  it("내역이 없으면 빈 상태를 보이고 쪽 이동을 숨긴다", () => {
-    setup([]);
+  it("내역이 없으면 빈 상태를 보이고 쪽 이동을 숨긴다", async () => {
+    await setup([]);
     expect(screen.getByText("구독 결제한 내역이 없습니다.")).toBeVisible();
     expect(
       screen.queryByRole("navigation", { name: "페이지 이동" }),
     ).toBeNull();
   });
 
-  it("한 쪽에 10건만 보이고 쪽 이동이 있다", () => {
-    setup(
+  it("한 쪽에 10건만 보이고 쪽 이동이 있다", async () => {
+    await setup(
       Array.from({ length: 10 }, (_, index) => record(index + 1)),
       "/",
       12,
@@ -120,8 +120,8 @@ describe("PaymentHistory (PC·TAB)", () => {
     ).toBeVisible();
   });
 
-  it("필터 결과가 없으면 필터 빈 상태 문구를 보인다", () => {
-    setup([], "/?status=refunded");
+  it("필터 결과가 없으면 필터 빈 상태 문구를 보인다", async () => {
+    await setup([], "/?status=refunded");
     expect(
       screen.getByText("선택한 조건에 맞는 결과가 없습니다."),
     ).toBeVisible();
@@ -130,13 +130,16 @@ describe("PaymentHistory (PC·TAB)", () => {
     ).toBeNull();
   });
 
-  it("쪽·필터를 서버 요청 조건으로 보낸다", () => {
-    setup(
+  it("쪽·필터를 서버 요청 조건으로 보낸다", async () => {
+    await setup(
       [record(1)],
       "/?page=2&dateFrom=2026-10-01&dateTo=2026-10-31&method=card&status=paid",
       11,
     );
-    expect(usePaymentRecords).toHaveBeenLastCalledWith({
+    expect(serverApiV3.get).toHaveBeenLastCalledWith(PAYMENTS_PATH, {
+      params: expect.anything(),
+    });
+    expect(lastQuery()).toEqual({
       page: 2,
       size: 10,
       from: "2026-10-01",
@@ -146,24 +149,26 @@ describe("PaymentHistory (PC·TAB)", () => {
     });
   });
 
-  it("주소의 개수(size)를 서버 요청에 쓰고, 선택지에 없는 값은 10으로 본다", () => {
-    setup([record(1)], "/?size=30");
-    expect(usePaymentRecords).toHaveBeenLastCalledWith(
-      expect.objectContaining({ size: 30 }),
-    );
-    setup([record(1)], "/?size=7");
-    expect(usePaymentRecords).toHaveBeenLastCalledWith(
-      expect.objectContaining({ size: 10 }),
+  it("주소의 개수(size)를 서버 요청에 쓴다", async () => {
+    await setup([record(1)], "/?size=30");
+    expect(lastQuery()).toEqual(expect.objectContaining({ size: 30 }));
+  });
+
+  it("선택지에 없는 개수(size)는 10으로 요청한다", async () => {
+    await setup([record(1)], "/?size=7");
+    expect(lastQuery()).toEqual(expect.objectContaining({ size: 10 }));
+  });
+
+  it("결제 내역 필터를 결제 주기와 상품 유형 조건으로 나눠 요청한다", async () => {
+    await setup([record(1)], "/?item=yearly_pick");
+    expect(lastQuery()).toEqual(
+      expect.objectContaining({ billingPeriod: "yearly", productType: "pick" }),
     );
   });
 
-  it("결제 내역 필터를 결제 주기와 상품 유형 조건으로 나눠 요청하고, 선택지에 없는 값은 거르지 않는다", () => {
-    setup([record(1)], "/?item=yearly_pick");
-    expect(usePaymentRecords).toHaveBeenLastCalledWith(
-      expect.objectContaining({ billingPeriod: "yearly", productType: "pick" }),
-    );
-    setup([record(1)], "/?item=unknown");
-    expect(usePaymentRecords).toHaveBeenLastCalledWith(
+  it("선택지에 없는 결제 내역 필터 값은 거르지 않는다", async () => {
+    await setup([record(1)], "/?item=unknown");
+    expect(lastQuery()).toEqual(
       expect.objectContaining({
         billingPeriod: undefined,
         productType: undefined,
@@ -172,28 +177,34 @@ describe("PaymentHistory (PC·TAB)", () => {
   });
 
   it("개수 버튼을 누를 때마다 10 → 20 → 30 → 10으로 돌며 그 개수로 다시 요청하고 1쪽으로 돌아간다", async () => {
-    const user = setup([record(1)], "/?page=2", 30);
+    const user = await setup([record(1)], "/?page=2", 30);
     const button = () =>
       screen.getByRole("button", { name: /^한 번에 볼 개수/ });
 
     expect(button()).toHaveAccessibleName("한 번에 볼 개수, 10개 보기");
     await user.click(button());
-    expect(usePaymentRecords).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1, size: 20 }),
+    await vi.waitFor(() =>
+      expect(lastQuery()).toEqual(
+        expect.objectContaining({ page: 1, size: 20 }),
+      ),
     );
     await user.click(button());
-    expect(usePaymentRecords).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1, size: 30 }),
+    await vi.waitFor(() =>
+      expect(lastQuery()).toEqual(
+        expect.objectContaining({ page: 1, size: 30 }),
+      ),
     );
     await user.click(button());
-    expect(usePaymentRecords).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1, size: 10 }),
+    await vi.waitFor(() =>
+      expect(lastQuery()).toEqual(
+        expect.objectContaining({ page: 1, size: 10 }),
+      ),
     );
   });
 
   it("거래명세서는 서버가 준 주소를 새 창으로 연다", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
-    const user = setup([record(1)]);
+    const user = await setup([record(1)]);
     await user.click(screen.getByRole("button", { name: "거래명세서" }));
 
     expect(open).toHaveBeenCalledWith(
@@ -205,33 +216,53 @@ describe("PaymentHistory (PC·TAB)", () => {
   });
 });
 
-describe("PaymentHistory (MO)", () => {
-  function setupMobile(list: Partial<ScrollList>, initialEntry = "/") {
-    vi.mocked(usePaymentRecords).mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      isError: false,
-      mutate: vi.fn(),
-    });
-    const scroll = scrollList(list);
-    vi.mocked(usePaymentScrollList).mockReturnValue(scroll);
-    return { scroll, user: renderHistory(initialEntry) };
+// 화면 아래 표식이 보이는 것을 흉내 냄. 관찰자는 쪽마다 새로 만들어지므로 가장 최근 것만 깨움.
+const observers: Array<{
+  callback: IntersectionObserverCallback;
+  isLive: boolean;
+}> = [];
+class FakeIntersectionObserver {
+  private readonly entry: {
+    callback: IntersectionObserverCallback;
+    isLive: boolean;
+  };
+  constructor(callback: IntersectionObserverCallback) {
+    this.entry = { callback, isLive: true };
+    observers.push(this.entry);
   }
+  observe() {}
+  unobserve() {}
+  disconnect() {
+    this.entry.isLive = false;
+  }
+}
 
-  it("쪽 나눔 목록은 읽지 않고, 주소의 쪽을 빼고 조건을 보내 이어 읽는다", () => {
-    setupMobile(
-      { records: [record(1), record(2)], totalCount: 12, hasMore: true },
-      "/?page=2&size=20&status=paid",
+async function reachBottom() {
+  const live = observers.filter((observer) => observer.isLive).at(-1);
+  if (!live) throw new Error("살아 있는 표식이 없다");
+  await act(async () => {
+    live.callback(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
     );
+    await Promise.resolve();
+  });
+}
 
-    expect(usePaymentRecords).toHaveBeenLastCalledWith(null);
-    expect(usePaymentScrollList).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ page: expect.anything() }),
-      true,
-    );
-    expect(usePaymentScrollList).toHaveBeenLastCalledWith(
-      expect.objectContaining({ size: 20, status: "paid" }),
-      true,
+describe("PaymentHistory (MO)", () => {
+  beforeEach(() => {
+    resetListSync();
+    observers.length = 0;
+    vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("쪽 나눔 목록은 읽지 않고, 주소의 쪽을 빼고 조건을 보내 이어 읽는다", async () => {
+    await setup([record(1), record(2)], "/?page=2&size=20&status=paid", 12);
+
+    expect(serverApiV3.get).toHaveBeenCalledOnce();
+    expect(lastQuery()).toEqual(
+      expect.objectContaining({ page: 1, size: 20, status: "paid" }),
     );
     expect(
       within(screen.getByRole("list", { name: "구독 결제 내역" })).getAllByRole(
@@ -243,21 +274,28 @@ describe("PaymentHistory (MO)", () => {
     ).toBeNull();
   });
 
-  it("내역이 없으면 빈 상태를 보인다", () => {
-    setupMobile({ totalCount: 0 });
+  it("내역이 없으면 빈 상태를 보인다", async () => {
+    await setup([]);
     expect(screen.getByText("구독 결제한 내역이 없습니다.")).toBeVisible();
   });
 
   it("이어 읽기에 실패하면 먼저 읽은 목록을 두고 다시 시도 버튼으로 다시 읽는다", async () => {
-    const { scroll, user } = setupMobile({
-      records: [record(1)],
-      totalCount: 12,
-      hasMore: true,
-      isLoadMoreError: true,
-    });
+    const user = await setup([record(1)], "/", 12);
+    vi.mocked(serverApiV3.get).mockRejectedValueOnce(new Error("fail"));
+
+    await reachBottom();
+    await settleRequests();
 
     expect(screen.getByRole("list", { name: "구독 결제 내역" })).toBeVisible();
+    vi.mocked(serverApiV3.get).mockClear();
     await user.click(screen.getByRole("button", { name: "다시 시도" }));
-    expect(scroll.reload).toHaveBeenCalledTimes(1);
+    // 읽어 둔 쪽과 실패한 쪽을 처음부터 다시 읽음.
+    await vi.waitFor(() =>
+      expect(
+        vi
+          .mocked(serverApiV3.get)
+          .mock.calls.map(([, options]) => options?.params?.page),
+      ).toEqual([1, 2]),
+    );
   });
 });

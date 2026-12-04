@@ -1,7 +1,11 @@
 import { createEmptyDraft } from "@/entities/campaign";
 
 import { applyDraftDefaults } from "./draft-defaults";
-import { isStepComplete, isStepStarted } from "./step-completion";
+import {
+  getInvalidFields,
+  isStepComplete,
+  isStepStarted,
+} from "./step-completion";
 import {
   getFirstIncompleteStep,
   getStepStatuses,
@@ -170,13 +174,17 @@ describe("사이드바 단계 상태", () => {
     expect(warnings("conditions")).toMatchObject({
       "campaign-info": false,
       product: true,
+      creator: true,
       conditions: false,
       intro: false,
       "add-ons": false,
       policy: false,
     });
+    // 3·4단계는 기본 선택이 없어, 1단계만 입력하고 결제로 가도 경고가 붙음.
     expect(warnings("payment")).toMatchObject({
       product: true,
+      creator: true,
+      conditions: true,
       "add-ons": false,
       policy: true,
       payment: false,
@@ -204,13 +212,13 @@ describe("사이드바 단계 상태", () => {
 });
 
 describe("입력 시작 판정", () => {
-  it("기본 선택만 있는 단계는 입력을 시작하지 않은 것으로 본다", () => {
+  it("비어 있는 단계는 입력을 시작하지 않은 것으로 본다", () => {
     const draft = applyDraftDefaults(createEmptyDraft());
 
     expect(isStepStarted("creator", draft)).toBe(false);
   });
 
-  it("기본 선택과 다른 값을 고르면 입력을 시작한 것이다", () => {
+  it("값을 하나라도 고르면 입력을 시작한 것이다", () => {
     const draft = applyDraftDefaults(createEmptyDraft());
     draft.creator.ageGroups = ["AGE_20S"];
 
@@ -314,5 +322,91 @@ describe("공구형 단계 구성", () => {
     };
 
     expect(getFirstIncompleteStep(groupBuySteps, draft)).toBe("group-buy");
+  });
+});
+
+describe("오류 칸", () => {
+  it("비어 있거나 올바르지 않은 필수 칸 이름을 단계 스키마로 가려낸다", () => {
+    const empty = applyDraftDefaults(createEmptyDraft());
+
+    expect([...getInvalidFields("info", empty)].sort()).toEqual([
+      "brandIdx",
+      "name",
+      "startDate",
+    ]);
+    expect([...getInvalidFields("creator", empty)].sort()).toEqual([
+      "ageGroups",
+      "gender",
+      "platform",
+      "topics",
+    ]);
+    expect([...getInvalidFields("conditions", empty)].sort()).toEqual([
+      "postingPeriodMonths",
+      "secondaryCopyright",
+    ]);
+    expect([...getInvalidFields("policy", empty)].sort()).toEqual([
+      "operation",
+      "privacy",
+      "reward",
+      "service",
+    ]);
+  });
+
+  it("값을 채운 칸은 빠진다", () => {
+    const draft = draftWithInfo((value) => {
+      value.creator.platform = "INSTAGRAM";
+      value.creator.ageGroups = ["ALL"];
+    });
+
+    expect([...getInvalidFields("info", draft)]).toEqual([]);
+    expect([...getInvalidFields("creator", draft)].sort()).toEqual([
+      "gender",
+      "topics",
+    ]);
+  });
+
+  it("제품발송형은 회수·대여를 골랐을 때만 그 칸을 본다", () => {
+    const draft = draftWithInfo();
+
+    expect([...getInvalidFields("product", draft)].sort()).toEqual([
+      "productName",
+      "productPrice",
+      "quantityPerCreator",
+    ]);
+
+    draft.product.returnRequired = true;
+    expect(getInvalidFields("product", draft)).toContain("returnAddress");
+  });
+
+  it("매장방문형은 매장 칸, 기자단형은 칸이 없다", () => {
+    const store = draftWithInfo((value) => {
+      value.info.campaignType = "STORE_VISIT";
+    });
+    const press = draftWithInfo((value) => {
+      value.info.campaignType = "PRESS";
+    });
+
+    expect([...getInvalidFields("product", store)].sort()).toEqual([
+      "storeAddress",
+      "storeName",
+      "visitBenefit",
+      "visitCouponCode",
+    ]);
+    expect(getInvalidFields("product", press).size).toBe(0);
+  });
+
+  it("블로그·유튜브는 제목 해시태그가 비면 그 칸도 오류다", () => {
+    const draft = draftWithInfo((value) => {
+      value.creator.platform = "YOUTUBE";
+    });
+
+    expect(getInvalidFields("intro", draft)).toContain("titleHashtags");
+
+    draft.creator.platform = "INSTAGRAM";
+    expect(getInvalidFields("intro", draft)).not.toContain("titleHashtags");
+  });
+
+  it("부가서비스는 선택이라 오류 칸이 없다", () => {
+    expect(getInvalidFields("addOns", createEmptyDraft()).size).toBe(0);
   });
 });

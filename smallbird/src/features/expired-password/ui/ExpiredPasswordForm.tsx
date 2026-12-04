@@ -1,6 +1,6 @@
 import { tryit } from "radash";
 import { useId, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { clearLoginCredential, readLoginCredential } from "@/entities/session";
 import { isApiError } from "@/shared/api";
@@ -40,6 +40,7 @@ export function ExpiredPasswordForm({ className }: ExpiredPasswordFormProps) {
   const { t } = useTranslation("features/expired-password");
   const { id, password } = readLoginCredential() ?? {};
   const navigate = useNavigate();
+  const { search } = useLocation();
   const relogin = useRelogin();
   const { trigger: changeExpired, isMutating: isChanging } =
     useChangeExpiredPassword();
@@ -56,7 +57,7 @@ export function ExpiredPasswordForm({ className }: ExpiredPasswordFormProps) {
   const [isSuccess, setIsSuccess] = useState(false);
 
   function goToLogin() {
-    void navigate(ROUTES.login);
+    void navigate({ pathname: ROUTES.login, search });
   }
 
   async function handleSubmit() {

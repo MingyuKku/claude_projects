@@ -16,8 +16,7 @@
     "photoUnit": "枚以上",
     "videoCount": "動画数(最小)",
     "videoUnit": "本以上",
-    "keywords": "必須キーワード",
-    "hashtags": "必須ハッシュタグ",
+    "keywords": "必須キーワード（ハッシュタグ）",
     "notice": "注意事項",
     "referenceUrl": "参考URL"
   },

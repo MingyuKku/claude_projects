@@ -31,7 +31,7 @@ function group(userIdx: number, nickname: string, status: string) {
     proposalIdx: userIdx + 100,
     influencerId: `handle${userIdx}`,
     bigbirdNickname: nickname,
-    postingPlatform: "INSTAGRAM",
+    postingPlatform: "NAVER",
     influencerProfileImgUrl: null,
     totalRounds: 1,
     rounds: [
@@ -139,6 +139,22 @@ beforeEach(() => {
       if (path === "/campaign/20/posting/10/chat-anchor")
         return Promise.resolve({ threadIdx: 1, messageIdx: 2 });
       if (path === "/campaign/20/posting/memo") return Promise.resolve(POSTITS);
+      if (path === "/campaign/20/posting/10/text")
+        return Promise.resolve({
+          title: "덴탈츄 원고",
+          content:
+            '<p style="text-align: center;">본문</p><p><img src="https://x/error.svg" alt="a.png" title="a.png" width="200" data-display="inline"></p>',
+        });
+      if (path === "/campaign/20/posting/10/images")
+        return Promise.resolve([
+          {
+            id: 1,
+            imageIndex: 0,
+            imageUrl: "https://cdn/a.png",
+            fileName: "a.png",
+          },
+        ]);
+      if (path === "/campaign/20/posting/10/videos") return Promise.resolve([]);
       if (path === "/campaign/20/posting/10/download-info")
         return Promise.resolve({
           versions: [
@@ -148,6 +164,23 @@ beforeEach(() => {
               fileName: "1회차_원고_원본.html",
               fileSize: 2049,
               registeredAt: "2026-09-17T14:17:29.627",
+              files: [
+                {
+                  format: "HTML",
+                  fileName: "1회차_원고_원본.html",
+                  fileSize: 2049,
+                },
+                {
+                  format: "PDF",
+                  fileName: "1회차_원고_원본.pdf",
+                  fileSize: 2049000,
+                },
+                {
+                  format: "WORD",
+                  fileName: "1회차_원고_원본.docx",
+                  fileSize: 2253900,
+                },
+              ],
             },
             {
               version: "CLIENT_EDIT",
@@ -155,6 +188,23 @@ beforeEach(() => {
               fileName: "1회차_원고_직권수정본.html",
               fileSize: 2931,
               registeredAt: "2026-09-17T14:20:06.407",
+              files: [
+                {
+                  format: "HTML",
+                  fileName: "1회차_원고_직권수정본.html",
+                  fileSize: 2931,
+                },
+                {
+                  format: "PDF",
+                  fileName: "1회차_원고_직권수정본.pdf",
+                  fileSize: 2931000,
+                },
+                {
+                  format: "WORD",
+                  fileName: "1회차_원고_직권수정본.docx",
+                  fileSize: 3224100,
+                },
+              ],
             },
           ],
         });
@@ -175,6 +225,16 @@ beforeEach(() => {
       return Promise.reject(new Error(`unmocked ${path}`));
     }) as never);
   vi.mocked(serverApiV3.post).mockReset().mockResolvedValue({});
+  vi.mocked(serverApiV3.put).mockReset().mockResolvedValue({});
+  // 크리에이터가 마지막으로 제출한 원본 다운로드 파일(서버 형식: 제목 h1 + 본문 + 첨부파일 목록).
+  vi.mocked(serverApiV3.download)
+    .mockReset()
+    .mockResolvedValue({
+      blob: new Blob([
+        '<!DOCTYPE html><html><head><meta charset="utf-8"><title>덴탈츄 원고</title></head><body><h1>덴탈츄 원고</h1><p style="text-align: center;">처음 본문</p><h2>첨부파일</h2><ul><li><a href="https://cdn/a.png">a.png</a></li></ul></body></html>',
+      ]),
+      fileName: null,
+    });
   vi.mocked(toast).mockClear();
 });
 
@@ -323,7 +383,7 @@ describe("원고 상세", () => {
     expect(await screen.findByText("원고 승인 완료")).toBeInTheDocument();
   });
 
-  it("글을 보내고, 포스트잇 메모 전송은 입력창에 넣는다", async () => {
+  it("글을 보낸다", async () => {
     const user = await openDetail("하루뷰티");
 
     const input = await screen.findByRole("textbox", {
@@ -337,20 +397,15 @@ describe("원고 상세", () => {
         { body: "제목을 바꿔 주세요", attachmentIdx: null },
       ),
     );
-
-    await user.click(screen.getByRole("button", { name: "메모" }));
-    await user.click(await screen.findByRole("button", { name: "메모 전송" }));
-    expect(
-      await screen.findByRole("textbox", {
-        name: "수정 요청 사항을 입력하세요. (최대 3,000자)",
-      }),
-    ).toHaveValue("사진을 더 밝게 해 주세요");
   });
 
-  it("포스트잇을 추가·수정·삭제하고, 고친 글을 바로 메모 전송한다", async () => {
+  it("포스트잇을 추가·수정·복사하고, 확인 창을 거쳐 삭제한다", async () => {
     vi.mocked(serverApiV3.patch).mockResolvedValue({});
     vi.mocked(serverApiV3.delete).mockResolvedValue({});
     const user = await openDetail("하루뷰티");
+    const writeText = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue();
 
     await user.click(await screen.findByRole("button", { name: "메모" }));
     await user.click(
@@ -362,39 +417,35 @@ describe("원고 상세", () => {
         { title: "", memo: "" },
       ),
     );
+    expect(toast).toHaveBeenCalledWith(
+      "메모가 추가되었습니다. 내용을 작성해 주세요.",
+    );
 
     const memo = await screen.findByRole("textbox", {
       name: "내용을 입력하세요.",
     });
     await user.clear(memo);
     await user.type(memo, "고친 메모");
-    await user.click(screen.getByRole("button", { name: "메모 전송" }));
+    // 저장이 끝나기 전에 눌러도 칸에 쓴 지금 글이 복사됨.
+    await user.click(screen.getByRole("button", { name: "복사" }));
     await waitFor(() =>
       expect(serverApiV3.patch).toHaveBeenCalledWith(
         "/campaign/20/posting/memo/5",
         { title: "수정 안내", memo: "고친 메모" },
       ),
     );
-    expect(
-      await screen.findByRole("textbox", {
-        name: "수정 요청 사항을 입력하세요. (최대 3,000자)",
-      }),
-    ).toHaveValue("고친 메모");
+    expect(writeText).toHaveBeenCalledWith("고친 메모");
+    expect(toast).toHaveBeenCalledWith("메모가 복사되었습니다.");
 
-    await user.click(screen.getByRole("button", { name: "메모" }));
-    // 고친 직후 바로 삭제하면 저장은 보내지 않고 삭제만 보냄.
-    vi.mocked(serverApiV3.patch).mockClear();
-    await user.type(
-      await screen.findByRole("textbox", { name: "내용을 입력하세요." }),
-      " 더",
-    );
     await user.click(screen.getByRole("button", { name: "삭제" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(serverApiV3.delete).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole("button", { name: "삭제" }));
     await waitFor(() =>
       expect(serverApiV3.delete).toHaveBeenCalledWith(
         "/campaign/20/posting/memo/5",
       ),
     );
-    expect(serverApiV3.patch).not.toHaveBeenCalled();
   });
 
   it("원고가 아직 전달되지 않은 줄은 안내만 보인다", async () => {
@@ -417,6 +468,310 @@ describe("원고 상세", () => {
     expect(
       await screen.findByText("아직 전달된 원고가 없습니다."),
     ).toBeInTheDocument();
+  });
+  describe("원고 수정 에디터", () => {
+    async function openEditor() {
+      const user = await openDetail("하루뷰티");
+      await screen.findByText("원고 초안을 전달드립니다.");
+      await user.click(screen.getByRole("button", { name: "수정" }));
+      await screen.findByRole("heading", { name: "원고 수정 에디터" });
+      return user;
+    }
+
+    it("원고를 열고, 임시 저장은 직권 수정을 시작한 뒤 제목·본문을 저장한다", async () => {
+      const user = await openEditor();
+      const title = await screen.findByLabelText(/원고 제목/);
+      expect(title).toHaveValue("덴탈츄 원고");
+
+      await user.clear(title);
+      await user.type(title, "고친 제목");
+      await user.click(screen.getByRole("button", { name: "임시 저장" }));
+
+      await waitFor(() =>
+        expect(serverApiV3.post).toHaveBeenCalledWith(
+          "/campaign/20/posting/10/text",
+          expect.objectContaining({ title: "고친 제목" }),
+        ),
+      );
+      expect(serverApiV3.put).toHaveBeenCalledWith(
+        "/campaign/20/posting/10/editing",
+      );
+      const saved = vi
+        .mocked(serverApiV3.post)
+        .mock.calls.find(
+          ([path]) => path === "/campaign/20/posting/10/text",
+        )?.[1] as { content: string };
+      // 정렬과 이미지(파일 주소로 맞춘 src·나머지 속성)를 그대로 저장.
+      expect(saved.content).toContain("text-align: center;");
+      expect(saved.content).toContain(
+        '<img src="https://cdn/a.png" alt="a.png" title="a.png" width="200" data-display="inline">',
+      );
+      expect(toast).toHaveBeenCalledWith("임시 저장이 완료되었습니다.");
+    });
+
+    it("원고 수정 요청은 저장 뒤 수정 완료를 보내고, 완료 알럿을 닫으면 대화로 돌아간다", async () => {
+      const user = await openEditor();
+      await user.click(screen.getByRole("button", { name: "원고 수정 요청" }));
+
+      expect(await screen.findByText("수정사항 전달 완료")).toBeInTheDocument();
+      // 블로그 수정 요청본은 원본과 비교해 지운 글자는 빨간 취소선, 추가한 글자는 파란 글씨(REQ-14-0110).
+      const sent = vi
+        .mocked(serverApiV3.post)
+        .mock.calls.find(
+          ([path]) => path === "/campaign/20/posting/10/text",
+        )?.[1] as { content: string };
+      expect(sent.content).toContain(
+        '<span style="color: rgb(255, 0, 0);"><s>처음 </s></span>본문',
+      );
+      expect(serverApiV3.post).toHaveBeenCalledWith(
+        "/campaign/20/posting/10/chat/editing",
+      );
+      await user.click(screen.getByRole("button", { name: "완료" }));
+      expect(
+        await screen.findByText("원고 초안을 전달드립니다."),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole("heading", { name: "원고 수정 에디터" }),
+      ).toBeNull();
+    });
+
+    it("수정 요청 전송이 실패하면 칠하기 전 본문으로 임시 저장본을 되돌린다", async () => {
+      const user = await openEditor();
+      vi.mocked(serverApiV3.post).mockImplementation((path: string) =>
+        path === "/campaign/20/posting/10/chat/editing"
+          ? Promise.reject(new Error("network"))
+          : Promise.resolve({}),
+      );
+      await user.click(screen.getByRole("button", { name: "원고 수정 요청" }));
+
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith(
+          "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+        ),
+      );
+      const saved = vi
+        .mocked(serverApiV3.post)
+        .mock.calls.filter(([path]) => path === "/campaign/20/posting/10/text")
+        .map(([, body]) => (body as { content: string }).content);
+      expect(saved).toHaveLength(2);
+      expect(saved[0]).toContain("<s>처음 </s>");
+      expect(saved[1]).not.toContain("<s>");
+    });
+
+    it("임시 저장 뒤 닫았다가 다시 열면 저장한 제목으로 연다", async () => {
+      const user = await openEditor();
+      const title = await screen.findByLabelText(/원고 제목/);
+      await user.clear(title);
+      await user.type(title, "저장한 제목");
+      await user.click(screen.getByRole("button", { name: "임시 저장" }));
+      await waitFor(() =>
+        expect(toast).toHaveBeenCalledWith("임시 저장이 완료되었습니다."),
+      );
+
+      await user.click(
+        within(
+          screen.getByRole("region", { name: "원고 수정 에디터" }),
+        ).getByRole("button", { name: "뒤로가기" }),
+      );
+      await user.click(await screen.findByRole("button", { name: "수정" }));
+      expect(await screen.findByLabelText(/원고 제목/)).toHaveValue(
+        "저장한 제목",
+      );
+    });
+
+    it("메모를 보고 돌아와도 고치던 내용이 남는다", async () => {
+      const user = await openEditor();
+      await user.type(await screen.findByLabelText(/원고 제목/), "!");
+      await user.click(
+        within(
+          screen.getByRole("region", { name: "원고 수정 에디터" }),
+        ).getByRole("button", { name: "메모" }),
+      );
+      await screen.findByRole("button", { name: "메모 추가하기" });
+      await user.click(await screen.findByRole("button", { name: "뒤로가기" }));
+      expect(await screen.findByLabelText(/원고 제목/)).toHaveValue(
+        "덴탈츄 원고!",
+      );
+    });
+
+    it("PC 드로어를 Esc로 닫을 때 고친 내용이 있으면 묻고, 취소하면 그대로 둔다", async () => {
+      // PC 폭(모든 미디어 쿼리 참). 이 테스트에서만 바꾸고 되돌림.
+      const originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      onTestFinished(() => {
+        window.matchMedia = originalMatchMedia;
+      });
+      const user = await openEditor();
+      await user.type(await screen.findByLabelText(/원고 제목/), "!");
+      await user.keyboard("{Escape}");
+
+      expect(await screen.findByText("원고 수정 취소")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "취소" }));
+      expect(screen.getByLabelText(/원고 제목/)).toHaveValue("덴탈츄 원고!");
+    });
+
+    it("이미지·영상 목록을 못 읽어도 저장된 본문으로 연다", async () => {
+      const get = vi.mocked(serverApiV3.get).getMockImplementation();
+      vi.mocked(serverApiV3.get).mockImplementation((path, config) =>
+        /\/posting\/10\/(images|videos)$/.test(path)
+          ? Promise.reject(new ApiError(404, { result: false }))
+          : (get?.(path, config) as never),
+      );
+      await openEditor();
+      expect(await screen.findByLabelText(/원고 제목/)).toHaveValue(
+        "덴탈츄 원고",
+      );
+    });
+
+    it("사진·영상 목록이 404가 아닌 오류면 빈 목록으로 열지 않고 다시 시도를 보인다", async () => {
+      const get = vi.mocked(serverApiV3.get).getMockImplementation();
+      vi.mocked(serverApiV3.get).mockImplementation((path, config) =>
+        /\/posting\/10\/images$/.test(path)
+          ? Promise.reject(new ApiError(500, { result: false }))
+          : (get?.(path, config) as never),
+      );
+      const user = await openDetail("하루뷰티");
+      await screen.findByText("원고 초안을 전달드립니다.");
+      await user.click(screen.getByRole("button", { name: "수정" }));
+      expect(
+        await screen.findByRole("button", { name: "다시 시도" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByLabelText(/원고 제목/)).toBeNull();
+    });
+
+    it("인스타그램 원고는 제목 없이 글자 본문만 고치고 본문만 저장한다", async () => {
+      response = {
+        ...APPLIED,
+        list: [
+          { ...APPLIED.list[0], postingPlatform: "INSTAGRAM" },
+          APPLIED.list[1],
+        ],
+      };
+      const user = await openEditor();
+      const body = await screen.findByRole("textbox", { name: "원고 본문" });
+      expect(body.tagName).toBe("TEXTAREA");
+      expect(screen.queryByLabelText(/원고 제목/)).toBeNull();
+      // 크리에이터가 올린 사진·동영상은 보기만(v2 업로드 상자 자리).
+      expect(
+        screen.getByRole("region", { name: "사진 및 동영상" }),
+      ).toHaveTextContent("사진 및 동영상 (1)");
+      expect(screen.getByRole("img", { name: "사진 1" })).toHaveAttribute(
+        "src",
+        "https://cdn/a.png",
+      );
+      expect(screen.queryByRole("toolbar")).toBeNull();
+
+      await user.clear(body);
+      await user.type(body, "인스타 본문");
+      await user.click(screen.getByRole("button", { name: "임시 저장" }));
+
+      await waitFor(() =>
+        expect(serverApiV3.post).toHaveBeenCalledWith(
+          "/campaign/20/posting/10/text",
+          { content: "인스타 본문" },
+        ),
+      );
+    });
+
+    it("글자 원고는 사진·동영상을 추가·이동해 임시 저장 때 v2 모양으로 보낸다", async () => {
+      response = {
+        ...APPLIED,
+        list: [
+          { ...APPLIED.list[0], postingPlatform: "INSTAGRAM" },
+          APPLIED.list[1],
+        ],
+      };
+      // jsdom에는 미리보기 주소가 없어 이 테스트에서만 채움.
+      const { createObjectURL, revokeObjectURL } = URL;
+      URL.createObjectURL = vi.fn(() => "blob:new");
+      URL.revokeObjectURL = vi.fn();
+      onTestFinished(() => {
+        URL.createObjectURL = createObjectURL;
+        URL.revokeObjectURL = revokeObjectURL;
+      });
+      const user = await openEditor();
+      const region = await screen.findByRole("region", {
+        name: "사진 및 동영상",
+      });
+      const input = region.querySelector<HTMLInputElement>(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      const photo = new File(["b"], "b.png", { type: "image/png" });
+      await user.upload(input, photo);
+      expect(region).toHaveTextContent("사진 및 동영상 (2)");
+      await user.click(
+        within(region).getByRole("button", { name: "사진 2 앞으로" }),
+      );
+      await user.click(screen.getByRole("button", { name: "임시 저장" }));
+
+      await waitFor(() =>
+        expect(serverApiV3.post).toHaveBeenCalledWith(
+          "/campaign/20/posting/10/images",
+          expect.any(FormData),
+        ),
+      );
+      const form = vi
+        .mocked(serverApiV3.post)
+        .mock.calls.find(
+          ([path]) => path === "/campaign/20/posting/10/images",
+        )?.[1] as FormData;
+      const part = (name: string) =>
+        (form.get(name) as Blob).text().then((text) => JSON.parse(text));
+      expect(form.getAll("files")).toHaveLength(1);
+      expect(await part("filesIndex")).toEqual([0]);
+      expect(await part("delArr")).toEqual([]);
+      expect(await part("orderIndex")).toEqual([
+        { prevIndex: 0, nextIndex: 1 },
+      ]);
+      // 영상은 바뀐 것이 없어 보내지 않음.
+      expect(serverApiV3.post).not.toHaveBeenCalledWith(
+        "/campaign/20/posting/10/videos",
+        expect.anything(),
+      );
+    });
+
+    it("유튜브 원고는 제목과 글자 본문을 고친다", async () => {
+      response = {
+        ...APPLIED,
+        list: [
+          { ...APPLIED.list[0], postingPlatform: "YOUTUBE" },
+          APPLIED.list[1],
+        ],
+      };
+      await openEditor();
+      expect(await screen.findByLabelText(/원고 제목/)).toHaveValue(
+        "덴탈츄 원고",
+      );
+      expect(screen.getByRole("textbox", { name: "원고 본문" }).tagName).toBe(
+        "TEXTAREA",
+      );
+      expect(screen.queryByRole("toolbar")).toBeNull();
+    });
+
+    it("고친 내용이 있으면 뒤로 갈 때 묻고, 나가면 저장하지 않는다", async () => {
+      const user = await openEditor();
+      await user.type(await screen.findByLabelText(/원고 제목/), "!");
+      await user.click(
+        within(
+          screen.getByRole("region", { name: "원고 수정 에디터" }),
+        ).getByRole("button", { name: "뒤로가기" }),
+      );
+
+      expect(await screen.findByText("원고 수정 취소")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "에디터 나가기" }));
+      expect(
+        screen.queryByRole("heading", { name: "원고 수정 에디터" }),
+      ).toBeNull();
+      expect(serverApiV3.post).not.toHaveBeenCalledWith(
+        "/campaign/20/posting/10/text",
+        expect.anything(),
+      );
+    });
   });
 });
 
@@ -574,7 +929,105 @@ describe("원고컨펌 부가서비스 결제", () => {
     ).toHaveLength(3);
   });
 
-  it("원고 카드 내려받기는 원본·직권 수정본을 보이고 고른 파일을 받는다", async () => {
+  it.each([
+    ["EDITING", 1],
+    ["PROCEEDING", 0],
+  ])(
+    "연 회차가 %s면 원고 카드 결정 버튼을 %i개 보인다(임시 저장 뒤에도 이어서 고치고 수정 요청)",
+    async (status, count) => {
+      chatResponse = {
+        ...CHAT,
+        messages: [
+          {
+            ...message(1, "1회차 원고컨펌입니다", false),
+            messageType: "MANUSCRIPT_SUBMIT",
+            refType: "MANUSCRIPT_MAP",
+            refId: 10,
+            manuscriptCheckStatus: status,
+            manuscriptTitle: "1회차 리뷰",
+          },
+        ],
+      };
+      const user = userEvent.setup();
+      renderStep("/?tab=list");
+      await user.click(
+        (
+          await screen.findAllByRole("button", { name: "하루뷰티 상세 보기" })
+        )[0] as HTMLElement,
+      );
+
+      expect(await screen.findByText("1회차 리뷰")).toBeInTheDocument();
+      expect(
+        screen.queryAllByRole("button", { name: "원고 승인" }),
+      ).toHaveLength(count);
+    },
+  );
+
+  it("MO는 원고 내려받기를 드로어로 열고 고른 파일을 받는다", async () => {
+    vi.mocked(serverApiV3.download).mockResolvedValue({
+      blob: new Blob(["<html></html>"]),
+      fileName: null,
+    });
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    // MO 폭(모든 미디어 쿼리 거짓). 드로어 라이브러리가 matchMedia를 부름.
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    }));
+    // 드로어 라이브러리가 끌기 처리에 쓰는 포인터 캡처(jsdom에 없음).
+    const originalSetPointerCapture = Element.prototype.setPointerCapture;
+    Element.prototype.setPointerCapture = () => {};
+    onTestFinished(() => {
+      window.matchMedia = originalMatchMedia;
+      Element.prototype.setPointerCapture = originalSetPointerCapture;
+    });
+    const user = userEvent.setup();
+    renderStep("/?tab=list");
+    await user.click(
+      (
+        await screen.findAllByRole("button", { name: "하루뷰티 상세 보기" })
+      )[0] as HTMLElement,
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "원고 내려받기" }),
+    );
+    const drawer = await screen.findByRole("dialog");
+    expect(
+      await within(drawer).findByText("원본 PDF로 다운로드"),
+    ).toBeInTheDocument();
+    expect(
+      within(drawer).getByText("수정본 Word로 다운로드"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    await user.click(within(drawer).getByText("원본 PDF로 다운로드"));
+    await waitFor(() =>
+      expect(serverApiV3.download).toHaveBeenCalledWith(
+        "/campaign/20/posting/10/download",
+        { params: { version: "ORIGINAL", format: "PDF" } },
+      ),
+    );
+  });
+
+  it("원고 카드 내려받기는 원본·수정본의 PDF·Word를 보이고 고른 파일을 받는다", async () => {
+    // PC 폭(모든 미디어 쿼리 참): 메뉴로 열림. MO는 드로어.
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    onTestFinished(() => {
+      window.matchMedia = originalMatchMedia;
+    });
     vi.mocked(serverApiV3.download).mockResolvedValue({
       blob: new Blob(["<html></html>"]),
       fileName: null,
@@ -592,15 +1045,19 @@ describe("원고컨펌 부가서비스 결제", () => {
     await user.click(
       await screen.findByRole("button", { name: "원고 내려받기" }),
     );
-    expect(await screen.findByText("1회차_원고_원본.html")).toBeInTheDocument();
-    expect(screen.getByText("2KB · 2026-09-17 14:17")).toBeInTheDocument();
-    expect(screen.getByText("2.9KB · 2026-09-17 14:20")).toBeInTheDocument();
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "원본 PDF로 다운로드",
+      "원본 Word로 다운로드",
+      "수정본 PDF로 다운로드",
+      "수정본 Word로 다운로드",
+    ]);
 
-    await user.click(screen.getByText("1회차_원고_직권수정본.html"));
+    await user.click(screen.getByText("수정본 Word로 다운로드"));
     await waitFor(() =>
       expect(serverApiV3.download).toHaveBeenCalledWith(
         "/campaign/20/posting/10/download",
-        { params: { version: "CLIENT_EDIT" } },
+        { params: { version: "CLIENT_EDIT", format: "WORD" } },
       ),
     );
   });

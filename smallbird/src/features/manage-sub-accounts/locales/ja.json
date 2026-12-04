@@ -70,15 +70,14 @@
     },
     "error": {
       "identifier": {
-        "format": "英数字・アンダースコア・ドットで6〜20文字",
+        "format": "英字・数字・アンダースコア・ドットのうち2種類以上を組み合わせて6〜20文字",
         "taken": "すでに使用されているIDです。",
         "needCheck": "ID重複確認が必要です。",
         "check": "IDを確認できませんでした。"
       },
       "password": {
         "format": "英数字・記号を組み合わせた8〜20文字",
-        "containsId": "IDを含むパスワードは不可",
-        "repeated": "同一・連続した文字は不可"
+        "containsId": "IDを含むパスワードは不可"
       },
       "passwordCheck": {
         "mismatch": "パスワードが一致しません。"

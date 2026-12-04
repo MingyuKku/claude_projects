@@ -49,3 +49,11 @@ export async function saveProposalMemo(proposalIdx: number, memo: string) {
     memo: memo || null,
   });
 }
+
+/** 매칭 완료(결제 끝) 뒤 자유 채팅 한 건. 서버가 결제 전·캠페인 완료면 막음. 첨부는 한 건에 하나. */
+export async function sendProposalMessage(
+  proposalIdx: number,
+  message: { body: string; attachmentIdx: number | null },
+) {
+  await serverApiV3.post(proposalPath(proposalIdx, "/message"), message);
+}

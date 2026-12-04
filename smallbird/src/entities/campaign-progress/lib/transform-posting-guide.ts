@@ -1,3 +1,5 @@
+import { docToHtml, normalizeRichTextDoc } from "@/shared/lib/rich-text";
+
 import {
   POSTING_GUIDE_METHODS,
   POSTING_GUIDE_STATUSES,
@@ -28,9 +30,16 @@ export function transformPostingGuide(
     basicCondition: {
       minPhotoCount: response.minPhotoCount,
       minVideoCount: response.minVideoCount,
-      requiredKeywords: response.requiredKeywords,
-      requiredHashtags: response.requiredHashtags,
+      // 예전에 따로 저장된 키워드·해시태그를 합침. 합쳐서 10개를 넘을 수 있지만 서버 개수 제한이 없어(Swagger)
+      // 지우지 않고 보이고, 화면은 새로 넣는 것만 막음.
+      requiredKeywords: [
+        ...new Set([
+          ...response.requiredKeywords,
+          ...response.requiredHashtags,
+        ]),
+      ],
       notice: response.notice ?? "",
+      noticeDoc: normalizeRichTextDoc(response.noticeDoc),
       referenceUrls: response.referenceUrls,
       photoType: response.photoType,
       videoType: response.videoType,
@@ -54,13 +63,17 @@ export function transformPostingGuide(
 
 /** 기본 조건 저장 요청. 포스팅 수는 1회 고정(REQ-14-0018, 시안 11/19 입력 삭제)이라 1을 보냄. */
 export function toBasicConditionRequest(condition: PostingGuideBasicCondition) {
+  const noticeDoc = normalizeRichTextDoc(condition.noticeDoc);
   return {
     postingCount: 1,
     minPhotoCount: condition.minPhotoCount,
     minVideoCount: condition.minVideoCount,
     requiredKeywords: condition.requiredKeywords,
-    requiredHashtags: condition.requiredHashtags,
+    requiredHashtags: condition.requiredKeywords,
     notice: condition.notice.trim() || null,
+    // 서식 원본과 표시용 HTML(크리에이터 앱용, B-57). 서식 없이 쓴 예전 가이드는 원본이 없어 글자로 엶.
+    noticeDoc,
+    noticeHtml: docToHtml(noticeDoc),
     referenceUrls: condition.referenceUrls,
     photoType: condition.photoType,
     videoType: condition.videoType,

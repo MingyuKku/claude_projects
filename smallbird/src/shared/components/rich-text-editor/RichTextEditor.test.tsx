@@ -98,4 +98,31 @@ describe("RichTextEditor", () => {
     ).toHaveAttribute("contenteditable", "false");
     expect(screen.getByRole("button", { name: "굵게" })).toBeDisabled();
   });
+
+  it("aria-invalid가 바뀌면 편집 영역의 속성도 따라 바뀐다(입력으로 오류가 풀릴 때)", () => {
+    const { rerender } = render(
+      <RichTextEditor
+        aria-label="캠페인 설명"
+        aria-invalid
+        value={plainTextToDoc("")}
+        onChangeValue={() => {}}
+        maxLength={1000}
+        labels={labels}
+      />,
+    );
+
+    expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
+
+    rerender(
+      <RichTextEditor
+        aria-label="캠페인 설명"
+        value={plainTextToDoc("입력")}
+        onChangeValue={() => {}}
+        maxLength={1000}
+        labels={labels}
+      />,
+    );
+
+    expect(screen.getByRole("textbox")).not.toHaveAttribute("aria-invalid");
+  });
 });

@@ -87,19 +87,110 @@
       "loading": "파일 정보를 불러오는 중",
       "retry": "파일 정보를 불러오지 못했습니다. 다시 시도",
       "failed": "원고를 내려받지 못했습니다. 잠시 후 다시 시도해 주세요.",
-      "fallbackName": "원고.html",
       "version": {
         "original": "원본",
-        "edited": "직권 수정본"
-      }
+        "edited": "수정본"
+      },
+      "item": "{{version}} {{format}}로 다운로드"
     }
   },
   "postit": {
     "title": "응대 메모 관리",
     "add": "메모 추가하기",
     "delete": "삭제",
-    "send": "메모 전송",
+    "copy": "복사",
     "titlePlaceholder": "제목을 입력하세요.",
-    "memoPlaceholder": "내용을 입력하세요."
+    "memoPlaceholder": "내용을 입력하세요.",
+    "added": "메모가 추가되었습니다. 내용을 작성해 주세요.",
+    "copied": "메모가 복사되었습니다.",
+    "copyFailed": "메모를 복사하지 못했습니다.",
+    "deleteDialog": {
+      "title": "메모 삭제",
+      "description": "작성된 메모를 삭제하시겠습니까? 삭제한 내용은 복구할 수 없습니다."
+    }
+  },
+  "editor": {
+    "heading": "원고 수정 에디터",
+    "memo": "메모",
+    "save": "임시 저장",
+    "title": "원고 제목",
+    "body": "원고 본문",
+    "ai": "AI 원고 컨펌",
+    "request": "원고 수정 요청",
+    "toast": {
+      "saved": "임시 저장이 완료되었습니다.",
+      "failed": "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "conflict": "이미 결정된 원고이거나 수정할 수 없는 상태입니다.",
+      "mediaResynced": "사진·동영상을 서버 상태로 다시 맞췄어요. 확인한 뒤 다시 저장해 주세요."
+    },
+    "leave": {
+      "title": "원고 수정 취소",
+      "description": "원고 수정 에디터를 나가시겠습니까? 임시 저장이 되지 않아, 수정 사항이 삭제됩니다.",
+      "cancel": "취소",
+      "confirm": "에디터 나가기"
+    },
+    "sent": {
+      "title": "수정사항 전달 완료",
+      "description": "크리에이터에게 원고 수정 사항이 전달되었습니다.",
+      "cancel": "취소",
+      "confirm": "완료"
+    },
+    "tool": {
+      "label": "서식",
+      "font": "글꼴",
+      "fontDefault": "기본 글꼴",
+      "heading": "문단 스타일",
+      "paragraph": "본문",
+      "headingLevel": "제목 {{level}}",
+      "bold": "굵게",
+      "italic": "기울임",
+      "underline": "밑줄",
+      "strike": "취소선",
+      "color": "글자색",
+      "colorReset": "기본 색",
+      "colorOption": "{{color}}",
+      "highlight": "형광펜",
+      "highlightReset": "형광펜 지우기",
+      "align": {
+        "left": "왼쪽 정렬",
+        "center": "가운데 정렬",
+        "right": "오른쪽 정렬",
+        "justify": "양쪽 정렬"
+      },
+      "indent": "들여쓰기",
+      "outdent": "내어쓰기",
+      "bulletList": "글머리 목록",
+      "orderedList": "번호 목록",
+      "taskList": "체크리스트",
+      "blockquote": "인용",
+      "divider": "구분선",
+      "link": "링크",
+      "linkPlaceholder": "주소를 입력해주세요.",
+      "linkSubmit": "적용",
+      "clear": "서식 지우기",
+      "undo": "되돌리기",
+      "redo": "다시 하기",
+      "fontSize": "글자 크기",
+      "fontSizeDefault": "기본",
+      "insertMedia": "이미지·동영상 넣기",
+      "more": "더 보기"
+    },
+    "media": {
+      "all": "사진 및 동영상",
+      "video": "동영상",
+      "orderHint": "포스팅 순서대로 올려 주세요.",
+      "add": "등록하기",
+      "emptyAll": "포스팅에 관련된 사진 및 동영상을 등록해 주세요.",
+      "emptyVideo": "포스팅에 관련된 영상을 등록해 주세요.",
+      "videoOnly": "동영상 파일만 등록할 수 있어요.",
+      "mediaOnly": "사진·동영상 파일만 등록할 수 있어요.",
+      "videoFailed": "동영상을 읽지 못했어요. 다른 파일로 시도해 주세요.",
+      "photoAlt": "사진 {{index}}",
+      "videoAlt": "동영상 {{index}}",
+      "remove": "{{name}} 삭제",
+      "moveBack": "{{name}} 앞으로",
+      "moveForward": "{{name}} 뒤로"
+    },
+    "bodyPlaceholder": "본문 내용을 이곳에 작성하거나 작성한 글을 붙여넣어 주세요."
   }
 }

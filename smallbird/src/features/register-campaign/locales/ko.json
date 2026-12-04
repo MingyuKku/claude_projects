@@ -39,6 +39,11 @@
     "uploading": "파일을 올리는 중입니다. ({{done}}/{{total}})"
   },
   "dialog": {
+    "leaveConfirm": {
+      "title": "작성한 내용을 저장할까요?",
+      "description": "저장하지 않고 나가면 마지막 저장 이후 변경한 내용은 사라집니다.",
+      "leave": "나가기"
+    },
     "requiredInfo": {
       "title": "필수 항목 미입력",
       "description": "해당 페이지의 모든 항목을 입력하지 않을시 캠페인 등록이 불가능합니다."
@@ -79,7 +84,8 @@
         "groupBuy": "공동구매 희망 시작 일자"
       },
       "placeholder": "날짜를 선택해 주세요.",
-      "help": "종료 날짜는 자동으로 {{days}}일 후로 세팅됩니다."
+      "help": "종료 날짜는 자동으로 {{days}}일 후로 세팅됩니다.",
+      "helpWithEnd": "종료 예정일은 {{date}}입니다. (시작일로부터 {{days}}일 후 자동 설정)"
     }
   },
   "brands": {
@@ -210,11 +216,11 @@
     },
     "category": {
       "label": "공동구매 상품 대분류",
-      "placeholder": "전자상거래 등에서의 상품 등의 정보 제공에 관한 고시에 해당하는 대분류를 선택해 주세요."
+      "placeholder": "공동구매 상품 대분류를 선택해 주세요."
     },
     "middleCategory": {
       "label": "공동구매 상품 중분류",
-      "placeholder": "전자상거래 등에서의 상품 등의 정보 제공에 관한 고시에 해당하는 중분류를 선택해 주세요."
+      "placeholder": "공동구매 상품 중분류를 선택해 주세요."
     },
     "recommendedPrice": {
       "label": "권장소비자가",
@@ -274,7 +280,7 @@
     "noticeTitle": "부가서비스는 선택사항입니다.",
     "noticeText": "필요한 경우에만 선택하실 수 있으며, 선택하지 않아도 다음 단계로 진행할 수 있습니다.",
     "POSTING_GUIDE": {
-      "name": "AI 포스팅 가이드",
+      "name": "포스팅 가이드",
       "price": "10,000원",
       "description": "캠페인 목적과 상품에 맞는 최적의 포스팅 가이드를 자동으로 생성해줍니다."
     },
@@ -312,7 +318,8 @@
       "label": "메인 이미지",
       "title": "모집 페이지 상단에 노출되는 대표 이미지를 업로드해 주세요.",
       "description": "JPG, PNG, 10MB 이하 (권장 사이즈 1200 x 630)",
-      "remove": "메인 이미지 삭제"
+      "remove": "메인 이미지 삭제",
+      "preview": "메인 이미지 확대"
     },
     "detailMedia": {
       "label": "상품 상세 이미지/동영상",
@@ -328,7 +335,8 @@
       "pickedUp": "{{index}}번째 파일을 집었습니다.",
       "moved": "{{index}}번째 위치로 이동했습니다.",
       "dropped": "{{index}}번째 위치에 놓았습니다.",
-      "cancelled": "순서 바꾸기를 취소했습니다."
+      "cancelled": "순서 바꾸기를 취소했습니다.",
+      "preview": "이미지 {{index}} 확대"
     },
     "description": {
       "label": "캠페인 설명",
@@ -356,6 +364,9 @@
       "bulletList": "글머리 기호 목록",
       "orderedList": "번호 목록",
       "taskList": "체크리스트"
+    },
+    "viewer": {
+      "title": "미리보기"
     }
   },
   "conditions": {
@@ -403,13 +414,18 @@
       "addOnItems": "부가서비스 결제 상품",
       "addOnAmount": "부가서비스 금액",
       "total": "총 결제 금액",
+      "deferredItem": "{{name}}(매칭 시 결제)",
       "notice": "결제는 빅버드 머니로만 진행됩니다.",
+      "totalPaid": "결제 완료 금액",
+      "revisionNotice": "재승인 요청에는 추가 결제가 없습니다.",
       "demoNotice": "데모 모드에서는 실제 결제가 진행되지 않으며, 표시된 금액은 실제 캠페인 등록 시 변경될 수 있습니다."
     },
     "method": {
       "title": "결제 수단",
       "bigbirdMoney": "빅버드 머니",
-      "required": "필수"
+      "required": "필수",
+      "paymentAmount": "결제 예정 금액",
+      "expectedBalance": "결제 후 예상 잔액"
     },
     "terms": {
       "title": "약관 동의"
@@ -555,8 +571,7 @@
     }
   },
   "revision": {
-    "lockedAmount": "결제 금액에 영향을 주는 값이라 수정할 수 없습니다.",
-    "lockedCompleted": "이미 결제를 마친 내용이라 수정할 수 없습니다."
+    "lockedAmount": "결제 금액에 영향을 주는 값이라 수정할 수 없습니다."
   },
   "demo": {
     "notice": "현재 데모 모드로 캠페인을 작성하고 있습니다. 실제 결제 및 승인 요청은 진행되지 않습니다.",

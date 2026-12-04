@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate, useOutletContext, useSearchParams } from "react-router";
+import { useOutletContext, useSearchParams } from "react-router";
 
+import { useNavigateToLogin } from "@/entities/session";
 import {
   getSubscribedTypes,
   IS_USAGE_MOCK_ENABLED,
@@ -27,7 +28,6 @@ import { EmptyState } from "@/shared/components/empty-state";
 import { useFilterScreen } from "@/shared/components/list-filter";
 import { LoginRequiredAlert } from "@/shared/components/login-required-alert";
 import { StickyTabBar } from "@/shared/components/sticky-tab-bar";
-import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { usePanelParam, useTabParam } from "@/shared/lib";
 import { Tabs, TabsContent } from "@/shared/ui/tabs";
@@ -73,7 +73,7 @@ export function MyPageSubscribePage() {
   const { t } = useTranslation("pages/mypage-subscribe");
   const { t: tCommon } = useTranslation();
   const session = useOutletContext<SessionViewModel | null>();
-  const navigate = useNavigate();
+  const navigateToLogin = useNavigateToLogin();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isLoginAlertOpen, setIsLoginAlertOpen] = useState(false);
   const { tab: requestedTab, setTab } = useTabParam({
@@ -223,7 +223,7 @@ export function MyPageSubscribePage() {
         onCancel={() => setIsLoginAlertOpen(false)}
         onLogin={() => {
           setIsLoginAlertOpen(false);
-          void navigate(ROUTES.login);
+          navigateToLogin();
         }}
       />
       {!isGuest && <PaymentResultHandler />}

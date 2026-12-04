@@ -52,6 +52,17 @@ describe("validateCreateForm", () => {
     });
   });
 
+  it("수정에서 저장된 아이디를 그대로 두면 형식을 다시 따지지 않는다", () => {
+    // 규칙이 바뀌기 전에 만든 한 종류 문자 아이디.
+    const legacy = { ...valid, identifier: "123456", password: "" };
+    expect(validateCreateForm(legacy).identifier).toBe("format");
+    expect(validateCreateForm(legacy, "123456").identifier).toBeNull();
+    expect(
+      validateCreateForm({ ...legacy, identifier: "abcdef" }, "123456")
+        .identifier,
+    ).toBe("format");
+  });
+
   it("비밀번호에 아이디가 들어가면 containsId다", () => {
     expect(
       validateCreateForm({ ...valid, password: "sub_user01!Ab" }).password,

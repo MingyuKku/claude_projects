@@ -467,7 +467,10 @@ describe("마이페이지 · 계정 설정 셸", () => {
     await screen.findByRole("button", { name: "로그인" });
     await openNavGroup(user, mainNav(), "마이페이지");
     const link = within(mainNav()).getByRole("link", { name: "계정 설정" });
-    expect(link).toHaveAttribute("href", ROUTES.login);
+    expect(link).toHaveAttribute(
+      "href",
+      `${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.mypageAccount)}`,
+    );
     await user.click(link);
     await screen.findByLabelText("아이디");
     expect(router.state.location.pathname).toBe(ROUTES.login);
@@ -533,7 +536,10 @@ describe("마이페이지 · 계정 설정 셸", () => {
     await screen.findByRole("button", { name: "로그인" });
     await openNavGroup(user, mainNav(), "마이페이지");
     const link = within(mainNav()).getByRole("link", { name: "빅버드 머니" });
-    expect(link).toHaveAttribute("href", ROUTES.login);
+    expect(link).toHaveAttribute(
+      "href",
+      `${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.mypageMoney)}`,
+    );
     await user.click(link);
     await screen.findByLabelText("아이디");
     expect(router.state.location.pathname).toBe(ROUTES.login);

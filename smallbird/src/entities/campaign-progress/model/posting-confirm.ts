@@ -121,8 +121,6 @@ export interface PostingRow {
 
 export interface PostingConfirmList {
   counts: { total: number; registered: number; confirmed: number };
-  /** 완료 승인 1건 이상이면 결과 페이지를 열 수 있음(백엔드 확정 2026-11-24). */
-  isResultAvailable: boolean;
   rows: PostingRow[];
   hasMore: boolean;
   needsAttention: boolean;

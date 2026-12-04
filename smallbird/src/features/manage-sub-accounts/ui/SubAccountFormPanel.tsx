@@ -67,7 +67,10 @@ export function SubAccountFormPanel({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const idCheck = useIdCheck();
 
-  const errors = validateCreateForm(values);
+  const errors = validateCreateForm(
+    values,
+    isEdit ? initialValues.identifier : undefined,
+  );
   const canSubmit =
     !isSubmitting &&
     (isEdit

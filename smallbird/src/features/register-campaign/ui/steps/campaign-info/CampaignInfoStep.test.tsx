@@ -186,6 +186,34 @@ describe("CampaignInfoStep", () => {
     expect(screen.queryByText("2026.12.31")).not.toBeInTheDocument();
   });
 
+  it("시작일을 고르면 도움말이 시작일 + 30일의 종료 예정일로 바뀐다", () => {
+    renderStep(
+      createDetail((draft) => {
+        draft.info.startDate = "2026-12-01";
+      }),
+    );
+
+    expect(
+      screen.getByText(
+        "종료 예정일은 2026.12.31입니다. (시작일로부터 30일 후 자동 설정)",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("공구형은 시작일 + 60일의 종료 예정일을 안내한다", () => {
+    renderStep(
+      createDetail((draft) => {
+        draft.info.startDate = "2026-12-01";
+      }, "GROUP_BUY"),
+    );
+
+    expect(
+      screen.getByText(
+        "종료 예정일은 2027.01.30입니다. (시작일로부터 60일 후 자동 설정)",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("시작일이 없으면 희망 시작 일자 한 칸이다", () => {
     renderStep(createDetail());
 

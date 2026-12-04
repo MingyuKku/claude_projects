@@ -7,8 +7,7 @@
   "submit": "Change",
   "passwordError": {
     "format": "8–20 characters with letters, numbers and symbols.",
-    "containsId": "Must not contain your ID",
-    "repeated": "No repeated or sequential characters"
+    "containsId": "Must not contain your ID"
   },
   "submitError": {
     "submitRequired": "Enter a password",

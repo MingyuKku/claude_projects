@@ -85,6 +85,17 @@ export function normalizeLinkHref(input: string) {
   return HTTP_URL.test(href) ? href : null;
 }
 
+/** 링크 확장 `isAllowedUri`: http · https만(스킴 없는 주소는 defaultProtocol로 봄). 읽어 온 HTML의 다른 주소는 링크를 풀고 글자만 남김. */
+export function isHttpLinkUri(
+  url: string,
+  context: { defaultValidate: (url: string) => boolean },
+) {
+  return (
+    context.defaultValidate(url) &&
+    (!HAS_SCHEME.test(url) || HTTP_URL.test(url))
+  );
+}
+
 interface RichTextExtensionOptions {
   placeholder?: string;
   /** 서식을 뺀 글자 기준 최대 글자 수(줄바꿈 제외). */
@@ -110,9 +121,7 @@ export function createRichTextExtensions({
         openOnClick: false,
         autolink: true,
         defaultProtocol: "https",
-        isAllowedUri: (url, context) =>
-          context.defaultValidate(url) &&
-          (!HAS_SCHEME.test(url) || HTTP_URL.test(url)),
+        isAllowedUri: isHttpLinkUri,
       },
     }),
     TextStyle,

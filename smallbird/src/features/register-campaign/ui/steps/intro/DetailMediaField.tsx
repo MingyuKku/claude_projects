@@ -15,7 +15,6 @@ import {
   revokePendingMedia,
 } from "../../../model/pending-media";
 import { DETAIL_MEDIA_MAX_COUNT } from "../../../model/step-completion";
-import { DetailMediaPlayerDialog } from "./DetailMediaPlayerDialog";
 
 import type { CampaignMedia } from "@/entities/campaign";
 import type { ChangeEvent, DragEvent } from "react";
@@ -29,7 +28,11 @@ const FILE_ERROR_KEYS = {
 interface DetailMediaFieldProps {
   value: CampaignMedia[];
   onChangeValue: (media: CampaignMedia[]) => void;
+  /** 썸네일을 눌렀을 때. 몇 번째(0부터) 미디어인지 넘김. */
+  onPreview: (index: number) => void;
   disabled?: boolean;
+  /** 필수값 오류. 문구 없이 올리기 칸 테두리만 빨갛게 함. */
+  isInvalid?: boolean;
 }
 
 // 같은 파일을 두 번 올리면 번호가 달라 겹치지 않음. 번호 없는 v2 항목은 주소로 구분함.
@@ -51,17 +54,14 @@ function formatDuration(seconds: number) {
 export function DetailMediaField({
   value,
   onChangeValue,
+  onPreview,
   disabled,
+  isInvalid,
 }: DetailMediaFieldProps) {
   const { t } = useTranslation("features/register-campaign");
   const labelId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isFileDragging, setIsFileDragging] = useState(false);
-  const [playingId, setPlayingId] = useState<string | null>(null);
-  const playingIndex = value.findIndex(
-    (media) => getMediaId(media) === playingId,
-  );
-  const playingMedia = value[playingIndex];
   // 한 건이면 바꿀 순서가 없어 핸들을 숨기고 끌기도 막음.
   const canReorder = value.length > 1;
 
@@ -130,8 +130,9 @@ export function DetailMediaField({
         onDragLeave={() => setIsFileDragging(false)}
         onDrop={handleDropFiles}
         className={cn(
-          "flex aspect-1200/630 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border bg-background ds-p-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed desktop:aspect-auto desktop:min-h-0 desktop:flex-1",
+          "flex aspect-1200/630 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border bg-background ds-p-5 text-muted-foreground transition-[border-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed desktop:aspect-auto desktop:min-h-0 desktop:flex-1",
           isFileDragging && "ring-2 ring-primary ring-offset-2",
+          isInvalid && "border-destructive focus-visible:border-border",
         )}
       >
         <Upload aria-hidden className="size-5" />
@@ -200,16 +201,17 @@ export function DetailMediaField({
                       { index: index + 1 },
                     )}
                   />
-                  {media.mediaType === "VIDEO" && (
-                    <button
-                      type="button"
-                      aria-label={t("intro.detailMedia.play", {
-                        index: index + 1,
-                      })}
-                      onClick={() => setPlayingId(getMediaId(media))}
-                      className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
-                    />
-                  )}
+                  <button
+                    type="button"
+                    aria-label={t(
+                      media.mediaType === "VIDEO"
+                        ? "intro.detailMedia.play"
+                        : "intro.detailMedia.preview",
+                      { index: index + 1 },
+                    )}
+                    onClick={() => onPreview(index)}
+                    className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                  />
                   <span
                     aria-hidden
                     className="pointer-events-none absolute inset-0 bg-foreground/10 opacity-0 transition-opacity group-focus-within/media:opacity-100 group-hover/media:opacity-100"
@@ -246,11 +248,6 @@ export function DetailMediaField({
           ))}
         </SortableGrid>
       )}
-      <DetailMediaPlayerDialog
-        url={playingMedia?.url ?? null}
-        title={t("intro.detailMedia.video", { index: playingIndex + 1 })}
-        onClose={() => setPlayingId(null)}
-      />
     </section>
   );
 }

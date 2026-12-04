@@ -7,6 +7,7 @@ import { useTranslation } from "@/shared/i18n";
 import { Card } from "@/shared/ui/card";
 
 import { GROUP_BUY_PRODUCT_NAME_MAX_LENGTH } from "../../../model/step-completion";
+import { useInvalidFields } from "../../../model/use-invalid-fields";
 import { useRegisterWizardStore } from "../../../model/wizard-context";
 import { AmountField } from "../../fields/AmountField";
 import { OptionSelect } from "../../fields/OptionSelect";
@@ -21,6 +22,7 @@ export function GroupBuyStep() {
   const patchStepDraft = useRegisterWizardStore(
     (state) => state.patchStepDraft,
   );
+  const invalid = useInvalidFields("groupBuy");
 
   useEffect(() => {
     if (error) toast(t("toast.requestFailed"));
@@ -48,6 +50,7 @@ export function GroupBuyStep() {
         label={t("groupBuy.productName.label")}
         maxLength={GROUP_BUY_PRODUCT_NAME_MAX_LENGTH}
         placeholder={t("groupBuy.productName.placeholder")}
+        isInvalid={invalid.has("productName")}
         value={groupBuy.productName}
         onChangeValue={(productName) =>
           patchStepDraft("groupBuy", { productName })
@@ -59,6 +62,7 @@ export function GroupBuyStep() {
           placeholder={t("groupBuy.category.placeholder")}
           options={categoryOptions}
           value={groupBuy.categoryIdx}
+          isInvalid={invalid.has("categoryIdx")}
           onChangeValue={handleChangeCategory}
           isLoading={isLoading}
         />
@@ -67,6 +71,7 @@ export function GroupBuyStep() {
           placeholder={t("groupBuy.middleCategory.placeholder")}
           options={middleCategoryOptions}
           value={groupBuy.middleCategoryIdx}
+          isInvalid={invalid.has("middleCategoryIdx")}
           disabled={selectedCategory === undefined}
           isLoading={isLoading}
           onChangeValue={(middleCategoryIdx) =>
@@ -78,6 +83,7 @@ export function GroupBuyStep() {
           isRequired
           unit={t("unit.won")}
           placeholder={t("groupBuy.recommendedPrice.placeholder")}
+          isInvalid={invalid.has("recommendedPrice")}
           value={groupBuy.recommendedPrice}
           onChangeValue={(recommendedPrice) =>
             patchStepDraft("groupBuy", { recommendedPrice })
@@ -89,6 +95,7 @@ export function GroupBuyStep() {
             isRequired
             unit={t("unit.won")}
             placeholder={t("groupBuy.price.placeholder")}
+            isInvalid={invalid.has("price")}
             value={groupBuy.price}
             onChangeValue={(price) => patchStepDraft("groupBuy", { price })}
           />

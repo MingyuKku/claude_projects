@@ -1,6 +1,9 @@
 import { pick, sort } from "radash";
 
-import { CREATOR_METRIC_KEYS, MATCHING_PLATFORM_CODES } from "../model/types";
+import {
+  CREATOR_METRIC_KEYS,
+  MATCHING_PLATFORM_CODE_BY_IDX,
+} from "../model/types";
 
 import type {
   BookmarkFolderResponse,
@@ -9,6 +12,7 @@ import type {
   CreatorFeedDetailResponse,
   CreatorFeedPostResponse,
   CreatorFilterOptionsResponse,
+  CreatorFollowerMixResponse,
   CreatorIntroResponse,
   CreatorListItem,
   CreatorMetricsResponse,
@@ -23,6 +27,7 @@ import type {
   CreatorFeedDetail,
   CreatorFeedPost,
   CreatorFilterOptions,
+  CreatorFollowerMix,
   CreatorIntro,
   CreatorMetrics,
   CreatorViewModel,
@@ -69,21 +74,22 @@ export function transformCreatorToViewModel(
 // 상세 탭 순서(시안). 검색 메뉴 순서와 다름. 모르는 플랫폼은 맨 뒤.
 const DETAIL_PLATFORM_ORDER: readonly MatchingPlatformCode[] = [
   "instagram",
+  "naver",
+  "facebook",
   "youtube",
   "tiktok",
-  "naver",
   "x",
 ];
 
-function getPlatformCode(platformIdx: number) {
-  return MATCHING_PLATFORM_CODES[platformIdx - 1] ?? null;
+/** 서버 platformIdx의 플랫폼 코드. 플랫폼 목록을 받기 전에도 쓸 수 있음. 모르는 번호는 null. */
+export function getPlatformCode(platformIdx: number) {
+  return MATCHING_PLATFORM_CODE_BY_IDX[platformIdx] ?? null;
 }
 
 function getDetailOrder(platformIdx: number) {
   const code = getPlatformCode(platformIdx);
-  return code
-    ? DETAIL_PLATFORM_ORDER.indexOf(code)
-    : DETAIL_PLATFORM_ORDER.length;
+  const order = code ? DETAIL_PLATFORM_ORDER.indexOf(code) : -1;
+  return order === -1 ? DETAIL_PLATFORM_ORDER.length : order;
 }
 
 export function transformPlatform(platform: {
@@ -203,7 +209,39 @@ export function transformCreatorMetrics(
     activityIndex: (crawler?.activityIndex ?? []).map(({ value }) => ({
       value,
     })),
-    recentActivityTrend: crawler?.recentActivityTrend ?? [],
+    recentActivityTrend: (crawler?.recentActivityTrend ?? []).map(
+      ({ yearMonth, avgViewCount, avgLikeCount }) => ({
+        yearMonth,
+        avgViewCount: avgViewCount ?? null,
+        avgLikeCount: avgLikeCount ?? null,
+      }),
+    ),
+    genderRatio: crawler?.genderRatio ?? null,
+  };
+}
+
+const FOLLOWER_MIX_BASIS: Record<string, CreatorFollowerMix["basis"]> = {
+  YOUTUBE_SUBSCRIBERS_LIFETIME: "subscriberCountry",
+  YOUTUBE_VIEWERS_90D: "viewerCountry",
+};
+
+/** 비율이 없으면 null. */
+export function transformFollowerMix({
+  keyType,
+  composition,
+  detail,
+}: CreatorFollowerMixResponse): CreatorFollowerMix | null {
+  const items = Object.entries(composition ?? {}).flatMap(([code, ratio]) =>
+    ratio === null || ratio <= 0 ? [] : [{ code, ratio }],
+  );
+  if (items.length === 0) return null;
+  const isLanguage = keyType === "LANGUAGE";
+  return {
+    keyType: isLanguage ? "language" : "country",
+    basis: isLanguage
+      ? "followerLanguage"
+      : (FOLLOWER_MIX_BASIS[detail ?? ""] ?? "followerCountry"),
+    items: sort(items, (item) => item.ratio, true),
   };
 }
 

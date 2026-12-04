@@ -12,6 +12,12 @@ export {
   normalizeLinkHref,
 } from "./extensions";
 export { docToHtml } from "./html";
+export { richTextDocSchema } from "./schema";
 export { RICH_TEXT_COLOR_ROWS } from "./palette";
+export {
+  createElementTiptapExtensions,
+  MAX_INDENT,
+} from "./element-tiptap-compat";
+export type { TextAlignment } from "./element-tiptap-compat";
 export { EditorContent, useEditor, useEditorState } from "@tiptap/react";
-export type { Editor } from "@tiptap/react";
+export { Editor } from "@tiptap/react";

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
+import { useNavigateToLogin } from "@/entities/session";
 import { MainCard } from "@/shared/components/cards";
 import { LoginRequiredAlert } from "@/shared/components/login-required-alert";
 import { MEDIA_QUERY } from "@/shared/config";
@@ -55,8 +56,9 @@ export function FeatureCards({ session, className }: FeatureCardsProps) {
   const { t } = useTranslation("pages/home");
   const isMobile = useMediaQuery(MEDIA_QUERY.mobile);
   const navigate = useNavigate();
+  const navigateToLogin = useNavigateToLogin();
   const { result } = usePromiseState(session);
-  const [isLoginAlertOpen, setIsLoginAlertOpen] = useState(false);
+  const [loginAlertTarget, setLoginAlertTarget] = useState<string | null>(null);
   // 세션을 확인하는 동안에는 비로그인으로 단정하지 않음(로그인한 사용자에게 알럿이 뜨지 않게). 확인이 끝나 401·오류·권한 거부면 비로그인.
   const isGuest =
     result !== undefined &&
@@ -82,7 +84,7 @@ export function FeatureCards({ session, className }: FeatureCardsProps) {
           return (
             <TapCard
               key={key}
-              onTap={() => setIsLoginAlertOpen(true)}
+              onTap={() => setLoginAlertTarget(card.to)}
               size={isMobile ? "mobile" : "default"}
               title={t(`card.${key}.title`)}
               description={t(`card.${key}.description`)}
@@ -126,11 +128,11 @@ export function FeatureCards({ session, className }: FeatureCardsProps) {
         );
       })}
       <LoginRequiredAlert
-        open={isLoginAlertOpen}
-        onCancel={() => setIsLoginAlertOpen(false)}
+        open={loginAlertTarget !== null}
+        onCancel={() => setLoginAlertTarget(null)}
         onLogin={() => {
-          setIsLoginAlertOpen(false);
-          void navigate(ROUTES.login);
+          setLoginAlertTarget(null);
+          navigateToLogin(loginAlertTarget ?? undefined);
         }}
       />
     </div>

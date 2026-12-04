@@ -1,11 +1,14 @@
 import { FormField } from "@/shared/components/form-field";
 import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 
 import { VISIT_BENEFIT_MAX_LENGTH } from "../../../model/step-completion";
+import { useInvalidFields } from "../../../model/use-invalid-fields";
 import { useRegisterWizardStore } from "../../../model/wizard-context";
 import { AddressField } from "../../fields/AddressField";
 import { ColumnFields } from "../../fields/ColumnFields";
+import { toInvalidProps } from "../../fields/invalid";
 import { TextInputField } from "../../fields/TextInputField";
 
 /** 방문 매장명 최대 글자 수(API A-5.2). */
@@ -28,6 +31,7 @@ export function ProductStoreVisitFields() {
   const patchStepDraft = useRegisterWizardStore(
     (state) => state.patchStepDraft,
   );
+  const invalid = useInvalidFields("product");
 
   function patch(value: Partial<typeof product>) {
     patchStepDraft("product", value);
@@ -38,6 +42,7 @@ export function ProductStoreVisitFields() {
       label={t("product.store.nameLabel")}
       maxLength={STORE_NAME_MAX_LENGTH}
       placeholder={t("product.store.namePlaceholder")}
+      isInvalid={invalid.has("storeName")}
       value={product.storeName}
       onChangeValue={(storeName) => patch({ storeName })}
     />
@@ -48,6 +53,11 @@ export function ProductStoreVisitFields() {
       {(control) => (
         <TextField
           {...control}
+          {...toInvalidProps(invalid.has("visitBenefit"))}
+          className={cn(
+            "transition-[border-color]",
+            invalid.has("visitBenefit") && "border-destructive",
+          )}
           variant="count"
           isWide
           // 시안 칸 높이 130(입력 88 + 카운터·여백).
@@ -65,6 +75,7 @@ export function ProductStoreVisitFields() {
     <AddressField
       label={t("product.store.addressLabel")}
       placeholder={t("product.store.addressPlaceholder")}
+      isInvalid={invalid.has("storeAddress")}
       value={product.storeAddress}
       onChangeValue={(storeAddress) => patch({ storeAddress })}
     />
@@ -75,6 +86,7 @@ export function ProductStoreVisitFields() {
       label={t("product.store.couponLabel")}
       inputMode="numeric"
       placeholder={t("product.store.couponPlaceholder")}
+      isInvalid={invalid.has("visitCouponCode")}
       value={product.visitCouponCode}
       normalize={toCouponCode}
       onChangeValue={(visitCouponCode) => patch({ visitCouponCode })}

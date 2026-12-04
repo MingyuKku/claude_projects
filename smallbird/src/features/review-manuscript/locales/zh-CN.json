@@ -87,19 +87,110 @@
       "loading": "正在加载文件信息",
       "retry": "无法加载文件信息，重试",
       "failed": "无法下载稿件，请稍后再试。",
-      "fallbackName": "稿件.html",
       "version": {
         "original": "原稿",
         "edited": "修改稿"
-      }
+      },
+      "item": "以{{format}}下载{{version}}"
     }
   },
   "postit": {
     "title": "回复备忘管理",
     "add": "添加备忘",
     "delete": "删除",
-    "send": "发送备忘",
+    "copy": "复制",
     "titlePlaceholder": "请输入标题。",
-    "memoPlaceholder": "请输入内容。"
+    "memoPlaceholder": "请输入内容。",
+    "added": "已添加备忘，请填写内容。",
+    "copied": "备忘已复制。",
+    "copyFailed": "无法复制备忘。",
+    "deleteDialog": {
+      "title": "删除备忘",
+      "description": "确定删除该备忘吗？删除后无法恢复。"
+    }
+  },
+  "editor": {
+    "heading": "稿件修改编辑器",
+    "memo": "备忘",
+    "save": "暂存",
+    "title": "稿件标题",
+    "body": "稿件正文",
+    "ai": "AI稿件审核",
+    "request": "请求修改稿件",
+    "toast": {
+      "saved": "已暂存。",
+      "failed": "无法保存，请稍后再试。",
+      "conflict": "稿件已处理或无法修改。",
+      "mediaResynced": "照片和视频已恢复为已保存的状态。请确认后重新保存。"
+    },
+    "leave": {
+      "title": "取消修改稿件",
+      "description": "要退出编辑器吗？未暂存的修改将被删除。",
+      "cancel": "取消",
+      "confirm": "退出编辑器"
+    },
+    "sent": {
+      "title": "修改内容已发送",
+      "description": "已将稿件修改内容发送给创作者。",
+      "cancel": "取消",
+      "confirm": "完成"
+    },
+    "tool": {
+      "label": "格式",
+      "font": "字体",
+      "fontDefault": "默认字体",
+      "heading": "段落样式",
+      "paragraph": "正文",
+      "headingLevel": "标题{{level}}",
+      "bold": "加粗",
+      "italic": "斜体",
+      "underline": "下划线",
+      "strike": "删除线",
+      "color": "文字颜色",
+      "colorReset": "默认颜色",
+      "colorOption": "{{color}}",
+      "highlight": "高亮",
+      "highlightReset": "清除高亮",
+      "align": {
+        "left": "左对齐",
+        "center": "居中",
+        "right": "右对齐",
+        "justify": "两端对齐"
+      },
+      "indent": "增加缩进",
+      "outdent": "减少缩进",
+      "bulletList": "项目符号列表",
+      "orderedList": "编号列表",
+      "taskList": "清单",
+      "blockquote": "引用",
+      "divider": "分隔线",
+      "link": "链接",
+      "linkPlaceholder": "请输入网址。",
+      "linkSubmit": "应用",
+      "clear": "清除格式",
+      "undo": "撤销",
+      "redo": "重做",
+      "fontSize": "字号",
+      "fontSizeDefault": "默认",
+      "insertMedia": "插入图片或视频",
+      "more": "更多"
+    },
+    "media": {
+      "all": "照片和视频",
+      "video": "视频",
+      "orderHint": "请按发布顺序上传。",
+      "add": "添加",
+      "emptyAll": "请添加用于发布的照片和视频。",
+      "emptyVideo": "请添加用于发布的视频。",
+      "videoOnly": "只能添加视频文件。",
+      "mediaOnly": "只能添加照片和视频文件。",
+      "videoFailed": "无法读取视频，请尝试其他文件。",
+      "photoAlt": "照片 {{index}}",
+      "videoAlt": "视频 {{index}}",
+      "remove": "删除{{name}}",
+      "moveBack": "{{name}}前移",
+      "moveForward": "{{name}}后移"
+    },
+    "bodyPlaceholder": "在此输入正文，或粘贴已写好的内容。"
   }
 }

@@ -6,8 +6,10 @@ import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 
+import { useInvalidFields } from "../../../model/use-invalid-fields";
 import { useRegisterPanel } from "../../../model/use-register-panel";
 import { useRegisterWizardStore } from "../../../model/wizard-context";
+import { toInvalidProps } from "../../fields/invalid";
 import { BrandSelect } from "./BrandSelect";
 import { CampaignPeriodField } from "./CampaignPeriodField";
 import { CampaignTypeField } from "./CampaignTypeField";
@@ -27,6 +29,7 @@ export function CampaignInfoStep() {
     (state) => state.isRevisionMode,
   );
   const { openPanel } = useRegisterPanel();
+  const invalid = useInvalidFields("info");
 
   return (
     <Card className="ds-gap-4 ds-p-6">
@@ -54,6 +57,7 @@ export function CampaignInfoStep() {
             {(control) => (
               <Input
                 {...control}
+                {...toInvalidProps(invalid.has("name"))}
                 value={name}
                 maxLength={CAMPAIGN_NAME_MAX_LENGTH}
                 placeholder={t("info.name.placeholder")}
@@ -69,8 +73,11 @@ export function CampaignInfoStep() {
           </fieldset>
         </div>
         <div className="flex min-w-0 flex-col ds-gap-4">
-          <BrandSelect onClickManage={() => openPanel("brands")} />
-          <CampaignPeriodField />
+          <BrandSelect
+            onClickManage={() => openPanel("brands")}
+            isInvalid={invalid.has("brandIdx")}
+          />
+          <CampaignPeriodField isInvalid={invalid.has("startDate")} />
         </div>
       </div>
     </Card>

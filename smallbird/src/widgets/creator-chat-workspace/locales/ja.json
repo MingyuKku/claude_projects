@@ -1,0 +1,32 @@
+{
+  "listTitle": "チャット一覧",
+  "searchPlaceholder": "検索条件を入力",
+  "empty": "チャットはありません。",
+  "loadError": "チャット一覧を読み込めませんでした。",
+  "conversation": "会話",
+  "conversationError": "会話を読み込めませんでした。",
+  "noMessages": "会話がありません。",
+  "backToList": "一覧に戻る",
+  "detail": "クリエイター情報",
+  "closeDetail": "クリエイター情報を閉じる",
+  "advertiser": "広告主",
+  "deletedMessage": "メッセージが削除されました。",
+  "messagePlaceholder": "お問合せ内容を入力（最大3,000字）",
+  "send": "送信",
+  "sendFailed": "処理できませんでした。もう一度お試しください。",
+  "status": {
+    "negotiation": "提案・交渉",
+    "inProgress": "キャンペーン進行中",
+    "contentConfirm": "原稿チェック",
+    "ended": "キャンペーン終了"
+  },
+  "card": {
+    "title": "{{campaignName}} お問合せ",
+    "unread": "未読メッセージ"
+  },
+  "decision": {
+    "reject": "辞退",
+    "counter": "再提案",
+    "accept": "承諾"
+  }
+}

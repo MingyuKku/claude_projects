@@ -5,6 +5,7 @@ import { StepSidebar } from "@/shared/components/step-sidebar";
 import { useTranslation } from "@/shared/i18n";
 
 import { getProgressMenuSteps } from "../model/steps";
+import { useManuscriptAddOn } from "../model/use-manuscript-add-on";
 
 import type { CampaignDetail, CampaignProgressStep } from "@/entities/campaign";
 
@@ -21,8 +22,9 @@ interface ProgressStepNavProps {
   className?: string;
 }
 
-// 맨 위 기본정보 + 번호 단계(잠금 없음). 종료되면 맨 아래 캠페인 결과(시안 13288:433441). 종료 뒤에도 모든 단계 조회(REQ-14-0010),
-// 단계 안의 동작 제한은 각 단계 화면이 맡음. 진행 중 결과 진입(완료 승인 1건 이상)은 결과 단계를 만들 때 붙임.
+// 맨 위 기본정보 + 번호 단계(잠금 없음) + 맨 아래 캠페인 결과(시안 13288:433441). 결과는 진행 중에도 언제든 봄
+// (REQ-14-0125·0143, 사용자 2026-12-02: 여러 크리에이터가 따로 끝나 수시로 확인). 종료 뒤에도 모든 단계 조회(REQ-14-0010),
+// 단계 안의 동작 제한은 각 단계 화면이 맡음.
 // 완료 체크·느낌표는 아직 단계 응답이 없어 그리지 않음(스펙 §3 느낌표).
 export function ProgressStepNav({
   detail,
@@ -33,8 +35,9 @@ export function ProgressStepNav({
 }: ProgressStepNavProps) {
   const { t } = useTranslation("pages/campaign-progress");
   const navigate = useNavigate();
-  const isEnded = detail.stage === "ENDED";
-  const steps = getProgressMenuSteps(detail);
+  // 원고컨펌 부가서비스 신청 여부를 읽는 동안에는 원고 컨펌을 숨겨 둠(보였다 사라지지 않게).
+  const isAddOnApplied = useManuscriptAddOn(detail.campaignIdx);
+  const steps = getProgressMenuSteps(detail, isAddOnApplied === true);
 
   function handleSelect(id: string) {
     onSelected?.();
@@ -65,15 +68,11 @@ export function ProgressStepNav({
         label: t(`step.${step}`),
         state: step === currentStep ? "current" : "default",
       }))}
-      footerItem={
-        isEnded
-          ? {
-              id: RESULT_ID,
-              label: t("step.result"),
-              isCurrent: currentStep === RESULT_ID,
-            }
-          : undefined
-      }
+      footerItem={{
+        id: RESULT_ID,
+        label: t("step.result"),
+        isCurrent: currentStep === RESULT_ID,
+      }}
       onSelect={handleSelect}
     />
   );

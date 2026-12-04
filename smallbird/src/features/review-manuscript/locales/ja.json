@@ -87,19 +87,110 @@
       "loading": "ファイル情報を読み込み中",
       "retry": "ファイル情報を読み込めませんでした。再試行",
       "failed": "原稿をダウンロードできませんでした。しばらくしてから再度お試しください。",
-      "fallbackName": "原稿.html",
       "version": {
         "original": "原本",
         "edited": "修正版"
-      }
+      },
+      "item": "{{version}}を{{format}}でダウンロード"
     }
   },
   "postit": {
     "title": "対応メモ管理",
     "add": "メモを追加",
     "delete": "削除",
-    "send": "メモ送信",
+    "copy": "コピー",
     "titlePlaceholder": "タイトルを入力してください。",
-    "memoPlaceholder": "内容を入力してください。"
+    "memoPlaceholder": "内容を入力してください。",
+    "added": "メモを追加しました。内容を入力してください。",
+    "copied": "メモをコピーしました。",
+    "copyFailed": "メモをコピーできませんでした。",
+    "deleteDialog": {
+      "title": "メモ削除",
+      "description": "このメモを削除しますか？削除した内容は復元できません。"
+    }
+  },
+  "editor": {
+    "heading": "原稿修正エディター",
+    "memo": "メモ",
+    "save": "一時保存",
+    "title": "原稿タイトル",
+    "body": "原稿本文",
+    "ai": "AI原稿チェック",
+    "request": "原稿修正依頼",
+    "toast": {
+      "saved": "一時保存しました。",
+      "failed": "保存できませんでした。しばらくしてから再度お試しください。",
+      "conflict": "すでに判定済み、または修正できない原稿です。",
+      "mediaResynced": "写真・動画を保存済みの状態に戻しました。確認してからもう一度保存してください。"
+    },
+    "leave": {
+      "title": "原稿修正のキャンセル",
+      "description": "エディターを終了しますか？一時保存されていないため、修正内容は削除されます。",
+      "cancel": "キャンセル",
+      "confirm": "エディターを終了"
+    },
+    "sent": {
+      "title": "修正内容の送信完了",
+      "description": "クリエイターに原稿の修正内容を送信しました。",
+      "cancel": "キャンセル",
+      "confirm": "完了"
+    },
+    "tool": {
+      "label": "書式",
+      "font": "フォント",
+      "fontDefault": "標準フォント",
+      "heading": "段落スタイル",
+      "paragraph": "本文",
+      "headingLevel": "見出し{{level}}",
+      "bold": "太字",
+      "italic": "斜体",
+      "underline": "下線",
+      "strike": "取り消し線",
+      "color": "文字色",
+      "colorReset": "標準色",
+      "colorOption": "{{color}}",
+      "highlight": "蛍光ペン",
+      "highlightReset": "蛍光ペンを消す",
+      "align": {
+        "left": "左揃え",
+        "center": "中央揃え",
+        "right": "右揃え",
+        "justify": "両端揃え"
+      },
+      "indent": "インデント",
+      "outdent": "インデント解除",
+      "bulletList": "箇条書き",
+      "orderedList": "番号付きリスト",
+      "taskList": "チェックリスト",
+      "blockquote": "引用",
+      "divider": "区切り線",
+      "link": "リンク",
+      "linkPlaceholder": "URLを入力してください。",
+      "linkSubmit": "適用",
+      "clear": "書式をクリア",
+      "undo": "元に戻す",
+      "redo": "やり直す",
+      "fontSize": "文字サイズ",
+      "fontSizeDefault": "標準",
+      "insertMedia": "画像・動画を挿入",
+      "more": "その他"
+    },
+    "media": {
+      "all": "写真・動画",
+      "video": "動画",
+      "orderHint": "投稿の順番どおりにアップしてください。",
+      "add": "登録",
+      "emptyAll": "投稿用の写真・動画を登録してください。",
+      "emptyVideo": "投稿用の動画を登録してください。",
+      "videoOnly": "動画ファイルのみ登録できます。",
+      "mediaOnly": "写真・動画ファイルのみ登録できます。",
+      "videoFailed": "動画を読み込めませんでした。別のファイルでお試しください。",
+      "photoAlt": "写真 {{index}}",
+      "videoAlt": "動画 {{index}}",
+      "remove": "{{name}}を削除",
+      "moveBack": "{{name}}を前へ",
+      "moveForward": "{{name}}を後ろへ"
+    },
+    "bodyPlaceholder": "本文を入力するか、書いた文章を貼り付けてください。"
   }
 }

@@ -67,4 +67,54 @@ describe("ThumbnailUpload", () => {
 
     expect(click).toHaveBeenCalled();
   });
+
+  it("onPreview가 있으면 이미지를 눌렀을 때 파일 선택 대신 미리보기를 연다", async () => {
+    const onPreview = vi.fn();
+    const onPickFile = vi.fn();
+    const { container } = render(
+      <ThumbnailUpload
+        imageUrl="blob:preview"
+        title="올리기"
+        accept="image/png"
+        removeLabel="삭제"
+        previewLabel="확대"
+        onPreview={onPreview}
+        onPickFile={onPickFile}
+        onRemove={vi.fn()}
+      />,
+    );
+    const input = container.querySelector(
+      "input[type=file]",
+    ) as HTMLInputElement;
+    const click = vi.spyOn(input, "click");
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "확대" }));
+
+    expect(onPreview).toHaveBeenCalledTimes(1);
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it("onPreview가 있어도 이미지가 없으면 업로드를 연다", async () => {
+    const { container } = render(
+      <ThumbnailUpload
+        title="올리기"
+        accept="image/png"
+        removeLabel="삭제"
+        previewLabel="확대"
+        onPreview={vi.fn()}
+        onPickFile={vi.fn()}
+        onRemove={vi.fn()}
+      />,
+    );
+    const input = container.querySelector(
+      "input[type=file]",
+    ) as HTMLInputElement;
+    const click = vi.spyOn(input, "click");
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /올리기/ }));
+
+    expect(click).toHaveBeenCalled();
+  });
 });

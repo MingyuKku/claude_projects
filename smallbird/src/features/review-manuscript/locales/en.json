@@ -87,19 +87,110 @@
       "loading": "Loading files",
       "retry": "Couldn't load files. Try again",
       "failed": "Couldn't download the draft. Please try again later.",
-      "fallbackName": "draft.html",
       "version": {
         "original": "Original",
-        "edited": "Edited version"
-      }
+        "edited": "Edited"
+      },
+      "item": "Download {{version}} {{format}}"
     }
   },
   "postit": {
     "title": "Reply memos",
     "add": "Add memo",
     "delete": "Delete",
-    "send": "Send memo",
+    "copy": "Copy",
     "titlePlaceholder": "Enter a title.",
-    "memoPlaceholder": "Enter the content."
+    "memoPlaceholder": "Enter the content.",
+    "added": "Memo added. Please write the content.",
+    "copied": "Memo copied.",
+    "copyFailed": "Couldn't copy the memo.",
+    "deleteDialog": {
+      "title": "Delete memo",
+      "description": "Delete this memo? It can't be restored."
+    }
+  },
+  "editor": {
+    "heading": "Manuscript editor",
+    "memo": "Memo",
+    "save": "Save draft",
+    "title": "Title",
+    "body": "Body",
+    "ai": "AI review",
+    "request": "Request revision",
+    "toast": {
+      "saved": "Draft saved.",
+      "failed": "Couldn't save. Please try again later.",
+      "conflict": "This manuscript was already decided or can't be edited.",
+      "mediaResynced": "Photos and videos were reset to the saved state. Check them and save again."
+    },
+    "leave": {
+      "title": "Discard changes",
+      "description": "Leave the editor? Unsaved changes will be lost.",
+      "cancel": "Cancel",
+      "confirm": "Leave editor"
+    },
+    "sent": {
+      "title": "Revision sent",
+      "description": "Your changes were sent to the creator.",
+      "cancel": "Cancel",
+      "confirm": "Done"
+    },
+    "tool": {
+      "label": "Formatting",
+      "font": "Font",
+      "fontDefault": "Default font",
+      "heading": "Paragraph style",
+      "paragraph": "Body",
+      "headingLevel": "Heading {{level}}",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "color": "Text color",
+      "colorReset": "Default color",
+      "colorOption": "{{color}}",
+      "highlight": "Highlight",
+      "highlightReset": "Remove highlight",
+      "align": {
+        "left": "Align left",
+        "center": "Align center",
+        "right": "Align right",
+        "justify": "Justify"
+      },
+      "indent": "Indent",
+      "outdent": "Outdent",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "taskList": "Checklist",
+      "blockquote": "Quote",
+      "divider": "Divider",
+      "link": "Link",
+      "linkPlaceholder": "Enter a URL.",
+      "linkSubmit": "Apply",
+      "clear": "Clear formatting",
+      "undo": "Undo",
+      "redo": "Redo",
+      "fontSize": "Font size",
+      "fontSizeDefault": "Default",
+      "insertMedia": "Insert image or video",
+      "more": "More"
+    },
+    "media": {
+      "all": "Photos & videos",
+      "video": "Videos",
+      "orderHint": "Upload in posting order.",
+      "add": "Add",
+      "emptyAll": "Add photos and videos for the post.",
+      "emptyVideo": "Add videos for the post.",
+      "videoOnly": "Only video files can be added.",
+      "mediaOnly": "Only photo and video files can be added.",
+      "videoFailed": "Couldn't read the video. Try another file.",
+      "photoAlt": "Photo {{index}}",
+      "videoAlt": "Video {{index}}",
+      "remove": "Delete {{name}}",
+      "moveBack": "Move {{name}} earlier",
+      "moveForward": "Move {{name}} later"
+    },
+    "bodyPlaceholder": "Write the body here or paste your text."
   }
 }

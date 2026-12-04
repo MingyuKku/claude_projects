@@ -60,6 +60,7 @@ export {
   counterProposal,
   rejectProposal,
   saveProposalMemo,
+  sendProposalMessage,
 } from "./api/proposal-detail-api";
 export {
   useProposalConversation,
@@ -129,6 +130,7 @@ export {
 } from "./api/manuscript-detail-api";
 export {
   useManuscriptConversation,
+  useReloadManuscriptConversation,
   usePostits,
 } from "./api/use-manuscript-detail";
 export type {
@@ -180,3 +182,19 @@ export {
   importInvoices,
 } from "./api/delivery-bulk-api";
 export type { InvoiceImportResult } from "./model/delivery-bulk-schema";
+export {
+  fetchManuscriptDraft,
+  requestManuscriptRevision,
+  fetchManuscriptMedia,
+  fetchManuscriptOriginalContent,
+  saveManuscriptDraft,
+  saveManuscriptMedia,
+  startManuscriptEditing,
+} from "./api/manuscript-draft-api";
+export type {
+  ManuscriptDraft,
+  ManuscriptDraftInput,
+  ManuscriptMedia,
+  ManuscriptMediaChange,
+} from "./model/manuscript-draft";
+export { useManuscriptDraft } from "./api/use-manuscript-draft";

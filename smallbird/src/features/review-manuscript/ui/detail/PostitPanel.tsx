@@ -1,4 +1,5 @@
-import { Plus, Send, Trash2, X } from "lucide-react";
+import { Copy, Plus, X } from "lucide-react";
+import { tryit } from "radash";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,32 +10,39 @@ import {
   usePostits,
 } from "@/entities/campaign-progress";
 import { LoadError } from "@/entities/creator";
+import { TrashIcon } from "@/shared/components/icons";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
-import { fieldTextareaClassName } from "@/shared/components/text-field";
+import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
-import { Avatar, AvatarPlaceholder } from "@/shared/ui/avatar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
 import type { Postit } from "@/entities/campaign-progress";
 
+const POSTIT_MEMO_MAX_LENGTH = 300;
+
 interface PostitPanelProps {
   campaignIdx: number;
-  myName: string;
-  /** "메모 전송": 대화 입력창에 넣음. 편집기에서 열면 없음(시안: 메시지 추가 미노출). */
-  onSend?: (text: string) => void;
   onClose: () => void;
   /** TAB·MO: 머리줄·테두리 없이(위 화면이 [< 응대 메모 관리]를 그림). */
   isPlain?: boolean;
   className?: string;
 }
 
-// 응대 메모 관리(포스트잇, 계정 전체 공용). 제목·내용은 칸을 벗어날 때 저장함.
+// 응대 메모 관리(포스트잇, 계정 전체 공용). 제목·내용은 칸을 벗어날 때 저장하고, 내용은 복사해 대화에 붙여 씀.
 export function PostitPanel({
   campaignIdx,
-  myName,
-  onSend,
   onClose,
   isPlain = false,
   className,
@@ -44,15 +52,22 @@ export function PostitPanel({
   const { postits, error, mutate } = usePostits(campaignIdx);
   // 생성 요청 중 다시 눌러 빈 메모가 여러 개 생기지 않게 막음.
   const [isCreating, setIsCreating] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   async function run(action: () => Promise<void>) {
-    try {
-      await action();
-    } catch {
-      toast.error(t("detail.failed"));
-    } finally {
-      await mutate();
-    }
+    const [actionError] = await tryit(action)();
+    if (actionError) toast.error(t("detail.failed"));
+    await mutate();
+    return !actionError;
+  }
+
+  async function add() {
+    setIsCreating(true);
+    const isDone = await run(() =>
+      createPostit(campaignIdx, { title: "", memo: "" }),
+    );
+    setIsCreating(false);
+    if (isDone) toast(t("postit.added"));
   }
 
   return (
@@ -69,7 +84,7 @@ export function PostitPanel({
           <h3 className="ds-text-base-none-semibold">{t("postit.title")}</h3>
           <Button
             variant="ghost-foreground"
-            size="icon"
+            size="icon-lg"
             aria-label={tCommon("action.close")}
             onClick={onClose}
           >
@@ -77,22 +92,13 @@ export function PostitPanel({
           </Button>
         </header>
       )}
-      <ScrollPanel
-        className="flex-1"
-        // MO 시안: 추가 버튼 여백 20, 카드 목록 좌우 16·아래 24·카드 사이 24·카드 테두리 없음.
-        contentClassName={cn("flex flex-col", isPlain ? "pb-6" : "gap-4 p-5")}
-      >
-        <div className={cn(isPlain && "p-5")}>
+      <ScrollPanel className="flex-1" contentClassName="flex flex-col">
+        <div className="p-5">
           <Button
             variant="outline"
             className="w-full"
             disabled={isCreating}
-            onClick={() => {
-              setIsCreating(true);
-              void run(() =>
-                createPostit(campaignIdx, { title: "", memo: "" }),
-              ).finally(() => setIsCreating(false));
-            }}
+            onClick={() => void add()}
           >
             <Plus />
             {t("postit.add")}
@@ -102,45 +108,67 @@ export function PostitPanel({
           <LoadError onClickRetry={() => void mutate()} />
         ) : (
           <div
-            className={cn("flex flex-col", isPlain ? "gap-6 px-4" : "gap-4")}
+            // MO 시안: 좌우 16·아래 24, TAB 시안: 둘레 20.
+            className={cn(
+              "flex flex-col gap-6",
+              isPlain ? "px-4 pb-6 tablet:px-5 tablet:pb-5" : "px-5",
+            )}
           >
             {postits?.map((postit) => (
               <PostitCard
                 key={postit.memoId}
                 postit={postit}
-                myName={myName}
-                isPlain={isPlain}
                 onSave={(next) =>
                   void run(() => updatePostit(campaignIdx, postit.memoId, next))
                 }
-                onDelete={() =>
-                  void run(() => deletePostit(campaignIdx, postit.memoId))
-                }
-                onSend={onSend}
+                onDelete={() => setDeletingId(postit.memoId)}
               />
             ))}
           </div>
         )}
       </ScrollPanel>
+      <AlertDialog
+        open={deletingId !== null}
+        onOpenChange={(isOpen) => !isOpen && setDeletingId(null)}
+      >
+        <AlertDialogContent className="p-6">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("postit.deleteDialog.title")}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="leading-6">
+              {t("postit.deleteDialog.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="outline-foreground">
+              {tCommon("action.cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              destructive
+              onClick={() => {
+                if (deletingId === null) return;
+                const memoId = deletingId;
+                void run(() => deletePostit(campaignIdx, memoId));
+              }}
+            >
+              {t("postit.delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }
 
 function PostitCard({
   postit,
-  myName,
-  isPlain,
   onSave,
   onDelete,
-  onSend,
 }: {
   postit: Postit;
-  myName: string;
-  isPlain: boolean;
   onSave: (next: { title: string; memo: string }) => void;
   onDelete: () => void;
-  /** 칸에 쓴 지금 글을 넘김(저장이 끝나기 전에 눌러도 고친 글이 감). */
-  onSend?: (memo: string) => void;
 }) {
   const { t } = useTranslation("features/review-manuscript");
   const [title, setTitle] = useState(postit.title);
@@ -149,39 +177,18 @@ function PostitCard({
     if (title !== postit.title || memo !== postit.memo) onSave({ title, memo });
   };
 
+  // 칸에 쓴 지금 글을 복사함(저장이 끝나기 전에 눌러도 고친 글이 감).
+  async function copy() {
+    const [error] = await tryit(() => navigator.clipboard.writeText(memo))();
+    if (error) {
+      toast.error(t("postit.copyFailed"));
+      return;
+    }
+    toast(t("postit.copied"));
+  }
+
   return (
-    <article
-      className={cn("flex flex-col gap-3", !isPlain && "rounded-lg border p-4")}
-    >
-      <div className="flex items-center gap-2">
-        <Avatar size="xs">
-          <AvatarPlaceholder />
-        </Avatar>
-        <p className="min-w-0 flex-1 truncate ds-text-sm-none-semibold">
-          {myName}
-        </p>
-        <Button
-          variant="outline-foreground"
-          size="xs"
-          // 눌러도 칸 포커스를 빼지 않아, 고친 글 저장(onBlur)과 삭제가 함께 나가지 않게 함.
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={onDelete}
-        >
-          <Trash2 />
-          {t("postit.delete")}
-        </Button>
-        {onSend && (
-          <Button
-            variant="outline"
-            size="xs"
-            disabled={!memo}
-            onClick={() => onSend(memo)}
-          >
-            <Send />
-            {t("postit.send")}
-          </Button>
-        )}
-      </div>
+    <article className="flex flex-col gap-2">
       <Input
         value={title}
         aria-label={t("postit.titlePlaceholder")}
@@ -189,17 +196,36 @@ function PostitCard({
         onChange={(event) => setTitle(event.target.value)}
         onBlur={saveIfChanged}
       />
-      <textarea
+      <TextField
+        variant="count"
+        isWide
         value={memo}
+        maxLength={POSTIT_MEMO_MAX_LENGTH}
         aria-label={t("postit.memoPlaceholder")}
         placeholder={t("postit.memoPlaceholder")}
         onChange={(event) => setMemo(event.target.value)}
         onBlur={saveIfChanged}
-        className={cn(
-          fieldTextareaClassName,
-          "h-25 rounded-md border px-3 py-2.5",
-        )}
       />
+      <div className="flex gap-2">
+        <Button
+          variant="outline-foreground"
+          size="xs"
+          className="flex-1"
+          onClick={onDelete}
+        >
+          <TrashIcon />
+          {t("postit.delete")}
+        </Button>
+        <Button
+          variant="outline"
+          size="xs"
+          className="flex-1"
+          onClick={() => void copy()}
+        >
+          <Copy />
+          {t("postit.copy")}
+        </Button>
+      </div>
     </article>
   );
 }

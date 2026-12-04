@@ -131,7 +131,7 @@ export function DetailSections({
             <img
               src={detail.brand.logoUrl}
               alt=""
-              className="size-20 rounded-md border object-cover"
+              className="size-20 rounded-md border object-contain"
             />
           ) : (
             "-"

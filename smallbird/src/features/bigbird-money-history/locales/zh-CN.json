@@ -79,8 +79,8 @@
     "usageDetail": {
       "contractPick": "创作者合同费用(PICK型)",
       "contractRecruit": "创作者合同费用(招募型)",
-      "manuscriptConfirm": "附加服务(AI稿件审核)",
-      "postingGuide": "附加服务(AI发帖指南)"
+      "manuscriptConfirm": "附加服务(稿件审核)",
+      "postingGuide": "附加服务(发帖指南)"
     }
   },
   "charge": {

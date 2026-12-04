@@ -17,7 +17,6 @@ export function transformPostingConfirmList(
       registered: response.counts?.registeredCount ?? 0,
       confirmed: response.counts?.confirmedCount ?? 0,
     },
-    isResultAvailable: response.counts?.resultPageAvailable ?? false,
     rows: response.list.map((item) => {
       const round = item.rounds[0];
       const rawStatus = round?.status ?? "";

@@ -210,40 +210,36 @@ describe("루트 메인과 공통 메뉴", () => {
     const nav = await screen.findByRole("navigation", { name: "주 메뉴" });
     await openNavGroup(user, nav, "크리에이터 매칭");
     const link = within(nav).getByRole("link", { name: "크리에이터 관리" });
-    expect(link).toHaveAttribute("href", ROUTES.login);
+    expect(link).toHaveAttribute(
+      "href",
+      `${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.creatorManage)}`,
+    );
     await user.click(link);
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
   });
 
-  it("채팅은 비로그인이 누르면 로그인 안내 알럿을 띄우고, 취소하면 닫고 로그인하러 가면 로그인으로 이동한다", async () => {
+  it("크리에이터 채팅은 비로그인이 누르면 로그인으로 이동하고, 로그인하면 채팅 화면으로 연결된다", async () => {
     mockSessionError(new ApiError(401, { result: false }));
-    const user = userEvent.setup();
-    const router = await renderRoute(ROUTES.main);
-    const nav = await screen.findByRole("navigation", { name: "주 메뉴" });
-    await openNavGroup(user, nav, "크리에이터 매칭");
-    await user.click(within(nav).getByRole("link", { name: "채팅" }));
-    const alert = await screen.findByRole("alertdialog");
-    expect(within(alert).getByText("로그인 필요")).toBeInTheDocument();
-    await user.click(within(alert).getByRole("button", { name: "취소" }));
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    await user.click(within(nav).getByRole("link", { name: "채팅" }));
-    await user.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", {
-        name: "로그인하러 가기",
-      }),
-    );
-    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
-  });
-
-  it("로그인한 사용자에게 채팅은 준비 중으로 비활성이고 크리에이터 관리는 활성이다", async () => {
     const user = userEvent.setup();
     await renderRoute(ROUTES.main);
     const nav = await screen.findByRole("navigation", { name: "주 메뉴" });
     await openNavGroup(user, nav, "크리에이터 매칭");
-    expect(within(nav).getByRole("link", { name: "채팅" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
+    expect(
+      within(nav).getByRole("link", { name: "크리에이터 채팅" }),
+    ).toHaveAttribute(
+      "href",
+      `${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.creatorChat)}`,
     );
+  });
+
+  it("로그인한 사용자에게 크리에이터 채팅·관리는 활성이다", async () => {
+    const user = userEvent.setup();
+    await renderRoute(ROUTES.main);
+    const nav = await screen.findByRole("navigation", { name: "주 메뉴" });
+    await openNavGroup(user, nav, "크리에이터 매칭");
+    expect(
+      within(nav).getByRole("link", { name: "크리에이터 채팅" }),
+    ).toHaveAttribute("href", ROUTES.creatorChat);
     expect(
       within(nav).getByRole("link", { name: "크리에이터 관리" }),
     ).toHaveAttribute("href", ROUTES.creatorManage);
@@ -518,7 +514,7 @@ describe("권한 없는 화면", () => {
 });
 
 describe("홈 본문과 검색 경로", () => {
-  it("검색을 제출하면 셸 안의 크리에이터 검색 화면으로 이동하고 검색어와 플랫폼을 이어받는다", async () => {
+  it("검색을 제출하면 셸 안의 크리에이터 검색 화면으로 이동하고 검색어를 이어받는다(플랫폼은 고르지 않아 전체)", async () => {
     mockV3Get((path) =>
       Promise.resolve(
         {
@@ -544,7 +540,7 @@ describe("홈 본문과 검색 경로", () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(ROUTES.creatorSearch),
     );
-    expect(router.state.location.search).toContain("platform=instagram");
+    expect(router.state.location.search).not.toContain("platform=");
     expect(
       await screen.findByText("해당하는 크리에이터가 없습니다."),
     ).toBeInTheDocument();

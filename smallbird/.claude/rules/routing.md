@@ -22,7 +22,7 @@ React Router는 **data mode**(`createBrowserRouter` + `RouterProvider`)로 `app`
 
 ## 인증·권한 가드
 
-- 화면 진입 확인(`GET /v3/sec` + `X-Path`)은 레이아웃 라우트의 **middleware**(`src/app/router/session-middleware.ts`)가 화면을 그리기 전에 합니다. 로그인 안 됨(401)은 `throw redirect(ROUTES.login)`, 권한 없음(403·`result: false`)은 지금 화면에 머물거나(첫 진입이면 홈) 토스트로 알리고, 그 밖의 실패는 throw해 라우트 에러 화면으로 보냅니다. 컴포넌트에서 렌더 후 `<Navigate>`로 돌려보내는 가드는 쓰지 않습니다.
+- 화면 진입 확인(`GET /v3/sec` + `X-Path`)은 레이아웃 라우트의 **middleware**(`src/app/router/session-middleware.ts`)가 화면을 그리기 전에 합니다. 로그인 안 됨(401)은 들어오려던 주소를 실어 로그인으로 보내고(`throw redirect(buildLoginHref(...))`, `specs/auth/login.md` "로그인 뒤 복귀"), 권한 없음(403·`result: false`)은 지금 화면에 머물거나(첫 진입이면 홈) 토스트로 알리고, 그 밖의 실패는 throw해 라우트 에러 화면으로 보냅니다. 컴포넌트에서 렌더 후 `<Navigate>`로 돌려보내는 가드는 쓰지 않습니다.
 - `loader`가 아니라 middleware인 이유: 레이아웃 `loader`는 자기 경로가 바뀔 때만 다시 실행되어 같은 레이아웃 안의 하위 이동에서 새 경로를 확인하지 못합니다. 클라이언트 middleware는 모든 이동마다 실행됩니다.
 - 진입 확인 결과는 데이터 캐시(SWR)에 두지 않습니다. 권한은 서버에서 바뀌고, 캐시된 거부 결과가 다음 진입에 읽히기 때문입니다. 같은 라우트 패턴 안의 이동(탭·필터·문의 선택)만 직전 허용 결과를 재사용합니다.
 - 확인된 세션은 레이아웃 `loader`가 넘기고 레이아웃이 `<Outlet context>`로 화면에 내립니다. 화면은 `useOutletContext<SessionViewModel>()`로 받고 세션을 다시 요청하지 않습니다.

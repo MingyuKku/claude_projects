@@ -32,7 +32,7 @@ const authTextVariants = cva("", {
       heading: "text-heading",
       // 버튼처럼 부모가 정한 글자색을 그대로 따를 때
       inherit: "text-inherit",
-      negative: "text-negative",
+      negative: "text-destructive",
       positive: "text-positive",
       muted: "text-gray-500",
       light: "text-light",
@@ -72,7 +72,7 @@ export function AuthText({
       {...props}
     >
       {children}
-      {isRequired && <span className="pl-1 text-negative">*</span>}
+      {isRequired && <span className="pl-1 text-destructive">*</span>}
     </Component>
   );
 }

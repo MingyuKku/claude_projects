@@ -1,13 +1,18 @@
+import { useMemo } from "react";
+
 import { POSTING_GUIDE_LIMITS } from "@/entities/campaign-progress";
 import { FormField } from "@/shared/components/form-field";
 import { KeywordInput } from "@/shared/components/keyword-input";
-import { TextField } from "@/shared/components/text-field";
+import { RichTextEditor } from "@/shared/components/rich-text-editor";
 import { useTranslation } from "@/shared/i18n";
+import { docToPlainText, plainTextToDoc } from "@/shared/lib/rich-text";
 
 import { MediaCountField } from "./MediaCountField";
 import { ReferenceUrlField } from "./ReferenceUrlField";
 
 import type { PostingGuideBasicCondition } from "@/entities/campaign-progress";
+import type { RichTextEditorLabels } from "@/shared/components/rich-text-editor";
+import type { RichTextDoc } from "@/shared/lib/rich-text";
 
 interface BasicConditionPanelProps {
   condition: PostingGuideBasicCondition;
@@ -17,7 +22,7 @@ interface BasicConditionPanelProps {
   disabled?: boolean;
 }
 
-// 기본 조건 설정(시안 Requirements Panel): 사진·영상 최소 개수, 필수 키워드·해시태그(각 10개), 유의 사항(300자), 참고 URL.
+// 기본 조건 설정(시안 Requirements Panel): 사진·영상 최소 개수, 필수 키워드(해시태그, 10개), 유의 사항(서식 에디터, 300자), 참고 URL.
 export function BasicConditionPanel({
   condition,
   onChange,
@@ -25,6 +30,24 @@ export function BasicConditionPanel({
   disabled,
 }: BasicConditionPanelProps) {
   const { t } = useTranslation("features/write-posting-guide");
+  const { t: tCommon } = useTranslation();
+  const noticeDoc = useMemo(
+    () => condition.noticeDoc ?? plainTextToDoc(condition.notice),
+    [condition.noticeDoc, condition.notice],
+  );
+  const editorLabels: RichTextEditorLabels = {
+    toolbar: t("basic.editor.toolbar"),
+    bold: t("basic.editor.bold"),
+    color: t("basic.editor.color"),
+    colorReset: t("basic.editor.colorReset"),
+    colorOption: (color) => t("basic.editor.colorOption", { color }),
+    link: t("basic.editor.link"),
+    linkPlaceholder: t("basic.editor.linkPlaceholder"),
+    linkSubmit: tCommon("action.confirm"),
+    bulletList: t("basic.editor.bulletList"),
+    orderedList: t("basic.editor.orderedList"),
+    taskList: t("basic.editor.taskList"),
+  };
   const removeLabel = (keyword: string) =>
     t("basic.removeKeyword", { keyword });
 
@@ -63,25 +86,18 @@ export function BasicConditionPanel({
         onChangeValue={(requiredKeywords) => onChange({ requiredKeywords })}
         disabled={disabled}
       />
-      <KeywordInput
-        label={t("basic.hashtags")}
-        placeholder={t("basic.hashtagsPlaceholder")}
-        value={condition.requiredHashtags}
-        maxCount={POSTING_GUIDE_LIMITS.hashtagCount}
-        removeLabel={removeLabel}
-        onChangeValue={(requiredHashtags) => onChange({ requiredHashtags })}
-        disabled={disabled}
-      />
       <FormField label={t("basic.notice")} disabled={disabled}>
         {(control) => (
-          <TextField
+          <RichTextEditor
             {...control}
-            variant="count"
-            isWide
+            aria-label={t("basic.notice")}
+            value={noticeDoc}
+            onChangeValue={(doc: RichTextDoc | null) =>
+              onChange({ noticeDoc: doc, notice: docToPlainText(doc) })
+            }
             maxLength={POSTING_GUIDE_LIMITS.noticeLength}
             placeholder={t("basic.noticePlaceholder")}
-            value={condition.notice}
-            onChange={(event) => onChange({ notice: event.target.value })}
+            labels={editorLabels}
           />
         )}
       </FormField>

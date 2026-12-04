@@ -88,12 +88,14 @@ export {
   REALTIME_IDLE_LIMIT_MS,
   REALTIME_IDLE_WARNING_MS,
 } from "./lib/realtime-phase";
+export { useBuyerAccountChanges } from "./api/helpdesk-changes";
 export {
   buildSubmittedInquiryViewModel,
   toCampaignCardBody,
   transformBuyerInquiryToViewModel,
   transformInquiryCampaignToViewModel,
   transformInquiryMessageToViewModel,
+  transformInquiryMessagesToViewModels,
   transformInquiryThreadToViewModel,
   transformRealtimeConsultationMessages,
 } from "./lib/transform-inquiry";
@@ -102,6 +104,7 @@ export {
   INQUIRY_SOURCE_TYPE,
   createInquiryThreadResultSchema,
   inquiryCampaignListSchema,
+  inquiryMessageSchema,
   inquiryThreadListSchema,
   realtimeConsultationSchema,
   sendInquiryMessageResultSchema,

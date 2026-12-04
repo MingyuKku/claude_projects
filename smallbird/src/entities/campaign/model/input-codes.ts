@@ -49,7 +49,7 @@ export const POSTING_TOPICS = [
 ] as const;
 export type PostingTopic = (typeof POSTING_TOPICS)[number];
 
-/** 부가서비스. PICK형은 둘 다 고를 수 있고 등록 결제는 AI 포스팅 가이드만(원고컨펌은 매칭 때 결제). */
+/** 부가서비스. PICK형은 둘 다 고를 수 있고 등록 결제는 포스팅 가이드만(원고컨펌은 매칭 때 결제). */
 export const CAMPAIGN_ADD_ONS = [
   "POSTING_GUIDE",
   "MANUSCRIPT_CONFIRM",

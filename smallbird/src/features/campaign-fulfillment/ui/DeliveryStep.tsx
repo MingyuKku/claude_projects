@@ -29,7 +29,7 @@ interface DeliveryStepProps {
   renderMobileHeader: (actions: ReactNode) => ReactNode;
 }
 
-// 4단계 제품 배송 관리. 전체 배송 명단·송장 양식·송장 업로드는 V3 API가 없어 버튼만 보이고 비활성.
+// 4단계 제품 배송 관리. 목록·상세 드로어와 일괄 작업(배송 명단·송장 양식 내려받기, 송장 엑셀 올리기).
 export function DeliveryStep({
   campaignIdx,
   isReadOnly,

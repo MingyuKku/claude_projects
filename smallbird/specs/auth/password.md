@@ -42,7 +42,7 @@ v2 레이아웃을 옮겼던 화면을 Figma "로그인/회원가입"(`a4XCjbdpU
 - `/changePw` 성공 판정은 응답 `result === "success"`뿐이다. 그 외 2xx는 UI 변화가 없다(모달 안 뜸). `/expired`는 `result: true`.
 - 에러 바디는 타입이 없으므로 `safeParse`로 읽고, 형식이 다르거나 네트워크 오류면 fallback 문구를 쓴다. 서버 메시지 필드가 다르다(`/changePw`는 `message`, `/login/expire`는 `reason`, 정확 일치·마침표 포함). 문구 매핑은 각 feature의 `lib/map-*-error.ts`.
 - 비밀번호 규칙이 두 화면에서 **의도적으로 다르다**(v2 동작 유지).
-  - A: 공용 `getPasswordError(value, "")`(`entities/account`). 패턴 + 4회 반복/4연속 문자 금지. id를 넘기지 않아 "아이디 포함" 검사는 서버가 한다. `maxLength=20`.
+  - A: 공용 `getPasswordError(value, "")`(`entities/account`). 패턴(공백 불가 포함). 반복·연속 문자 검사는 요구명세서 수정(2026-12-03)으로 없앴다. id를 넘기지 않아 "아이디 포함" 검사는 서버가 한다. `maxLength=20`.
   - B: 패턴 + 화면 전용 금지어(`admin`, `concepters`, `bigbird`; 가입의 denylist와 다름). 연속/반복 검사 없음. 새 비밀번호에 `maxLength` 없음. 힌트 상수는 feature 자체 정의(값은 entities/account와 같지만 별개).
 - B의 "현재 비밀번호가 아닙니다" 안내는 UX 힌트일 뿐 제출을 막지 않는다. 실제 검증은 서버(`ORIGINAL PASSWORD INVALID.`).
 - 제출 불가 클릭 문구가 다르다. A는 마침표 없음, B는 있음(v2 그대로).

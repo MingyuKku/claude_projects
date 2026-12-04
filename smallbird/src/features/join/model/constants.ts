@@ -14,7 +14,9 @@ export const JOIN_STEP_PROGRESS = {
 export const CERT_INTRO_NOTICES = ["privacy", "passApp"] as const;
 
 export const ACCOUNT_INPUT_MAX_LENGTH = 20;
+export const COMPANY_NAME_MAX_LENGTH = 100;
 export const CONTACT_MAX_DIGITS = 11;
+export const EMAIL_MAX_LENGTH = 320;
 export const BUSINESS_NUMBER_DIGITS = 10;
 export const MAILORDER_YEAR_INDEX = 0;
 export const MAILORDER_REGION_INDEX = 1;

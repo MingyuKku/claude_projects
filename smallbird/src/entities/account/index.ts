@@ -10,7 +10,6 @@ export {
   ID_PATTERN,
   idFormatSchema,
   isAllowedUploadExtension,
-  isContinuedValue,
   isDeniedId,
   isValidCompanyUrl,
   isValidEmailFormat,

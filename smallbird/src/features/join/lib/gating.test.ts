@@ -38,6 +38,7 @@ describe("canProceedFromCompany", () => {
     companyContact: "01012345678",
     companyRegistrationUploaded: true,
     companyRegistrationNumber: "1234567890",
+    classification: "1" as string | null,
   };
 
   it("passes with all required values and an available email", () => {
@@ -50,6 +51,12 @@ describe("canProceedFromCompany", () => {
         ...company,
         companyRegistrationUploaded: false,
       }),
+    ).toBe(false);
+  });
+
+  it("blocks until a company category is chosen", () => {
+    expect(
+      canProceedFromCompany(account, { ...company, classification: null }),
     ).toBe(false);
   });
 

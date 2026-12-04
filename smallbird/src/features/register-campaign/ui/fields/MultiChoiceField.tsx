@@ -1,5 +1,8 @@
 import { FormField } from "@/shared/components/form-field";
+import { cn } from "@/shared/lib/utils";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/ui/toggle-group";
+
+import { INVALID_GROUP_BORDER_CLASS_NAME, toInvalidProps } from "./invalid";
 
 import type { ChoiceOption } from "./ChoiceField";
 
@@ -8,17 +11,19 @@ interface MultiChoiceFieldProps<T extends string> {
   value: readonly T[];
   options: readonly ChoiceOption<T>[];
   onChangeValue: (value: T[]) => void;
+  /** 필수값 오류. 문구 없이 항목 테두리를 빨갛게 함. */
+  isInvalid?: boolean;
 }
 
-// 여러 개 고르는 테두리 토글. 목록이 길면 줄바꿈함. 항상 하나 이상 선택된 상태라 마지막 하나는 해제할 수 없음.
+// 여러 개 고르는 테두리 토글. 목록이 길면 줄바꿈함. 모두 풀어 비울 수 있고, 비면 필수값 오류로 막힘(스펙 §3 선택형 입력).
 export function MultiChoiceField<T extends string>({
   label,
   value,
   options,
   onChangeValue,
+  isInvalid,
 }: MultiChoiceFieldProps<T>) {
   function handleValueChange(next: string[]) {
-    if (next.length === 0) return;
     onChangeValue(
       options.flatMap((option) =>
         next.includes(option.value) ? [option.value] : [],
@@ -34,8 +39,9 @@ export function MultiChoiceField<T extends string>({
           type="multiple"
           variant="outline"
           spacing={2}
-          className="flex-wrap"
+          className={cn("flex-wrap", INVALID_GROUP_BORDER_CLASS_NAME)}
           aria-label={label}
+          {...toInvalidProps(isInvalid)}
           value={[...value]}
           onValueChange={handleValueChange}
         >

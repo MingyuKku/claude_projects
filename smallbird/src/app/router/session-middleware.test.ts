@@ -128,12 +128,13 @@ describe("requireSession", () => {
     });
 
     it.each([ROUTES.mypageAccount, ROUTES.mypageMoney])(
-      "%s는 로그인으로 보낸다",
+      "%s는 로그인 뒤 돌아오도록 그 주소를 실어 로그인으로 보낸다",
       async (pathname) => {
         await expect(runRequireSession(pathname)).rejects.toSatisfy(
           (thrown: unknown) =>
             thrown instanceof Response &&
-            thrown.headers.get("Location") === ROUTES.login,
+            thrown.headers.get("Location") ===
+              `${ROUTES.login}?redirect=${encodeURIComponent(pathname)}`,
         );
       },
     );

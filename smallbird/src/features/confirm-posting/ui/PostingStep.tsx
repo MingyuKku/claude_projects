@@ -213,11 +213,7 @@ export function PostingStep({
     />
   );
   const footer = (
-    <PostingFooter
-      isDesktop={isDesktop}
-      isResultAvailable={list?.isResultAvailable ?? false}
-      onOpenResult={onOpenResult}
-    />
+    <PostingFooter isDesktop={isDesktop} onOpenResult={onOpenResult} />
   );
   const inquiryView = inquiry && (
     <PostingInquiry
