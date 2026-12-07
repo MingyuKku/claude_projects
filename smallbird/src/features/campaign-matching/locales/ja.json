@@ -130,7 +130,6 @@
     "offer": "提案情報",
     "initialAmount": "初回提案金額",
     "currentAmount": "現在の提案金額",
-    "schedule": "希望アップロード日",
     "memo": "メモ",
     "memoPlaceholder": "クリエイターのメモを残しましょう。",
     "memoFailed": "メモを保存できませんでした。しばらくしてから再入力してください。",

@@ -38,9 +38,6 @@ import type {
 
 const CONTENT_TABS = ["metrics", "intro", "feed", "creatorInfo"] as const;
 
-// MO 시안의 탭은 공통보다 낮음.
-const MOBILE_TAB_CLASS_NAME = "group-data-[variant=default]/tabs-list:py-1";
-
 type ContentTab = (typeof CONTENT_TABS)[number];
 
 interface CreatorDetailPanelProps {
@@ -52,6 +49,8 @@ interface CreatorDetailPanelProps {
   onClickBookmark: (creator: CreatorViewModel) => void;
   /** 없으면 제안 버튼은 비활성. */
   onClickPropose?: (creator: CreatorViewModel) => void;
+  /** 공구형 캠페인 진행에서 연 상세. */
+  isGroupBuyCampaign?: boolean;
 }
 
 // 다른 플랫폼 탭의 크리에이터는 목록 행이 없어 상세 값으로 저장 대상을 만듦(지표는 저장 창에서 쓰지 않음).
@@ -68,6 +67,9 @@ function toViewModel(detail: CreatorDetail): CreatorViewModel {
     brandIndex: null,
     groupBuyIndex: null,
     avgCommentWriterCount: null,
+    avgViewCount: null,
+    avgCommentCount: null,
+    avgDailyVisitCount: null,
     expectedCost: null,
     isBookmarked: detail.isBookmarked,
     platformUrl: null,
@@ -80,6 +82,7 @@ export function CreatorDetailPanel({
   onClose,
   onClickBookmark,
   onClickPropose,
+  isGroupBuyCampaign,
 }: CreatorDetailPanelProps) {
   const { t } = useTranslation("widgets/creator-detail");
   const { t: tCommon } = useTranslation();
@@ -196,17 +199,16 @@ export function CreatorDetailPanel({
         >
           <TabsList className={isMobile ? "w-full justify-start" : undefined}>
             {CONTENT_TABS.map((tab) => (
-              <TabsTrigger
-                key={tab}
-                value={tab}
-                className={cn("flex-none", isMobile && MOBILE_TAB_CLASS_NAME)}
-              >
+              <TabsTrigger key={tab} value={tab} className="flex-none">
                 {t(`tab.${tab}`)}
               </TabsTrigger>
             ))}
           </TabsList>
           <TabsContent value="metrics">
-            <MetricsTab target={target} />
+            <MetricsTab
+              target={target}
+              isGroupBuyCampaign={isGroupBuyCampaign}
+            />
           </TabsContent>
           <TabsContent value="intro">
             <IntroTab target={target} />
@@ -251,7 +253,13 @@ export function CreatorDetailPanel({
                 ))}
               </ScrollableTabsList>
             </Tabs>
-            <div className="flex shrink-0 grow flex-col ds-gap-6 pb-5">
+            {/* 시안: 크리에이터 정보 빈 상태는 아래 버튼 줄까지 채움(아래 여백 없음). */}
+            <div
+              className={cn(
+                "flex shrink-0 grow flex-col ds-gap-6",
+                contentTab !== "creatorInfo" && "pb-5",
+              )}
+            >
               {renderBody()}
             </div>
           </ScrollPanel>

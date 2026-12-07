@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 
 import { ROUTES } from "@/shared/config";
 
-import { pwEmailSend, pwKakaoSend, pwKakaoVerify } from "../api/find-api";
+import { pwEmailSend, pwSmsSend, pwSmsVerify } from "../api/find-api";
 import { isValidEmail } from "../lib/find-error";
 import { RESULT_SUCCESS } from "./constants";
 
@@ -24,10 +24,23 @@ export function usePwLookup(flow: CertFlow, id: string, name: string) {
     }
     const [error, response] = await tryit(pwEmailSend)(id, name, flow.contact);
     if (error) {
-      flow.showEmailError(error);
+      flow.showSendError(error);
       return;
     }
     if (response.result === RESULT_SUCCESS) void navigate(ROUTES.findEmailSent);
+  }
+
+  async function handleSendPhoneCode() {
+    const [error, response] = await tryit(pwSmsSend)(id, name, flow.contact);
+    if (error) {
+      flow.showSendError(error);
+      return;
+    }
+    if (response.result !== RESULT_SUCCESS) {
+      flow.showSendFailure(response.message);
+      return;
+    }
+    flow.markKakaoSent(response.count);
   }
 
   function handleSendCode() {
@@ -36,35 +49,30 @@ export function usePwLookup(flow: CertFlow, id: string, name: string) {
         await handleSendEmailLink();
         return;
       }
-      await flow.requestKakaoCode(() => pwKakaoSend(id, name, flow.contact));
+      await handleSendPhoneCode();
     });
   }
 
-  async function handleVerifyKakaoCode(code: string) {
-    if (flow.verificationId === null) {
-      flow.alertRequestAgain();
-      return;
-    }
-    const [error, response] = await tryit(pwKakaoVerify)(
-      flow.verificationId,
+  async function handleVerifyCode(code: string) {
+    if (!flow.clearMessageAndCheckNotExpired()) return;
+    const [error, response] = await tryit(pwSmsVerify)(
+      id,
+      name,
+      flow.contact,
       code,
     );
     if (error) {
-      flow.showAuthErrorFrom(error);
+      flow.showVerifyError(error);
       return;
     }
-    if (!response.success) {
-      flow.showAuthError(response.data.code);
+    if (response.result !== RESULT_SUCCESS) {
+      flow.showVerifyFailure(response.message);
       return;
     }
     flow.countdown.stop();
-    // 일회용 재설정 코드는 의도적으로 버림. `/changePw`는 쿠키 세션으로 인증함.
+    // 응답의 변경 주소(`url`)는 쓰지 않음. 인증이 성공하면 변경 권한이 세션에 저장되므로
+    // `/changePw`는 쿠키 세션만으로 변경함.
     setIsVerified(true);
-  }
-
-  function handleVerifyCode(code: string) {
-    if (!flow.clearMessageAndCheckNotExpired()) return;
-    void handleVerifyKakaoCode(code);
   }
 
   return { isVerified, handleSendCode, handleVerifyCode };

@@ -12,6 +12,7 @@
   "advertiser": "広告主",
   "deletedMessage": "メッセージが削除されました。",
   "messagePlaceholder": "お問合せ内容を入力（最大3,000字）",
+  "revisionPlaceholder": "修正依頼内容を入力（最大3,000字）",
   "send": "送信",
   "sendFailed": "処理できませんでした。もう一度お試しください。",
   "status": {

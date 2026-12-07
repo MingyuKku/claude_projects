@@ -4,6 +4,8 @@ import type { RefObject } from "react";
 
 /** 표시가 이만큼 내려온 뒤 손을 떼면 새로고침함. */
 export const PULL_TO_REFRESH_THRESHOLD = 96;
+// 갱신이 눈 깜짝할 사이에 끝나도 표시가 번쩍이고 사라지지 않게 이만큼은 보여 줌.
+const MIN_REFRESHING_MS = 600;
 const MAX_DISTANCE = 136;
 // 브라우저가 늘여 주지 않을 때(Android 등) 손가락이 움직인 거리 대비 표시가 내려오는 비율과, 기준을 넘은 뒤의 저항.
 const PULL_RATIO = 0.5;
@@ -35,7 +37,8 @@ interface UsePullToRefreshOptions {
    */
   indicatorRef: RefObject<HTMLElement | null>;
   isEnabled: boolean;
-  onRefresh: () => void;
+  /** 갱신을 시작함. Promise를 돌려주면 그것이 끝날 때(실패 포함)까지 새로고침 표시를 유지함. */
+  onRefresh: () => Promise<unknown> | void;
 }
 
 interface Gesture {
@@ -195,6 +198,7 @@ export function usePullToRefresh({
     let distance = 0;
     let currentPhase: PullToRefreshPhase = "idle";
     let paintFrame = 0;
+    let isDisposed = false;
     // 관성 스크롤이 끝났는지. 스크롤 이벤트 뒤로 두 프레임 동안 조용해야 멈춘 것으로 봄.
     let isScrolling = false;
     let quietFrame = 0;
@@ -335,7 +339,17 @@ export function usePullToRefresh({
       }
       endGesture();
       update(PULL_TO_REFRESH_THRESHOLD, "refreshing");
-      onRefreshRef.current();
+      void finishRefresh(Promise.resolve(onRefreshRef.current()));
+    }
+
+    // 갱신이 실패해도 표시가 영원히 남지 않게 끝나면 항상 되돌림. 실패는 각 데이터 훅이 자기 화면에 보임.
+    async function finishRefresh(refreshing: Promise<unknown>) {
+      await Promise.allSettled([
+        refreshing,
+        new Promise((resolve) => setTimeout(resolve, MIN_REFRESHING_MS)),
+      ]);
+      if (isDisposed) return;
+      update(0, "idle");
     }
 
     // scroll은 버블링하지 않아 안쪽 스크롤 영역의 이벤트를 받으려면 capture로 들어야 함.
@@ -343,6 +357,7 @@ export function usePullToRefresh({
     container.addEventListener("scroll", handleScroll, scrollOptions);
     container.addEventListener("touchstart", handleTouchStart, options);
     return () => {
+      isDisposed = true;
       container.removeEventListener("scroll", handleScroll, scrollOptions);
       container.removeEventListener("touchstart", handleTouchStart);
       unbindGestureTarget();

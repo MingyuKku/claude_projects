@@ -9,7 +9,7 @@ import type { EditableMedia } from "../../lib/media-changes";
 import type { ReactNode } from "react";
 
 interface ManuscriptMediaEditorProps {
-  /** 유튜브·틱톡·쇼츠는 동영상만, 그 밖은 이미지와 동영상. */
+  /** 유튜브·틱톡·쇼츠·릴스는 동영상만, 그 밖은 이미지와 동영상. */
   isVideoOnly: boolean;
   items: EditableMedia[];
   disabled: boolean;

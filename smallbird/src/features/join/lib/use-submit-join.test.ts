@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 
-import { memberApi } from "@/shared/api";
+import { ApiError, memberApi } from "@/shared/api";
 
 import { useSubmitJoin } from "./use-submit-join";
 
@@ -34,6 +34,8 @@ function setup(
   options: { withSns?: boolean; payload?: JoinPayload | null } = {},
 ) {
   const onJoined = vi.fn();
+  const onDuplicateRegistrationNumber = vi.fn();
+  const onInvalidPassword = vi.fn();
   const onLinkSocial = vi.fn().mockResolvedValue(undefined);
   const hook = renderHook(() =>
     useSubmitJoin({
@@ -41,9 +43,17 @@ function setup(
       tokenData: options.withSns ? tokenData : null,
       onLinkSocial: options.withSns ? onLinkSocial : undefined,
       onJoined,
+      onDuplicateRegistrationNumber,
+      onInvalidPassword,
     }),
   );
-  return { ...hook, onJoined, onLinkSocial };
+  return {
+    ...hook,
+    onJoined,
+    onLinkSocial,
+    onDuplicateRegistrationNumber,
+    onInvalidPassword,
+  };
 }
 
 describe("useSubmitJoin", () => {
@@ -100,5 +110,58 @@ describe("useSubmitJoin", () => {
     expect(result.current.isJoinFailed).toBe(true);
     expect(result.current.isSubmitting).toBe(false);
     expect(onJoined).not.toHaveBeenCalled();
+  });
+
+  // 서버가 409 본문의 reason으로 알려 주면 일반 실패가 아니라 중복 안내로 돌려보냄.
+  it("사업자등록번호가 중복이라 거절되면 일반 실패가 아니라 중복 안내로 보낸다", async () => {
+    post.mockRejectedValue(
+      new ApiError(409, {
+        result: false,
+        reason: "duplicate_company_registration_number",
+      }),
+    );
+    const { result, onJoined, onDuplicateRegistrationNumber } = setup();
+
+    await act(() => result.current.submit());
+
+    expect(onDuplicateRegistrationNumber).toHaveBeenCalledTimes(1);
+    expect(result.current.isJoinFailed).toBe(false);
+    expect(result.current.isSubmitting).toBe(false);
+    expect(onJoined).not.toHaveBeenCalled();
+  });
+
+  // 서버는 비밀번호 거절을 HTTP 200 본문 `result: false`로 알려 줌.
+  it("비밀번호 규칙 위반으로 거절되면 일반 실패가 아니라 비밀번호 안내로 보낸다", async () => {
+    post.mockResolvedValue({ result: false, reason: "invalid password" });
+    const { result, onJoined, onInvalidPassword } = setup();
+
+    await act(() => result.current.submit());
+
+    expect(onInvalidPassword).toHaveBeenCalledTimes(1);
+    expect(result.current.isJoinFailed).toBe(false);
+    expect(result.current.isSubmitting).toBe(false);
+    expect(onJoined).not.toHaveBeenCalled();
+  });
+
+  it("다른 이유의 result: false는 일반 실패로 본다", async () => {
+    post.mockResolvedValue({ result: false, reason: "invalid_company_url" });
+    const { result, onInvalidPassword } = setup();
+
+    await act(() => result.current.submit());
+
+    expect(onInvalidPassword).not.toHaveBeenCalled();
+    expect(result.current.isJoinFailed).toBe(true);
+  });
+
+  it("다른 이유로 거절되면 중복 안내로 보내지 않는다", async () => {
+    post.mockRejectedValue(
+      new ApiError(409, { result: false, reason: "something_else" }),
+    );
+    const { result, onDuplicateRegistrationNumber } = setup();
+
+    await act(() => result.current.submit());
+
+    expect(onDuplicateRegistrationNumber).not.toHaveBeenCalled();
+    expect(result.current.isJoinFailed).toBe(true);
   });
 });

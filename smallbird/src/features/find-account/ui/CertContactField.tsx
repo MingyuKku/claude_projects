@@ -12,7 +12,7 @@ import { cn } from "@/shared/lib";
 import { toSupportState } from "../lib/support-state";
 
 import type { CertMessage, CertMethod } from "../model/use-cert-flow";
-import type { KeyboardEvent } from "react";
+import type { ChangeEvent, KeyboardEvent } from "react";
 
 interface CertContactFieldProps {
   method: CertMethod;
@@ -41,6 +41,10 @@ export function CertContactField({
 
   const isEmail = method === "email";
 
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    onChangeValue(event.target.value);
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     // 한글 IME 조합을 확정하는 Enter가 발송으로 이어지면 안 됨.
     if (event.nativeEvent.isComposing) return;
@@ -64,7 +68,7 @@ export function CertContactField({
               state={message?.tone === "negative" ? "error" : "default"}
               placeholder={placeholder}
               value={value}
-              onChange={(event) => onChangeValue(event.target.value)}
+              onChange={handleChange}
               onKeyDown={handleKeyDown}
             />
           </div>

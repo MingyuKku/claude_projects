@@ -1,10 +1,9 @@
 import { ApiError } from "@/shared/api";
 
 import {
-  extractAuthErrorCode,
+  findPopupCode,
   breakTimeMessage,
   isValidEmail,
-  mapAuthErrorCode,
   mapFindError,
   readEmailData,
   readEmailReason,
@@ -62,37 +61,6 @@ describe("mapFindError", () => {
     expect(mapFindError("whatever")).toEqual({ code: "notFoundEmail" }));
 });
 
-describe("extractAuthErrorCode", () => {
-  it("reads a code nested in an ApiError body", () =>
-    expect(
-      extractAuthErrorCode(
-        new ApiError(400, { success: false, data: { code: "AUTH003" } }),
-      ),
-    ).toBe("AUTH003"));
-  it("reads a flat code in an ApiError body", () =>
-    expect(extractAuthErrorCode(new ApiError(400, { code: "AUTH011" }))).toBe(
-      "AUTH011",
-    ));
-  it("reads a 200 + success:false body", () =>
-    expect(extractAuthErrorCode({ data: { code: "AUTH012" } })).toBe(
-      "AUTH012",
-    ));
-  it("returns an empty string without a code", () =>
-    expect(extractAuthErrorCode({})).toBe(""));
-  it("does not throw on non-objects", () =>
-    expect(extractAuthErrorCode(null)).toBe(""));
-});
-
-describe("mapAuthErrorCode", () => {
-  it("returns the message and inline flag for a known code", () =>
-    expect(mapAuthErrorCode("AUTH003")).toEqual({
-      message: { code: "notFoundPhone" },
-      isInline: true,
-    }));
-  it("uses the popup default for an unknown code", () =>
-    expect(mapAuthErrorCode("AUTH777").isInline).toBe(false));
-});
-
 describe("member backend error body", () => {
   it("reads the reason from message, reason or result", () => {
     expect(readEmailReason(new ApiError(400, { message: "time out" }))).toBe(
@@ -115,4 +83,25 @@ describe("member backend error body", () => {
     expect(
       readEmailData(new ApiError(400, { count: "2", "remaining time": 30 })),
     ).toEqual({ count: undefined, "remaining time": 30 }));
+});
+
+describe("휴대폰 찾기 사유", () => {
+  it("no result는 채널에 따라 이메일·휴대폰 문구로 갈린다", () => {
+    expect(mapFindError("no result")).toEqual({ code: "notFoundEmail" });
+    expect(mapFindError("no result", undefined, "phone")).toEqual({
+      code: "notFoundPhone",
+    });
+  });
+
+  it("sms fail과 형식 오류는 팝업 문구를 쓴다", () => {
+    expect(findPopupCode("sms fail")).toBe("unknown");
+    expect(findPopupCode("invalid name")).toBe("invalidParams");
+    expect(findPopupCode("invalid phone number")).toBe("invalidParams");
+    expect(findPopupCode("mail server error")).toBe("mailServerError");
+  });
+
+  it("인라인으로 보일 사유는 팝업 문구가 없다", () => {
+    expect(findPopupCode("authNum missmatch")).toBeUndefined();
+    expect(findPopupCode("no result")).toBeUndefined();
+  });
 });

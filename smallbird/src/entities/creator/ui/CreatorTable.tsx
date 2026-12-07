@@ -58,7 +58,7 @@ const COLUMN_CLASS_NAMES = {
 
 // 시안 머리글 높이·배경. 체크박스가 있는 공통 머리글은 여백이 커서 덮음.
 const TABLE_CLASS_NAME =
-  "data-[header-tone=gray]:[--table-header-bg:color-mix(in_oklab,var(--color-muted)_64%,var(--color-background))] [&_th]:h-12 [&_th]:py-0";
+  "data-[header-tone=gray]:[--table-header-bg:color-mix(in_oklab,var(--color-muted)_40%,var(--color-background))] [&_th]:h-12 [&_th]:py-0";
 
 // 자리를 차지하는 스크롤바는 열 합이 폭을 넘어 가로로 넘치게 하므로 겹치는 스크롤바를 쓰고, 머리글 높이만큼 내려 시작함.
 const SCROLL_BAR_STYLE = { top: "3rem" };
@@ -187,7 +187,7 @@ export function CreatorTable({
                       alt=""
                       referrerPolicy="no-referrer"
                     />
-                    <AvatarPlaceholder />
+                    <AvatarPlaceholder className="border-0" />
                   </Avatar>
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <TruncatedText text={item.nickname}>
@@ -274,7 +274,8 @@ function SortableHead({
       <Button
         variant="ghost-muted"
         className={cn(
-          "max-w-full min-w-0 hover:bg-transparent hover:text-primary",
+          // 시안은 버튼(HUG)이 오른쪽 여백 4까지 써서 TAB 112 칸에 '브랜드 지수'가 말줄임 없이 들어감.
+          "max-w-[calc(100%+--spacing(1))] min-w-0 hover:bg-transparent hover:text-primary",
           direction && "text-primary",
         )}
         aria-label={t("column.sortBy", { name: children })}

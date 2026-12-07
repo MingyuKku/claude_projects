@@ -6,6 +6,8 @@ import {
   resolveSupportState,
 } from "./gating";
 
+import type { RegistrationCheckStatus } from "../model/types";
+
 const validInfo = {
   id: "tester01",
   password: "abcd1234",
@@ -38,7 +40,7 @@ describe("canProceedFromCompany", () => {
     companyContact: "01012345678",
     companyRegistrationUploaded: true,
     companyRegistrationNumber: "1234567890",
-    classification: "1" as string | null,
+    registrationStatus: "possible" as RegistrationCheckStatus,
   };
 
   it("passes with all required values and an available email", () => {
@@ -54,16 +56,49 @@ describe("canProceedFromCompany", () => {
     ).toBe(false);
   });
 
-  it("blocks until a company category is chosen", () => {
-    expect(
-      canProceedFromCompany(account, { ...company, classification: null }),
-    ).toBe(false);
-  });
-
   it("blocks until the email duplicate check says possible", () => {
     expect(
       canProceedFromCompany({ ...account, emailStatus: "idle" }, company),
     ).toBe(false);
+  });
+
+  describe("business registration number check", () => {
+    it("blocks a number shorter than 10 digits", () => {
+      expect(
+        canProceedFromCompany(account, {
+          ...company,
+          companyRegistrationNumber: "123456789",
+        }),
+      ).toBe(false);
+    });
+
+    it("blocks a number that is already registered", () => {
+      expect(
+        canProceedFromCompany(account, {
+          ...company,
+          registrationStatus: "duplicate",
+        }),
+      ).toBe(false);
+    });
+
+    // 10자리를 다 입력했으면 요청이 끝나기 전에 다음으로 넘어가지 않게 함.
+    it("waits for the result once all 10 digits are entered", () => {
+      expect(
+        canProceedFromCompany(account, {
+          ...company,
+          registrationStatus: "idle",
+        }),
+      ).toBe(false);
+    });
+
+    it("does not block when the check could not be made", () => {
+      expect(
+        canProceedFromCompany(account, {
+          ...company,
+          registrationStatus: "failed",
+        }),
+      ).toBe(true);
+    });
   });
 });
 

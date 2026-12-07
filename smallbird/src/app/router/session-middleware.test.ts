@@ -1,5 +1,6 @@
 import { RouterContextProvider } from "react-router";
 
+import { requestSessionRefresh } from "@/entities/session";
 import { ApiError, serverApiV3 } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 
@@ -137,6 +138,48 @@ describe("requireSession", () => {
               `${ROUTES.login}?redirect=${encodeURIComponent(pathname)}`,
         );
       },
+    );
+  });
+});
+
+describe("당겨서 새로고침의 세션 다시 확인", () => {
+  const allowed = {
+    result: true,
+    userIdx: 1,
+    accountIdx: 2,
+    threadUserIdx: 3,
+    authority: "MASTER",
+    service: "client",
+    nickname: "테스트",
+    identifier: "tester",
+    email: "test@example.com",
+  };
+
+  it("같은 화면 안에서는 직전 결과를 쓰지만, 다시 묻기를 요청하면 서버에 묻는다", async () => {
+    vi.mocked(serverApiV3.get).mockResolvedValue(allowed);
+    await runRequireSession(ROUTES.mypageAccount);
+    await runRequireSession(ROUTES.mypageAccount);
+    expect(serverApiV3.get).toHaveBeenCalledTimes(1);
+
+    requestSessionRefresh();
+    await runRequireSession(ROUTES.mypageAccount);
+    expect(serverApiV3.get).toHaveBeenCalledTimes(2);
+
+    await runRequireSession(ROUTES.mypageAccount);
+    expect(serverApiV3.get).toHaveBeenCalledTimes(2);
+  });
+
+  it("로그인이 풀렸으면 다시 묻는 요청이 로그인으로 보낸다", async () => {
+    vi.mocked(serverApiV3.get).mockResolvedValueOnce(allowed);
+    await runRequireSession(ROUTES.mypageAccount);
+
+    vi.mocked(serverApiV3.get).mockRejectedValueOnce(
+      new ApiError(401, undefined),
+    );
+    requestSessionRefresh();
+
+    await expect(runRequireSession(ROUTES.mypageAccount)).rejects.toSatisfy(
+      (thrown: unknown) => thrown instanceof Response && thrown.status === 302,
     );
   });
 });

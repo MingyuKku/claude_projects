@@ -10,13 +10,21 @@
       "title": "진행 중인 캠페인이 없습니다.",
       "description": "캠페인을 등록하여 크리에이터를 매칭하세요.",
       "action": "캠페인 등록"
-    }
+    },
+    "basicTitle": "캠페인 기본 정보",
+    "brandName": "브랜드 명",
+    "code": "캠페인 코드"
   },
   "form": {
     "title": "제안 작성",
     "amount": "제안 금액",
     "fee": "공구 수수료",
-    "feePlaceholder": "예:20%"
+    "feePlaceholder": "예:20%",
+    "extraTitle": "추가 제안 작성",
+    "startDate": "희망 공구 시작일",
+    "startDatePlaceholder": "날짜 선택",
+    "guarantee": "최소 보장 개런티",
+    "guaranteeNotice": "최소 보장 개런티는 공구 실패 시에도 최소 수익을 보장하는 지급금입니다."
   },
   "preview": {
     "title": "메시지 미리보기",

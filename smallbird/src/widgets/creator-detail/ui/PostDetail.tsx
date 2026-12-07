@@ -23,7 +23,8 @@ import type { CreatorFeedScope, CreatorFeedTarget } from "@/entities/creator";
 import type { SnsPlatform } from "@/shared/components/cards";
 
 interface PostDetailProps {
-  target: CreatorFeedTarget;
+  /** 목록에서 누른 게시물. 상세 응답에 제목이 없어(B-36) 블로그 제목은 목록 값을 씀(사용자 12-04). */
+  target: CreatorFeedTarget & { title?: string | null };
   platformCode: SnsPlatform;
   author: string;
   onClickBack: () => void;
@@ -109,6 +110,11 @@ export function PostDetail({
             contentClassName="flex flex-col ds-gap-4 ds-px-5 ds-pb-5"
           >
             <div className="flex flex-col ds-gap-3">
+              {platformCode === "naver" && target.title && (
+                <h4 className="ds-text-lg-7-semibold wrap-anywhere text-foreground">
+                  {target.title}
+                </h4>
+              )}
               {text && (
                 <p className="ds-text-sm-5-normal wrap-anywhere whitespace-pre-line text-foreground">
                   {text}

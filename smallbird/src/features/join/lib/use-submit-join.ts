@@ -2,6 +2,11 @@ import { tryit } from "radash";
 import { useState } from "react";
 
 import { joinSubmit } from "../api/join-api";
+import {
+  DUPLICATE_REGISTRATION_REASON,
+  INVALID_PASSWORD_REASON,
+} from "../model/constants";
+import { readApiErrorReason } from "./api-error";
 
 import type { JoinResult } from "../model/schema";
 import type { JoinPayload, SnsTokenData } from "../model/types";
@@ -16,6 +21,10 @@ interface UseSubmitJoinParams {
   tokenData: SnsTokenData | null;
   onLinkSocial?: SocialLinker;
   onJoined: () => void;
+  /** 서버가 이미 가입된 사업자등록번호라며 거절했을 때. 회사 정보 단계로 돌려보내 안내함. */
+  onDuplicateRegistrationNumber: () => void;
+  /** 서버가 비밀번호 규칙 위반이라며 거절했을 때. 가입 정보 단계로 돌려보내 안내함. */
+  onInvalidPassword: () => void;
 }
 
 type SucceededJoinResult = JoinResult & { userIdx: number };
@@ -32,6 +41,8 @@ export function useSubmitJoin({
   tokenData,
   onLinkSocial,
   onJoined,
+  onDuplicateRegistrationNumber,
+  onInvalidPassword,
 }: UseSubmitJoinParams) {
   const [isJoinFailed, setIsJoinFailed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,6 +53,16 @@ export function useSubmitJoin({
     setIsSubmitting(true);
 
     const [error, response] = await tryit(joinSubmit)(payload);
+    if (readApiErrorReason(error) === DUPLICATE_REGISTRATION_REASON) {
+      setIsSubmitting(false);
+      onDuplicateRegistrationNumber();
+      return;
+    }
+    if (!error && response.reason === INVALID_PASSWORD_REASON) {
+      setIsSubmitting(false);
+      onInvalidPassword();
+      return;
+    }
     if (error || !isJoinSucceeded(response)) {
       setIsJoinFailed(true);
       setIsSubmitting(false);

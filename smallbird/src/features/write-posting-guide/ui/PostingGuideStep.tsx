@@ -2,6 +2,7 @@ import { PenLine, WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { isVideoOnlyPlatform } from "@/entities/campaign";
 import {
   getPostingGuidePreviewPath,
   usePostingGuide,
@@ -106,6 +107,7 @@ function PostingGuideEditor({
   onSaved,
   onFailed,
 }: PostingGuideEditorProps) {
+  const isPhotoLocked = isVideoOnlyPlatform(platform);
   const exampleActions = useExampleActions({
     campaignIdx,
     guide,
@@ -119,6 +121,7 @@ function PostingGuideEditor({
     campaignIdx,
     guide,
     isAiPaid,
+    isPhotoLocked,
     onSaved,
     onFailed,
   });
@@ -186,6 +189,7 @@ function PostingGuideEditor({
       onChange={form.patch}
       hasTitle={form.method === "AI"}
       disabled={isLocked}
+      isPhotoLocked={isPhotoLocked}
     />
   );
 

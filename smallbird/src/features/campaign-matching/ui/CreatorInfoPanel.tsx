@@ -23,6 +23,8 @@ interface CreatorInfoPanelProps {
   proposalIdx: number;
   /** PC는 머리글 "크리에이터 정보"가 있고, TAB·MO는 탭 이름이 대신함. */
   hasHeader: boolean;
+  /** 크리에이터 채팅 시안(14104:218802·219297): 제안 정보 구역이 없고, 구역 사이 TAB 20·제목↔내용 MO 8. */
+  isChat?: boolean;
   className?: string;
 }
 
@@ -48,6 +50,7 @@ function isProgressStatusCode(
 export function CreatorInfoPanel({
   proposalIdx,
   hasHeader,
+  isChat = false,
   className,
 }: CreatorInfoPanelProps) {
   const { t } = useTranslation("features/campaign-matching");
@@ -73,6 +76,7 @@ export function CreatorInfoPanel({
           key={proposalIdx}
           proposalIdx={proposalIdx}
           info={info}
+          isChat={isChat}
           onMemoSaved={(saved) =>
             void mutate((current) => current && { ...current, memo: saved }, {
               revalidate: false,
@@ -94,10 +98,12 @@ export function CreatorInfoPanel({
 function InfoContent({
   proposalIdx,
   info,
+  isChat,
   onMemoSaved,
 }: {
   proposalIdx: number;
   info: ProposalInfo;
+  isChat: boolean;
   onMemoSaved: (memo: string) => void;
 }) {
   const { t } = useTranslation("features/campaign-matching");
@@ -111,7 +117,11 @@ function InfoContent({
   return (
     <ScrollPanel
       className="flex-1"
-      contentClassName="flex flex-col gap-4 p-4 tablet:gap-6 tablet:p-5"
+      contentClassName={cn(
+        "flex flex-col gap-4 p-4 tablet:gap-6 tablet:p-5",
+        isChat &&
+          "tablet:gap-5 desktop:gap-6 [&>[data-slot=info-group]]:gap-2 tablet:[&>[data-slot=info-group]]:gap-3",
+      )}
     >
       <div className="flex items-center gap-3 py-2 tablet:gap-4">
         <Avatar size="2xl">
@@ -175,26 +185,21 @@ function InfoContent({
           )}
         </div>
       </InfoGroup>
-      <InfoGroup title={t("info.offer")}>
-        <div className="flex flex-col gap-1.5">
-          <Row
-            label={t("info.initialAmount")}
-            value={format.formatWon(offer.initialAmount)}
-          />
-          <Row
-            label={t("info.currentAmount")}
-            value={format.formatWon(offer.currentAmount)}
-            isStrong
-          />
-          <Row
-            label={t("info.schedule")}
-            value={format.formatDateRange(
-              offer.uploadScheduleStart,
-              offer.uploadScheduleEnd,
-            )}
-          />
-        </div>
-      </InfoGroup>
+      {!isChat && (
+        <InfoGroup title={t("info.offer")}>
+          <div className="flex flex-col gap-1.5">
+            <Row
+              label={t("info.initialAmount")}
+              value={format.formatWon(offer.initialAmount)}
+            />
+            <Row
+              label={t("info.currentAmount")}
+              value={format.formatWon(offer.currentAmount)}
+              isStrong
+            />
+          </div>
+        </InfoGroup>
+      )}
       <InfoGroup title={t("info.memo")}>
         <textarea
           aria-label={t("info.memo")}
@@ -225,7 +230,7 @@ function InfoGroup({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div data-slot="info-group" className="flex flex-col gap-3">
       <h4 className="ds-text-sm-none-semibold">{title}</h4>
       {children}
     </div>

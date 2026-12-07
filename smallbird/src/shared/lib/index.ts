@@ -57,7 +57,9 @@ export {
 export type { KmcRequestToken, KmcResult } from "./kmc";
 export { fromIsoDate, toDateRange, toIsoDate } from "./date-range";
 export { getStepsBackTo, trackHistoryTrail } from "./history-trail";
+export { resetAppRefresh, runAppRefresh, useAppRefresh } from "./app-refresh";
 export { useInfinitePages } from "./useInfinitePages";
+export { useInfiniteList } from "./useInfiniteList";
 export type { PagedResult } from "./useInfinitePages";
 export {
   markListsStale,

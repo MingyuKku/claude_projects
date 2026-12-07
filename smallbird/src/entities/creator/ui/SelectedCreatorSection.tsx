@@ -1,5 +1,6 @@
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { Trans, useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Table, TableBody, TableCell, TableRow } from "@/shared/ui/table";
@@ -13,6 +14,8 @@ interface SelectedCreatorSectionProps {
   targets: CreatorViewModel[];
   checkedKeys: ReadonlySet<string>;
   onChangeChecked: (key: string, isChecked: boolean) => void;
+  /** 아래에 다른 칸을 쌓는 한 열 배치. 표는 세 줄 반까지 보이고 안에서 스크롤함. */
+  isStacked?: boolean;
 }
 
 // 저장·제안할 크리에이터 표. 체크를 끈 행은 남겨 두고 보낼 대상에서만 뺌.
@@ -20,6 +23,7 @@ export function SelectedCreatorSection({
   targets,
   checkedKeys,
   onChangeChecked,
+  isStacked,
 }: SelectedCreatorSectionProps) {
   const { t } = useTranslation("entities/creator");
   const { platforms } = useMatchingPlatforms();
@@ -29,7 +33,14 @@ export function SelectedCreatorSection({
       <h3 className="ds-text-sm-none-semibold text-foreground">
         {t("selected.title")}
       </h3>
-      <ScrollPanel className="flex-1 overflow-hidden rounded-lg border">
+      <ScrollPanel
+        className={cn(
+          "overflow-hidden rounded-lg border",
+          isStacked
+            ? "[&>[data-slot=scroll-area-viewport]]:max-h-41.5"
+            : "flex-1",
+        )}
+      >
         <Table
           size="xs"
           aria-label={t("selected.title")}
@@ -60,7 +71,7 @@ export function SelectedCreatorSection({
                           alt=""
                           referrerPolicy="no-referrer"
                         />
-                        <AvatarPlaceholder />
+                        <AvatarPlaceholder className="border-0" />
                       </Avatar>
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <p className="-mb-1 truncate pb-1 ds-text-sm-none-medium text-foreground">

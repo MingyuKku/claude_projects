@@ -26,6 +26,9 @@ const creator: CreatorViewModel = {
   brandIndex: null,
   groupBuyIndex: null,
   avgCommentWriterCount: null,
+  avgViewCount: null,
+  avgCommentCount: null,
+  avgDailyVisitCount: null,
   expectedCost: null,
   isBookmarked: false,
   platformUrl: "https://instagram.com/haru",
@@ -50,6 +53,7 @@ const COUNTS = Object.fromEntries(
 function setup(
   layout: "desktop" | "mobile" = "desktop",
   row: CreatorViewModel = creator,
+  isGroupBuyCampaign = false,
 ) {
   vi.mocked(serverApiV3.get).mockImplementation(((path: string) => {
     switch (path) {
@@ -195,6 +199,7 @@ function setup(
         layout={layout}
         onClose={vi.fn()}
         onClickBookmark={onClickBookmark}
+        isGroupBuyCampaign={isGroupBuyCampaign}
       />
     </SWRConfig>,
   );
@@ -244,6 +249,13 @@ describe("CreatorDetailPanel", () => {
     vi.mocked(serverApiV3.get).mockImplementation(getMock as never);
     await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
     expect(await screen.findByText("대한민국")).toBeInTheDocument();
+  });
+
+  it("공구형 캠페인에서는 지수 분석에 공구 영향력 지수만 보인다", async () => {
+    setup("desktop", creator, true);
+
+    expect(await screen.findByText("공구 영향력 지수")).toBeInTheDocument();
+    expect(screen.queryByText("브랜드 영향력 지수")).not.toBeInTheDocument();
   });
 
   it("카테고리별 지수 상세는 누르면 두 카드가 함께 펼쳐진다", async () => {

@@ -32,7 +32,7 @@ export function SaveBookmarkSheet({
       isOpen={targets !== null}
       title={term("saveBookmark")}
       onClose={onClose}
-      className="w-199"
+      className="w-199 border-l-0 shadow-none"
     >
       {lastTargets && (
         <SaveBookmarkPanel

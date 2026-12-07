@@ -59,6 +59,8 @@ export function JoinTermsStep({ onLinkSocial }: JoinTermsStepProps) {
   const terms = useJoinStore((state) => state.terms);
   const tokenData = useJoinStore((state) => state.tokenData);
   const patchTerms = useJoinStore((state) => state.patchTerms);
+  const patchAccount = useJoinStore((state) => state.patchAccount);
+  const patchCompany = useJoinStore((state) => state.patchCompany);
   const setStage = useJoinStore((state) => state.setStage);
   const navigate = useNavigate();
   const { isJoinFailed, isSubmitting, submit } = useSubmitJoin({
@@ -66,6 +68,19 @@ export function JoinTermsStep({ onLinkSocial }: JoinTermsStepProps) {
     tokenData,
     onLinkSocial,
     onJoined: () => void navigate(ROUTES.welcome),
+    // 중복확인을 거친 뒤에 같은 번호로 가입된 경우의 안전망. 기존 아이디는 알 수 없어 안내만 보임.
+    onDuplicateRegistrationNumber: () => {
+      patchCompany({
+        registrationStatus: "duplicate",
+        registrationDuplicateIds: [],
+      });
+      setStage("company");
+    },
+    // 가입 정보 단계의 입력 규칙이 서버와 같아 드물지만, 어긋나면 비밀번호를 고치도록 돌려보냄.
+    onInvalidPassword: () => {
+      patchAccount({ isPasswordRejected: true });
+      setStage("info");
+    },
   });
 
   const [viewingTerm, setViewingTerm] = useState<keyof TermsFields | null>(

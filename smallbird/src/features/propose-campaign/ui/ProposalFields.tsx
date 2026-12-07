@@ -1,6 +1,11 @@
+import { useState } from "react";
+
 import { useCreatorTerms } from "@/entities/creator";
+import { DatePicker } from "@/shared/components/date-picker";
+import { Inform } from "@/shared/components/inform";
 import { PriceField } from "@/shared/components/text-field";
-import { formatNumber, useTranslation } from "@/shared/i18n";
+import { formatNumber, formatNumericDate, useTranslation } from "@/shared/i18n";
+import { fromIsoDate, toIsoDate } from "@/shared/lib";
 
 import {
   isFeeVisible,
@@ -8,8 +13,10 @@ import {
   parseFeeRate,
 } from "../model/proposal-form";
 import { CampaignSection } from "./CampaignSection";
+import { CampaignSummary } from "./CampaignSummary";
 
 import type { ProposalForm } from "../model/proposal-form";
+import type { ProposalCampaignSummary } from "./CampaignSummary";
 import type { ProposalCampaign } from "@/entities/creator";
 import type { ReactNode } from "react";
 
@@ -17,6 +24,8 @@ interface ProposalFieldsProps {
   campaigns: ProposalCampaign[];
   form: ProposalForm;
   onChangeForm: (form: ProposalForm) => void;
+  /** 있으면 캠페인 목록 대신 고른 캠페인의 기본 정보를 보임. */
+  campaignSummary?: ProposalCampaignSummary;
 }
 
 function FieldRow({ label, children }: { label: string; children: ReactNode }) {
@@ -30,21 +39,35 @@ function FieldRow({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+function getToday() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today;
+}
+
 export function ProposalFields({
   campaigns,
   form,
   onChangeForm,
+  campaignSummary,
 }: ProposalFieldsProps) {
   const { t } = useTranslation("features/propose-campaign");
   const { term } = useCreatorTerms();
+  const [today] = useState(getToday);
+  const startDate = fromIsoDate(form.startDate);
+  const startDateLabel = t("form.startDate");
 
   return (
     <>
-      <CampaignSection
-        campaigns={campaigns}
-        selectedIdx={form.campaign?.campaignIdx}
-        onSelectCampaign={(campaign) => onChangeForm({ ...form, campaign })}
-      />
+      {campaignSummary && form.campaign ? (
+        <CampaignSummary {...campaignSummary} name={form.campaign.name} />
+      ) : (
+        <CampaignSection
+          campaigns={campaigns}
+          selectedIdx={form.campaign?.campaignIdx}
+          onSelectCampaign={(campaign) => onChangeForm({ ...form, campaign })}
+        />
+      )}
       <section className="flex shrink-0 flex-col gap-4">
         <h3 className="ds-text-sm-none-semibold text-foreground">
           {t("form.title")}
@@ -81,6 +104,61 @@ export function ProposalFields({
           )}
         </div>
       </section>
+      {form.campaign?.isGroupBuy && (
+        <section className="flex shrink-0 flex-col gap-4">
+          <h3 className="ds-text-sm-none-semibold text-foreground">
+            {t("form.extraTitle")}
+          </h3>
+          <div className="flex flex-col gap-2">
+            <div>
+              <FieldRow label={startDateLabel}>
+                <DatePicker
+                  // 버튼 이름이 라벨로 바뀌어, 고른 날짜도 함께 읽히게 함.
+                  aria-label={
+                    startDate
+                      ? `${startDateLabel} ${formatNumericDate(startDate)}`
+                      : startDateLabel
+                  }
+                  placeholder={t("form.startDatePlaceholder")}
+                  value={startDate}
+                  formatValue={formatNumericDate}
+                  onValueChange={(date) => {
+                    if (date) {
+                      onChangeForm({ ...form, startDate: toIsoDate(date) });
+                    }
+                  }}
+                  isSheetOnMobile
+                  calendarProps={{
+                    disabled: { before: today },
+                    defaultMonth: startDate,
+                  }}
+                />
+              </FieldRow>
+              <FieldRow label={t("form.guarantee")}>
+                <PriceField
+                  aria-label={t("form.guarantee")}
+                  unit={term("won")}
+                  value={
+                    form.guaranteeAmount === null
+                      ? ""
+                      : formatNumber(form.guaranteeAmount)
+                  }
+                  onChange={(event) =>
+                    onChangeForm({
+                      ...form,
+                      guaranteeAmount: parseAmount(event.target.value),
+                    })
+                  }
+                />
+              </FieldRow>
+            </div>
+            <Inform
+              variant="filled"
+              items={[{ id: "guarantee", text: t("form.guaranteeNotice") }]}
+            />
+          </div>
+        </section>
+      )}
     </>
   );
 }

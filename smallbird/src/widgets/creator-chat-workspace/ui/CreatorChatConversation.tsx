@@ -20,7 +20,9 @@ import {
   MY_AVATAR_CLASS_NAME,
 } from "@/shared/components/chat-message";
 import { EmptyState } from "@/shared/components/empty-state";
+import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
+import { useMediaQuery } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -32,6 +34,13 @@ import type { Segment } from "../lib/timeline-segments";
 import type { CreatorChatViewModel } from "../model/types";
 import type { ConversationRow } from "@/entities/inquiry";
 import type { ReactNode } from "react";
+
+// 크리에이터 채팅 제안 카드 시안(14104:218298·219226): 구분선은 좌우 16 안쪽, 구분선 아래 14.
+// MO는 카드가 폭을 채우고 배지 줄 높이 16(머리 48)·금액 18·금액↔진행 내용 8.
+const OFFER_CARD_CLASS_NAME =
+  "[&>header]:mx-3.75 [&>header]:px-0 [&>header+div]:pt-3.5";
+const MOBILE_OFFER_CARD_CLASS_NAME =
+  "w-full [&>header_[data-slot=badge]]:leading-4 [&>header+div_.text-xl]:text-lg [&>div:has(>dl)]:gap-2";
 
 interface CreatorChatConversationProps {
   chat: CreatorChatViewModel;
@@ -48,6 +57,7 @@ export function CreatorChatConversation({
   onPayNow,
 }: CreatorChatConversationProps) {
   const { t } = useTranslation("widgets/creator-chat-workspace");
+  const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   const { t: tCommon } = useTranslation();
   const { proposal } = chat;
   const { items, isLoading, isError, mutate } = useCreatorTimeline(chat);
@@ -144,6 +154,10 @@ export function CreatorChatConversation({
           offer={card}
           displayStatus={isLatest ? getDisplayStatus(proposal) : null}
           size="md"
+          className={cn(
+            OFFER_CARD_CLASS_NAME,
+            !isTabletUp && MOBILE_OFFER_CARD_CLASS_NAME,
+          )}
           actions={
             hasActions && (
               <>
@@ -214,6 +228,9 @@ export function CreatorChatConversation({
         avatarClassName={avatarClassName}
         side={isMine ? "me" : "other"}
         size="md"
+        // 시안: 말풍선 최대 폭 PC 340, TAB·MO는 행 폭(아바타·시각 뺀 나머지)을 채움. 내 메시지 아바타 간격 PC·TAB 12.
+        bubbleClassName="max-w-full desktop:[&>p]:max-w-85"
+        rowClassName={isMine ? "tablet:gap-3" : undefined}
         message={row.message.body}
         time={formatMessageTime(row.message.createdAt)}
       />

@@ -407,6 +407,7 @@ describe("매칭 상세보기", () => {
     await user.click(screen.getByRole("tab", { name: "크리에이터 정보" }));
     expect(await screen.findByText("250,000원")).toBeInTheDocument();
     expect(screen.getByText("모집중")).toBeInTheDocument();
+    expect(screen.queryByText("희망 업로드일")).not.toBeInTheDocument();
   });
 
   it("금액을 다시 제안한다", async () => {

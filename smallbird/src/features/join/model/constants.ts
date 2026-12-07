@@ -15,19 +15,24 @@ export const CERT_INTRO_NOTICES = ["privacy", "passApp"] as const;
 
 export const ACCOUNT_INPUT_MAX_LENGTH = 20;
 export const COMPANY_NAME_MAX_LENGTH = 100;
-export const CONTACT_MAX_DIGITS = 11;
-export const EMAIL_MAX_LENGTH = 320;
+export const CONTACT_MAX_DIGITS = 15;
+export const EMAIL_MAX_LENGTH = 100;
 export const BUSINESS_NUMBER_DIGITS = 10;
+/** `/join/1`이 같은 사업자등록번호를 거절할 때 400대 본문 `reason`에 오는 값. */
+export const DUPLICATE_REGISTRATION_REASON =
+  "duplicate_company_registration_number";
+/** `/join/1`이 비밀번호 규칙 위반으로 거절할 때 HTTP 200 본문 `reason`에 오는 값. */
+export const INVALID_PASSWORD_REASON = "invalid password";
 export const MAILORDER_YEAR_INDEX = 0;
 export const MAILORDER_REGION_INDEX = 1;
 export const MAILORDER_SERIAL_INDEX = 2;
 export const MAILORDER_YEAR_DIGITS = 4;
 export const MAILORDER_SERIAL_DIGITS = 5;
 export const MAILORDER_REGION_MAX_LENGTH = 4;
-export const NOT_HANGUL_PATTERN = /[^가-힣]/g;
 
 /** 입력이 잠시 멈춘 뒤 중복확인을 보내, 포커스가 빠지기 전에 결과가 나오게 함. */
 export const EMAIL_CHECK_DEBOUNCE_MS = 300;
+export const REGISTRATION_CHECK_DEBOUNCE_MS = 300;
 
 export const DEV_CERT_SKIP = {
   certIdx: 1,

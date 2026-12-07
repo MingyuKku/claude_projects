@@ -78,6 +78,8 @@ interface SnsPostCardProps extends Omit<ComponentProps<"article">, "title"> {
   /** Instagram 머리글의 더보기 버튼 */
   menuLabel?: string;
   onClickMenu?: () => void;
+  /** Instagram 머리글 높이 등(기본 60: 더보기 버튼 기준). */
+  headerClassName?: string;
 }
 
 const MEDIA_FIRST: SnsPlatform[] = ["youtube", "tiktok"];
@@ -112,6 +114,7 @@ export function SnsPostCard({
   date,
   menuLabel,
   onClickMenu,
+  headerClassName,
   className,
   ...props
 }: SnsPostCardProps) {
@@ -139,7 +142,12 @@ export function SnsPostCard({
     >
       {platform === "instagram" && (
         <>
-          <div className="flex h-15 shrink-0 items-center justify-between px-4 tablet:px-5">
+          <div
+            className={cn(
+              "flex h-15 shrink-0 items-center justify-between px-4 tablet:px-5",
+              headerClassName,
+            )}
+          >
             {authorLine}
             {menuLabel && (
               <Button

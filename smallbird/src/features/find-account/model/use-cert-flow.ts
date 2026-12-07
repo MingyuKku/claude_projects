@@ -4,15 +4,18 @@ import { useState } from "react";
 import { useCountdown } from "@/shared/lib";
 
 import {
-  extractAuthErrorCode,
-  mapAuthErrorCode,
+  findPopupCode,
   mapFindError,
   readEmailData,
   readEmailReason,
 } from "../lib/find-error";
-import { EMAIL_REASON, MAX_SEND_COUNT } from "./constants";
+import {
+  EMAIL_REASON,
+  MAX_SEND_COUNT,
+  VERIFICATION_SECONDS,
+} from "./constants";
 
-import type { LookupResponse } from "./schemas";
+import type { FindErrorData } from "../lib/find-error";
 import type { FindMessage } from "./types";
 
 export type CertMethod = "email" | "phone";
@@ -38,12 +41,11 @@ export function useCertFlow() {
   const [alertMessage, setAlertMessage] = useState<FindMessage | null>(null);
   // 더블클릭이 발송 요청을 겹쳐 남은 발송 횟수를 소모하는 것을 막음.
   const [isSending, setIsSending] = useState(false);
-  /** `/lookup` 응답의 `data.id`이며 `/verification/*`에서 다시 씀. */
-  const [verificationId, setVerificationId] = useState<number | null>(null);
   const countdown = useCountdown();
 
   const isEmailMethod = method === "email";
   const contact = isEmailMethod ? email : phone;
+  const channel = isEmailMethod ? "email" : "phone";
 
   function changeContact(value: string) {
     if (isEmailMethod) setEmail(value);
@@ -66,54 +68,39 @@ export function useCertFlow() {
     setAlertMessage({ code: "requestAgain" });
   }
 
-  function startKakaoCountdown(verifyId: number, remainCount?: number) {
-    setVerificationId(verifyId);
-    setIsCertSent(true);
-    countdown.start();
-    setMessage({
-      content:
-        typeof remainCount === "number"
-          ? {
-              code: "kakaoResent",
-              values: { remaining: remainCount, max: MAX_SEND_COUNT },
-            }
-          : { code: "kakaoSent" },
-      tone: "positive",
-    });
-  }
-
-  /** 이메일 발송 성공을 반영함. 남은 횟수는 재발송 응답에만 오므로 재발송일 때만 안내함. */
-  function markEmailSent(remainCount?: number) {
-    countdown.start();
+  /** 발송 성공을 반영함. 남은 횟수는 재발송일 때만 안내함. */
+  function markSent(
+    sentCode: "emailSent" | "kakaoSent",
+    resentCode: "emailResent" | "kakaoResent",
+    remainCount?: number,
+  ) {
+    countdown.start(VERIFICATION_SECONDS);
     setMessage({
       content:
         isCertSent && typeof remainCount === "number"
           ? {
-              code: "emailResent",
+              code: resentCode,
               values: { remaining: remainCount, max: MAX_SEND_COUNT },
             }
-          : { code: "emailSent" },
+          : { code: sentCode },
       tone: "positive",
     });
     setIsCertSent(true);
   }
 
-  /** 인라인 코드는 폼 아래에 보이고, 나머지는 팝업이 필요함. */
-  function showAuthError(code: string) {
-    const { message: content, isInline } = mapAuthErrorCode(code);
-    if (isInline) setMessage({ content, tone: "negative" });
-    else setAlertMessage(content);
+  function markEmailSent(remainCount?: number) {
+    markSent("emailSent", "emailResent", remainCount);
   }
 
-  function showAuthErrorFrom(error: unknown) {
-    showAuthError(extractAuthErrorCode(error));
+  function markKakaoSent(remainCount?: number) {
+    markSent("kakaoSent", "kakaoResent", remainCount);
   }
 
-  /** 메일 서버 장애는 팝업, 재발송 제한은 전용 팝업, 나머지는 인라인으로 보여 줌. */
-  function showEmailError(error: unknown) {
-    const reason = readEmailReason(error);
-    if (reason === EMAIL_REASON.mailServerError) {
-      setAlertMessage({ code: "mailServerError" });
+  /** 발송 실패 사유를 보여 줌. 재발송 제한은 전용 팝업, 서버 장애류는 안내 팝업, 나머지는 인라인. */
+  function showSendReason(reason: string, data?: FindErrorData) {
+    const popupCode = findPopupCode(reason);
+    if (popupCode) {
+      setAlertMessage({ code: popupCode });
       return;
     }
     if (reason === EMAIL_REASON.requestExists) {
@@ -121,39 +108,51 @@ export function useCertFlow() {
       return;
     }
     setMessage({
-      content: mapFindError(reason, readEmailData(error)),
+      content: mapFindError(reason, data, channel),
       tone: "negative",
     });
   }
 
+  function showSendError(error: unknown) {
+    showSendReason(readEmailReason(error), readEmailData(error));
+  }
+
+  /** HTTP 200으로 온 실패(`sms fail`). 사유가 없으면 일반 안내 팝업으로 보여 줌. */
+  function showSendFailure(reason?: string) {
+    if (reason === undefined) {
+      setAlertMessage({ code: "unknown" });
+      return;
+    }
+    showSendReason(reason);
+  }
+
   /** 인증번호 확인 실패: 발송 이력이 없으면 팝업으로 재요청을 안내하고, 나머지는 인라인. */
-  function showEmailVerifyError(error: unknown) {
-    const reason = readEmailReason(error);
+  function showVerifyReason(reason: string, data?: FindErrorData) {
     if (reason === EMAIL_REASON.neverRequested) {
       alertRequestAgain();
       return;
     }
+    const popupCode = findPopupCode(reason);
+    if (popupCode) {
+      setAlertMessage({ code: popupCode });
+      return;
+    }
     setMessage({
-      content: mapFindError(reason, readEmailData(error)),
+      content: mapFindError(reason, data, channel),
       tone: "negative",
     });
   }
 
-  /** 주어진 `/lookup` 호출로 카카오 인증번호를 보내고 결과를 반영함. */
-  async function requestKakaoCode(lookup: () => Promise<LookupResponse>) {
-    const [error, response] = await tryit(lookup)();
-    if (error) {
-      showAuthErrorFrom(error);
+  function showVerifyError(error: unknown) {
+    showVerifyReason(readEmailReason(error), readEmailData(error));
+  }
+
+  function showVerifyFailure(reason?: string) {
+    if (reason === undefined) {
+      setAlertMessage({ code: "unknown" });
       return;
     }
-    if (response.success) {
-      startKakaoCountdown(
-        response.data.id,
-        response.data.remainVerificationCount,
-      );
-      return;
-    }
-    showAuthError(response.data.code);
+    showVerifyReason(reason);
   }
 
   function reset() {
@@ -163,7 +162,6 @@ export function useCertFlow() {
     setEmail("");
     setPhone("");
     setIsResendPopupOpen(false);
-    setVerificationId(null);
     countdown.stop();
   }
 
@@ -179,8 +177,7 @@ export function useCertFlow() {
 
   /**
    * 안내 문구를 지우고 카운트다운이 끝났는지 확인해, 확인을 이어가도 되면 true를
-   * 돌려줌. 만료됐으면 문구를 남기고 false. 인증 서버는 1분이 지나도 성공으로
-   * 답하므로 만료는 여기서 판단하며, 이는 UX 보호일 뿐 실제 만료는 서버가 강제해야 함.
+   * 돌려줌. 만료됐으면 문구를 남기고 false. 이는 UX 보호일 뿐 실제 만료는 서버가 판정함.
    */
   function clearMessageAndCheckNotExpired() {
     setMessage(null);
@@ -200,7 +197,6 @@ export function useCertFlow() {
     isResendPopupOpen,
     alertMessage,
     isSending,
-    verificationId,
     countdown,
     selectMethod: setMethod,
     changeContact,
@@ -209,11 +205,11 @@ export function useCertFlow() {
     showInvalidEmail,
     alertRequestAgain,
     markEmailSent,
-    showAuthError,
-    showAuthErrorFrom,
-    showEmailError,
-    showEmailVerifyError,
-    requestKakaoCode,
+    markKakaoSent,
+    showSendError,
+    showSendFailure,
+    showVerifyError,
+    showVerifyFailure,
     reset,
     runSend,
     clearMessageAndCheckNotExpired,

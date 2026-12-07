@@ -160,7 +160,10 @@ beforeEach(() => {
   vi.mocked(serverApiV3.delete).mockResolvedValue({ result: true });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 describe("CreatorManagePage", () => {
   it("저장된 크리에이터를 표로 보여 주고 숫자는 줄여 쓴다", async () => {
@@ -538,6 +541,8 @@ describe("CreatorManagePage", () => {
             }
           : { results: [] },
       )) as never);
+    // 오늘 이전 날짜는 고를 수 없어 화면을 그리기 전에 날짜를 고정함.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 7, 12) });
     const user = setup();
 
     const proposeButton = await screen.findByRole("button", {
@@ -552,6 +557,12 @@ describe("CreatorManagePage", () => {
     const submit = within(dialog).getByRole("button", { name: "캠페인 제안" });
     expect(submit).toBeDisabled();
     await user.type(within(dialog).getByLabelText("공구 수수료"), "20");
+    await user.type(within(dialog).getByLabelText("최소 보장 개런티"), "10000");
+    expect(submit).toBeDisabled();
+    await user.click(
+      within(dialog).getByRole("button", { name: "희망 공구 시작일" }),
+    );
+    await user.click(await screen.findByRole("button", { name: /20일/ }));
     await user.click(submit);
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith("캠페인 제안을 보냈습니다."),
@@ -563,6 +574,8 @@ describe("CreatorManagePage", () => {
         campaignIdx: 11,
         amount: 250_000,
         groupBuyFeeRate: 20,
+        groupBuyStartDate: "2026-12-20",
+        guaranteeAmount: 10_000,
         targets: [
           { platformIdx: 3, platformId: "haru_beauty", categoryIdx: 3 },
         ],

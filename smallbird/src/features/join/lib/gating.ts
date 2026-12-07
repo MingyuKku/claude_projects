@@ -1,3 +1,5 @@
+import { BUSINESS_NUMBER_DIGITS } from "../model/constants";
+
 import type { AccountFields, CompanyFields, TermsFields } from "../model/types";
 
 export type FieldState = "default" | "error" | "success";
@@ -47,6 +49,23 @@ export function canProceedFromInfo(input: InfoGateInput) {
   );
 }
 
+/**
+ * 사업자등록번호 중복확인이 가입을 막는지. 중복이면 막고, 10자리를 다 입력했는데 결과가 아직
+ * 없으면(요청 중) 결과를 기다림. 확인하지 못한 경우(`failed`)는 막지 않고 서버가 최종 판정함.
+ */
+function isRegistrationNumberBlocked(
+  company: Pick<
+    CompanyFields,
+    "companyRegistrationNumber" | "registrationStatus"
+  >,
+) {
+  if (company.registrationStatus === "duplicate") return true;
+  return (
+    company.registrationStatus === "idle" &&
+    company.companyRegistrationNumber.length === BUSINESS_NUMBER_DIGITS
+  );
+}
+
 export function canProceedFromCompany(
   account: Pick<AccountFields, "email" | "emailStatus">,
   company: Pick<
@@ -55,15 +74,15 @@ export function canProceedFromCompany(
     | "companyContact"
     | "companyRegistrationUploaded"
     | "companyRegistrationNumber"
-    | "classification"
+    | "registrationStatus"
   >,
 ) {
   return Boolean(
     company.companyName &&
     company.companyContact &&
     company.companyRegistrationUploaded &&
-    company.companyRegistrationNumber &&
-    company.classification &&
+    company.companyRegistrationNumber.length === BUSINESS_NUMBER_DIGITS &&
+    !isRegistrationNumberBlocked(company) &&
     account.email &&
     account.emailStatus === "possible",
   );

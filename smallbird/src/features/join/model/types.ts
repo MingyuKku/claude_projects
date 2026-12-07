@@ -23,12 +23,24 @@ export interface AccountFields {
   email: string;
   idStatus: CheckStatus;
   emailStatus: CheckStatus;
+  /** 서버가 가입 요청에서 비밀번호를 거절한 직후 true. 비밀번호를 고치면 false로 돌아옴. */
+  isPasswordRejected: boolean;
 }
+
+/**
+ * 사업자등록번호 중복확인 결과. `idle`은 확인 전이거나 요청 중, `failed`는 확인하지 못한 것으로
+ * 막지 않고 서버(`/join/1`)가 최종 판정함.
+ */
+export type RegistrationCheckStatus =
+  "idle" | "possible" | "duplicate" | "failed";
 
 export interface CompanyFields {
   companyName: string;
   companyContact: string;
   companyRegistrationNumber: string;
+  registrationStatus: RegistrationCheckStatus;
+  /** 중복일 때 기존 아이디(서버가 앞 4자리만 보이게 가림). */
+  registrationDuplicateIds: string[];
   /** Mail-order business report number split in three inputs: year, region, serial. */
   mailorderParts: [string, string, string];
   classification: string | null;

@@ -21,6 +21,19 @@ export const CAMPAIGN_PLATFORMS = [
 ] as const;
 export type CampaignPlatform = (typeof CAMPAIGN_PLATFORMS)[number];
 
+/** 사진 게시물을 올릴 수 없는 동영상 전용 플랫폼. */
+const VIDEO_ONLY_PLATFORMS: readonly CampaignPlatform[] = [
+  "YOUTUBE",
+  "SHORTS",
+  "TIKTOK",
+  "REELS",
+];
+
+/** 서버 플랫폼 값은 대소문자가 섞여 와서 대문자로 맞춰 봄. */
+export function isVideoOnlyPlatform(platform: string | null) {
+  return VIDEO_ONLY_PLATFORMS.some((code) => code === platform?.toUpperCase());
+}
+
 export const CREATOR_GENDERS = ["FEMALE", "MALE", "ALL"] as const;
 export type CreatorGender = (typeof CREATOR_GENDERS)[number];
 

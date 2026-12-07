@@ -224,9 +224,7 @@ describe("루트 메인과 공통 메뉴", () => {
     await renderRoute(ROUTES.main);
     const nav = await screen.findByRole("navigation", { name: "주 메뉴" });
     await openNavGroup(user, nav, "크리에이터 매칭");
-    expect(
-      within(nav).getByRole("link", { name: "크리에이터 채팅" }),
-    ).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "채팅" })).toHaveAttribute(
       "href",
       `${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.creatorChat)}`,
     );
@@ -237,12 +235,24 @@ describe("루트 메인과 공통 메뉴", () => {
     await renderRoute(ROUTES.main);
     const nav = await screen.findByRole("navigation", { name: "주 메뉴" });
     await openNavGroup(user, nav, "크리에이터 매칭");
-    expect(
-      within(nav).getByRole("link", { name: "크리에이터 채팅" }),
-    ).toHaveAttribute("href", ROUTES.creatorChat);
+    expect(within(nav).getByRole("link", { name: "채팅" })).toHaveAttribute(
+      "href",
+      ROUTES.creatorChat,
+    );
     expect(
       within(nav).getByRole("link", { name: "크리에이터 관리" }),
     ).toHaveAttribute("href", ROUTES.creatorManage);
+  });
+
+  it("채팅 화면 헤더 제목은 LNB 이름(채팅)이 아니라 크리에이터 채팅이다", async () => {
+    await renderRoute(ROUTES.creatorChat);
+    // 앱 헤더(첫 banner)만 봄. 채팅 화면 안의 머리글도 banner로 잡힘.
+    const headers = await screen.findAllByRole("banner");
+    expect(
+      await within(headers[0] as HTMLElement).findByRole("heading", {
+        name: "크리에이터 채팅",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("PC LNB를 접었다 다시 펼칠 수 있다", async () => {

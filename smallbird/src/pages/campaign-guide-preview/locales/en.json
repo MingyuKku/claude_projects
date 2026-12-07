@@ -22,7 +22,18 @@
   },
   "examples": {
     "title": "Example images/videos",
-    "contentGuide": "Content overview"
+    "contentGuide": "Content overview",
+    "image": "Image examples",
+    "video": "Video examples",
+    "number": "Example {{index}}",
+    "contentGuideEmpty": "Enter a content overview.",
+    "imageEmpty": "Add image examples.",
+    "videoEmpty": "Add video examples.",
+    "imageName": "Image {{index}}",
+    "videoName": "Video {{index}}",
+    "openImage": "View image {{index}}",
+    "playVideo": "Play video",
+    "viewerTitle": "Preview"
   },
   "noticeShort": "This guide will be sent to selected creators."
 }

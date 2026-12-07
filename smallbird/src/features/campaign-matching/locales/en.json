@@ -130,7 +130,6 @@
     "offer": "Offer",
     "initialAmount": "First offer",
     "currentAmount": "Current offer",
-    "schedule": "Preferred upload",
     "memo": "Memo",
     "memoPlaceholder": "Leave a note about this creator.",
     "memoFailed": "Couldn't save the memo. Please try again shortly.",

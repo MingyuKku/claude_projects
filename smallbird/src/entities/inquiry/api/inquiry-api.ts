@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo } from "react";
 import useSWR, { useSWRConfig } from "swr";
-import useSWRInfinite from "swr/infinite";
 
 import { ApiError, deviceHeaders, isApiError, serverApiV3 } from "@/shared/api";
 import { ENV } from "@/shared/config";
+import { useInfiniteList } from "@/shared/lib";
 
 import {
   applyDeletedMessage,
@@ -117,7 +117,7 @@ export function useBigbirdInquiries(
   status: InquiryThreadStatusFilter = "ALL",
 ) {
   const { data, isLoading, isValidating, error, size, setSize, mutate } =
-    useSWRInfinite(
+    useInfiniteList(
       (index, previous: BigbirdInquiryPage | null) =>
         threadUserIdx === undefined || (previous && !previous.hasMore)
           ? null
@@ -517,7 +517,7 @@ export function useBuyerInquiries(
   onRealtimeAlarm?: (threadUserIdx: number, alarm: RealtimeAlarm) => void,
 ) {
   const { data, error, isLoading, isValidating, size, setSize, mutate } =
-    useSWRInfinite(
+    useInfiniteList(
       (index, previous: { totalPage: number } | null) =>
         previous && index >= previous.totalPage
           ? null

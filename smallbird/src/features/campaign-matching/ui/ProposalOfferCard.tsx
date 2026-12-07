@@ -29,6 +29,8 @@ interface ProposalOfferCardProps {
   displayStatus: ProposalStatus | null;
   size: "md" | "sm";
   actions?: ReactNode;
+  /** 화면별 시안 차이를 덮는 클래스(크리에이터 채팅). */
+  className?: string;
 }
 
 export function ProposalOfferCard({
@@ -36,6 +38,7 @@ export function ProposalOfferCard({
   displayStatus,
   size,
   actions,
+  className,
 }: ProposalOfferCardProps) {
   const { t } = useTranslation("features/campaign-matching");
   const format = useProposalFormat();
@@ -49,7 +52,7 @@ export function ProposalOfferCard({
     <ChatSuggestionCard
       size={size}
       // 작은 카드(MO)는 시안상 금액→진행 내용 간격 8(공통 카드는 12).
-      className={cn(size === "sm" && "[&>div:has(>dl)]:gap-2")}
+      className={cn(size === "sm" && "[&>div:has(>dl)]:gap-2", className)}
       badge={{
         label: badgeKey ? t(`offer.badge.${badgeKey}`) : "-",
         variant: badgeKey ? BADGE_VARIANT[badgeKey] : "gray",

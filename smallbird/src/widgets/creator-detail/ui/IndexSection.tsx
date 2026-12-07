@@ -38,19 +38,32 @@ const INDEXES = [
 
 interface IndexSectionProps {
   metrics: CreatorMetrics;
+  /** 공구형 캠페인에서는 공구 영향력 지수만 보임. */
+  isGroupBuyCampaign?: boolean;
 }
 
 // 펼침은 두 카드가 함께 움직임.
-export function IndexSection({ metrics }: IndexSectionProps) {
+export function IndexSection({
+  metrics,
+  isGroupBuyCampaign = false,
+}: IndexSectionProps) {
   const { t } = useTranslation("widgets/creator-detail");
   const { term } = useCreatorTerms();
   const { allCategoryIdx } = useMatchingCategories();
   const [isExpanded, setIsExpanded] = useState(false);
+  const indexes = isGroupBuyCampaign
+    ? INDEXES.filter(({ key }) => key === "groupBuyIndex")
+    : INDEXES;
 
   return (
     <MetricCard title={t("metrics.title.index")}>
-      <div className="grid grid-cols-1 items-start gap-3 tablet:grid-cols-2">
-        {INDEXES.map(({ key, icon: Icon, textClassName, barClassName }) => {
+      <div
+        className={cn(
+          "grid grid-cols-1 items-start gap-3",
+          indexes.length > 1 && "tablet:grid-cols-2",
+        )}
+      >
+        {indexes.map(({ key, icon: Icon, textClassName, barClassName }) => {
           const value = metrics[key];
           const change = metrics[`${key}Change`];
           const categories = getCategoryIndexes(metrics, key, allCategoryIdx);

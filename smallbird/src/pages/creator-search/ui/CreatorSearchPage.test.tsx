@@ -256,7 +256,7 @@ describe("CreatorSearchPage", () => {
       "네이버 블로그",
       "유튜브",
       "틱톡",
-      "엑스",
+      "X",
     ]);
 
     await user.click(screen.getByRole("menuitemcheckbox", { name: "유튜브" }));

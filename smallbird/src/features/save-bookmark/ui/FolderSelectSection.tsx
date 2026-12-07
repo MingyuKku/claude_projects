@@ -53,7 +53,8 @@ export function FolderSelectSection({
   }
 
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+    // PC 시안은 오른쪽 폴더 열만 폭 364 고정, 왼쪽 크리에이터 열이 남는 폭을 가짐.
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 desktop:w-91 desktop:flex-none">
       <h3 className="ds-text-sm-none-semibold text-foreground">
         {t("folders.title")}
       </h3>
@@ -99,7 +100,7 @@ export function FolderSelectSection({
                 {folder.avatarUrls.map((url, index) => (
                   <Avatar key={`${index}-${url}`} size="sm">
                     <AvatarImage src={url} alt="" />
-                    <AvatarPlaceholder />
+                    <AvatarPlaceholder className="border-0" />
                   </Avatar>
                 ))}
               </SummaryCardAvatars>

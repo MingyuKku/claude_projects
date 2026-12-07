@@ -10,13 +10,21 @@
       "title": "暂无进行中的活动。",
       "description": "注册活动以匹配创作者。",
       "action": "注册活动"
-    }
+    },
+    "basicTitle": "活动基本信息",
+    "brandName": "品牌名称",
+    "code": "活动代码"
   },
   "form": {
     "title": "填写提案",
     "amount": "提案金额",
     "fee": "团购佣金",
-    "feePlaceholder": "例:20%"
+    "feePlaceholder": "例:20%",
+    "extraTitle": "附加提案",
+    "startDate": "期望开团日期",
+    "startDatePlaceholder": "选择日期",
+    "guarantee": "最低保底金",
+    "guaranteeNotice": "最低保底金是团购失败时也保障最低收益的款项。"
   },
   "preview": {
     "title": "消息预览",

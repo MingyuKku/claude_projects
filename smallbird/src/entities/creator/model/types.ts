@@ -51,6 +51,9 @@ export interface CreatorViewModel extends CreatorTarget {
   brandIndex: number | null;
   groupBuyIndex: number | null;
   avgCommentWriterCount: number | null;
+  avgViewCount: number | null;
+  avgCommentCount: number | null;
+  avgDailyVisitCount: number | null;
   expectedCost: number | null;
   isBookmarked: boolean;
   /** 원본 SNS 채널 주소. 없으면 바로가기를 끔. */

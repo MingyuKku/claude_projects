@@ -9,7 +9,7 @@
     "support": "Support",
     "search": "Creator search",
     "creatorManage": "Creator management",
-    "chat": "Creator chat",
+    "chat": "Chat",
     "commerceSales": "Sales management",
     "commerceSettlement": "Campaign settlement",
     "bigbird": "Ask Bigbird",
@@ -81,5 +81,8 @@
     "label": "Switch between advertiser and creator",
     "advertiser": "Advertiser",
     "creator": "Creator"
+  },
+  "headerTitle": {
+    "chat": "Creator chat"
   }
 }

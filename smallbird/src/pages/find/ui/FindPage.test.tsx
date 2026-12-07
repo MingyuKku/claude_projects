@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
-import { ApiError, authApi, memberApi } from "@/shared/api";
+import { ApiError, memberApi } from "@/shared/api";
 
 import { FindPage } from "./FindPage";
 
@@ -12,13 +12,11 @@ vi.mock("@/shared/api", async (importOriginal) => {
   const actual = await importOriginal<typeof SharedApi>();
   return {
     ...actual,
-    authApi: { ...actual.authApi, post: vi.fn() },
     memberApi: { ...actual.memberApi, post: vi.fn() },
   };
 });
 
 const memberPost = vi.mocked(memberApi.post);
-const authPost = vi.mocked(authApi.post);
 
 function renderPage(path = "/find") {
   const router = createMemoryRouter(
@@ -52,7 +50,6 @@ async function sendIdEmailCode(user: User) {
 describe("FindPage", () => {
   beforeEach(() => {
     memberPost.mockReset();
-    authPost.mockReset();
   });
 
   afterEach(() => {
@@ -131,7 +128,7 @@ describe("FindPage", () => {
       expect(memberPost).not.toHaveBeenCalled();
     });
 
-    it("이메일로 보내면 인증번호 입력과 60초 타이머가 나타난다", async () => {
+    it("이메일로 보내면 인증번호 입력과 3분 타이머가 나타난다", async () => {
       memberPost.mockResolvedValue({ result: "success" });
       const { user } = renderPage();
       await sendIdEmailCode(user);
@@ -139,12 +136,12 @@ describe("FindPage", () => {
       expect(memberPost).toHaveBeenCalledWith("/find/id/email", {
         name: "김빅링크",
         email: "abc@naver.com",
-        serviceIdx: 1,
+        serviceIdx: "1",
       });
       expect(
         screen.getByText("인증번호를 메일로 전송했습니다"),
       ).toBeInTheDocument();
-      expect(screen.getByText(/^01\s?:\s?00$/)).toBeInTheDocument();
+      expect(screen.getByText(/^03\s?:\s?00$/)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "인증하기" })).toBeDisabled();
     });
 
@@ -179,7 +176,7 @@ describe("FindPage", () => {
       expect(
         within(popup).getByText("인증번호 재전송", { exact: false }),
       ).toBeInTheDocument();
-      expect(popup).toHaveTextContent("인증시간(1분)이 종료된 후");
+      expect(popup).toHaveTextContent("인증시간(3분)이 종료된 후");
 
       await user.click(within(popup).getByRole("button", { name: "확인" }));
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
@@ -210,14 +207,14 @@ describe("FindPage", () => {
       );
     });
 
-    it("60초가 지나면 서버를 부르지 않고 입력시간 초과를 안내한다", async () => {
+    it("3분이 지나면 서버를 부르지 않고 입력시간 초과를 안내한다", async () => {
       memberPost.mockResolvedValue({ result: "success" });
       const { user } = renderPage();
       await sendIdEmailCode(user);
       memberPost.mockClear();
 
       const now = Date.now();
-      vi.spyOn(Date, "now").mockReturnValue(now + 61_000);
+      vi.spyOn(Date, "now").mockReturnValue(now + 181_000);
       await user.type(screen.getByLabelText("인증번호"), "123456");
       await user.click(screen.getByRole("button", { name: "인증하기" }));
 
@@ -244,6 +241,38 @@ describe("FindPage", () => {
 
       await user.click(screen.getByRole("button", { name: "비밀번호 찾기" }));
       expect(router.state.location.search).toBe("?type=pw");
+    });
+
+    it("일치하는 계정이 여러 개면 아이디를 모두 보여 준다", async () => {
+      memberPost
+        .mockResolvedValueOnce({ result: "success" })
+        .mockResolvedValueOnce({
+          result: "success",
+          id: "abcd_12",
+          ids: ["abcd_12", "hong.gil"],
+        });
+      const { user } = renderPage();
+      await sendIdEmailCode(user);
+
+      await user.type(screen.getByLabelText("인증번호"), "123456");
+      await user.click(screen.getByRole("button", { name: "인증하기" }));
+
+      expect(await screen.findByText("아이디 : abcd_12")).toBeInTheDocument();
+      expect(screen.getByText("아이디 : hong.gil")).toBeInTheDocument();
+    });
+
+    it("ids가 비어 있으면 첫 계정 id 하나를 보여 준다", async () => {
+      memberPost
+        .mockResolvedValueOnce({ result: "success" })
+        .mockResolvedValueOnce({ result: "success", id: "abcd_12", ids: [] });
+      const { user } = renderPage();
+      await sendIdEmailCode(user);
+
+      await user.type(screen.getByLabelText("인증번호"), "123456");
+      await user.click(screen.getByRole("button", { name: "인증하기" }));
+
+      expect(await screen.findByText("아이디 : abcd_12")).toBeInTheDocument();
+      expect(screen.getAllByText(/^아이디 :/)).toHaveLength(1);
     });
 
     it("아이디 결과의 로그인 버튼은 로그인으로 이동한다", async () => {
@@ -276,9 +305,10 @@ describe("FindPage", () => {
     });
 
     it("카카오톡은 휴대폰 번호로 보내고 안내 문구를 보여 준다", async () => {
-      authPost.mockResolvedValue({
-        success: true,
-        data: { id: 42, remainVerificationCount: 2 },
+      memberPost.mockResolvedValue({
+        result: "success",
+        message: "send",
+        count: 3,
       });
       const { user } = renderPage();
       await user.type(screen.getByLabelText("이름"), "김빅링크");
@@ -289,20 +319,61 @@ describe("FindPage", () => {
       expect(
         await screen.findByText(/카카오톡으로 인증번호를 전송했습니다/),
       ).toBeInTheDocument();
-      expect(screen.getByText(/\(남은 ?횟수 ?2\/3\)/)).toBeInTheDocument();
-      expect(authPost).toHaveBeenCalledWith(
-        "/lookup",
-        expect.objectContaining({ loginId: null, phoneNumber: "01012345678" }),
+      // 첫 발송에는 남은 횟수를 붙이지 않는다.
+      expect(screen.queryByText(/남은 ?횟수/)).not.toBeInTheDocument();
+      expect(memberPost).toHaveBeenCalledWith("/find/id/sms", {
+        name: "김빅링크",
+        phoneNumber: "01012345678",
+        serviceIdx: "1",
+      });
+    });
+
+    it("재발송하면 남은 횟수를 함께 안내한다", async () => {
+      memberPost
+        .mockResolvedValueOnce({ result: "success", message: "send", count: 3 })
+        .mockResolvedValueOnce({
+          result: "success",
+          message: "send",
+          count: 2,
+        });
+      const { user } = renderPage();
+      await user.type(screen.getByLabelText("이름"), "김빅링크");
+      await chooseMethod(user, "카카오톡");
+      await user.type(screen.getByLabelText("휴대폰 번호"), "01012345678");
+      await user.click(screen.getByRole("button", { name: "인증번호 발송" }));
+      await screen.findByLabelText("인증번호");
+
+      await user.click(
+        screen.getByRole("button", { name: /인증번호 재전송 요청/ }),
       );
+
+      expect(
+        await screen.findByText(/\(남은 ?횟수 ?2\/3\)/),
+      ).toBeInTheDocument();
+    });
+
+    it("인증번호 유효시간 카운트다운이 3분에서 시작한다", async () => {
+      memberPost.mockResolvedValue({
+        result: "success",
+        message: "send",
+        count: 3,
+      });
+      const { user } = renderPage();
+      await user.type(screen.getByLabelText("이름"), "김빅링크");
+      await chooseMethod(user, "카카오톡");
+      await user.type(screen.getByLabelText("휴대폰 번호"), "01012345678");
+      await user.click(screen.getByRole("button", { name: "인증번호 발송" }));
+      await screen.findByLabelText("인증번호");
+
+      // 테스트가 느려 몇 초 지났을 수 있어 정확한 값 대신 3분대인지만 확인함.
+      expect(screen.getByText(/^0[23]:[0-5]\d$/)).toBeInTheDocument();
+      expect(screen.queryByText(/^0[01]:[0-5]\d$/)).not.toBeInTheDocument();
     });
 
     it("카카오톡 인증이 성공하면 아이디를 보여 준다", async () => {
-      authPost
-        .mockResolvedValueOnce({
-          success: true,
-          data: { id: 42, remainVerificationCount: 2 },
-        })
-        .mockResolvedValueOnce({ success: true, data: { loginId: "kakao_1" } });
+      memberPost
+        .mockResolvedValueOnce({ result: "success", message: "send", count: 3 })
+        .mockResolvedValueOnce({ result: "success", id: "kakao_1" });
       const { user } = renderPage();
       await user.type(screen.getByLabelText("이름"), "김빅링크");
       await chooseMethod(user, "카카오톡");
@@ -312,7 +383,31 @@ describe("FindPage", () => {
 
       await user.type(screen.getByLabelText("인증번호"), "123456");
       await user.click(screen.getByRole("button", { name: "인증하기" }));
+
       expect(await screen.findByText(/kakao_1/)).toBeInTheDocument();
+      expect(memberPost).toHaveBeenLastCalledWith("/find/id/sms/auth", {
+        name: "김빅링크",
+        phoneNumber: "01012345678",
+        authNumber: "123456",
+        serviceIdx: "1",
+      });
+    });
+
+    it("일치하는 회원이 없으면 휴대폰 번호 기준 문구를 보여 준다", async () => {
+      memberPost.mockRejectedValue(
+        new ApiError(400, { result: "fail", message: "no result" }),
+      );
+      const { user } = renderPage();
+      await user.type(screen.getByLabelText("이름"), "김빅링크");
+      await chooseMethod(user, "카카오톡");
+      await user.type(screen.getByLabelText("휴대폰 번호"), "01012345678");
+      await user.click(screen.getByRole("button", { name: "인증번호 발송" }));
+
+      expect(
+        await screen.findByText(
+          "이름과 휴대전화번호가 일치하는 계정을 찾을 수 없습니다.",
+        ),
+      ).toBeInTheDocument();
     });
   });
 
@@ -349,19 +444,16 @@ describe("FindPage", () => {
         id: "abcd_12",
         name: "김빅링크",
         email: "abc@naver.com",
-        serviceIdx: 1,
+        serviceIdx: "1",
       });
     });
 
     it("카카오톡 인증이 끝나면 비밀번호 변경 버튼이 나오고 /changePw 로 간다", async () => {
-      authPost
+      memberPost
+        .mockResolvedValueOnce({ result: "success", message: "send", count: 3 })
         .mockResolvedValueOnce({
-          success: true,
-          data: { id: 7, remainVerificationCount: 3 },
-        })
-        .mockResolvedValueOnce({
-          success: true,
-          data: { resetPasswordCode: "rc" },
+          result: "success",
+          url: "https://example.test/change?ei=a&ect=b&service=1",
         });
       const { router, user } = renderPage("/find?type=pw");
       await user.type(
@@ -373,19 +465,50 @@ describe("FindPage", () => {
       await user.type(screen.getByLabelText("휴대폰 번호"), "01012345678");
       await user.click(screen.getByRole("button", { name: "인증번호 발송" }));
       await screen.findByLabelText("인증번호");
-      expect(authPost).toHaveBeenCalledWith(
-        "/lookup",
-        expect.objectContaining({ loginId: "abcd_12" }),
-      );
+      expect(memberPost).toHaveBeenCalledWith("/find/pw/sms", {
+        id: "abcd_12",
+        name: "김빅링크",
+        phoneNumber: "01012345678",
+        serviceIdx: "1",
+      });
 
       await user.type(screen.getByLabelText("인증번호"), "123456");
       await user.click(screen.getByRole("button", { name: "인증하기" }));
       await user.click(
         await screen.findByRole("button", { name: "비밀번호 변경" }),
       );
+
       await waitFor(() =>
         expect(router.state.location.pathname).toBe("/changePw"),
       );
+      // 변경 주소(ei·ect)는 쓰지 않으므로 URL에 실리지 않는다.
+      expect(router.state.location.search).toBe("");
+      expect(memberPost).toHaveBeenLastCalledWith("/find/pw/sms/auth", {
+        id: "abcd_12",
+        name: "김빅링크",
+        phoneNumber: "01012345678",
+        authNumber: "123456",
+        serviceIdx: "1",
+      });
+    });
+
+    // 비밀번호 찾기의 `sms fail`은 HTTP 200이라 result로 판정해야 사용자에게 보임.
+    it("발송 실패가 HTTP 200으로 와도 안내 팝업을 띄운다", async () => {
+      memberPost.mockResolvedValue({ result: "fail", message: "sms fail" });
+      const { user } = renderPage("/find?type=pw");
+      await user.type(
+        screen.getByLabelText("가입 시 사용한 아이디"),
+        "abcd_12",
+      );
+      await user.type(screen.getByLabelText("이름"), "김빅링크");
+      await chooseMethod(user, "카카오톡");
+      await user.type(screen.getByLabelText("휴대폰 번호"), "01012345678");
+      await user.click(screen.getByRole("button", { name: "인증번호 발송" }));
+
+      expect(
+        await screen.findByText(/요청을 처리하는 중 문제가 발생했습니다/),
+      ).toBeInTheDocument();
+      expect(screen.queryByLabelText("인증번호")).not.toBeInTheDocument();
     });
   });
 });

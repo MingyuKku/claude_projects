@@ -26,7 +26,7 @@
     "passwordPlaceholder": "英字・数字を含む8文字以上",
     "checkLabel": "パスワード確認",
     "checkPlaceholder": "パスワード確認",
-    "idHint": "英字・数字・アンダースコア・ピリオドのうち2種類以上を組み合わせて6〜20文字",
+    "idHint": "英字・数字・アンダースコア・ピリオドで6〜20文字",
     "empty": "未入力です。",
     "passwordHint": "英字・数字・記号を組み合わせて8〜20文字",
     "passwordMismatch": "一致しません。再入力してください。",
@@ -39,13 +39,10 @@
     },
     "passwordError": {
       "format": "英字・数字・記号を組み合わせて8〜20文字",
-      "containsId": "IDを含むパスワードは不可"
-    },
-    "serverPasswordError": {
       "containsId": "IDを含むパスワードは不可",
-      "containsPersonalInfo": "個人情報を含むパスワードは不可",
-      "fallback": "このパスワードは使用できません。条件をもう一度ご確認ください"
-    }
+      "repeated": "同一・連続した数字や文字の繰り返し不可"
+    },
+    "passwordRejected": "このパスワードは使用できません。条件をもう一度ご確認ください"
   },
   "company": {
     "title": "2. 会社情報",
@@ -63,6 +60,9 @@
     },
     "registration": "事業者登録証",
     "registrationNumber": "事業者登録番号",
+    "registrationInvalid": "事業者登録番号10桁を入力してください。",
+    "registrationDuplicate": "すでに登録済みの事業者登録番号です",
+    "registrationDuplicateIds": "登録ID：{{ids}}",
     "mailorderFile": "通信販売業申告証",
     "mailorderNumber": "通信販売番号",
     "mailorderYear": "通信販売申告番号 年度",
@@ -72,7 +72,6 @@
     "regionHint": "番号に韓国語がある場合のみ韓国語で入力",
     "classification": "会社分類",
     "categoryPlaceholder": "大分類",
-    "categoryLoadError": "分類を読み込めませんでした。ページを更新してもう一度お試しください。",
     "url": "会社URL",
     "urlError": "URLの形式が正しくありません。"
   },
@@ -82,7 +81,7 @@
     "button": "アップロード",
     "error": {
       "extension": "画像またはPDFファイルのみ選択できます",
-      "size": "ファイルサイズは5MB以下のみアップロードできます",
+      "size": "ファイルサイズは30MB以下のみアップロードできます",
       "upload": "ファイルのアップロードでエラーが発生しました"
     }
   },

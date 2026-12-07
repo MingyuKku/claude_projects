@@ -5,9 +5,11 @@ import {
   useCreatorTerms,
 } from "@/entities/creator";
 import { useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 
 import { ProposePanel } from "./ProposePanel";
 
+import type { ProposalCampaignSummary } from "./CampaignSummary";
 import type { CreatorViewModel } from "@/entities/creator";
 
 interface ProposeSheetProps {
@@ -18,6 +20,7 @@ interface ProposeSheetProps {
   onClickBookmark: (creator: CreatorViewModel) => void;
   /** 캠페인 진행: 이 캠페인 하나로만 제안. */
   fixedCampaignIdx?: number;
+  fixedCampaignSummary?: ProposalCampaignSummary;
 }
 
 export function ProposeSheet({
@@ -26,6 +29,7 @@ export function ProposeSheet({
   onProposed,
   onClickBookmark,
   fixedCampaignIdx,
+  fixedCampaignSummary,
 }: ProposeSheetProps) {
   const { t } = useTranslation("features/propose-campaign");
   const { term } = useCreatorTerms();
@@ -37,7 +41,7 @@ export function ProposeSheet({
       isOpen={targets !== null}
       title={isBatch ? t("title.batch") : term("propose")}
       onClose={onClose}
-      className={isBatch ? "w-199" : "w-90.5"}
+      className={cn(isBatch ? "w-199" : "w-90.5", "border-l-0 shadow-none")}
     >
       {lastTargets && (
         <ProposePanel
@@ -48,6 +52,7 @@ export function ProposeSheet({
           onProposed={onProposed}
           onClickBookmark={onClickBookmark}
           fixedCampaignIdx={fixedCampaignIdx}
+          fixedCampaignSummary={fixedCampaignSummary}
         />
       )}
     </CreatorSheet>

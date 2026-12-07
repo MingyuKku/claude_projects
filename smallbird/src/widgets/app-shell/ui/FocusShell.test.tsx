@@ -14,6 +14,7 @@ function renderShell(onBack = vi.fn()) {
           title="캠페인 등록"
           sidebar={<nav aria-label="등록 단계">단계 목록</nav>}
           onBack={onBack}
+          isPullToRefreshEnabled={false}
         >
           <p>본문</p>
         </FocusShell>

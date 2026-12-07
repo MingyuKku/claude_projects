@@ -11,6 +11,7 @@ interface CreatorDetailSheetProps {
   onClose: () => void;
   onClickBookmark: (creator: CreatorViewModel) => void;
   onClickPropose?: (creator: CreatorViewModel) => void;
+  isGroupBuyCampaign?: boolean;
 }
 
 export function CreatorDetailSheet({
@@ -18,6 +19,7 @@ export function CreatorDetailSheet({
   onClose,
   onClickBookmark,
   onClickPropose,
+  isGroupBuyCampaign,
 }: CreatorDetailSheetProps) {
   const { t } = useTranslation("widgets/creator-detail");
   const lastCreator = useLastValue(creator);
@@ -27,7 +29,7 @@ export function CreatorDetailSheet({
       isOpen={creator !== null}
       title={t("title")}
       onClose={onClose}
-      className="w-248"
+      className="w-248 border-l-0 shadow-none"
     >
       {lastCreator && (
         <CreatorDetailPanel
@@ -37,6 +39,7 @@ export function CreatorDetailSheet({
           onClose={onClose}
           onClickBookmark={onClickBookmark}
           onClickPropose={onClickPropose}
+          isGroupBuyCampaign={isGroupBuyCampaign}
         />
       )}
     </CreatorSheet>

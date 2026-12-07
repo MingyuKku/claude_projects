@@ -22,7 +22,18 @@
   },
   "examples": {
     "title": "例の画像/動画",
-    "contentGuide": "コンテンツ概要"
+    "contentGuide": "コンテンツ概要",
+    "image": "画像例",
+    "video": "動画例",
+    "number": "例{{index}}",
+    "contentGuideEmpty": "コンテンツ概要を入力してください。",
+    "imageEmpty": "画像例を追加してください。",
+    "videoEmpty": "動画例を追加してください。",
+    "imageName": "画像{{index}}",
+    "videoName": "動画{{index}}",
+    "openImage": "画像{{index}}を拡大",
+    "playVideo": "動画を再生",
+    "viewerTitle": "プレビュー"
   },
   "noticeShort": "選択したクリエイターに届くガイドです。"
 }

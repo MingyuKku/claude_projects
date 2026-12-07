@@ -15,6 +15,8 @@ const MAX_LENGTH = 3000;
 
 interface CreatorChatComposerProps {
   proposalIdx: number;
+  /** 원고 컨펌 단계 채팅방이면 수정 요청 안내 문구(시안 14104:218298). */
+  isRevision?: boolean;
   /** 보낸 뒤 대화·목록을 다시 받음. */
   onSent: () => void;
 }
@@ -25,6 +27,7 @@ interface CreatorChatComposerProps {
  */
 export function CreatorChatComposer({
   proposalIdx,
+  isRevision = false,
   onSent,
 }: CreatorChatComposerProps) {
   const { t } = useTranslation("widgets/creator-chat-workspace");
@@ -85,7 +88,9 @@ export function CreatorChatComposer({
           }
         }}
         aria-label={t("messagePlaceholder")}
-        placeholder={t("messagePlaceholder")}
+        placeholder={t(
+          isRevision ? "revisionPlaceholder" : "messagePlaceholder",
+        )}
         submit={
           <Button type="submit" size="sm" disabled={!canSend}>
             {t("send")}

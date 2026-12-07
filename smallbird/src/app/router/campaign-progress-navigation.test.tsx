@@ -430,14 +430,19 @@ describe("캠페인 진행", () => {
     expect(router.state.location.search).toBe("?tab=active");
   });
 
-  it.each([
-    ["승인 대기", 24],
-    ["공구형", 25],
-  ])("%s 캠페인은 등록 내역으로 보낸다", async (_label, campaignIdx) => {
-    const router = await renderRoute(`/campaign/${campaignIdx}/progress`);
+  it("승인 대기 캠페인은 등록 내역으로 보낸다", async () => {
+    const router = await renderRoute("/campaign/24/progress");
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/campaign/${campaignIdx}`),
+      expect(router.state.location.pathname).toBe("/campaign/24"),
+    );
+  });
+
+  it("공구형은 원고 컨펌 주소를 기본정보로 보낸다", async () => {
+    const router = await renderRoute("/campaign/25/progress/manuscript");
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/campaign/25/progress"),
     );
   });
 });

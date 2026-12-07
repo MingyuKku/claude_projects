@@ -15,13 +15,7 @@ export type FindMessageCode =
   | "emailResent"
   | "kakaoSent"
   | "kakaoResent"
-  | "authInfoNotFound"
-  | "authExpired"
-  | "authCodeInvalid"
-  | "authLimit"
-  | "notApproved"
   | "invalidParams"
-  | "serverError"
   | "unknown";
 
 export interface FindMessage {

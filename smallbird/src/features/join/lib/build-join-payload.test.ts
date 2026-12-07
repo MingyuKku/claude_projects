@@ -52,7 +52,7 @@ describe("buildJoinPayload", () => {
     store.getState().patchCompany({
       mailorderParts: ["2024", "서울강남", "01234"],
       classification: "12",
-      companyUrl: "https://example.com/",
+      companyUrl: "https://example.com",
     });
     const { account, company, terms } = store.getState();
     const payload = buildJoinPayload(account, company, terms);

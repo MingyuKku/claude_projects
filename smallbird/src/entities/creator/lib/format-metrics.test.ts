@@ -9,6 +9,7 @@ import {
 import {
   formatAverageCount,
   formatCompactCount,
+  formatGroupBuyCount,
   formatIndexScore,
 } from "./format-metrics";
 
@@ -46,6 +47,19 @@ describe("formatCompactCount", () => {
       expect(formatCompactCount(2_500_000)).toBe("2.5M");
     },
   );
+});
+
+describe("formatGroupBuyCount", () => {
+  it("1만 미만은 그대로, 그 위는 K·M·B로 줄이고 값이 없으면 대시", () => {
+    expect(formatGroupBuyCount(null)).toBe("-");
+    expect(formatGroupBuyCount(999)).toBe("999");
+    expect(formatGroupBuyCount(9_999)).toBe("9,999");
+    expect(formatGroupBuyCount(12.34)).toBe("12.3");
+    expect(formatGroupBuyCount(10_000)).toBe("10K");
+    expect(formatGroupBuyCount(999_999)).toBe("999.9K");
+    expect(formatGroupBuyCount(1_200_000)).toBe("1.2M");
+    expect(formatGroupBuyCount(1_250_000_000)).toBe("1.2B");
+  });
 });
 
 describe("formatIndexScore·formatAverageCount", () => {

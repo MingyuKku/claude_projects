@@ -31,19 +31,24 @@ export function IdFind({
   const { t: tCommon } = useTranslation();
   const flow = useCertFlow();
   const [name, setName] = useState("");
-  const { foundId, handleSendCode, handleVerifyCode } = useIdLookup(flow, name);
+  const { foundIds, handleSendCode, handleVerifyCode } = useIdLookup(
+    flow,
+    name,
+  );
 
   const isSendDisabled = !name || !flow.contact || flow.isSending;
 
-  if (foundId) {
+  if (foundIds.length > 0) {
     return (
       <div className={cn("flex flex-1 flex-col", className)}>
         {/* 모바일은 남는 높이의 가운데, 태블릿 이상은 탭 바로 아래에 놓임. */}
         <div className="flex flex-1 flex-col items-center justify-center gap-2.5 text-center tablet:flex-none tablet:justify-start">
           <AuthText size="md">{t("foundIdIntro", { name })}</AuthText>
-          <AuthText size="md" weight="bold">
-            {t("foundId", { id: foundId })}
-          </AuthText>
+          {foundIds.map((foundId) => (
+            <AuthText key={foundId} size="md" weight="bold">
+              {t("foundId", { id: foundId })}
+            </AuthText>
+          ))}
         </div>
         <div className="flex flex-col gap-3 py-5 tablet:mt-12 tablet:p-0">
           <div className="h-12">

@@ -95,12 +95,16 @@ const FOLDERS = [
   { folderIdx: null, name: "전체", count: 1, avatarUrls: [] },
   { folderIdx: 7, name: "뷰티 후보군", count: 1, avatarUrls: [] },
 ];
+let searchList: unknown[] = [HARU];
 let folderList: unknown[] = FOLDERS;
 let bookmarkList: unknown[] = [
   { ...HARU, nickname: "즐겨찾기하루", bookmarked: true },
 ];
 
+afterEach(() => vi.useRealTimers());
+
 beforeEach(() => {
+  searchList = [HARU];
   folderList = FOLDERS;
   bookmarkList = [{ ...HARU, nickname: "즐겨찾기하루", bookmarked: true }];
   mockMedia(false);
@@ -116,7 +120,7 @@ beforeEach(() => {
     .mockReset()
     .mockImplementation(((path: string) => {
       if (path === SEARCH_PATH)
-        return Promise.resolve({ list: [HARU], hasMore: false });
+        return Promise.resolve({ list: searchList, hasMore: false });
       if (path === "/matching/bookmark")
         return Promise.resolve({
           list: bookmarkList,
@@ -153,7 +157,20 @@ beforeEach(() => {
 function renderStep({
   entry = "/",
   isReadOnly = false,
-}: { entry?: string; isReadOnly?: boolean } = {}) {
+  groupBuyMetrics,
+  proposalCampaignSummary,
+  bookmarkPlatformIdx,
+}: {
+  entry?: string;
+  bookmarkPlatformIdx?: number;
+  isReadOnly?: boolean;
+  groupBuyMetrics?: "social" | "video" | "blog";
+  proposalCampaignSummary?: {
+    brandName: string | null;
+    campaignCode: string;
+    thumbnailUrl: string | null;
+  };
+} = {}) {
   render(
     <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
       <MemoryRouter initialEntries={[entry]}>
@@ -162,6 +179,9 @@ function renderStep({
           userName="테스터"
           isReadOnly={isReadOnly}
           mobileHeader={<p>단계 헤더</p>}
+          groupBuyMetrics={groupBuyMetrics}
+          proposalCampaignSummary={proposalCampaignSummary}
+          bookmarkPlatformIdx={bookmarkPlatformIdx}
         />
       </MemoryRouter>
     </SWRConfig>,
@@ -272,6 +292,120 @@ describe("크리에이터 탐색 단계", () => {
     );
   });
 
+  it.each([
+    [
+      "social",
+      ["팔로워 수", "평균 댓글 수", "평균 좋아요 수"],
+      ["1,234", "42", "-"],
+    ],
+    [
+      "video",
+      ["구독자 수", "평균 조회수", "평균 댓글 수"],
+      ["1,234", "5,100", "42"],
+    ],
+    [
+      "blog",
+      ["구독자 수", "일 평균 방문자 수", "평균 댓글 수"],
+      ["1,234", "870", "42"],
+    ],
+  ] as const)(
+    "공구형 PC 표는 플랫폼(%s)에 맞는 칸과 값을 둔다",
+    async (groupBuyMetrics, metrics, values) => {
+      searchList = [
+        {
+          ...HARU,
+          avgViewCount: 5100,
+          avgCommentCount: 42,
+          avgDailyVisitCount: 870,
+        },
+      ];
+      mockMedia(true);
+      await renderStep({ groupBuyMetrics });
+
+      const table = await screen.findByRole("table");
+      const headers = within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent);
+      // 첫 칸 체크박스와 끝 동작 칸은 뺌.
+      expect(headers.slice(1, -1)).toEqual([
+        "크리에이터",
+        "플랫폼",
+        "카테고리",
+        "공구 지수",
+        ...metrics,
+        "예상 비용",
+        "희망 비용",
+      ]);
+      await within(table).findByText("하루뷰티");
+      const row = within(table).getAllByRole("row")[1] as HTMLElement;
+      const cells = within(row)
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent);
+      // 체크박스·크리에이터·플랫폼·카테고리·공구 지수 다음 세 칸.
+      expect(cells.slice(5, 8)).toEqual(values);
+    },
+  );
+
+  it("공구형 제안은 수수료·시작일·개런티를 채워야 보내고 함께 보낸다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 7, 12) });
+    vi.mocked(serverApiV3.post).mockImplementation(((path: string) =>
+      Promise.resolve(
+        path.endsWith("/proposal/panel")
+          ? { ...PANEL, campaign: { ...PANEL.campaign, groupBuyType: true } }
+          : { results: [{ alreadyExisted: false }] },
+      )) as never);
+    mockMedia(true);
+    const user = userEvent.setup();
+    await renderStep({
+      groupBuyMetrics: "social",
+      proposalCampaignSummary: {
+        brandName: "뷰티라운드",
+        campaignCode: "PO-1234",
+        thumbnailUrl: null,
+      },
+    });
+
+    await screen.findAllByText("하루뷰티");
+    await user.click(
+      screen.getAllByRole("button", { name: /캠페인 제안/ })[0] as HTMLElement,
+    );
+    await user.type(await screen.findByLabelText("제안 금액"), "50000");
+    expect(screen.getByText("캠페인 기본 정보")).toBeVisible();
+    expect(screen.getByText("뷰티라운드")).toBeVisible();
+    expect(screen.getByText("PO-1234")).toBeVisible();
+    expect(screen.queryByText("캠페인 리스트")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("공구 수수료"), "20");
+    await user.type(screen.getByLabelText("최소 보장 개런티"), "10000");
+    expect(sendButton()).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "희망 공구 시작일" }));
+    await user.click(await screen.findByRole("button", { name: /20일/ }));
+    await user.click(sendButton());
+
+    await waitFor(() =>
+      expect(serverApiV3.post).toHaveBeenCalledWith(
+        "/campaign/20/influencer-search/proposal",
+        expect.objectContaining({
+          amount: 50000,
+          groupBuyFeeRate: 20,
+          groupBuyStartDate: "2026-12-20",
+          guaranteeAmount: 10000,
+        }),
+      ),
+    );
+  });
+
+  it("공구형 TAB 표는 브랜드 지수 대신 공구 지수를 둔다", async () => {
+    mockMedia((query) => query === MEDIA_QUERY.tabletUp);
+    await renderStep({ groupBuyMetrics: "social" });
+
+    const table = await screen.findByRole("table");
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).toContain("공구 지수");
+    expect(headers).not.toContain("브랜드 지수");
+  });
+
   it("TAB 표는 사이드바 폭에 맞춰 공구 지수 칸을 뺀다", async () => {
     mockMedia((query) => query === MEDIA_QUERY.tabletUp);
     await renderStep();
@@ -325,6 +459,19 @@ describe("크리에이터 탐색 단계", () => {
     await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
     await user.click(await screen.findByRole("button", { name: "폴더 관리" }));
     expect(await screen.findByText("그룹 설정")).toBeInTheDocument();
+  });
+
+  it("즐겨찾기 탭은 캠페인 플랫폼으로 거른다", async () => {
+    const user = userEvent.setup();
+    await renderStep({ bookmarkPlatformIdx: 1 });
+
+    await screen.findAllByText("하루뷰티");
+    await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
+    await waitFor(() =>
+      expect(bookmarkCalls().at(-1)?.[1]).toMatchObject({
+        params: { platformIdx: 1 },
+      }),
+    );
   });
 
   it("즐겨찾기 탭 표에는 정렬 버튼이 없다(bookmark API는 정렬을 받지 않음)", async () => {

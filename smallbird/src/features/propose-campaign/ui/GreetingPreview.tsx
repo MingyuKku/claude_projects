@@ -9,6 +9,8 @@ interface GreetingPreviewProps {
   isBatch: boolean;
 }
 
+// 미리보기 칸은 남는 높이를 채우고, 자리가 모자라면 글 높이만큼 늘어 제안 창 전체가 스크롤함.
+// 크리에이터 이름과 담당자 이름을 굵게 보임.
 export function GreetingPreview({
   message,
   nickname,
@@ -30,6 +32,10 @@ export function GreetingPreview({
             <strong className="font-bold">
               {isBatch ? t("preview.creatorToken") : nickname}
             </strong>
+            {parts.beforeManager}
+            {parts.manager && (
+              <strong className="font-bold">{parts.manager}</strong>
+            )}
             {parts.after}
           </>
         ) : (

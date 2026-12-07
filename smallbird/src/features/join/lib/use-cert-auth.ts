@@ -20,6 +20,9 @@ export type CertResult =
   | { status: "exists"; message: string }
   | { status: "fail"; message: string };
 
+/** `/cert/decrypte`가 영구정지 계정에 주는 결과. */
+const BANNED_RESULT = "banned";
+
 /**
  * KMC phone verification. KMC POSTs a form into a popup and, when done, that window
  * calls the opener's `window.cert_result`, so a global callback is required by the
@@ -38,7 +41,12 @@ export function useCertAuth(onSuccess: (success: CertSuccess) => void) {
         setResult({ status: "fail", message: readApiErrorMessage(error) });
         return;
       }
-      if (data.result === "fail" || data.result === false) {
+      // 영구정지(`banned`)는 광고주도 가입을 막음. 모르는 결과를 성공으로 넘기지 않으려고 아래에서도 막음.
+      if (
+        data.result === "fail" ||
+        data.result === false ||
+        data.result === BANNED_RESULT
+      ) {
         setResult({ status: "fail", message: data.message ?? "" });
         return;
       }
@@ -46,8 +54,13 @@ export function useCertAuth(onSuccess: (success: CertSuccess) => void) {
         setResult({ status: "exists", message: data.message ?? "" });
         return;
       }
+      // 성공이면 인증 번호(`certIdx`)가 옴. 없으면 다음 단계로 갈 수 없는데도 성공처럼 보이므로 실패로 처리함.
+      if (data.certIdx === undefined) {
+        setResult({ status: "fail", message: data.message ?? "" });
+        return;
+      }
       const success = {
-        certIdx: data.certIdx ?? null,
+        certIdx: data.certIdx,
         name: data.name ?? "",
         phoneNumber: data.phoneNumber ?? "",
       };

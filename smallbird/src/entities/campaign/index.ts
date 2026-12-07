@@ -83,6 +83,7 @@ export {
   CAMPAIGN_TYPES,
   CREATOR_AGE_GROUPS,
   CREATOR_GENDERS,
+  isVideoOnlyPlatform,
   POSTING_TOPICS,
 } from "./model/input-codes";
 export type {

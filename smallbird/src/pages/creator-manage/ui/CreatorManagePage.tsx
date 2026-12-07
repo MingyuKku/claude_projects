@@ -244,7 +244,8 @@ export function CreatorManagePage() {
         onSelectFolder={params.selectFolder}
         onClickSettings={() => setOpenPanel("folders")}
       />
-      <section className="flex shrink-0 flex-col desktop:min-h-0 desktop:flex-1 desktop:shrink desktop:gap-3">
+      {/* MO 시안(14758:408721): 목록 칸이 아래 바 위 16까지 채워 빈 안내가 그 가운데 옴. */}
+      <section className="flex shrink-0 flex-col max-tablet:grow desktop:min-h-0 desktop:flex-1 desktop:shrink desktop:gap-3">
         {/* TAB·MO는 폴더 카드가 지나가면 툴바가 위에 붙고, 카드와의 간격도 툴바와 함께 붙어 있음. */}
         <div className="sticky top-0 z-10 bg-background pb-(--ds-gap-3) desktop:static desktop:pb-0">
           <ManageToolbar
@@ -317,6 +318,12 @@ export function CreatorManagePage() {
           isTabletUp={isTabletUp}
           selectedCount={selection.selectedItems.length}
           firstActionLabel={term("moveGroup")}
+          isCountHidden={
+            isDesktop &&
+            !list.isLoading &&
+            !list.isError &&
+            list.items.length === 0
+          }
           onClickFirstAction={() => setMoveTargets(selection.selectedItems)}
           onClickRemove={() => overlays.openRemove(selection.selectedItems)}
           onClickPropose={

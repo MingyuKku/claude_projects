@@ -9,13 +9,12 @@ export const ID_PATTERN = /^[A-Za-z0-9_.]{6,20}$/;
 export const ID_DENYLIST = [
   "admin",
   "concepters",
-  "samsung",
   "biglink",
   "petplay",
   "celepick",
 ];
 export const EMAIL_PATTERN =
-  /^[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*@[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*\.[a-zA-Z]{2,3}$/i;
+  /^[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*@[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*\.[a-zA-Z]{2,}$/i;
 /** 8-20 chars, no whitespace, with at least one digit, letter and special character. */
 export const PASSWORD_PATTERN =
   /^(?!.*\s)(?=.{8,20}$)(?=.*[0-9])(?=.*[a-zA-Z])(?=.*[!@#$%&^/*\-+=?_{}()[\]]).*$/;
@@ -25,12 +24,8 @@ export const idFormatSchema = z.string().regex(ID_PATTERN);
 export const emailFormatSchema = z.string().regex(EMAIL_PATTERN);
 export const passwordFormatSchema = z.string().regex(PASSWORD_PATTERN);
 
-/** 아이디에 쓰는 문자 종류. 한 종류로만 이루어진 아이디는 막음. */
-const ID_CHAR_KINDS = [/[A-Za-z]/, /[0-9]/, /[_.]/];
-
 export function isValidIdFormat(id: string): boolean {
-  if (!idFormatSchema.safeParse(id).success) return false;
-  return ID_CHAR_KINDS.filter((kind) => kind.test(id)).length >= 2;
+  return idFormatSchema.safeParse(id).success;
 }
 
 export function isDeniedId(id: string): boolean {
@@ -41,8 +36,28 @@ export function isValidEmailFormat(email: string): boolean {
   return emailFormatSchema.safeParse(email).success;
 }
 
+/**
+ * 연속한 네 글자의 문자 코드 간격이 모두 같고 그 간격이 -1, 0, 1이면 true.
+ * 같은 문자 4개(`aaaa`)와 4자 이상 연속 오름·내림(`abcd`, `4321`, `!"#$`)이 한 규칙으로 걸림.
+ * 서버(member-be)와 같은 규칙이라 대소문자를 구분하고(`aAaA` 통과) 특수문자도 문자 코드로 봄.
+ */
+export function hasRepeatedOrContinuedRun(value: string): boolean {
+  for (let index = 0; index + 3 < value.length; index++) {
+    const step = value.charCodeAt(index) - value.charCodeAt(index + 1);
+    if (step < -1 || step > 1) continue;
+    const isSameStep = [1, 2].every(
+      (offset) =>
+        value.charCodeAt(index + offset) -
+          value.charCodeAt(index + offset + 1) ===
+        step,
+    );
+    if (isSameStep) return true;
+  }
+  return false;
+}
+
 /** 비밀번호 규칙 위반 종류. 화면이 자기 번역 키(`…Error.{code}`)로 문구를 만듦. */
-export type PasswordErrorCode = "format" | "containsId";
+export type PasswordErrorCode = "format" | "containsId" | "repeated";
 
 /** Returns null when valid, otherwise which rule failed. */
 export function getPasswordError(
@@ -52,38 +67,35 @@ export function getPasswordError(
   const format = passwordFormatSchema.safeParse(password);
   if (!format.success) return "format";
   if (id && password.includes(id)) return "containsId";
+  if (hasRepeatedOrContinuedRun(password)) return "repeated";
   return null;
-}
-
-/** `/valid/pw` 가 거절한 이유. 모르는 reason 은 `fallback`. */
-export type ValidPasswordErrorCode =
-  "containsId" | "containsPersonalInfo" | "fallback";
-
-export function mapValidPasswordError(reason?: string): ValidPasswordErrorCode {
-  if (reason === "contains id") return "containsId";
-  if (reason === "contains personal info") return "containsPersonalInfo";
-  return "fallback";
 }
 
 // --- Business information ---------------------------------------------------
 
+/** 서버 기준: `http(s)://`는 선택, 점으로 이어진 도메인(끝 글자 부분 2자 이상) 뒤에 포트·경로·쿼리·해시, 공백 불가. */
 const COMPANY_URL_PATTERN =
-  /^((http(s?)):\/\/)?((\w+)[.])+(asia|biz|cc|cn|com|de|eu|in|info|jobs|jp|kr|mobi|mx|name|net|nz|org|travel|tv|tw|uk|us)(\/(\w*))*$/i;
-const COMPANY_URL_MAX_LENGTH = 50;
+  /^(https?:\/\/)?([^\s./]+\.)+[a-z]{2,}(:\d+)?([/?#]\S*)?$/i;
+/** 서버가 받는 최대 길이. 스킴을 붙인 값 기준이라 `normalizeCompanyUrl` 결과로 잼. */
+const COMPANY_URL_MAX_LENGTH = 255;
 
-/** Optional field: empty passes, otherwise only the domain shape is checked. */
+/** Optional field: empty passes, otherwise the server's URL rule is applied. */
 export const companyUrlSchema = z
   .string()
-  .refine((url) => !url || COMPANY_URL_PATTERN.test(url));
+  .refine(
+    (url) =>
+      !url ||
+      (COMPANY_URL_PATTERN.test(url) &&
+        normalizeCompanyUrl(url).length <= COMPANY_URL_MAX_LENGTH),
+  );
 
 export function isValidCompanyUrl(url: string): boolean {
   return companyUrlSchema.safeParse(url).success;
 }
 
 export function normalizeCompanyUrl(url: string): string {
-  const trimmed = url.slice(0, COMPANY_URL_MAX_LENGTH);
-  if (!trimmed || trimmed.includes("http")) return trimmed;
-  return `http://${trimmed}`;
+  if (!url || url.includes("http")) return url;
+  return `http://${url}`;
 }
 
 /** Keeps digits only and truncates; for business number and phone inputs. */
@@ -91,7 +103,6 @@ export function digitsOnly(value: string, maxLength: number): string {
   return value.replace(/[^0-9]/g, "").slice(0, maxLength);
 }
 
-const HANGUL_PATTERN = /^[가-힣]+$/;
 const MAILORDER_YEAR_LENGTH = 4;
 const MAILORDER_SERIAL_MAX_LENGTH = 5;
 const MAILORDER_SERIAL_MIN_LENGTH = 2;
@@ -106,7 +117,7 @@ export function buildMailorderNumber(
 ): string | null {
   const year = parts[0].slice(0, MAILORDER_YEAR_LENGTH);
   const serial = parts[2].slice(0, MAILORDER_SERIAL_MAX_LENGTH);
-  const region = HANGUL_PATTERN.test(parts[1]) ? parts[1] : "";
+  const region = parts[1].trim();
 
   if (
     year.length !== MAILORDER_YEAR_LENGTH ||
@@ -122,7 +133,21 @@ export function buildMailorderNumber(
   return null;
 }
 
-export const UPLOAD_EXTENSIONS = ["jpg", "gif", "png", "bmp", "jpeg", "pdf"];
+/** 서버가 받는 형식(2026-12-04 확인). GIF는 서버가 거부함. */
+export const UPLOAD_EXTENSIONS = [
+  "pdf",
+  "jpg",
+  "jpeg",
+  "png",
+  "bmp",
+  "webp",
+  "tiff",
+  "tif",
+  "heic",
+  "heif",
+  "svg",
+  "avif",
+];
 
 export function isAllowedUploadExtension(filename: string): boolean {
   const extension = filename.split(".").pop()?.toLowerCase() ?? "";
@@ -139,14 +164,17 @@ export interface FileSizeInfo {
 
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = BYTES_PER_KB * 1024;
-const MAX_UPLOAD_MB = 5;
+const MAX_UPLOAD_MB = 30;
 
-/** Upload size label plus the over-5MB verdict. */
+/** Upload size label plus the over-30MB verdict. */
 export function classifyFileSize(bytes: number): FileSizeInfo {
   if (bytes < BYTES_PER_KB) return { label: `${bytes}Bytes`, tooLarge: false };
   if (bytes < BYTES_PER_MB) {
     return { label: `${Math.round(bytes / BYTES_PER_KB)}KB`, tooLarge: false };
   }
-  const megabytes = Math.round(bytes / BYTES_PER_MB);
-  return { label: `${megabytes}MB`, tooLarge: megabytes > MAX_UPLOAD_MB };
+  // 반올림한 MB가 아니라 바이트로 견줌. 30.4MB가 30MB로 반올림돼 통과하면 서버가 거절함.
+  return {
+    label: `${Math.round(bytes / BYTES_PER_MB)}MB`,
+    tooLarge: bytes > MAX_UPLOAD_MB * BYTES_PER_MB,
+  };
 }

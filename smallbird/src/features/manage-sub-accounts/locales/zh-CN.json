@@ -70,14 +70,15 @@
     },
     "error": {
       "identifier": {
-        "format": "字母、数字、下划线、点至少组合两种，6-20位",
+        "format": "6-20 位字母、数字、下划线、点",
         "taken": "该账号已被使用。",
         "needCheck": "请先查重账号。",
         "check": "账号检查失败。"
       },
       "password": {
         "format": "8-20 位字母、数字、特殊字符组合",
-        "containsId": "密码不能包含账号"
+        "containsId": "密码不能包含账号",
+        "repeated": "不能有重复或连续字符"
       },
       "passwordCheck": {
         "mismatch": "密码不一致。"

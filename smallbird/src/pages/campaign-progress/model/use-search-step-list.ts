@@ -14,6 +14,7 @@ interface SearchStepListOptions {
   campaignIdx: number;
   isBookmarkTab: boolean;
   folderIdx: number | null;
+  bookmarkPlatformIdx?: number;
   filters: DetailFilterValue &
     CostFilterValue & { keyword: string; categoryIdxs: number[] };
   sort: SearchSort;
@@ -25,6 +26,7 @@ export function useSearchStepList({
   campaignIdx,
   isBookmarkTab,
   folderIdx,
+  bookmarkPlatformIdx,
   filters,
   sort,
   categoryOptions,
@@ -36,7 +38,7 @@ export function useSearchStepList({
   );
   const bookmarks = useBookmarkList(
     isBookmarkTab && !categoryOptions.isLoading
-      ? { ...filters, folderIdx }
+      ? { ...filters, folderIdx, platformIdx: bookmarkPlatformIdx }
       : null,
   );
   const source = isBookmarkTab ? bookmarks : search;

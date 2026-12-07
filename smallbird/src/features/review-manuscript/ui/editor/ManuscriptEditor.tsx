@@ -207,7 +207,7 @@ function LoadedEditor({
         {/* v2 순서: 글자 원고는 사진·동영상이 맨 위(유튜브·틱톡은 그 아래 제목). */}
         {format.kind !== "rich" && (
           <ManuscriptMediaEditor
-            isVideoOnly={format.kind === "titledPlain"}
+            isVideoOnly={format.isVideoOnly}
             items={media.items}
             disabled={isBusy}
             onAdd={(files) => changeMedia(() => media.add(files))}

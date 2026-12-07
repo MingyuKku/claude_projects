@@ -5,7 +5,6 @@ import { useNavigateToLogin } from "@/entities/session";
 import { useWebPush } from "@/features/enable-web-push";
 import { AppHeader } from "@/shared/components/app-header";
 import { LoginRequiredAlert } from "@/shared/components/login-required-alert";
-import { PullToRefresh } from "@/shared/components/pull-to-refresh";
 import { OverlayScrollbar } from "@/shared/components/scroll-panel";
 import { SidebarNav } from "@/shared/components/sidebar-nav";
 import { ToggleTab } from "@/shared/components/toggle-tab";
@@ -25,6 +24,7 @@ import { useShellNavItems } from "../model/useShellNavItems";
 import { GuideLanguageButtons } from "./GuideLanguageButtons";
 import { ShellHeaderActions } from "./ShellHeaderActions";
 import { ShellLink } from "./ShellLink";
+import { ShellPullToRefresh } from "./ShellPullToRefresh";
 
 import type { ShellNavId } from "../model/navigation";
 import type { SessionViewModel } from "@/entities/session";
@@ -77,7 +77,7 @@ interface AppShellProps {
    * 셸 아래 블록과 이어지도록 세로로 변하지 않는 배경(단색·가로 그라데이션)이어야 함.
    */
   keyboardGapClassName?: string;
-  /** 본문을 당겨서 페이지를 다시 읽음(터치). 입력 중인 화면처럼 새로고침으로 잃는 것이 있으면 끔. */
+  /** 본문을 당겨서 로그인 상태·헤더·화면 데이터를 다시 받음(터치). 입력 중인 화면처럼 갱신으로 잃는 것이 있으면 끔. */
   isPullToRefreshEnabled?: boolean;
 }
 
@@ -140,9 +140,14 @@ export function AppShell({
   const isCustomerCenterPath = CUSTOMER_CENTER_PATH_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix),
   );
+  // 채팅은 LNB 이름("채팅")과 헤더 제목("크리에이터 채팅")이 다름(시안 3.0.9).
+  const subItemTitle =
+    currentSubItem?.id === "chat"
+      ? t("headerTitle.chat")
+      : currentSubItem?.label;
   const activeNavTitle = activeNavItem
     ? t(`nav.${activeNavItem.id}`)
-    : (currentSubItem?.label ?? t("nav.home"));
+    : (subItemTitle ?? t("nav.home"));
   const headerTitle = title ?? activeNavTitle;
 
   // 하위 메뉴가 있는 레일 항목은 이동하지 않고 사이드바를 펼친 뒤 그 그룹을 엶(디자인팀 QA 2026-11-06).
@@ -286,7 +291,7 @@ export function AppShell({
               ref={contentRef}
               className="relative flex min-h-0 flex-1 flex-col"
             >
-              <PullToRefresh
+              <ShellPullToRefresh
                 containerRef={contentRef}
                 isEnabled={isPullToRefreshEnabled}
               />

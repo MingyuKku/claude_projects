@@ -29,9 +29,10 @@ const COST_KEYS = ["expectedCost", "desiredCost"] as const;
 
 interface MetricsTabProps {
   target: CreatorDetailTarget;
+  isGroupBuyCampaign?: boolean;
 }
 
-export function MetricsTab({ target }: MetricsTabProps) {
+export function MetricsTab({ target, isGroupBuyCampaign }: MetricsTabProps) {
   const { t } = useTranslation("widgets/creator-detail");
   const { term } = useCreatorTerms();
   const { metrics, isLoading, isError, reload } = useCreatorMetrics(target);
@@ -56,11 +57,12 @@ export function MetricsTab({ target }: MetricsTabProps) {
 
   return (
     <div className="flex flex-col ds-gap-6">
-      <section className="flex flex-col gap-3 tablet:gap-4">
+      {/* 같은 TAB이라도 매칭 상세 창과 캠페인 진행 상세 패널의 폭이 달라 열 수는 창 폭으로 정함. */}
+      <section className="@container flex flex-col gap-3 tablet:gap-4">
         <h3 className="ds-text-sm-none-semibold text-foreground">
           {t("metrics.title.performance")}
         </h3>
-        <div className="grid grid-cols-2 gap-3 tablet:grid-cols-4 tablet:gap-4">
+        <div className="grid grid-cols-2 gap-3 tablet:gap-4 tablet:@min-[36rem]:grid-cols-4">
           {COUNT_KEYS.map((key) => {
             const change = metrics[`${key}Change`];
             return (
@@ -86,7 +88,10 @@ export function MetricsTab({ target }: MetricsTabProps) {
             />
           ))}
         </div>
-        <IndexSection metrics={metrics} />
+        <IndexSection
+          metrics={metrics}
+          isGroupBuyCampaign={isGroupBuyCampaign}
+        />
         <MetricCard title={t("metrics.title.follower")}>
           <MetricComingSoon />
         </MetricCard>

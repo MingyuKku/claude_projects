@@ -12,6 +12,7 @@
   "advertiser": "광고주",
   "deletedMessage": "삭제된 메시지입니다",
   "messagePlaceholder": "문의 내용을 입력하세요. (최대 3,000자)",
+  "revisionPlaceholder": "수정 요청 사항을 입력하세요. (최대 3,000자)",
   "send": "전송",
   "sendFailed": "처리하지 못했습니다. 다시 시도해 주세요.",
   "status": {

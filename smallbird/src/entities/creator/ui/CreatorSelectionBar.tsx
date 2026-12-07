@@ -17,6 +17,8 @@ interface CreatorSelectionBarProps {
   onClickRemove: () => void;
   /** 없으면 제안 버튼은 늘 비활성. */
   onClickPropose?: () => void;
+  /** 선택 개수 줄을 숨김(PC 관리 목록이 비었을 때, 시안 14758:407523). */
+  isCountHidden?: boolean;
 }
 
 // 선택 0개여도 바는 보이고 버튼은 비활성임. MO는 앞의 두 버튼이 아이콘만 있음.
@@ -27,6 +29,7 @@ export function CreatorSelectionBar({
   onClickFirstAction,
   onClickRemove,
   onClickPropose,
+  isCountHidden,
 }: CreatorSelectionBarProps) {
   const { t } = useTranslation("entities/creator");
   const { term } = useCreatorTerms();
@@ -36,16 +39,18 @@ export function CreatorSelectionBar({
 
   return (
     <div className="flex shrink-0 items-center justify-end ds-gap-5">
-      <p className="flex items-center gap-1 ds-text-sm-none-medium text-foreground">
-        <Trans
-          t={t}
-          i18nKey="selection.count"
-          count={selectedCount}
-          components={{
-            em: <span className="ds-text-sm-none-semibold text-primary" />,
-          }}
-        />
-      </p>
+      {!isCountHidden && (
+        <p className="flex items-center gap-1 ds-text-sm-none-medium text-foreground">
+          <Trans
+            t={t}
+            i18nKey="selection.count"
+            count={selectedCount}
+            components={{
+              em: <span className="ds-text-sm-none-semibold text-primary" />,
+            }}
+          />
+        </p>
+      )}
       <div className="flex items-center ds-gap-3">
         {isTabletUp ? (
           <>

@@ -23,7 +23,7 @@ export function ManageFoldersSheet({
       isOpen={isOpen}
       title={t("title")}
       onClose={onClose}
-      className="w-104.5"
+      className="w-104.5 border-l-0 shadow-none"
     >
       <ManageFoldersPanel
         onClose={onClose}

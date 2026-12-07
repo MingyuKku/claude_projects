@@ -1,4 +1,4 @@
-import useSWRInfinite from "swr/infinite";
+import { useInfiniteList } from "./useInfiniteList";
 
 /** 페이지 단위로 나뉜 목록 응답. 페이지를 이어 붙일 때 필요한 값만 둠. */
 export interface PagedResult<T> {
@@ -41,7 +41,7 @@ export function useInfinitePages<T>(
     revalidateFirstPage?: boolean;
   } = {},
 ) {
-  const { data, error, isLoading, size, setSize, mutate } = useSWRInfinite(
+  const { data, error, isLoading, size, setSize, mutate } = useInfiniteList(
     createGetKey<T>(baseKey, isEnabled),
     (key) => {
       const page = key.at(-1);

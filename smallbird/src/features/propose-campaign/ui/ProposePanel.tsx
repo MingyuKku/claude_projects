@@ -30,6 +30,7 @@ import { GreetingPreview } from "./GreetingPreview";
 import { ProposalFields } from "./ProposalFields";
 import { ProposeProfile } from "./ProposeProfile";
 
+import type { ProposalCampaignSummary } from "./CampaignSummary";
 import type { CreatorViewModel } from "@/entities/creator";
 
 /** 매칭: 고른 사람 중 같은 캠페인에 이미 제안한 사람이 있음. 캠페인 진행: 제안 기간이 끝남. */
@@ -40,21 +41,27 @@ interface ProposePanelProps {
   targets: CreatorViewModel[];
   /** TAB부터 일괄 제안은 두 열 한 화면, MO는 크리에이터 → 제안 작성 두 단계. */
   isTabletUp: boolean;
+  /** 폭이 좁은 TAB. 일괄 제안의 선택 목록을 작성 칸 위에 쌓음. */
+  isStacked?: boolean;
   onClose: () => void;
   onProposed: () => void;
   onClickBookmark: (creator: CreatorViewModel) => void;
   /** 캠페인 진행: 이 캠페인 하나로만 제안(카드를 미리 골라 둠). 이미 제안한 대상은 서버가 건너뜀. */
   fixedCampaignIdx?: number;
+  /** 공구형 캠페인 진행: 캠페인 카드 대신 보이는 기본 정보. */
+  fixedCampaignSummary?: ProposalCampaignSummary;
 }
 
-// 캠페인·금액(공구형은 수수료도)을 채워야 보낼 수 있음.
+// 캠페인·금액(공구형은 수수료·시작일·개런티도)을 채워야 보낼 수 있음.
 export function ProposePanel({
   targets,
   isTabletUp,
+  isStacked,
   onClose,
   onProposed,
   onClickBookmark,
   fixedCampaignIdx,
+  fixedCampaignSummary,
 }: ProposePanelProps) {
   const { t } = useTranslation("features/propose-campaign");
   const { term } = useCreatorTerms();
@@ -80,6 +87,16 @@ export function ProposePanel({
   const isBatch = targets.length > 1;
   const isListVisible = isBatch && (isTabletUp || !isWriting);
   const isFormVisible = !isBatch || isTabletUp || isWriting;
+  const isSingleColumn = isStacked && isBatch;
+  const isEdgeScroll = !isListVisible || isSingleColumn;
+  const creatorList = isListVisible && (
+    <SelectedCreatorSection
+      targets={targets}
+      checkedKeys={checkedKeys}
+      onChangeChecked={changeChecked}
+      isStacked={isSingleColumn}
+    />
+  );
   const values = toProposalValues(form);
   const [firstInfo] = panel?.creators ?? [];
 
@@ -137,6 +154,7 @@ export function ProposePanel({
           campaigns={panel.campaigns}
           form={form}
           onChangeForm={setForm}
+          campaignSummary={fixedCampaignSummary}
         />
         {firstInfo && (
           <GreetingPreview
@@ -160,19 +178,26 @@ export function ProposePanel({
           isBatch ? "ds-pt-5" : "pt-4",
         )}
       >
-        {isListVisible && (
-          <SelectedCreatorSection
-            targets={targets}
-            checkedKeys={checkedKeys}
-            onChangeChecked={changeChecked}
-          />
-        )}
+        {!isSingleColumn && creatorList}
         {isFormVisible && (
           // 고른 카드의 바깥 링이 스크롤 영역에 잘리지 않게 링 폭만큼 여백을 둠.
+          // 미리보기 칸이 남는 높이를 채우도록 안쪽 래퍼 높이를 창에 맞춤(자리가 모자라면 미리보기가 글 높이만큼 늘어 창 전체가 스크롤).
+          // 한 열일 때는 스크롤바가 카드 테두리를 덮지 않게 창 오른쪽 여백 안에 둠.
           <ScrollPanel
-            className="-m-1 min-w-0 flex-1"
-            contentClassName="flex flex-col ds-gap-4 p-1"
+            className={cn(
+              "-m-1 min-w-0 flex-1",
+              isEdgeScroll && "-mr-(--ds-p-5)",
+              !isSingleColumn &&
+                "[&>[data-slot=scroll-area-viewport]>div]:h-full",
+            )}
+            contentClassName={cn(
+              "flex min-h-0 flex-col ds-gap-4 p-1",
+              isEdgeScroll && "ds-pr-5",
+            )}
           >
+            {isSingleColumn && (
+              <div className="shrink-0 pb-1">{creatorList}</div>
+            )}
             {!isBatch && firstTarget && (
               <ProposeProfile
                 creator={firstTarget}
@@ -194,6 +219,8 @@ export function ProposePanel({
         {isBatch && <span aria-hidden className="hidden desktop:block" />}
         {isFormVisible ? (
           <Button
+            // PC 일괄: 오른쪽 열 내용이 링 여백만큼 안쪽에서 시작하므로 버튼도 같은 자리·폭에 맞춤.
+            className={cn(isBatch && "desktop:ml-1")}
             disabled={!values || checkedTargets.length === 0 || isSending}
             onClick={() => void handleClickPropose()}
           >

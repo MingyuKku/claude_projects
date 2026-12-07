@@ -53,13 +53,12 @@ describe("validateCreateForm", () => {
   });
 
   it("수정에서 저장된 아이디를 그대로 두면 형식을 다시 따지지 않는다", () => {
-    // 규칙이 바뀌기 전에 만든 한 종류 문자 아이디.
-    const legacy = { ...valid, identifier: "123456", password: "" };
+    // 규칙이 바뀌기 전에 만든 형식에 맞지 않는 아이디.
+    const legacy = { ...valid, identifier: "ab12", password: "" };
     expect(validateCreateForm(legacy).identifier).toBe("format");
-    expect(validateCreateForm(legacy, "123456").identifier).toBeNull();
+    expect(validateCreateForm(legacy, "ab12").identifier).toBeNull();
     expect(
-      validateCreateForm({ ...legacy, identifier: "abcdef" }, "123456")
-        .identifier,
+      validateCreateForm({ ...legacy, identifier: "ab13" }, "ab12").identifier,
     ).toBe("format");
   });
 

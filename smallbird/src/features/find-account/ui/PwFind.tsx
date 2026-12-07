@@ -11,6 +11,7 @@ import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 
+import { stripWhitespace } from "../lib/input-rules";
 import { useCertFlow } from "../model/use-cert-flow";
 import { usePwLookup } from "../model/use-pw-lookup";
 import { CertCodeInput } from "./CertCodeInput";
@@ -62,7 +63,7 @@ export function PwFind({ className }: PwFindProps) {
           autoComplete="username"
           placeholder={t("pwId")}
           value={id}
-          onChange={(event) => setId(event.target.value)}
+          onChange={(event) => setId(stripWhitespace(event.target.value))}
         />
         <AuthInput
           aria-label={t("name")}

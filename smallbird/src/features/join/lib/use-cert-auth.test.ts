@@ -86,6 +86,40 @@ describe("useCertAuth", () => {
     );
   });
 
+  // 영구정지 계정은 광고주도 막음. 인증 번호가 같이 와도 다음 단계로 보내지 않음.
+  it.each([
+    ["without a certIdx", { result: "banned", message: "blocked" }],
+    [
+      "even when a certIdx comes with it",
+      { result: "banned", message: "blocked", certIdx: 9, name: "홍" },
+    ],
+  ])("blocks a banned account %s", async (_label, body) => {
+    get.mockResolvedValue(body);
+    const onSuccess = vi.fn();
+    const { result } = renderHook(() => useCertAuth(onSuccess));
+
+    act(callCertResult);
+
+    await waitFor(() =>
+      expect(result.current.result).toEqual({
+        status: "fail",
+        message: "blocked",
+      }),
+    );
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("does not treat a result without certIdx as a success", async () => {
+    get.mockResolvedValue({ result: "success", name: "홍길동" });
+    const onSuccess = vi.fn();
+    const { result } = renderHook(() => useCertAuth(onSuccess));
+
+    act(callCertResult);
+
+    await waitFor(() => expect(result.current.result.status).toBe("fail"));
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
   it("flags a blocked popup when window.open returns null", async () => {
     getV3.mockResolvedValue({ trCert: "c", trUrl: "u", trAdd: "Y" });
     const openSpy = vi.spyOn(window, "open").mockReturnValue(null);

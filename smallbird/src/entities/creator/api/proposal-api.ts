@@ -42,8 +42,11 @@ interface CampaignProposal {
   campaignIdx: number;
   targets: CreatorDetailTarget[];
   amount: number;
-  /** 공구형 캠페인만. */
+  /** 아래 셋은 공구형 캠페인만이고, 공구형이면 모두 필수. */
   groupBuyFeeRate?: number;
+  /** `yyyy-MM-dd`. */
+  groupBuyStartDate?: string;
+  guaranteeAmount?: number;
 }
 
 /** 한 명이라도 같은 캠페인에 이미 제안했으면 전체가 409로 실패함. */

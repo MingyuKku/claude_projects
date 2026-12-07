@@ -10,13 +10,21 @@
       "title": "進行中のキャンペーンはありません。",
       "description": "キャンペーンを登録してクリエイターとマッチング。",
       "action": "キャンペーン登録"
-    }
+    },
+    "basicTitle": "キャンペーン基本情報",
+    "brandName": "ブランド名",
+    "code": "キャンペーンコード"
   },
   "form": {
     "title": "提案作成",
     "amount": "提案金額",
     "fee": "共同購入手数料",
-    "feePlaceholder": "例:20%"
+    "feePlaceholder": "例:20%",
+    "extraTitle": "追加提案",
+    "startDate": "希望開始日",
+    "startDatePlaceholder": "日付選択",
+    "guarantee": "最低保証額",
+    "guaranteeNotice": "最低保証額は、共同購入が不成立でも最低収益を保証する支払金です。"
   },
   "preview": {
     "title": "メッセージプレビュー",

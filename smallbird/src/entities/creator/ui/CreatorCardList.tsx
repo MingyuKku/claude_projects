@@ -81,7 +81,7 @@ export function CreatorCardList({
                           alt=""
                           referrerPolicy="no-referrer"
                         />
-                        <AvatarPlaceholder />
+                        <AvatarPlaceholder className="border-0" />
                       </Avatar>
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <button

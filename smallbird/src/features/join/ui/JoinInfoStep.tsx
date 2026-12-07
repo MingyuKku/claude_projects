@@ -20,7 +20,6 @@ import {
   resolveSupportState,
 } from "../lib/gating";
 import { useIdDuplicateCheck } from "../lib/use-id-duplicate-check";
-import { useValidatePassword } from "../lib/use-validate-password";
 import {
   ACCOUNT_INPUT_MAX_LENGTH,
   JOIN_STEP_PROGRESS,
@@ -59,7 +58,9 @@ export function JoinInfoStep() {
   const password = useJoinStore((state) => state.account.password);
   const passwordAgain = useJoinStore((state) => state.account.passwordAgain);
   const idStatus = useJoinStore((state) => state.account.idStatus);
-  const certIdx = useJoinStore((state) => state.account.certIdx);
+  const isPasswordRejected = useJoinStore(
+    (state) => state.account.isPasswordRejected,
+  );
   const patchAccount = useJoinStore((state) => state.patchAccount);
   const setStage = useJoinStore((state) => state.setStage);
   const navigate = useNavigate();
@@ -68,12 +69,6 @@ export function JoinInfoStep() {
   const passwordAgainMessageId = useId();
   const { idFormatError, clearIdFormatError, verifyId } = useIdDuplicateCheck({
     patchAccount,
-  });
-  const { serverError, isValidating, validate } = useValidatePassword({
-    id,
-    password,
-    certIdx,
-    onValid: () => setStage("company"),
   });
 
   const [passwordError, setPasswordError] = useState<PasswordFieldError | null>(
@@ -138,7 +133,7 @@ export function JoinInfoStep() {
 
   function handleChangePassword(event: ChangeEvent<HTMLInputElement>) {
     const value = event.target.value;
-    patchAccount({ password: value });
+    patchAccount({ password: value, isPasswordRejected: false });
     setPasswordError(value ? getPasswordError(value, id) : null);
   }
 
@@ -157,7 +152,7 @@ export function JoinInfoStep() {
 
   function handleClickNext() {
     if (!canSubmit) return;
-    void validate();
+    setStage("company");
   }
 
   function handleClickSkip() {
@@ -172,7 +167,7 @@ export function JoinInfoStep() {
         progress={JOIN_STEP_PROGRESS.info}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto tablet:flex-none tablet:overflow-visible">
+      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 tablet:flex-none tablet:overflow-visible">
         <div className="flex flex-col gap-5 pt-7.5 tablet:gap-6 tablet:pt-6 tablet:pb-12">
           <AuthText size="xl" weight="medium" tone="heading">
             {t("info.title")}
@@ -270,9 +265,9 @@ export function JoinInfoStep() {
             </div>
           </div>
 
-          {serverError && (
+          {isPasswordRejected && (
             <AuthSupportText state="error" role="alert">
-              {t(`info.serverPasswordError.${serverError}`)}
+              {t("info.passwordRejected")}
             </AuthSupportText>
           )}
         </div>
@@ -281,7 +276,7 @@ export function JoinInfoStep() {
       <JoinStepFooter
         label={t("next")}
         onClick={handleClickNext}
-        disabled={!canSubmit || isValidating}
+        disabled={!canSubmit}
       />
 
       {import.meta.env.DEV && (

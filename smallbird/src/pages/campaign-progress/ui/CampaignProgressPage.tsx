@@ -22,6 +22,8 @@ import { useTranslation } from "@/shared/i18n";
 import { cn, NotFoundError } from "@/shared/lib";
 import { FocusShell } from "@/widgets/app-shell";
 
+import { getBookmarkPlatformIdx } from "../model/bookmark-platform";
+import { getGroupBuyMetricSet } from "../model/group-buy-metrics";
 import { ManuscriptStepSlot } from "./ManuscriptStepSlot";
 import { MatchingStepSlot } from "./MatchingStepSlot";
 import { ProgressMobileHeader } from "./ProgressMobileHeader";
@@ -91,6 +93,17 @@ export function CampaignProgressPage() {
                 campaignIdx={detail.campaignIdx}
                 isReadOnly={locks.isNewActionClosed}
                 userName={session.displayName}
+                groupBuyMetrics={getGroupBuyMetricSet(detail)}
+                bookmarkPlatformIdx={getBookmarkPlatformIdx(detail)}
+                proposalCampaignSummary={
+                  detail.productType === "GROUP_BUY"
+                    ? {
+                        brandName: detail.brand?.name ?? null,
+                        campaignCode: detail.campaignCode,
+                        thumbnailUrl: detail.draft.intro.mainImage?.url ?? null,
+                      }
+                    : undefined
+                }
                 mobileHeader={
                   <ProgressMobileHeader
                     detail={detail}

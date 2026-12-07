@@ -76,7 +76,8 @@ export function CampaignSection({
               >
                 <SelectableCard
                   role="radio"
-                  className="h-full"
+                  // 머리글이 가로 flex라 제목 칸이 줄어들 수 있어야 말줄임이 생김.
+                  className="h-full [&_[data-slot=card-title]]:min-w-0"
                   title={
                     <span className="block truncate">{campaign.name}</span>
                   }

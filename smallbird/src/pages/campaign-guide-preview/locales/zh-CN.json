@@ -22,7 +22,18 @@
   },
   "examples": {
     "title": "示例图片/视频",
-    "contentGuide": "内容概要"
+    "contentGuide": "内容概要",
+    "image": "图片示例",
+    "video": "视频示例",
+    "number": "示例{{index}}",
+    "contentGuideEmpty": "输入内容概要。",
+    "imageEmpty": "添加图片示例。",
+    "videoEmpty": "添加视频示例。",
+    "imageName": "图片{{index}}",
+    "videoName": "视频{{index}}",
+    "openImage": "查看图片{{index}}",
+    "playVideo": "播放视频",
+    "viewerTitle": "预览"
   },
   "noticeShort": "这是将发送给所选创作者的发布指南。"
 }

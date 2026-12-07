@@ -1,4 +1,4 @@
-import useSWRInfinite from "swr/infinite";
+import { useInfiniteList } from "@/shared/lib";
 
 import { fetchRepresentativePostings } from "./representative-posting-api";
 
@@ -9,7 +9,7 @@ import type { RepresentativePostingPage } from "./representative-posting-api";
  * 공용 `useInfinitePages`(첫 쪽의 전체 쪽 수로 판단) 대신 마지막 쪽의 `hasMore`로 이어 읽음.
  */
 export function useRepresentativePostings(campaignIdx: number) {
-  const { data, error, isLoading, size, setSize, mutate } = useSWRInfinite(
+  const { data, error, isLoading, size, setSize, mutate } = useInfiniteList(
     (index: number, previous: RepresentativePostingPage | null) =>
       previous && !previous.hasMore
         ? null

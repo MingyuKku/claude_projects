@@ -10,7 +10,11 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import { formatListDate } from "../lib/format";
-import { KEYWORD_PARAM, STATUS_BADGE_VARIANT } from "../model/constants";
+import {
+  KEYWORD_PARAM,
+  STATUS_BADGE_CLASS_NAME,
+  STATUS_BADGE_VARIANT,
+} from "../model/constants";
 
 import type { CreatorChatViewModel } from "../model/types";
 import type { FormEvent, ReactNode } from "react";
@@ -129,6 +133,9 @@ export function CreatorChatWorkspace({
                 variant: chat.status
                   ? STATUS_BADGE_VARIANT[chat.status]
                   : "gray",
+                className: chat.status
+                  ? STATUS_BADGE_CLASS_NAME[chat.status]
+                  : undefined,
               },
             ]}
             date={chat.lastMessageAt ? formatListDate(chat.lastMessageAt) : ""}

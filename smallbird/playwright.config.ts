@@ -45,7 +45,6 @@ export default defineConfig({
     env: {
       VITE_API_SERVER_URL: "/e2e-api/server",
       VITE_API_MEMBER_URL: "/e2e-api/member",
-      VITE_API_AUTH_URL: "/e2e-api/auth",
       VITE_API_PAY_URL: "/e2e-api/pay",
     },
   },

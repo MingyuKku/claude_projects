@@ -20,9 +20,10 @@ import {
   resolveSupportState,
 } from "../lib/gating";
 import { useEmailDuplicateCheck } from "../lib/use-email-duplicate-check";
+import { useRegistrationNumberCheck } from "../lib/use-registration-number-check";
 import {
-  BUSINESS_NUMBER_DIGITS,
   COMPANY_NAME_MAX_LENGTH,
+  BUSINESS_NUMBER_DIGITS,
   CONTACT_MAX_DIGITS,
   EMAIL_MAX_LENGTH,
   JOIN_STEP_PROGRESS,
@@ -44,13 +45,27 @@ export function JoinCompanyStep() {
   const setStage = useJoinStore((state) => state.setStage);
   const emailMessageId = useId();
   const urlMessageId = useId();
+  const registrationMessageId = useId();
   const { emailError, changeEmail, blurEmail } = useEmailDuplicateCheck({
     email: account.email,
     emailStatus: account.emailStatus,
     patchAccount,
   });
 
+  const { changeNumber, blurNumber } = useRegistrationNumberCheck({
+    companyRegistrationNumber: company.companyRegistrationNumber,
+    registrationStatus: company.registrationStatus,
+    patchCompany,
+  });
+
   const [isCompanyUrlInvalid, setIsCompanyUrlInvalid] = useState(false);
+  const [isRegistrationTouched, setIsRegistrationTouched] = useState(false);
+  const isRegistrationDuplicate = company.registrationStatus === "duplicate";
+  // 입력을 시작했는데 10자리를 채우지 않고 벗어난 경우만 알림. 비어 있으면 다음 버튼 비활성만으로 충분함.
+  const isRegistrationShort =
+    isRegistrationTouched &&
+    company.companyRegistrationNumber.length > 0 &&
+    company.companyRegistrationNumber.length < BUSINESS_NUMBER_DIGITS;
 
   const isEmailWrong = account.emailStatus === "wrong";
   const isEmailError = Boolean(emailError) || isEmailWrong;
@@ -80,6 +95,11 @@ export function JoinCompanyStep() {
     changeEmail(event.target.value);
   }
 
+  function handleBlurRegistration() {
+    setIsRegistrationTouched(true);
+    blurNumber();
+  }
+
   function handleBlurCompanyUrl() {
     setIsCompanyUrlInvalid(!isValidCompanyUrl(company.companyUrl));
   }
@@ -92,7 +112,7 @@ export function JoinCompanyStep() {
         progress={JOIN_STEP_PROGRESS.company}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto tablet:flex-none tablet:overflow-visible">
+      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 tablet:flex-none tablet:overflow-visible">
         <div className="flex flex-col gap-5 pt-7.5 tablet:gap-6 tablet:pt-6 tablet:pb-12">
           <AuthText size="xl" weight="medium" tone="heading">
             {t("company.title")}
@@ -178,24 +198,52 @@ export function JoinCompanyStep() {
               }
             />
 
-            <div className="flex flex-col gap-2.5">
-              <AuthText size="md" isRequired>
-                {t("company.registrationNumber")}
-              </AuthText>
-              <AuthInput
-                inputMode="numeric"
-                aria-label={t("company.registrationNumber")}
-                placeholder={t("company.noDashPlaceholder")}
-                value={company.companyRegistrationNumber}
-                onChange={(event) =>
-                  patchCompany({
-                    companyRegistrationNumber: digitsOnly(
-                      event.target.value,
-                      BUSINESS_NUMBER_DIGITS,
-                    ),
-                  })
-                }
-              />
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2.5">
+                <AuthText size="md" isRequired>
+                  {t("company.registrationNumber")}
+                </AuthText>
+                <AuthInput
+                  inputMode="numeric"
+                  aria-label={t("company.registrationNumber")}
+                  aria-describedby={
+                    isRegistrationDuplicate || isRegistrationShort
+                      ? registrationMessageId
+                      : undefined
+                  }
+                  placeholder={t("company.noDashPlaceholder")}
+                  value={company.companyRegistrationNumber}
+                  onChange={(event) => changeNumber(event.target.value)}
+                  onBlur={handleBlurRegistration}
+                  state={resolveInputState(
+                    isRegistrationDuplicate || isRegistrationShort,
+                    false,
+                  )}
+                />
+              </div>
+              {isRegistrationShort && (
+                <AuthSupportText
+                  id={registrationMessageId}
+                  state="error"
+                  role="alert"
+                >
+                  {t("company.registrationInvalid")}
+                </AuthSupportText>
+              )}
+              {isRegistrationDuplicate && (
+                <div id={registrationMessageId} className="flex flex-col gap-1">
+                  <AuthSupportText role="status" state="error">
+                    {t("company.registrationDuplicate")}
+                  </AuthSupportText>
+                  {company.registrationDuplicateIds.length > 0 && (
+                    <AuthSupportText state="error">
+                      {t("company.registrationDuplicateIds", {
+                        ids: company.registrationDuplicateIds.join(", "),
+                      })}
+                    </AuthSupportText>
+                  )}
+                </div>
+              )}
             </div>
 
             <FileUploadField
@@ -219,9 +267,7 @@ export function JoinCompanyStep() {
             />
 
             <div className="flex flex-col gap-2.5">
-              <AuthText size="md" isRequired>
-                {t("company.classification")}
-              </AuthText>
+              <AuthText size="md">{t("company.classification")}</AuthText>
               <CategorySelect
                 value={company.classification}
                 onChangeCategory={(classification) =>

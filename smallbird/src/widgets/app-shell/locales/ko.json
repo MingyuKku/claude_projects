@@ -9,7 +9,7 @@
     "support": "고객센터",
     "search": "크리에이터 검색",
     "creatorManage": "크리에이터 관리",
-    "chat": "크리에이터 채팅",
+    "chat": "채팅",
     "commerceSales": "판매현황 관리",
     "commerceSettlement": "캠페인 정산",
     "bigbird": "빅버드 문의",
@@ -81,5 +81,8 @@
     "label": "광고주·크리에이터 전환",
     "advertiser": "광고주",
     "creator": "크리에이터"
+  },
+  "headerTitle": {
+    "chat": "크리에이터 채팅"
   }
 }

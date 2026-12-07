@@ -6,7 +6,7 @@
     "authMismatchRemaining": "認証番号が一致しません。\n（残り回数 {{remaining}}/{{max}}）",
     "timeOut": "入力時間を超過しました",
     "mailServerError": "メールサーバーに問題があります。しばらくしてからもう一度お試しください。",
-    "resendWait": "認証時間（1分）が終了してからもう一度お試しください",
+    "resendWait": "認証時間（3分）が終了してからもう一度お試しください",
     "breakTimeSeconds": "{{seconds}}秒後にもう一度お試しください",
     "breakTimeMinutes": "{{minutes}}分{{seconds}}秒後にもう一度お試しください",
     "notFoundEmail": "名前とメールアドレスが一致するアカウントが見つかりません。",
@@ -15,13 +15,7 @@
     "emailResent": "認証番号をメールで送信しました\n（残り回数 {{remaining}}/{{max}}）",
     "kakaoSent": "KakaoTalkで認証番号を送信しました",
     "kakaoResent": "KakaoTalkで認証番号を送信しました\n（残り回数 {{remaining}}/{{max}}）",
-    "authInfoNotFound": "認証情報が見つかりません。",
-    "authExpired": "認証時間が切れました。",
-    "authCodeInvalid": "認証コードの有効期限が切れているか、正しくありません。\nもう一度お試しください。",
-    "authLimit": "認証リクエストの回数を超過しました。\n明日もう一度お試しください。",
-    "notApproved": "まだ会員登録が承認されていません。",
     "invalidParams": "リクエストパラメータが無効です。",
-    "serverError": "サーバー内部エラーです。\nしばらくしてからもう一度お試しください。",
     "unknown": "リクエストの処理中に問題が発生しました。\nしばらくしてからもう一度お試しください。"
   },
   "foundIdIntro": "{{name}}様のIDです。",
@@ -45,6 +39,6 @@
   "methodEmail": "メール",
   "methodKakao": "KakaoTalk",
   "resendTitle": "認証番号の再送信",
-  "resendMessage": "認証時間（1分）が終了してから<br />もう一度お試しください。",
+  "resendMessage": "認証時間（3分）が終了してから<br />もう一度お試しください。",
   "alertTitle": "お知らせ"
 }

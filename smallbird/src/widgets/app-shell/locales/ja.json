@@ -9,7 +9,7 @@
     "support": "サポート",
     "search": "クリエイター検索",
     "creatorManage": "クリエイター管理",
-    "chat": "クリエイターチャット",
+    "chat": "チャット",
     "commerceSales": "販売状況管理",
     "commerceSettlement": "キャンペーン精算",
     "bigbird": "Bigbird問合せ",
@@ -81,5 +81,8 @@
     "label": "広告主・クリエイター切り替え",
     "advertiser": "広告主",
     "creator": "クリエイター"
+  },
+  "headerTitle": {
+    "chat": "クリエイターチャット"
   }
 }

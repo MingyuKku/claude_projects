@@ -246,7 +246,7 @@
     },
     "ageGroup": {
       "label": "Preferred age (multiple)",
-      "ALL": "Any",
+      "ALL": "All",
       "AGE_10S": "10s",
       "AGE_20S": "20s",
       "AGE_30S": "30s",

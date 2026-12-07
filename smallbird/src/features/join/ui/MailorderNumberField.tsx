@@ -1,19 +1,15 @@
 import { AuthInput, AuthSupportText, AuthText } from "@/shared/components/auth";
 import { useTranslation } from "@/shared/i18n";
 
-import {
-  isComposingInput,
-  replaceMailorderPart,
-  sanitizeMailorderPart,
-} from "../lib/mailorder";
+import { replaceMailorderPart, sanitizeMailorderPart } from "../lib/mailorder";
 import {
   MAILORDER_REGION_INDEX,
+  MAILORDER_REGION_MAX_LENGTH,
   MAILORDER_SERIAL_INDEX,
   MAILORDER_YEAR_INDEX,
 } from "../model/constants";
 
-import type { MailorderIndex, MailorderParts } from "../lib/mailorder";
-import type { ChangeEvent, CompositionEvent } from "react";
+import type { MailorderDigitIndex, MailorderParts } from "../lib/mailorder";
 
 interface MailorderNumberFieldProps {
   parts: MailorderParts;
@@ -27,28 +23,10 @@ export function MailorderNumberField({
 }: MailorderNumberFieldProps) {
   const { t } = useTranslation("features/join");
 
-  function handleChangePart(index: MailorderIndex, value: string) {
+  function handleChangeDigits(index: MailorderDigitIndex, value: string) {
     onChangeParts(
       replaceMailorderPart(parts, index, sanitizeMailorderPart(index, value)),
     );
-  }
-
-  // 한글 조합 중에는 미완성 자모가 `가-힣` 범위 밖이라, 걸러 내면 조합이 깨짐.
-  // 조합 중에는 입력값을 그대로 두고 조합이 끝난 뒤에 거름.
-  function handleChangeRegion(event: ChangeEvent<HTMLInputElement>) {
-    if (isComposingInput(event.nativeEvent)) {
-      onChangeParts(
-        replaceMailorderPart(parts, MAILORDER_REGION_INDEX, event.target.value),
-      );
-      return;
-    }
-    handleChangePart(MAILORDER_REGION_INDEX, event.target.value);
-  }
-
-  function handleCompositionEndRegion(
-    event: CompositionEvent<HTMLInputElement>,
-  ) {
-    handleChangePart(MAILORDER_REGION_INDEX, event.currentTarget.value);
   }
 
   return (
@@ -62,7 +40,7 @@ export function MailorderNumberField({
               aria-label={t("company.mailorderYear")}
               value={parts[MAILORDER_YEAR_INDEX]}
               onChange={(event) =>
-                handleChangePart(MAILORDER_YEAR_INDEX, event.target.value)
+                handleChangeDigits(MAILORDER_YEAR_INDEX, event.target.value)
               }
             />
           </div>
@@ -71,8 +49,16 @@ export function MailorderNumberField({
               aria-label={t("company.mailorderRegion")}
               placeholder={t("company.regionPlaceholder")}
               value={parts[MAILORDER_REGION_INDEX]}
-              onChange={handleChangeRegion}
-              onCompositionEnd={handleCompositionEndRegion}
+              maxLength={MAILORDER_REGION_MAX_LENGTH}
+              onChange={(event) =>
+                onChangeParts(
+                  replaceMailorderPart(
+                    parts,
+                    MAILORDER_REGION_INDEX,
+                    event.target.value,
+                  ),
+                )
+              }
             />
           </div>
           <div className="h-11 min-w-0 flex-1">
@@ -81,7 +67,7 @@ export function MailorderNumberField({
               aria-label={t("company.mailorderSerial")}
               value={parts[MAILORDER_SERIAL_INDEX]}
               onChange={(event) =>
-                handleChangePart(MAILORDER_SERIAL_INDEX, event.target.value)
+                handleChangeDigits(MAILORDER_SERIAL_INDEX, event.target.value)
               }
             />
           </div>

@@ -1,11 +1,8 @@
 import { memberApi } from "@/shared/api";
 
-import {
-  joinSubmit,
-  uploadCompanyRegistration,
-  validPassword,
-} from "./join-api";
+import { joinSubmit, uploadCompanyRegistration } from "./join-api";
 
+import type { JoinPayload } from "../model/types";
 import type * as SharedApi from "@/shared/api";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
@@ -44,7 +41,7 @@ describe("join api", () => {
 
   it("rejects a response that is not the expected shape", async () => {
     post.mockResolvedValue({ unexpected: true });
-    await expect(validPassword("id", "pw", 1)).rejects.toThrow();
+    await expect(joinSubmit({} as JoinPayload)).rejects.toThrow();
   });
 
   it("uploads files as multipart form data under multipartFile", async () => {

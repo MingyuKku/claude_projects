@@ -3,8 +3,11 @@ import { getProgressMenuSteps } from "./steps";
 import type { CampaignDetail } from "@/entities/campaign";
 
 // 단계 구성에는 유형만 쓰이므로 그 값만 가진 상세를 넘김.
-function detailOf(campaignType: "PRODUCT_DELIVERY" | "STORE_VISIT" | "PRESS") {
-  return { draft: { info: { campaignType } } } as CampaignDetail;
+function detailOf(
+  campaignType: "PRODUCT_DELIVERY" | "STORE_VISIT" | "PRESS",
+  productType: "BRAND" | "GROUP_BUY" = "BRAND",
+) {
+  return { productType, draft: { info: { campaignType } } } as CampaignDetail;
 }
 
 describe("getProgressMenuSteps", () => {
@@ -47,5 +50,11 @@ describe("getProgressMenuSteps", () => {
       "manuscript",
       "posting",
     ]);
+  });
+
+  it("공구형은 원고 컨펌 단계가 없다", () => {
+    expect(
+      getProgressMenuSteps(detailOf("PRODUCT_DELIVERY", "GROUP_BUY")),
+    ).toEqual(["guide", "search", "matching", "delivery", "posting"]);
   });
 });

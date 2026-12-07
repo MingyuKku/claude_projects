@@ -29,7 +29,7 @@ export function MoveBookmarkSheet({
       isOpen={targets !== null}
       title={term("moveGroup")}
       onClose={onClose}
-      className="w-104"
+      className="w-104 border-l-0 shadow-none"
     >
       {lastTargets && (
         <MoveBookmarkPanel

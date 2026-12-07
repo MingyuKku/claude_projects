@@ -3,6 +3,8 @@ import { EMPTY_VALUE } from "@/shared/lib";
 
 const THOUSAND = 1_000;
 const MILLION = 1_000_000;
+const BILLION = 1_000_000_000;
+const TEN_THOUSAND = 10_000;
 const DECIMAL_STEP = 10;
 
 const COMPACT_OPTIONS = { maximumFractionDigits: 1 };
@@ -22,6 +24,14 @@ export function formatCompactCount(value: number) {
     return `${formatNumber(floorCompact(value, THOUSAND), COMPACT_OPTIONS)}K`;
   }
   return formatNumber(value);
+}
+
+/** 공구형 탐색 표의 수치. 1만 미만은 그대로, 그 위는 `K`·`M`·`B`. */
+export function formatGroupBuyCount(value: number | null) {
+  if (value === null) return EMPTY_VALUE;
+  if (value < TEN_THOUSAND) return formatNumber(value, COMPACT_OPTIONS);
+  if (value < BILLION) return formatCompactCount(value);
+  return `${formatNumber(floorCompact(value, BILLION), COMPACT_OPTIONS)}B`;
 }
 
 /** 브랜드·공구 지수. 소수 첫째 자리로 맞춰 열 폭을 고르게 함. */

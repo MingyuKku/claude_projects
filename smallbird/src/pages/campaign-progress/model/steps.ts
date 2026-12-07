@@ -29,22 +29,25 @@ export function getProgressMenuSteps(
   const fulfillment = detail.draft.info.campaignType
     ? FULFILLMENT_STEP[detail.draft.info.campaignType]
     : null;
+  // 공구형은 원고컨펌 부가서비스가 없음.
+  const hasManuscript =
+    isManuscriptAddOnApplied && detail.productType !== "GROUP_BUY";
   return [
     "guide",
     "search",
     "matching",
     ...(fulfillment ? [fulfillment] : []),
     // 원고컨펌 부가서비스를 신청했을 때만(REQ-14-0143, 사용자 2026-12-03). 미신청 화면은 주소로 직접 들어옴.
-    ...(isManuscriptAddOnApplied ? (["manuscript"] as const) : []),
+    ...(hasManuscript ? (["manuscript"] as const) : []),
     "posting",
   ];
 }
 
-/** 진행 화면에서 볼 수 있는 캠페인. 이번 범위는 승인된 PICK형 브랜드형(데모 제외). */
+/** 진행 화면에서 볼 수 있는 캠페인. 승인된 PICK형 브랜드형·공구형(데모 제외). */
 export function isProgressAvailable(detail: CampaignDetail) {
   return (
     detail.serviceType === "PICK" &&
-    detail.productType === "BRAND" &&
+    detail.productType !== null &&
     !detail.isDemo &&
     (detail.stage === "IN_PROGRESS" || detail.stage === "ENDED")
   );

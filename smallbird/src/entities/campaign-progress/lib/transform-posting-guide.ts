@@ -69,7 +69,8 @@ export function toBasicConditionRequest(condition: PostingGuideBasicCondition) {
     minPhotoCount: condition.minPhotoCount,
     minVideoCount: condition.minVideoCount,
     requiredKeywords: condition.requiredKeywords,
-    requiredHashtags: condition.requiredKeywords,
+    // 해시태그는 따로 보내지 않음. 전체 교체 API라 예전 값은 지워지며, 읽을 때 합친 값은 키워드로 남음.
+    requiredHashtags: null,
     notice: condition.notice.trim() || null,
     // 서식 원본과 표시용 HTML(크리에이터 앱용, B-57). 서식 없이 쓴 예전 가이드는 원본이 없어 글자로 엶.
     noticeDoc,

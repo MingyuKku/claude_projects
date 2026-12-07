@@ -167,6 +167,7 @@ export function CreatorSearchPage() {
     <CreatorList
       list={list}
       isDesktop={isDesktop}
+      isTabletEmptyPlain
       emptyContent={
         <EmptyState
           type="no-search"

@@ -46,12 +46,18 @@ export function MetricTitle({
 
 interface MetricLegendProps {
   items: { label: string; value?: string; tone: "blue" | "green" }[];
+  className?: string;
 }
 
 /** 색 배지 + 값. */
-export function MetricLegend({ items }: MetricLegendProps) {
+export function MetricLegend({ items, className }: MetricLegendProps) {
   return (
-    <ul className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+    <ul
+      className={cn(
+        "flex flex-wrap items-center justify-end gap-x-3 gap-y-1",
+        className,
+      )}
+    >
       {items.map(({ label, value, tone }) => (
         <li key={label} className="flex items-center gap-1.5">
           <Badge variant={tone} size="sm">

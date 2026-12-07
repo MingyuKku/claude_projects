@@ -89,6 +89,7 @@ export { CreatorChannelButton } from "./ui/CreatorChannelButton";
 export { CreatorFullScreen } from "./ui/CreatorFullScreen";
 export { CreatorKeywordSearch } from "./ui/CreatorKeywordSearch";
 export { CreatorList } from "./ui/CreatorList";
+export type { GroupBuyMetricSet } from "./ui/use-creator-columns";
 export { CreatorPanel } from "./ui/CreatorPanel";
 export { CreatorSelectionBar } from "./ui/CreatorSelectionBar";
 export { CreatorSheet } from "./ui/CreatorSheet";

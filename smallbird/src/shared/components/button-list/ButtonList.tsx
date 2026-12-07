@@ -69,7 +69,7 @@ export function ButtonList({
             {...handleProps}
             aria-label={handleLabel}
             // 버튼은 20, 시안 아이콘은 16이라 양옆 2px을 상쇄함.
-            className="-mx-0.5 cursor-grab"
+            className="-mx-0.5 shrink-0 cursor-grab"
           >
             <GripVertical />
           </Button>

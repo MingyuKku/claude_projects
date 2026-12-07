@@ -1,4 +1,5 @@
 import { CreatorSheet, useCreatorTerms } from "@/entities/creator";
+import { cn } from "@/shared/lib/utils";
 
 import { DetailFilterPanel } from "./DetailFilterPanel";
 
@@ -28,7 +29,7 @@ export function DetailFilterSheet({
       isOpen={isOpen}
       title={term("detailFilter")}
       onClose={onClose}
-      className={className}
+      className={cn(className, "border-l-0 shadow-none")}
     >
       <DetailFilterPanel
         value={value}

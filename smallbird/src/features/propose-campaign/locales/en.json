@@ -10,13 +10,21 @@
       "title": "No active campaigns.",
       "description": "Register a campaign to match creators.",
       "action": "New campaign"
-    }
+    },
+    "basicTitle": "Campaign info",
+    "brandName": "Brand",
+    "code": "Campaign code"
   },
   "form": {
     "title": "Proposal",
     "amount": "Amount",
     "fee": "Group buy fee",
-    "feePlaceholder": "e.g. 20%"
+    "feePlaceholder": "e.g. 20%",
+    "extraTitle": "Extra terms",
+    "startDate": "Preferred start",
+    "startDatePlaceholder": "Select date",
+    "guarantee": "Min. guarantee",
+    "guaranteeNotice": "The minimum guarantee is paid even if the group buy fails."
   },
   "preview": {
     "title": "Message preview",

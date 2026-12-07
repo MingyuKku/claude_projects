@@ -12,6 +12,7 @@ export type CreatorTerm =
   | "avgCommentCount"
   | "avgShareRatio"
   | "avgCommentWriterCount"
+  | "avgDailyVisitCount"
   | "expectedCost"
   | "desiredCost"
   | "brandInfluenceIndex"

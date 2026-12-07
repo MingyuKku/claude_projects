@@ -1,4 +1,4 @@
-import useSWRInfinite from "swr/infinite";
+import { useInfiniteList } from "@/shared/lib";
 
 import type { OffsetPage } from "../model/types";
 
@@ -11,7 +11,7 @@ export function useOffsetPages<T>(
   pageSize: number,
   fetchPage: (offset: number) => Promise<OffsetPage<T>>,
 ) {
-  const { data, error, isLoading, size, setSize, mutate } = useSWRInfinite(
+  const { data, error, isLoading, size, setSize, mutate } = useInfiniteList(
     (index: number, previous: OffsetPage<T> | null) => {
       if (!baseKey || (previous && !previous.hasMore)) return null;
       return [...baseKey, index * pageSize];

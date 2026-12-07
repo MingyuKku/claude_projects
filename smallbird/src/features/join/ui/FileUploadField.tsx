@@ -15,9 +15,17 @@ import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib";
 import { inputVariants } from "@/shared/ui/input";
 
+import { readApiErrorReason } from "../lib/api-error";
+
 import type { ChangeEvent } from "react";
 
 type UploadErrorCode = "extension" | "size" | "upload";
+
+/** 서버가 400 본문의 `reason`으로 알려 주는 거절 사유와 그에 맞는 안내. */
+const UPLOAD_REASON_ERRORS: Record<string, UploadErrorCode> = {
+  invalid_file_type: "extension",
+  file_too_large: "size",
+};
 
 const ACCEPT = UPLOAD_EXTENSIONS.map((extension) => `.${extension}`).join(",");
 
@@ -63,7 +71,8 @@ export function FileUploadField({
 
     const [uploadError] = await tryit(upload)(file);
     if (uploadError) {
-      setError("upload");
+      const reason = readApiErrorReason(uploadError);
+      setError((reason && UPLOAD_REASON_ERRORS[reason]) || "upload");
       return;
     }
     onChangeUploaded(file.name, sizeLabel);

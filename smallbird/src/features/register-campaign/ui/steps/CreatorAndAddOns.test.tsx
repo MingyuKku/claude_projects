@@ -78,7 +78,7 @@ function TitleHashtagProbe() {
   );
 }
 
-/** "무관"은 연령대·주제에 모두 있어 토글 묶음을 먼저 고름. */
+/** "전체"(성별·연령대)와 "무관"(주제)이 겹치므로 토글 묶음을 먼저 고름. */
 function getGroup(name: string) {
   return within(screen.getByRole("toolbar", { name }));
 }
@@ -193,7 +193,7 @@ describe("CreatorStep", () => {
     );
   });
 
-  it("공구형은 플랫폼(숏츠·릴스 포함)을 브랜드형과 같은 순서에 '네이버 블로그'로, 연령대는 '무관' 포함, 포스팅 주제는 9개가 보인다", () => {
+  it("공구형은 플랫폼(숏츠·릴스 포함)을 브랜드형과 같은 순서에 '네이버 블로그'로, 연령대는 '전체' 포함, 포스팅 주제는 9개가 보인다", () => {
     render(
       <RegisterWizardProvider detail={createDetail(undefined, "GROUP_BUY")}>
         <CreatorStep />
@@ -224,7 +224,7 @@ describe("CreatorStep", () => {
         ).getAllByRole("button"),
         (item) => item.textContent,
       ),
-    ).toEqual(["무관", "10대", "20대", "30대", "40대", "50대 이상"]);
+    ).toEqual(["전체", "10대", "20대", "30대", "40대", "50대 이상"]);
     expect(
       Array.from(
         within(
@@ -281,7 +281,7 @@ describe("CreatorStep", () => {
     ).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("연령대 '무관'을 고르면 모든 연령대가 눌리고, 하나를 풀면 무관과 그 연령대가 함께 풀린다", async () => {
+  it("연령대 '전체'를 고르면 모든 연령대가 눌리고, 하나를 풀면 '전체'와 그 연령대가 함께 풀린다", async () => {
     const user = userEvent.setup();
     render(
       <RegisterWizardProvider detail={createDetail(undefined, "GROUP_BUY")}>
@@ -291,10 +291,10 @@ describe("CreatorStep", () => {
     );
     const ageGroup = getGroup("선호 연령대(복수선택 가능)");
 
-    await user.click(ageGroup.getByRole("button", { name: "무관" }));
+    await user.click(ageGroup.getByRole("button", { name: "전체" }));
 
     expect(screen.getByLabelText("연령대 값")).toHaveTextContent("ALL");
-    for (const name of ["무관", "10대", "20대", "30대", "40대", "50대 이상"]) {
+    for (const name of ["전체", "10대", "20대", "30대", "40대", "50대 이상"]) {
       expect(ageGroup.getByRole("button", { name })).toHaveAttribute(
         "aria-pressed",
         "true",
@@ -306,7 +306,7 @@ describe("CreatorStep", () => {
     expect(screen.getByLabelText("연령대 값")).toHaveTextContent(
       "AGE_10S,AGE_30S,AGE_40S,AGE_50S_PLUS",
     );
-    expect(ageGroup.getByRole("button", { name: "무관" })).toHaveAttribute(
+    expect(ageGroup.getByRole("button", { name: "전체" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
@@ -316,7 +316,7 @@ describe("CreatorStep", () => {
     );
   });
 
-  it("연령대를 직접 모두 고르면 '무관'이 자동으로 선택된다", async () => {
+  it("연령대를 직접 모두 고르면 '전체'가 자동으로 선택된다", async () => {
     const user = userEvent.setup();
     render(
       <RegisterWizardProvider detail={createDetail()}>
@@ -331,13 +331,13 @@ describe("CreatorStep", () => {
     }
 
     expect(screen.getByLabelText("연령대 값")).toHaveTextContent("ALL");
-    expect(ageGroup.getByRole("button", { name: "무관" })).toHaveAttribute(
+    expect(ageGroup.getByRole("button", { name: "전체" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
   });
 
-  it("브랜드형은 연령대·포스팅 주제에 '무관'이 있으며 주제는 서버 코드 9개다", async () => {
+  it("브랜드형은 연령대에 '전체', 포스팅 주제에 '무관'이 있으며 주제는 서버 코드 9개다", async () => {
     const user = userEvent.setup();
     render(
       <RegisterWizardProvider detail={createDetail()}>
@@ -363,7 +363,7 @@ describe("CreatorStep", () => {
     ).toHaveLength(9);
     expect(
       getGroup("선호 연령대(복수선택 가능)").getByRole("button", {
-        name: "무관",
+        name: "전체",
       }),
     ).toBeInTheDocument();
   });
@@ -479,7 +479,7 @@ describe("CreatorStep", () => {
     expect(screen.getByLabelText("주제 값")).toHaveTextContent(/^$/);
   });
 
-  it("전체가 선택된 연령대에서 '무관'을 다시 누르면 전체가 풀린다", async () => {
+  it("모두 선택된 연령대에서 '전체'를 다시 누르면 모두 풀린다", async () => {
     const user = userEvent.setup();
     render(
       <RegisterWizardProvider detail={createDetail()}>
@@ -489,8 +489,8 @@ describe("CreatorStep", () => {
     );
     const ageGroup = getGroup("선호 연령대(복수선택 가능)");
 
-    await user.click(ageGroup.getByRole("button", { name: "무관" }));
-    await user.click(ageGroup.getByRole("button", { name: "무관" }));
+    await user.click(ageGroup.getByRole("button", { name: "전체" }));
+    await user.click(ageGroup.getByRole("button", { name: "전체" }));
 
     expect(screen.getByLabelText("연령대 값")).toHaveTextContent(/^$/);
     expect(ageGroup.getByRole("button", { name: "10대" })).toHaveAttribute(

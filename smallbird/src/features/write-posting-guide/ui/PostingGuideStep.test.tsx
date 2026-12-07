@@ -188,9 +188,9 @@ describe("PostingGuideStep", () => {
         postingCount: 1,
         minPhotoCount: 2,
         minVideoCount: 1,
-        // 필수 키워드(해시태그) 한 칸의 값을 키워드·해시태그 둘 다에 보냄(REQ-14-0018).
+        // 필수 키워드(해시태그) 한 칸의 값은 키워드에만 보내고 해시태그는 비움.
         requiredKeywords: ["수분크림"],
-        requiredHashtags: ["수분크림"],
+        requiredHashtags: null,
         notice: null,
         noticeDoc: null,
         noticeHtml: null,
@@ -204,6 +204,29 @@ describe("PostingGuideStep", () => {
       { contentGuide: "사용 후기" },
     );
   });
+
+  it.each(["YOUTUBE", "SHORTS", "TIKTOK", "REELS"])(
+    "%s처럼 사진을 올릴 수 없는 플랫폼은 사진 수를 0으로 막고 0으로 저장한다",
+    async (platform) => {
+      const user = userEvent.setup();
+      guide = guideResponse({ minPhotoCount: 3, photoType: "REQUIRED" });
+      vi.mocked(serverApiV3.put).mockResolvedValue(guideResponse());
+      renderStep({ platform });
+
+      const photoCount = await screen.findByLabelText(/사진 수/);
+      expect(photoCount).toHaveValue("0");
+      expect(photoCount).toBeDisabled();
+
+      const [saveButton] = screen.getAllByRole("button", { name: "임시저장" });
+      await user.click(saveButton as HTMLElement);
+      await waitFor(() =>
+        expect(serverApiV3.put).toHaveBeenCalledWith(
+          "/campaign/20/posting-guide/basic-condition",
+          expect.objectContaining({ minPhotoCount: 0, photoType: null }),
+        ),
+      );
+    },
+  );
 
   it("저장된 필수 키워드와 필수 해시태그를 한 칸(필수 키워드(해시태그))에 합쳐 보인다", async () => {
     guide = guideResponse({

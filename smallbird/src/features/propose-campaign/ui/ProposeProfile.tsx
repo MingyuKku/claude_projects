@@ -5,6 +5,7 @@ import {
   useCreatorLabels,
   useCreatorTerms,
 } from "@/entities/creator";
+import { MY_AVATAR_CLASS_NAME } from "@/shared/components/chat-message";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
@@ -32,8 +33,12 @@ export function ProposeProfile({
       <div className="flex min-w-0 items-end">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar size="xl">
-            <AvatarImage src={creator.profileImageUrl ?? undefined} alt="" />
-            <AvatarPlaceholder />
+            <AvatarImage
+              src={creator.profileImageUrl ?? undefined}
+              alt=""
+              className={MY_AVATAR_CLASS_NAME}
+            />
+            <AvatarPlaceholder className="border-0" />
           </Avatar>
           <div className="flex min-w-0 flex-col gap-1">
             <p className="-mb-1 truncate pb-1 ds-text-base-none-medium text-foreground">

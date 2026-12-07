@@ -130,7 +130,6 @@
     "offer": "제안 정보",
     "initialAmount": "최초 제안 금액",
     "currentAmount": "현재 제안 금액",
-    "schedule": "희망 업로드일",
     "memo": "메모",
     "memoPlaceholder": "크리에이터에 대한 메모를 남겨 보세요.",
     "memoFailed": "메모를 저장하지 못했습니다. 잠시 후 다시 입력해 주세요.",

@@ -21,6 +21,7 @@ import type {
   CreatorViewModel,
   MatchingPlatformCode,
 } from "../model/types";
+import type { GroupBuyMetricSet } from "./use-creator-columns";
 import type { ReactNode } from "react";
 
 interface CreatorListProps {
@@ -45,6 +46,10 @@ interface CreatorListProps {
   sortableKeys?: readonly SearchSortKey[];
   /** 그리지 않을 칸 id(캠페인 진행 TAB은 사이드바 때문에 폭이 좁아 공구 지수를 뺌). */
   hiddenColumnIds?: readonly string[];
+  /** 공구형 캠페인 탐색. PC 표의 칸 구성이 바뀜. */
+  groupBuyMetrics?: GroupBuyMetricSet;
+  /** TAB에서 0건이면 표 틀 없이 안내만 그림(크리에이터 검색 시안 14758:353043). */
+  isTabletEmptyPlain?: boolean;
 }
 
 const SKELETON_ROW_COUNT = 8;
@@ -70,6 +75,8 @@ export function CreatorList({
   onClickSort,
   sortableKeys,
   hiddenColumnIds,
+  groupBuyMetrics,
+  isTabletEmptyPlain,
 }: CreatorListProps) {
   const { t } = useTranslation("entities/creator");
   const { t: tCommon } = useTranslation();
@@ -78,6 +85,7 @@ export function CreatorList({
   const columns = useCreatorColumns(
     isDesktop ? "desktop" : "tablet",
     platformCode,
+    groupBuyMetrics,
   ).filter((column) => !hiddenColumnIds?.includes(column.id));
 
   if (list.isLoading) {
@@ -132,6 +140,8 @@ export function CreatorList({
   const isEmpty = list.items.length === 0;
 
   const footer = <LoadMoreFooter list={list} />;
+
+  if (isEmpty && isTabletEmptyPlain && !isDesktop) return emptyContent;
 
   if (isTable) {
     return (

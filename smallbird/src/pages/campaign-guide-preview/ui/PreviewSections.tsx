@@ -5,6 +5,8 @@ import { CountCard } from "@/shared/components/cards";
 import { RichTextView } from "@/shared/components/rich-text-editor";
 import { useTranslation } from "@/shared/i18n";
 
+import { PreviewExampleCard } from "./PreviewExampleCard";
+
 import type { PostingGuidePreview } from "@/entities/campaign-progress";
 import type { ReactNode } from "react";
 
@@ -156,17 +158,75 @@ export function BasicConditionSection({
   );
 }
 
-// 예시 카드는 파일 주소가 응답에 생긴 뒤(백엔드 요청 B-20) 붙임. 지금은 콘텐츠 개요만.
-export function ExamplesSection({ preview }: { preview: PostingGuidePreview }) {
+interface ExamplesSectionProps {
+  preview: PostingGuidePreview;
+  /** 크리에이터가 token으로 연 화면. 빈 칸은 작성 안내 대신 "-". */
+  isPublic: boolean;
+}
+
+export function ExamplesSection({ preview, isPublic }: ExamplesSectionProps) {
   const { t } = useTranslation("pages/campaign-guide-preview");
-  if (!preview.guide.contentGuide) return null;
+  const { contentGuide, examples } = preview.guide;
+  const renderEmpty = (hint: string) =>
+    isPublic ? "-" : <p className="text-muted-foreground">{hint}</p>;
+
+  const groups = [
+    {
+      type: "IMAGE",
+      label: t("examples.image"),
+      empty: t("examples.imageEmpty"),
+    },
+    {
+      type: "VIDEO",
+      label: t("examples.video"),
+      empty: t("examples.videoEmpty"),
+    },
+  ] as const;
 
   return (
     <PreviewSection title={t("examples.title")}>
-      <dl className="flex flex-col">
+      <dl className="flex flex-col gap-4">
         <DetailRow label={t("examples.contentGuide")}>
-          <p className="whitespace-pre-line">{preview.guide.contentGuide}</p>
+          {contentGuide ? (
+            <p className="whitespace-pre-line">{contentGuide}</p>
+          ) : (
+            renderEmpty(t("examples.contentGuideEmpty"))
+          )}
         </DetailRow>
+        {groups.map(({ type, label, empty }) => {
+          const cards = examples.filter(
+            (example) => example.mediaType === type,
+          );
+          if (cards.length === 0) {
+            return (
+              <DetailRow key={type} label={label}>
+                {renderEmpty(empty)}
+              </DetailRow>
+            );
+          }
+          // 카드 묶음은 안쪽 여백이 없고 MO에서 이름 아래에 놓여 DetailRow를 쓰지 않음.
+          return (
+            <div
+              key={type}
+              className="flex flex-col tablet:flex-row tablet:items-start"
+            >
+              <dt className="flex min-h-12 shrink-0 items-center px-4 ds-text-sm-5-semibold tablet:w-42.5">
+                {label}
+              </dt>
+              <dd className="min-w-0 flex-1">
+                <ul className="flex flex-col gap-3 tablet:gap-4 desktop:flex-row desktop:flex-wrap desktop:items-start">
+                  {cards.map((example, index) => (
+                    <PreviewExampleCard
+                      key={example.idx}
+                      example={example}
+                      number={index + 1}
+                    />
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </PreviewSection>
   );

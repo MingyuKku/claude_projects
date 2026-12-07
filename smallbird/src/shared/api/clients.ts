@@ -19,10 +19,3 @@ export const memberApi = createHttpClient(ENV.apiMemberUrl);
  * `/v3/mypage/bigbird-money/init`이 준 암호화된 사용자 값으로 사용자를 알아보고, 쿠키를 보내면 CORS가 막힐 수 있음.
  */
 export const payApi = createHttpClient(ENV.apiPayUrl, { credentials: "omit" });
-
-/**
- * Unified auth server, used only by the Kakao Talk verification flow. Credentials
- * are sent because `/lookup` may set a temporary verification-session cookie that
- * the `/verification/*` calls need again.
- */
-export const authApi = createHttpClient(ENV.apiAuthUrl);

@@ -33,17 +33,25 @@ import { isPanelFullScreen, SearchStepPanels } from "./SearchStepPanels";
 import { SearchTabBar } from "./SearchTabBar";
 
 import type { SearchStepPanel } from "./SearchStepPanels";
-import type { SearchSort, SearchSortKey } from "@/entities/creator";
+import type {
+  GroupBuyMetricSet,
+  SearchSort,
+  SearchSortKey,
+} from "@/entities/creator";
 import type {
   BasicFilterValue,
   DetailFilterValue,
 } from "@/features/filter-creators";
+import type { ProposalCampaignSummary } from "@/features/propose-campaign";
 import type { ReactNode } from "react";
 
 type SearchTab = "all" | "bookmark";
 
-/** TAB 시안은 사이드바 때문에 폭이 좁아 크리에이터·플랫폼·브랜드 지수만 둠. */
-const TABLET_HIDDEN_COLUMNS = ["groupBuyIndex"];
+// TAB은 사이드바 때문에 폭이 좁아 지수를 하나만 둠(공구형은 공구 지수).
+const TABLET_HIDDEN_COLUMNS = {
+  brand: ["groupBuyIndex"],
+  groupBuy: ["brandIndex"],
+};
 
 /** 탐색 API는 팔로워 수로만 정렬함(REQ-14-0016). */
 const SORTABLE_KEYS: readonly SearchSortKey[] = ["FOLLOWER"];
@@ -55,6 +63,12 @@ interface CreatorSearchStepProps {
   isReadOnly: boolean;
   /** MO 서브 헤더(단계 이름). */
   mobileHeader: ReactNode;
+  /** 즐겨찾기 탭을 캠페인 플랫폼으로 거름(매칭 platformIdx). */
+  bookmarkPlatformIdx?: number;
+  /** 공구형 캠페인만. 캠페인 플랫폼에 맞는 표 칸. */
+  groupBuyMetrics?: GroupBuyMetricSet;
+  /** 공구형 캠페인만. 제안 창의 캠페인 기본 정보. */
+  proposalCampaignSummary?: ProposalCampaignSummary;
 }
 
 // 캠페인 진행의 크리에이터 탐색(스펙 campaign/progress §2). 매칭 검색과 같은 부품에서 플랫폼 선택만 뺌.
@@ -64,6 +78,9 @@ export function CreatorSearchStep({
   userName,
   isReadOnly,
   mobileHeader,
+  bookmarkPlatformIdx,
+  groupBuyMetrics,
+  proposalCampaignSummary,
 }: CreatorSearchStepProps) {
   const { t } = useTranslation("pages/campaign-progress");
   const { term } = useCreatorTerms();
@@ -87,6 +104,7 @@ export function CreatorSearchStep({
     campaignIdx,
     isBookmarkTab,
     folderIdx,
+    bookmarkPlatformIdx,
     filters: {
       ...detailFilter,
       ...cost,
@@ -166,7 +184,12 @@ export function CreatorSearchStep({
           : (key) => setSort(toggleSearchSort(sort, key))
       }
       sortableKeys={isBookmarkTab ? undefined : SORTABLE_KEYS}
-      hiddenColumnIds={isDesktop ? undefined : TABLET_HIDDEN_COLUMNS}
+      groupBuyMetrics={groupBuyMetrics}
+      hiddenColumnIds={
+        isDesktop
+          ? undefined
+          : TABLET_HIDDEN_COLUMNS[groupBuyMetrics ? "groupBuy" : "brand"]
+      }
       selectedKeys={selection.selectedKeys}
       onChangeSelected={selection.select}
       onChangeAllSelected={selection.selectAll}
@@ -226,7 +249,7 @@ export function CreatorSearchStep({
   );
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div data-flush-screen className="relative flex min-h-0 flex-1 flex-col">
       {mobileHeader}
       <div
         className="flex min-h-0 flex-1 flex-col ds-gap-5 px-4 pb-4 tablet:ds-p-5"
@@ -307,6 +330,8 @@ export function CreatorSearchStep({
       <CreatorOverlays
         overlays={overlays}
         proposalCampaignIdx={campaignIdx}
+        proposalCampaignSummary={proposalCampaignSummary}
+        isGroupBuyCampaign={groupBuyMetrics !== undefined}
         isTabletUp={isTabletUp}
         isDesktop={isDesktop}
       />

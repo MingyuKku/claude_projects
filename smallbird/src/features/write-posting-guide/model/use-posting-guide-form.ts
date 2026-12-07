@@ -25,6 +25,8 @@ interface UsePostingGuideFormInput {
   guide: PostingGuide | null;
   /** AI 가이드를 쓸 수 있는지(결제·등록 때 구독). 처음 고를 방식에 씀. */
   isAiPaid: boolean;
+  /** 사진을 올릴 수 없는 플랫폼. 사진 수는 0, 사진 필수 여부는 비운 값으로 고정함. */
+  isPhotoLocked: boolean;
   /** 저장·건너뛰기·확정 뒤 받은 가이드로 캐시를 바꿈. */
   onSaved: (guide: PostingGuide) => void;
   /** 여러 요청 중 일부만 성공했을 수 있어 실패하면 서버 값을 다시 읽음. */
@@ -39,15 +41,19 @@ export function usePostingGuideForm({
   campaignIdx,
   guide,
   isAiPaid,
+  isPhotoLocked,
   onSaved,
   onFailed,
 }: UsePostingGuideFormInput) {
   const [method, setMethod] = useState<PostingGuideMethod>(
     guide?.method ?? (isAiPaid ? "AI" : "MANUAL"),
   );
-  const [condition, setCondition] = useState<PostingGuideBasicCondition>(
+  const [draftCondition, setCondition] = useState<PostingGuideBasicCondition>(
     guide?.basicCondition ?? createEmptyBasicCondition(),
   );
+  const condition = isPhotoLocked
+    ? { ...draftCondition, minPhotoCount: 0, photoType: null }
+    : draftCondition;
   const [contentGuide, setContentGuide] = useState(guide?.contentGuide ?? "");
   const [pending, setPending] = useState<PendingGuideAction | null>(null);
 

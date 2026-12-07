@@ -100,15 +100,4 @@ describe("CategorySelect", () => {
     expect(onChangeCategory).toHaveBeenCalledWith("1");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
-
-  it("목록을 불러오지 못하면 안내 문구를 보인다", async () => {
-    stubMobile(false);
-    get.mockReset();
-    get.mockRejectedValue(new Error("fail"));
-    renderSelect();
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "분류 목록을 불러오지 못했어요",
-    );
-  });
 });

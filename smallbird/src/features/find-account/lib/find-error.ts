@@ -8,7 +8,7 @@ import {
   SECONDS_PER_MINUTE,
 } from "../model/constants";
 
-import type { FindMessage } from "../model/types";
+import type { FindMessage, FindMessageCode } from "../model/types";
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,9 +41,12 @@ const findErrorDataSchema = z.object({
 });
 export type FindErrorData = z.infer<typeof findErrorDataSchema>;
 
+export type FindChannel = "email" | "phone";
+
 export function mapFindError(
   reason: string,
   data?: FindErrorData,
+  channel: FindChannel = "email",
 ): FindMessage {
   switch (reason) {
     case EMAIL_REASON.authNumMismatch: {
@@ -66,67 +69,24 @@ export function mapFindError(
     }
     case EMAIL_REASON.noResult:
     default:
-      return { code: "notFoundEmail" };
+      return { code: channel === "phone" ? "notFoundPhone" : "notFoundEmail" };
   }
 }
 
-// ─── 통합 인증 서버 에러 코드 ─────────────────────────────────────────
-
-interface AuthCodeEntry {
-  message: FindMessage;
-  /** 폼 아래 인라인 문구로 보이면 true, 아니면 별도 안내 팝업이 필요함. */
-  isInline: boolean;
-}
-
-const NOT_FOUND_MESSAGE: FindMessage = { code: "notFoundPhone" };
-
-const AUTH_CODE_MESSAGES: Record<string, AuthCodeEntry> = {
-  // 이름과 휴대폰 번호가 빅버드 광고주(serviceId=1) 계정과 일치하지 않는 경우.
-  AUTH003: { message: NOT_FOUND_MESSAGE, isInline: true },
-  AUTH004: { message: NOT_FOUND_MESSAGE, isInline: true },
-  AUTH010: { message: { code: "authInfoNotFound" }, isInline: false },
-  AUTH011: { message: { code: "authExpired" }, isInline: false },
-  AUTH012: { message: { code: "authCodeInvalid" }, isInline: true },
-  AUTH015: { message: { code: "authLimit" }, isInline: true },
-  AUTH017: { message: { code: "notApproved" }, isInline: true },
-  AUTH501: { message: { code: "invalidParams" }, isInline: false },
-  AUTH999: { message: { code: "serverError" }, isInline: false },
+/** 폼 아래 문구가 아니라 별도 안내 팝업으로 보여 줄 사유와 그 문구. */
+const POPUP_REASON_CODES: Record<string, FindMessageCode> = {
+  [EMAIL_REASON.mailServerError]: "mailServerError",
+  [EMAIL_REASON.smsFail]: "unknown",
+  // 입력 단계에서 막으므로 서버 검사에 걸리는 건 예외 상황임.
+  [EMAIL_REASON.invalidName]: "invalidParams",
+  [EMAIL_REASON.invalidPhoneNumber]: "invalidParams",
 };
 
-const DEFAULT_AUTH_MESSAGE: FindMessage = { code: "unknown" };
-
-// ApiError 인스턴스도 받으므로 plain object만 통과시키는 Zod 대신 객체 여부만 확인해 읽는다.
-function readRecord(value: unknown, key: string): unknown {
-  if (typeof value !== "object" || value === null) return undefined;
-  return Reflect.get(value, key);
+export function findPopupCode(reason: string): FindMessageCode | undefined {
+  return POPUP_REASON_CODES[reason];
 }
 
 const errorRecordSchema = z.record(z.string(), z.unknown());
-
-/**
- * 인증 서버는 실패를 HTTP 4xx(본문이 `data`에 담긴 `ApiError`)나 200 + `success: false`
- * (본문 자체)로 알려 주므로, 코드는 `source.data.data.code`, `source.data.code`,
- * `source.code` 중 한 곳에 있음.
- */
-export function extractAuthErrorCode(source: unknown): string {
-  const data = readRecord(source, "data");
-  const candidates = [
-    readRecord(readRecord(data, "data"), "code"),
-    readRecord(data, "code"),
-    readRecord(source, "code"),
-  ];
-  const found = candidates.find((value) => typeof value === "string");
-  return typeof found === "string" ? found : "";
-}
-
-export function mapAuthErrorCode(code: string): AuthCodeEntry {
-  return (
-    AUTH_CODE_MESSAGES[code] ?? {
-      message: DEFAULT_AUTH_MESSAGE,
-      isInline: false,
-    }
-  );
-}
 
 // ─── 회원 백엔드 에러 본문 ───────────────────────────────────────────────
 

@@ -37,6 +37,11 @@ import type { CampaignSummary } from "@/entities/campaign";
 import type { SessionViewModel } from "@/entities/session";
 import type { ReactNode } from "react";
 
+const PROGRESS_TYPES: ReadonlySet<CampaignSummary["type"]> = new Set([
+  "pickBrand",
+  "pickGroupBuy",
+] as const);
+
 // 캠페인 현황: 진행 단계 탭·검색·유형 필터·표(PC)/카드(TAB·MO). 탭·검색·유형은 주소 쿼리가 소유함.
 // 셸(헤더·LNB)은 app 레이어의 CampaignLayout이 감쌈.
 export function CampaignStatusPage() {
@@ -114,8 +119,8 @@ export function CampaignStatusPage() {
         return;
       case "manage":
       case "result":
-        // 진행 화면은 PICK형 브랜드형만 있음. 나머지 유형은 아직 준비 중.
-        if (campaign.type !== "pickBrand") {
+        // 진행 화면은 PICK형만 있음. 나머지 유형은 아직 준비 중.
+        if (!PROGRESS_TYPES.has(campaign.type)) {
           toast(tCommon("status.comingSoon"));
           return;
         }

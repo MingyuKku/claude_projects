@@ -10,11 +10,11 @@ export {
   ID_PATTERN,
   idFormatSchema,
   isAllowedUploadExtension,
+  hasRepeatedOrContinuedRun,
   isDeniedId,
   isValidCompanyUrl,
   isValidEmailFormat,
   isValidIdFormat,
-  mapValidPasswordError,
   normalizeCompanyUrl,
   PASSWORD_PATTERN,
   passwordFormatSchema,
@@ -24,7 +24,6 @@ export type {
   CheckStatus,
   FileSizeInfo,
   PasswordErrorCode,
-  ValidPasswordErrorCode,
 } from "./model/join-validation";
 export {
   checkAccountValue,

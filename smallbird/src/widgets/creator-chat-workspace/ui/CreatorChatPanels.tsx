@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useSWRConfig } from "swr";
 
@@ -12,7 +12,10 @@ import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 
 import { isCreatorMessagesKey } from "../api/creator-chat-api";
-import { STATUS_BADGE_VARIANT } from "../model/constants";
+import {
+  STATUS_BADGE_CLASS_NAME,
+  STATUS_BADGE_VARIANT,
+} from "../model/constants";
 import { CreatorChatComposer } from "./CreatorChatComposer";
 import { CreatorChatConversation } from "./CreatorChatConversation";
 
@@ -110,6 +113,9 @@ export function CreatorChatPanels({
             </Button>
             <Badge
               variant={chat.status ? STATUS_BADGE_VARIANT[chat.status] : "gray"}
+              className={
+                chat.status ? STATUS_BADGE_CLASS_NAME[chat.status] : undefined
+              }
             >
               {statusLabel}
             </Badge>
@@ -128,7 +134,7 @@ export function CreatorChatPanels({
           type="auto"
           className={cn("min-h-0 flex-1 bg-muted", SCROLL_VIEWPORT_FIX)}
         >
-          <div className="flex min-h-full flex-col p-5">
+          <div className="flex min-h-full flex-col p-4 tablet:p-5">
             <CreatorChatConversation
               key={chat.key}
               chat={chat}
@@ -143,6 +149,7 @@ export function CreatorChatPanels({
           <CreatorChatComposer
             key={chat.key}
             proposalIdx={proposal.proposalIdx}
+            isRevision={chat.status === "contentConfirm"}
             onSent={handleSent}
           />
         )}
@@ -151,29 +158,33 @@ export function CreatorChatPanels({
         aria-label={t("detail")}
         className={cn(
           "min-h-0 flex-col tablet:w-69.25 tablet:flex-none",
+          // 시안 MO(14104:219297): 본문 여백(앱 main) 안의 테두리 카드, 머리글에 뒤로 가기.
           isDetail ? "flex min-w-0 flex-1" : "hidden tablet:flex",
         )}
       >
-        {isDetail && (
-          <header className="flex h-13.25 shrink-0 items-center justify-between border-b border-border pr-1 pl-4 tablet:hidden">
-            <h2 className="text-base leading-none font-semibold">
-              {t("detail")}
-            </h2>
-            <Button
-              variant="ghost-foreground"
-              size="icon"
-              aria-label={t("closeDetail")}
-              onClick={() => setPanel(null)}
-            >
-              <X className="size-4" />
-            </Button>
-          </header>
-        )}
-        <CreatorInfoPanel
-          proposalIdx={proposal.proposalIdx}
-          hasHeader
-          className="flex-1 max-tablet:rounded-none max-tablet:border-0 max-tablet:[&>header]:hidden"
-        />
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border max-tablet:bg-background tablet:contents">
+          {isDetail && (
+            <header className="flex h-15 shrink-0 items-center gap-2 border-b border-border py-1.5 pr-2 pl-4 tablet:hidden">
+              <Button
+                variant="outline-foreground"
+                size="icon-sm"
+                aria-label={t("closeDetail")}
+                onClick={() => setPanel(null)}
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+              <h2 className="text-base leading-none font-semibold">
+                {t("detail")}
+              </h2>
+            </header>
+          )}
+          <CreatorInfoPanel
+            proposalIdx={proposal.proposalIdx}
+            hasHeader
+            isChat
+            className="flex-1 max-tablet:rounded-none max-tablet:border-0 max-tablet:[&>header]:hidden"
+          />
+        </div>
       </section>
     </div>
   );

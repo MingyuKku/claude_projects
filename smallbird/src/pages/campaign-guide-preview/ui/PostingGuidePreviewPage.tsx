@@ -77,7 +77,7 @@ function PreviewBody({ campaignIdx, token }: PreviewBodyProps) {
     <>
       <CampaignInfoSection preview={preview} />
       <BasicConditionSection preview={preview} />
-      <ExamplesSection preview={preview} />
+      <ExamplesSection preview={preview} isPublic={Boolean(token)} />
     </>
   );
 }

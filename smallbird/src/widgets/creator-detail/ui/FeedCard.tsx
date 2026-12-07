@@ -36,12 +36,19 @@ export function FeedCard({
   // 시안: 인스타그램·틱톡 본문은 2줄. 블로그·X·페이스북 줄 수는 카드가 정함.
   const isTitleOnly = platformCode === "youtube";
   const isTextFirst = TEXT_FIRST_PLATFORMS.has(platformCode);
-  const title = isTitleOnly ? (post.title ?? content) : post.title;
+  // 틱톡은 제목이 따로 없는데 서버가 본문과 같은 값을 title로 줌 → 시안대로 제목 줄을 그리지 않음(사용자 12-04).
+  const title = isTitleOnly
+    ? (post.title ?? content)
+    : platformCode === "tiktok"
+      ? undefined
+      : post.title;
 
   return (
     <li className="relative">
       <SnsPostCard
         className="w-full"
+        // 시안: 상세 최근 피드는 더보기 버튼이 없어 인스타그램 머리글이 48(위아래 14, 좌우 20).
+        headerClassName="h-12"
         platform={platformCode}
         author={author}
         title={title}

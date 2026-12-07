@@ -7,12 +7,18 @@ export interface ProposalForm {
   campaign: ProposalCampaign | null;
   amount: number | null;
   feeRate: number | null;
+  /** 희망 공구 시작일 `yyyy-MM-dd`. */
+  startDate: string | null;
+  /** 최소 보장 개런티(원). */
+  guaranteeAmount: number | null;
 }
 
 export const EMPTY_PROPOSAL_FORM: ProposalForm = {
   campaign: null,
   amount: null,
   feeRate: null,
+  startDate: null,
+  guaranteeAmount: null,
 };
 
 function parseDigits(text: string, maxDigits: number) {
@@ -35,21 +41,44 @@ export function isFeeVisible({ campaign }: ProposalForm) {
   return campaign === null || campaign.isGroupBuy;
 }
 
-/** 다 채웠으면 보낼 값, 아니면 null. 공구형이 아니면 수수료를 보내지 않음(보내면 서버가 거절함). */
-export function toProposalValues({ campaign, amount, feeRate }: ProposalForm) {
+/** 다 채웠으면 보낼 값, 아니면 null. 공구형이 아니면 공구 조건을 보내지 않음(보내면 서버가 거절함). */
+export function toProposalValues({
+  campaign,
+  amount,
+  feeRate,
+  startDate,
+  guaranteeAmount,
+}: ProposalForm) {
   if (!campaign || amount === null) return null;
   const values = { campaignIdx: campaign.campaignIdx, amount };
   if (!campaign.isGroupBuy) return values;
-  return feeRate === null ? null : { ...values, groupBuyFeeRate: feeRate };
+  if (feeRate === null || startDate === null || guaranteeAmount === null) {
+    return null;
+  }
+  return {
+    ...values,
+    groupBuyFeeRate: feeRate,
+    groupBuyStartDate: startDate,
+    guaranteeAmount,
+  };
 }
 
 /** 인사말에서 처음 나오는 닉네임을 강조·치환하려고 나눔. 없으면 null. */
+// 서버 인사말 형식: "안녕하세요, {크리에이터} 크리에이터님! {담당자} 담당자 입니다. …" — 담당자 이름은 " 담당자" 앞 낱말.
+const MANAGER_PATTERN = /(\S+)(?= 담당자)/;
+
 export function splitGreeting(message: string, nickname: string) {
   const index = nickname ? message.indexOf(nickname) : -1;
   if (index === -1) return null;
+  const rest = message.slice(index + nickname.length);
+  const match = MANAGER_PATTERN.exec(rest);
+  const manager = match?.[0] ?? "";
+  const managerAt = match?.index ?? 0;
   return {
     before: message.slice(0, index),
-    after: message.slice(index + nickname.length),
+    beforeManager: rest.slice(0, managerAt),
+    manager,
+    after: rest.slice(managerAt + manager.length),
   };
 }
 

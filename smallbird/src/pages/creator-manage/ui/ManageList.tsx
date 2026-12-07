@@ -99,7 +99,7 @@ function ManageEmpty({
       title={t(`empty.${scope}.title`)}
       // MO 시안에는 설명이 없음.
       description={isTabletUp ? t(`empty.${scope}.description`) : undefined}
-      className="flex-1 gap-4 py-10 tablet:gap-5 desktop:gap-6"
+      className="flex-1 gap-4 py-10 max-tablet:mb-4 tablet:gap-5 desktop:gap-6"
       action={
         <Button variant="outline" className="h-9.5 desktop:h-10" asChild>
           <Link to={ROUTES.creatorSearch}>

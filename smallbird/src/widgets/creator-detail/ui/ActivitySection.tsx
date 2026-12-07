@@ -55,7 +55,8 @@ export function ActivitySection({ target, metrics }: ActivitySectionProps) {
       </h3>
       <div
         className={cn(
-          "grid grid-cols-1 gap-3 *:min-h-88.5 tablet:gap-4",
+          // 시안: 활동 지수 줄 카드 PC 354, TAB·MO 350.
+          "grid grid-cols-1 gap-3 *:min-h-87.5 tablet:gap-4 desktop:*:min-h-88.5",
           hasFollowerMix
             ? "desktop:grid-cols-[298fr_322fr_298fr]"
             : "desktop:grid-cols-2",
@@ -64,7 +65,7 @@ export function ActivitySection({ target, metrics }: ActivitySectionProps) {
         {hasFollowerMix && <FollowerMixCard target={target} />}
         <MetricCard title={t("metrics.title.activityIndex")}>
           {hasActivityIndex ? (
-            <div className="flex min-h-73 flex-1 items-center justify-center">
+            <div className="flex min-h-72.5 flex-1 items-center justify-center">
               <ChartRadar
                 data={AXES.map((axis, index) => ({
                   id: axis,
@@ -79,10 +80,16 @@ export function ActivitySection({ target, metrics }: ActivitySectionProps) {
         </MetricCard>
         <DemographicCard genderRatio={metrics.genderRatio} />
       </div>
-      <div className="grid grid-cols-1 gap-3 tablet:grid-cols-2 tablet:gap-4 tablet:*:min-h-57.5">
+      {/* 시안: 추이·댓글 카드는 모든 기기 230 고정(Figma 선은 안쪽이라 CSS 테두리 2px만큼 차트를 줄임). */}
+      <div className="grid grid-cols-1 gap-3 *:h-57.5 tablet:grid-cols-2 tablet:gap-4">
         <MetricCard
           title={t("metrics.title.trend")}
-          legend={trend.length > 0 && <MetricLegend items={[...trendSeries]} />}
+          // 시안: 추이 범례 배지 사이 8(성별 비율 범례는 12).
+          legend={
+            trend.length > 0 && (
+              <MetricLegend items={[...trendSeries]} className="gap-x-2" />
+            )
+          }
         >
           {trend.length > 0 ? (
             <ChartLine
@@ -90,7 +97,7 @@ export function ActivitySection({ target, metrics }: ActivitySectionProps) {
               xKey="yearMonth"
               formatXTick={getShortMonth}
               series={trendSeries.map(({ key, label }) => ({ key, label }))}
-              className="pl-5"
+              className="h-41 pl-5"
             />
           ) : (
             <MetricEmpty />

@@ -7,7 +7,11 @@ import {
   replace,
 } from "react-router";
 
-import { buildLoginHref, fetchSession } from "@/entities/session";
+import {
+  buildLoginHref,
+  fetchSession,
+  takeSessionRefreshRequest,
+} from "@/entities/session";
 import { isApiError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 
@@ -114,7 +118,9 @@ export const requireSession: MiddlewareFunction = async ({
     context.set(sessionContext, null);
     return;
   }
-  if (lastAllowed?.pattern === pattern) {
+  // 당겨서 새로고침은 같은 화면 안이어도 권한·로그인 상태를 서버에 다시 물음.
+  const isRefresh = takeSessionRefreshRequest();
+  if (!isRefresh && lastAllowed?.pattern === pattern) {
     context.set(sessionContext, lastAllowed.session);
     return;
   }

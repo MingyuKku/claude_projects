@@ -1,12 +1,12 @@
 import { useRef } from "react";
 
 import { AppHeader } from "@/shared/components/app-header";
-import { PullToRefresh } from "@/shared/components/pull-to-refresh";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 
 import { CLIENT_GUIDE_URL } from "../model/navigation";
 import { ShellHeaderActions } from "./ShellHeaderActions";
+import { ShellPullToRefresh } from "./ShellPullToRefresh";
 
 import type { SessionViewModel } from "@/entities/session";
 import type { ReactNode } from "react";
@@ -22,7 +22,7 @@ interface FocusShellProps {
   onBack: () => void;
   children: ReactNode;
   className?: string;
-  /** 본문을 당겨서 페이지를 다시 읽음(터치). 작성 중인 화면처럼 새로고침으로 잃는 것이 있으면 끔. */
+  /** 본문을 당겨서 로그인 상태·헤더·화면 데이터를 다시 받음(터치). 작성 중인 화면처럼 갱신으로 잃는 것이 있으면 끔. */
   isPullToRefreshEnabled?: boolean;
 }
 
@@ -72,7 +72,7 @@ export function FocusShell({
           ref={mainRef}
           className="relative flex min-h-0 min-w-0 flex-1 flex-col"
         >
-          <PullToRefresh
+          <ShellPullToRefresh
             containerRef={mainRef}
             isEnabled={isPullToRefreshEnabled}
           />

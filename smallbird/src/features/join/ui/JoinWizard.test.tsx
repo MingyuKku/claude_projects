@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { SWRConfig } from "swr";
 
-import { memberApi } from "@/shared/api";
+import { ApiError, memberApi } from "@/shared/api";
 
 import { JoinWizard } from "./JoinWizard";
 
@@ -245,36 +245,11 @@ describe("JoinWizard 가입 정보 단계", () => {
     expect(screen.getByRole("button", { name: "다음" })).toBeDisabled();
   });
 
-  it("서버 비밀번호 검증이 거절하면 사유를 보이고 단계를 넘기지 않는다", async () => {
-    const user = userEvent.setup();
-    post.mockImplementation((path: string) =>
-      Promise.resolve(
-        path.startsWith("/check/id")
-          ? { result: 0 }
-          : { result: false, reason: "id" },
-      ),
-    );
-    renderWizardWithRoutes();
-    await skipToInfo(user);
-    await user.type(screen.getByLabelText("아이디"), "tester01");
-    await user.tab();
-    await screen.findByText(/사용 가능한 아이디입니다/);
-    await user.type(screen.getByLabelText("비밀번호"), "Zq7!mkp2");
-    await user.type(screen.getByLabelText("비밀번호 확인"), "Zq7!mkp2");
-
-    await user.click(screen.getByRole("button", { name: "다음" }));
-
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(screen.queryByText("2. 회사 정보")).not.toBeInTheDocument();
-  });
-
-  it("서버 검증을 통과하면 회사 정보 단계로 간다", async () => {
+  it("다음을 누르면 비밀번호 검증 요청 없이 회사 정보 단계로 간다", async () => {
     const user = userEvent.setup();
     get.mockResolvedValue({ category: [] });
     post.mockImplementation((path: string) =>
-      Promise.resolve(
-        path.startsWith("/check/id") ? { result: 0 } : { result: true },
-      ),
+      Promise.resolve(path.startsWith("/check/id") ? { result: 0 } : {}),
     );
     renderWizardWithRoutes();
     await skipToInfo(user);
@@ -287,6 +262,7 @@ describe("JoinWizard 가입 정보 단계", () => {
     await user.click(screen.getByRole("button", { name: "다음" }));
 
     expect(await screen.findByText("2. 회사 정보")).toBeInTheDocument();
+    expect(post).not.toHaveBeenCalledWith("/valid/pw", expect.anything());
   });
 });
 
@@ -310,20 +286,7 @@ describe("JoinWizard 회사 정보 단계", () => {
     });
   }
 
-  it("필수 항목(회사 분류 포함)을 모두 채우고 이메일 확인이 끝나야 다음이 열린다", async () => {
-    // TAB 이상(팝오버)으로 고름. jsdom에는 matchMedia가 없어 화면 폭을 흉내 냄.
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes("min-width"),
-        media: query,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      })),
-    );
-    onTestFinished(() => {
-      vi.unstubAllGlobals();
-    });
+  it("필수 항목을 모두 채우고 이메일 확인이 끝나야 다음이 열린다", async () => {
     const user = userEvent.setup();
     post.mockImplementation((path: string) =>
       Promise.resolve(path.startsWith("/check/email") ? { result: 0 } : {}),
@@ -339,6 +302,13 @@ describe("JoinWizard 회사 정보 단계", () => {
     await user.clear(screen.getByLabelText("담당자 연락처"));
     await user.type(screen.getByLabelText("담당자 연락처"), "010-1234-5678");
     expect(screen.getByLabelText("담당자 연락처")).toHaveValue("01012345678");
+    // 서버가 숫자 15자까지 받으므로 그보다 길게 입력해도 15자에서 멈춤.
+    await user.type(screen.getByLabelText("담당자 연락처"), "9012345678");
+    expect(screen.getByLabelText("담당자 연락처")).toHaveValue(
+      "010123456789012",
+    );
+    await user.clear(screen.getByLabelText("담당자 연락처"));
+    await user.type(screen.getByLabelText("담당자 연락처"), "01012345678");
     await user.type(screen.getByLabelText("사업자 등록번호"), "12345678901");
     expect(screen.getByLabelText("사업자 등록번호")).toHaveValue("1234567890");
     // 이메일은 입력을 멈춘 지 300ms 뒤에 자동으로 중복확인함.
@@ -354,15 +324,10 @@ describe("JoinWizard 회사 정보 단계", () => {
       new File(["x"], "license.pdf", { type: "application/pdf" }),
     );
     expect(await screen.findByText("license.pdf")).toBeInTheDocument();
-    // 회사 분류도 필수라 고르기 전에는 열리지 않음.
-    expect(next).toBeDisabled();
-
-    await user.click(screen.getByRole("button", { name: /대분류/ }));
-    await user.click(await screen.findByRole("option", { name: "뷰티" }));
     expect(next).toBeEnabled();
   });
 
-  it("허용하지 않는 형식과 5MB를 넘는 파일은 올리지 않고 안내한다", async () => {
+  it("허용하지 않는 형식과 30MB를 넘는 파일은 올리지 않고 안내한다", async () => {
     renderWizardWithRoutes();
     const user = userEvent.setup();
     await skipToCompany(user);
@@ -378,10 +343,10 @@ describe("JoinWizard 회사 정보 단계", () => {
     ).toBeInTheDocument();
 
     const big = new File(["x"], "big.png", { type: "image/png" });
-    Object.defineProperty(big, "size", { value: 6 * 1024 * 1024 });
+    Object.defineProperty(big, "size", { value: 31 * 1024 * 1024 });
     await pickFile(view.container, 0, big);
     expect(
-      await screen.findByText("파일 용량은 5MB 이하만 업로드 가능합니다"),
+      await screen.findByText("파일 용량은 30MB 이하만 업로드 가능합니다"),
     ).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
   });
@@ -402,6 +367,41 @@ describe("JoinWizard 회사 정보 단계", () => {
       await screen.findByText("파일업로드 오류가 발생하였습니다"),
     ).toBeInTheDocument();
     expect(screen.queryByText("license.png")).not.toBeInTheDocument();
+  });
+
+  // 서버가 400 본문의 reason으로 거절 사유를 알려 주면 그에 맞는 안내를 보임.
+  it.each([
+    ["invalid_file_type", "이미지 또는 PDF 파일만 선택할 수 있습니다"],
+    ["file_too_large", "파일 용량은 30MB 이하만 업로드 가능합니다"],
+  ])("서버가 %s로 거절하면 해당 안내를 보인다", async (reason, message) => {
+    const user = userEvent.setup();
+    post.mockRejectedValue(new ApiError(400, { result: false, reason }));
+    renderWizardWithRoutes();
+    await skipToCompany(user);
+
+    await pickFile(
+      document.body,
+      0,
+      new File(["x"], "license.png", { type: "image/png" }),
+    );
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.queryByText("license.png")).not.toBeInTheDocument();
+  });
+
+  it("새로 허용된 형식(webp)은 올린다", async () => {
+    const user = userEvent.setup();
+    post.mockResolvedValue({});
+    renderWizardWithRoutes();
+    await skipToCompany(user);
+
+    await pickFile(
+      document.body,
+      0,
+      new File(["x"], "license.webp", { type: "image/webp" }),
+    );
+
+    expect(await screen.findByText("license.webp")).toBeInTheDocument();
   });
 
   it("업로드가 실패한 뒤 같은 파일을 다시 골라도 다시 올린다", async () => {

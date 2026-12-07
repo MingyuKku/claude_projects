@@ -38,6 +38,8 @@ interface ChatMessageProps {
   toolbar?: ReactNode;
   /** 아바타와 이름·말풍선 묶음 사이 간격(기본 8px). 화면마다 시안이 달라 바깥에서 덮어씁니다. */
   rowClassName?: string;
+  /** 말풍선 묶음(말풍선+시각)에 더하는 클래스. 기본 최대 폭(행의 68%)을 화면 시안에 맞춰 덮을 때. */
+  bubbleClassName?: string;
   className?: string;
 }
 
@@ -54,6 +56,7 @@ export function ChatMessage({
   card,
   toolbar,
   rowClassName,
+  bubbleClassName,
   className,
 }: ChatMessageProps) {
   const isMe = side === "me";
@@ -77,6 +80,7 @@ export function ChatMessage({
       size={size}
       time={time}
       editedLabel={editedLabel}
+      className={bubbleClassName}
     />
   );
 

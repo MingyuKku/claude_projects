@@ -43,7 +43,7 @@
     "naver": "네이버 블로그",
     "youtube": "유튜브",
     "tiktok": "틱톡",
-    "x": "엑스",
+    "x": "X",
     "facebook": "페이스북"
   },
   "term": {
@@ -57,6 +57,7 @@
     "avgCommentCount": "평균 댓글 수",
     "avgShareRatio": "평균 공유 수",
     "avgCommentWriterCount": "평균 댓글 작성자 수",
+    "avgDailyVisitCount": "일 평균 방문자 수",
     "expectedCost": "예상 비용",
     "desiredCost": "희망 비용",
     "brandInfluenceIndex": "브랜드 영향력 지수",

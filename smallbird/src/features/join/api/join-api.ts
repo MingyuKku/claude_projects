@@ -5,7 +5,7 @@ import {
   certDecryptResultSchema,
   checkResultSchema,
   joinResultSchema,
-  validPasswordResultSchema,
+  registrationNumberCheckSchema,
 } from "../model/schema";
 
 import type { JoinPayload } from "../model/types";
@@ -22,17 +22,14 @@ export async function checkEmail(email: string) {
   return checkResultSchema.parse(response);
 }
 
-export async function validPassword(
-  id: string,
-  password: string,
-  certIdx: number,
+export async function checkRegistrationNumber(
+  companyRegistrationNumber: string,
 ) {
-  const response = await memberApi.post("/valid/pw", {
-    id,
-    password,
-    certIdx,
-  });
-  return validPasswordResultSchema.parse(response);
+  const response = await memberApi.post(
+    `/check/companyRegistrationNumber/${SERVICE_INDEX}`,
+    { companyRegistrationNumber },
+  );
+  return registrationNumberCheckSchema.parse(response);
 }
 
 export async function certDecrypt(recCert: string, certNum: string) {

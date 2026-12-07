@@ -14,7 +14,13 @@ function setup({
   isEnabled = true,
   scrollTop = 0,
   isOverflowing = false,
-}: { isEnabled?: boolean; scrollTop?: number; isOverflowing?: boolean } = {}) {
+  onRefresh = vi.fn(),
+}: {
+  isEnabled?: boolean;
+  scrollTop?: number;
+  isOverflowing?: boolean;
+  onRefresh?: () => Promise<unknown> | void;
+} = {}) {
   const container = document.createElement("div");
   const scroller = document.createElement("div");
   scroller.style.overflowY = "auto";
@@ -32,7 +38,6 @@ function setup({
   container.append(scroller);
   const indicator = document.createElement("div");
   document.body.append(container, indicator);
-  const onRefresh = vi.fn();
   const containerRef = { current: container };
   const indicatorRef = { current: indicator };
   const hook = renderHook(() =>
@@ -76,6 +81,48 @@ function nextFrames(count: number) {
 }
 
 afterEach(() => document.body.replaceChildren());
+
+describe("usePullToRefresh 갱신이 끝났을 때", () => {
+  afterEach(() => vi.useRealTimers());
+
+  async function pullAndRelease(onRefresh: () => Promise<unknown>) {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const { item, hook } = setup({ onRefresh });
+    pull(item, PAST_THRESHOLD);
+    release(item);
+    expect(hook.result.current.phase).toBe("refreshing");
+    return hook;
+  }
+
+  it("갱신이 끝나도 최소 시간은 보이다가 제자리로 돌아간다", async () => {
+    const hook = await pullAndRelease(() => Promise.resolve());
+
+    await act(() => vi.advanceTimersByTimeAsync(599));
+    expect(hook.result.current.phase).toBe("refreshing");
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(hook.result.current.phase).toBe("idle");
+  });
+
+  it("갱신이 오래 걸리면 끝날 때까지 유지한다", async () => {
+    let finish = () => {};
+    const hook = await pullAndRelease(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    );
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(hook.result.current.phase).toBe("refreshing");
+    finish();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(hook.result.current.phase).toBe("idle");
+  });
+
+  it("갱신이 실패해도 표시가 남지 않는다", async () => {
+    const hook = await pullAndRelease(() => Promise.reject(new Error("fail")));
+
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect(hook.result.current.phase).toBe("idle");
+  });
+});
 
 describe("usePullToRefresh", () => {
   it("맨 위에서 기준을 넘게 당겼다 놓으면 새로고침한다", async () => {

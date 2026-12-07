@@ -62,6 +62,10 @@ export const creatorListItemSchema = z.object({
   brandIndex: z.number().nullable(),
   groupBuyIndex: z.number().nullable(),
   avgCommentWriterCount: z.number().nullable(),
+  /** 플랫폼에 따라 없는 값은 null(조회수는 유튜브·틱톡, 방문자 수는 네이버 블로그). */
+  avgViewCount: z.number().nullish(),
+  avgCommentCount: z.number().nullish(),
+  avgDailyVisitCount: z.number().nullish(),
   expectedCost: z.number().nullable(),
   bookmarked: z.boolean(),
   /** 원본 SNS 채널 주소. 주소 규칙을 모르는 플랫폼이면 null. */

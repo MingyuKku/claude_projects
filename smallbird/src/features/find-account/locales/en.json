@@ -6,7 +6,7 @@
     "authMismatchRemaining": "Verification code doesn't match.\n(Attempts left: {{remaining}}/{{max}})",
     "timeOut": "Input time exceeded",
     "mailServerError": "Mail server error. Try again shortly.",
-    "resendWait": "Try again after the 1-minute verification period ends",
+    "resendWait": "Try again after the 3-minute verification period ends",
     "breakTimeSeconds": "Try again in {{seconds}} sec",
     "breakTimeMinutes": "Try again in {{minutes}} min {{seconds}} sec",
     "notFoundEmail": "No account matches the name and email.",
@@ -15,13 +15,7 @@
     "emailResent": "Code sent by email\n(Sends left: {{remaining}}/{{max}})",
     "kakaoSent": "Code sent via KakaoTalk",
     "kakaoResent": "Code sent via KakaoTalk\n(Sends left: {{remaining}}/{{max}})",
-    "authInfoNotFound": "Verification info not found.",
-    "authExpired": "Verification time expired.",
-    "authCodeInvalid": "Code expired or incorrect.\nTry again.",
-    "authLimit": "Request limit exceeded.\nTry again tomorrow.",
-    "notApproved": "Sign-up not yet approved.",
     "invalidParams": "Invalid request parameters.",
-    "serverError": "Server error.\nTry again later.",
     "unknown": "Something went wrong.\nTry again later."
   },
   "foundIdIntro": "{{name}}'s ID",
@@ -45,6 +39,6 @@
   "methodEmail": "Email",
   "methodKakao": "KakaoTalk",
   "resendTitle": "Resend code",
-  "resendMessage": "Try again after<br />the 1-minute verification period ends.",
+  "resendMessage": "Try again after<br />the 3-minute verification period ends.",
   "alertTitle": "Notice"
 }

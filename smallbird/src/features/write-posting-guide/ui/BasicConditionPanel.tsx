@@ -20,6 +20,8 @@ interface BasicConditionPanelProps {
   /** 패널 안 "기본 조건 설정" 제목. 탭이 없는 AI 방식만 둠(직접 작성은 바로 위 탭 이름과 같음). */
   hasTitle: boolean;
   disabled?: boolean;
+  /** 사진을 올릴 수 없는 플랫폼이라 사진 수(0)를 바꿀 수 없음. */
+  isPhotoLocked: boolean;
 }
 
 // 기본 조건 설정(시안 Requirements Panel): 사진·영상 최소 개수, 필수 키워드(해시태그, 10개), 유의 사항(서식 에디터, 300자), 참고 URL.
@@ -28,6 +30,7 @@ export function BasicConditionPanel({
   onChange,
   hasTitle,
   disabled,
+  isPhotoLocked,
 }: BasicConditionPanelProps) {
   const { t } = useTranslation("features/write-posting-guide");
   const { t: tCommon } = useTranslation();
@@ -66,7 +69,7 @@ export function BasicConditionPanel({
           value={condition.minPhotoCount}
           maxDigits={POSTING_GUIDE_LIMITS.mediaCountDigits}
           onChangeValue={(minPhotoCount) => onChange({ minPhotoCount })}
-          disabled={disabled}
+          disabled={disabled || isPhotoLocked}
         />
         <MediaCountField
           label={t("basic.videoCount")}

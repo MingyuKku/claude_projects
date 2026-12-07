@@ -22,7 +22,18 @@
   },
   "examples": {
     "title": "예시 이미지/영상 첨부",
-    "contentGuide": "콘텐츠 개요"
+    "contentGuide": "콘텐츠 개요",
+    "image": "이미지 예시",
+    "video": "영상 예시",
+    "number": "예시 {{index}}",
+    "contentGuideEmpty": "콘텐츠 개요를 입력하세요.",
+    "imageEmpty": "이미지 예시를 추가하세요.",
+    "videoEmpty": "영상 예시를 추가하세요.",
+    "imageName": "이미지 {{index}}",
+    "videoName": "영상 {{index}}",
+    "openImage": "이미지 {{index}} 크게 보기",
+    "playVideo": "영상 재생",
+    "viewerTitle": "미리보기"
   },
   "noticeShort": "선택한 크리에이터에게 전달될 포스팅 가이드입니다."
 }

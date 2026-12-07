@@ -11,6 +11,7 @@ import {
   useRefreshBookmarkFolders,
   useCreatorTerms,
 } from "@/entities/creator";
+import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { useTranslation } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 
@@ -25,6 +26,8 @@ interface SaveBookmarkPanelProps {
   targets: CreatorViewModel[];
   /** TAB부터는 두 열 한 화면, MO는 크리에이터 → 폴더 두 단계. */
   isTabletUp: boolean;
+  /** 폭이 좁은 TAB. 선택 목록과 폴더를 위아래로 쌓음. */
+  isStacked?: boolean;
   onClose: () => void;
   /** 저장에 성공한 뒤. 보고 있는 목록을 다시 읽는 일은 부르는 쪽이 함. */
   onSaved: () => void;
@@ -36,6 +39,7 @@ interface SaveBookmarkPanelProps {
 export function SaveBookmarkPanel({
   targets,
   isTabletUp,
+  isStacked,
   onClose,
   onSaved,
   onSaveFailed,
@@ -68,24 +72,40 @@ export function SaveBookmarkPanel({
     onSaved();
   }
 
+  const sections = (
+    <>
+      {isCreatorStepVisible && (
+        <SelectedCreatorSection
+          targets={targets}
+          checkedKeys={checkedKeys}
+          onChangeChecked={changeChecked}
+          isStacked={isStacked}
+        />
+      )}
+      {isFolderStepVisible && (
+        <FolderSelectSection
+          selectedFolderIdxs={folderIdxs}
+          onChangeSelectedFolderIdxs={setFolderIdxs}
+        />
+      )}
+    </>
+  );
+
   return (
     <CreatorPanel title={term("saveBookmark")} onClose={onClose}>
-      <div className="flex min-h-0 flex-1 ds-gap-5 ds-px-5 ds-pt-5">
-        {isCreatorStepVisible && (
-          <SelectedCreatorSection
-            targets={targets}
-            checkedKeys={checkedKeys}
-            onChangeChecked={changeChecked}
-          />
-        )}
-        {isFolderStepVisible && (
-          <FolderSelectSection
-            selectedFolderIdxs={folderIdxs}
-            onChangeSelectedFolderIdxs={setFolderIdxs}
-          />
-        )}
-      </div>
-      <div className="grid shrink-0 ds-gap-5 ds-p-5 desktop:grid-cols-2">
+      {isStacked ? (
+        <ScrollPanel
+          className="flex-1"
+          contentClassName="flex flex-col ds-gap-5 ds-px-5 ds-pt-5 *:flex-none"
+        >
+          {sections}
+        </ScrollPanel>
+      ) : (
+        <div className="flex min-h-0 flex-1 ds-gap-5 ds-px-5 ds-pt-5">
+          {sections}
+        </div>
+      )}
+      <div className="grid shrink-0 ds-gap-5 ds-p-5 desktop:grid-cols-[1fr_--spacing(91)]">
         {/* PC는 저장 버튼이 오른쪽 열 폭만 차지함. */}
         <span aria-hidden className="hidden desktop:block" />
         {isFolderStepVisible ? (
