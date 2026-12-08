@@ -69,7 +69,6 @@
     "amount": "提案金额",
     "fee": "手续费",
     "content": "进行内容",
-    "schedule": "期望上传日期",
     "rejected": "提案已被拒绝。"
   },
   "counter": {

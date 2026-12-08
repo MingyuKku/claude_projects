@@ -2,6 +2,7 @@ import { ExternalLink, X } from "lucide-react";
 import { useState } from "react";
 
 import { useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
@@ -45,6 +46,7 @@ export function PostingInquiry({
   const { t: tCommon } = useTranslation();
   const manuscriptMapId = row.manuscriptMapId;
   const isDesktop = layout === "desktop";
+  const isMobile = layout === "mobile";
   const [tab, setTab] = useState<"chat" | "info">("chat");
   const info =
     row.proposalIdx === null
@@ -56,8 +58,17 @@ export function PostingInquiry({
         );
   const chat = (
     <div className="flex min-h-0 flex-1 flex-col gap-5">
-      {manuscriptMapId !== null &&
-        renderConversation({ ...row, manuscriptMapId }, layout)}
+      {manuscriptMapId !== null && (
+        // MO 대화 부품은 원고 화면용이라 테두리가 없어, 문의 화면은 바깥에서 상자를 그림.
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 flex-col",
+            isMobile && "overflow-hidden rounded-lg border",
+          )}
+        >
+          {renderConversation({ ...row, manuscriptMapId }, layout)}
+        </div>
+      )}
       <div className="flex shrink-0 gap-3">
         <Button
           variant="outline"
@@ -68,11 +79,7 @@ export function PostingInquiry({
           {t("action.openPostingLabel")}
           <ExternalLink />
         </Button>
-        <Button
-          className="flex-1 desktop:flex-[1.5]"
-          disabled={!canApprove}
-          onClick={onApprove}
-        >
+        <Button className="flex-1" disabled={!canApprove} onClick={onApprove}>
           {t("approve.actionLong")}
         </Button>
       </div>
@@ -80,14 +87,23 @@ export function PostingInquiry({
   );
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <header className="flex h-15 shrink-0 items-center gap-3 border-b py-1.5 pr-2 pl-5">
+      <header
+        className={cn(
+          "flex shrink-0 items-center border-b py-1.5",
+          isMobile ? "h-13.5 gap-2 pr-1 pl-4" : "h-15 gap-3 pr-2 pl-5",
+        )}
+      >
         <h2 className="min-w-0 flex-1 truncate ds-text-base-none-semibold">
           {t("inquiry.title")}
         </h2>
         <Button
           variant="ghost-foreground"
           size="icon"
-          className="size-12 [&_svg:not([class*='size-'])]:size-6"
+          className={
+            isMobile
+              ? "size-10 [&_svg:not([class*='size-'])]:size-4"
+              : "size-12 [&_svg:not([class*='size-'])]:size-6"
+          }
           aria-label={tCommon("action.close")}
           onClick={onClose}
         >
@@ -95,7 +111,12 @@ export function PostingInquiry({
         </Button>
       </header>
       {isDesktop || !info ? (
-        <div className="flex min-h-0 flex-1 gap-4 px-5 pt-4 pb-5">
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 gap-4 pb-5",
+            isMobile ? "px-4 pt-2" : "px-5 pt-4",
+          )}
+        >
           {chat}
           {isDesktop && info}
         </div>
@@ -103,7 +124,10 @@ export function PostingInquiry({
         <Tabs
           value={tab}
           onValueChange={(next) => setTab(next === "info" ? "info" : "chat")}
-          className="flex min-h-0 flex-1 flex-col gap-4 px-5 pt-1 pb-5"
+          className={cn(
+            "flex min-h-0 flex-1 flex-col gap-4 pb-5 tablet:gap-5",
+            isMobile ? "px-4 pt-2" : "px-5 pt-1",
+          )}
         >
           <TabsList variant="line" className="w-full justify-start">
             <TabsTrigger value="chat" className="flex-none">

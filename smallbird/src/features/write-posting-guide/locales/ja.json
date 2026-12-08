@@ -12,7 +12,8 @@
     },
     "inUse": "利用中",
     "needsPayment": "決済が必要",
-    "serviceInUse": "AIサービス利用中"
+    "serviceInUse": "AIサービス利用中",
+    "notSubscribed": "AIサービス未加入"
   },
   "tab": {
     "basic": "基本条件設定",
@@ -31,7 +32,7 @@
     "noticePlaceholder": "注意事項を入力してください。",
     "referenceUrl": "参考URL",
     "referenceUrlPlaceholder": "参考URLを入力してください。",
-    "addUrl": "追加",
+    "addUrl": "URL追加",
     "removeUrl": "削除",
     "editor": {
       "toolbar": "書式ツール",
@@ -60,7 +61,7 @@
   "dialog": {
     "skip": {
       "title": "投稿ガイドをスキップ",
-      "description": "ガイド作成は任意です。ガイドがないとクリエイターの投稿の質が下がる場合があります。また、投稿ガイドを既に利用した場合、その利用料金は返金されません。",
+      "description": "ガイド作成は任意です。ガイドがないとクリエイターの投稿の質が下がる場合があります。また、AI投稿ガイドを既に利用した場合、その利用料金は返金されません。",
       "action": "スキップ"
     },
     "confirm": {

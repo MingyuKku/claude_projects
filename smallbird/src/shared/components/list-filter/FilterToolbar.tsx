@@ -4,7 +4,7 @@ import { comboboxTriggerVariants } from "@/shared/components/combobox";
 import { FILTER_PANEL, MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery, type CssVariableStyle } from "@/shared/lib";
-import { usePanelParam } from "@/shared/lib/usePanelParam";
+import { usePanelParam } from "@/shared/lib/use-panel-param";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 

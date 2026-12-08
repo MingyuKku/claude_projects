@@ -5,7 +5,7 @@ import { cn } from "@/shared/lib/utils";
 import { FileDropHint } from "./FileDropHint";
 import { fieldTextareaClassName } from "./styles";
 import { TextCounter } from "./TextCounter";
-import { useTextLength } from "./useTextLength";
+import { useTextLength } from "./use-text-length";
 
 import type { ComponentProps, ReactNode } from "react";
 

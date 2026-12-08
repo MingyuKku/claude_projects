@@ -12,9 +12,9 @@
   },
   "basic": {
     "title": "基本条件設定",
-    "photoCount": "写真数(最小)",
+    "photoCount": "最小写真数",
     "photoUnit": "枚以上",
-    "videoCount": "動画数(最小)",
+    "videoCount": "最小動画数",
     "videoUnit": "本以上",
     "keywords": "必須キーワード（ハッシュタグ）",
     "notice": "注意事項",

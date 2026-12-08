@@ -1,1 +1,1 @@
-export { setupI18n } from "./setupI18n";
+export { setupI18n } from "./setup-i18n";

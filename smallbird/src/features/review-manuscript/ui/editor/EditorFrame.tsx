@@ -39,21 +39,22 @@ export function EditorFrame({
   const { t: tCommon } = useTranslation();
   const [isLeaveOpen, setIsLeaveOpen] = useState(false);
   const isMobile = layout === "mobile";
+  const isTablet = layout === "tablet";
   const back = () => (isDirty ? setIsLeaveOpen(true) : onClose());
   const memoButton = (
     <Button
-      variant={isMobile ? "outline" : "outline-foreground"}
+      variant="outline-foreground"
       size="sm"
       className={cn(isMobile && "flex-1")}
       onClick={onClickMemo}
     >
-      {!isMobile && <NotepadText />}
+      <NotepadText />
       {t("editor.memo")}
     </Button>
   );
   const saveButton = (
     <Button
-      variant="outline"
+      variant="outline-foreground"
       size="sm"
       className={cn(isMobile && "flex-1")}
       isLoading={isSaving}
@@ -67,14 +68,17 @@ export function EditorFrame({
   return (
     <section
       aria-label={t("editor.heading")}
-      className="flex min-h-0 flex-1 flex-col bg-background"
+      className={cn(
+        "flex min-h-0 flex-1 flex-col bg-background",
+        isTablet && "overflow-hidden rounded-lg border",
+      )}
     >
       <header
         className={cn(
           "flex shrink-0 border-b bg-background",
           isMobile
             ? "flex-col gap-2 px-4 pt-2 pb-3"
-            : "h-15 items-center gap-3 px-5 py-3",
+            : ["h-15 items-center px-5 py-3", isTablet ? "gap-2" : "gap-3"],
         )}
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -86,11 +90,18 @@ export function EditorFrame({
           >
             <ChevronLeft />
           </Button>
-          <h2 className="min-w-0 flex-1 truncate ds-text-base-7-semibold">
+          <h2
+            className={cn(
+              "min-w-0 flex-1 truncate",
+              isTablet
+                ? "ds-text-base-none-semibold"
+                : "ds-text-base-7-semibold",
+            )}
+          >
             {t("editor.heading")}
           </h2>
         </div>
-        <div className="flex gap-2 tablet:gap-3">
+        <div className="flex gap-2 desktop:gap-3">
           {memoButton}
           {saveButton}
         </div>

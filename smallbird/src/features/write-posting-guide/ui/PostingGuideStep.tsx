@@ -47,7 +47,7 @@ interface PostingGuideStepProps {
 }
 
 // 캠페인 진행 1단계 포스팅 가이드(스펙 campaign/progress §1): 방식 카드, 기본 조건, 예시 탭의 콘텐츠 개요, 미리보기(새 탭).
-// 예시 카드는 동작마다 바로 저장. AI 생성·AI 결제는 준비 중(서버가 아직 임시 문구만 채움).
+// AI 생성·AI 결제는 준비 중(서버가 아직 임시 문구만 채움).
 export function PostingGuideStep({
   campaignIdx,
   isReadOnly,
@@ -127,10 +127,13 @@ function PostingGuideEditor({
   });
   const [dialog, setDialog] = useState<GuideDialog | null>(null);
   const isLocked = isReadOnly || guide?.status === "CONFIRMED";
+  // MO에서 이 배지만 기본보다 높음.
   const paymentBadge = isAiPaid ? (
-    <Badge size="sm">{t("method.inUse")}</Badge>
+    <Badge size="sm" className="h-5">
+      {t("method.inUse")}
+    </Badge>
   ) : (
-    <Badge size="sm" variant="gray">
+    <Badge size="sm" variant="gray" className="h-5">
       {t("method.needsPayment")}
     </Badge>
   );
@@ -140,13 +143,14 @@ function PostingGuideEditor({
   }
 
   async function handleSaveDraft() {
-    const isSaved = await form.saveDraft(exampleActions.whenIdle);
+    const isSaved = await form.saveDraft(exampleActions.flush);
     toast(isSaved ? t("toast.saved") : t("toast.saveFailed"));
   }
 
   async function handleConfirm() {
     setDialog(null);
-    if (!(await form.confirm())) toast(t("toast.saveFailed"));
+    if (!(await form.confirm(exampleActions.flush)))
+      toast(t("toast.saveFailed"));
   }
 
   async function handleSkip() {
@@ -159,16 +163,15 @@ function PostingGuideEditor({
     method: form.method,
     pending: form.pending,
     // 임시저장·건너뛰기는 예시 저장 중에도 누를 수 있고, 예시 저장이 끝난 뒤 보냄(늦게 온 응답이 새 카드를 가리지 않게).
-    // 막으면 카드 입력 직후 누른 첫 클릭이 버려짐(mousedown의 blur 저장이 click 전에 버튼을 끔).
     isLocked,
     // 예시 카드는 없어도 되지만, 있으면 제목·코멘트가 필수(*). 예시 저장 중에는 확정 전 상태를 알 수 없어 막음.
     isComplete:
       form.isComplete &&
       !exampleActions.isBusy &&
-      examples.every(
-        (example) =>
-          example.title.trim() !== "" && example.comment.trim() !== "",
-      ),
+      examples.every((example) => {
+        const { title, comment } = exampleActions.textOf(example);
+        return title.trim() !== "" && comment.trim() !== "";
+      }),
     onSkip: () => setDialog("skip"),
     // 저장된 내용을 새 탭에서 봄(시안: 별도 화면, 닫기·버튼 없음). 한 번도 저장 전이면 볼 것이 없어 막음.
     isPreviewDisabled: guide === null,
@@ -208,7 +211,7 @@ function PostingGuideEditor({
             variant={isAiPaid ? "blue" : "gray"}
             className="desktop:hidden"
           >
-            {isAiPaid ? t("method.serviceInUse") : t("method.needsPayment")}
+            {isAiPaid ? t("method.serviceInUse") : t("method.notSubscribed")}
           </Badge>
         </div>
         <ChoiceCardGroup

@@ -33,6 +33,7 @@ export function VisitDetailPanel({
       title={t("visit.detail.title")}
       onClose={onClose}
       isNarrowOnMobile
+      contentClassName="gap-4 tablet:gap-5"
     >
       {error && !detail ? (
         <LoadError onClickRetry={() => void mutate()} />

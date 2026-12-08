@@ -61,9 +61,9 @@ export function PullToRefresh({
         <svg
           viewBox="0 0 24 24"
           className={cn(
-            "size-6",
+            "size-9",
             isRefreshing
-              ? "animate-spin [animation-duration:1s] [animation-timing-function:steps(12)] motion-reduce:animate-none"
+              ? "animate-spin [animation-timing-function:steps(12)] motion-reduce:animate-none"
               : "rotate-[calc(var(--ptr-turn,0)*90deg)]",
           )}
         >

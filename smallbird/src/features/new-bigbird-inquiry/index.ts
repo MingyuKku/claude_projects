@@ -1,5 +1,5 @@
 export { getCampaignsState } from "./model/campaigns-state";
-export { useRegisterBigbirdInquiry } from "./model/useRegisterBigbirdInquiry";
+export { useRegisterBigbirdInquiry } from "./model/use-register-bigbird-inquiry";
 export { NewBigbirdInquiryForm } from "./ui/NewBigbirdInquiryForm";
 export type {
   InquiryCampaignOption,

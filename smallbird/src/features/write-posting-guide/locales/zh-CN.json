@@ -12,7 +12,8 @@
     },
     "inUse": "使用中",
     "needsPayment": "需付款",
-    "serviceInUse": "AI服务使用中"
+    "serviceInUse": "AI服务使用中",
+    "notSubscribed": "未订阅AI服务"
   },
   "tab": {
     "basic": "基本条件设置",
@@ -31,7 +32,7 @@
     "noticePlaceholder": "请填写注意事项。",
     "referenceUrl": "参考URL",
     "referenceUrlPlaceholder": "请输入参考URL。",
-    "addUrl": "添加",
+    "addUrl": "添加URL",
     "removeUrl": "删除",
     "editor": {
       "toolbar": "格式工具",
@@ -60,7 +61,7 @@
   "dialog": {
     "skip": {
       "title": "跳过发帖指南",
-      "description": "指南为可选项。没有指南时,创作者的发帖质量可能下降。若已使用发帖指南,其费用不予退还。",
+      "description": "指南为可选项。没有指南时,创作者的发帖质量可能下降。若已使用AI发帖指南,其费用不予退还。",
       "action": "跳过"
     },
     "confirm": {

@@ -41,9 +41,11 @@ export function SelectedCreatorSection({
             : "flex-1",
         )}
       >
+        {/* 가로로 넘치지 않으므로 첫 열을 고정하지 않음. 고정(sticky) 칸은 행 구분선을 덮어 체크박스 칸에만 선이 빠짐. */}
         <Table
           size="xs"
           aria-label={t("selected.title")}
+          isFirstColumnSticky={false}
           containerClassName="overflow-visible rounded-none border-0"
         >
           <TableBody>

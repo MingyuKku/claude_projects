@@ -1,6 +1,6 @@
 import { PullToRefresh } from "@/shared/components/pull-to-refresh";
 
-import { usePullRefreshAction } from "../model/usePullRefreshAction";
+import { usePullRefreshAction } from "../model/use-pull-refresh-action";
 
 import type { ComponentProps } from "react";
 

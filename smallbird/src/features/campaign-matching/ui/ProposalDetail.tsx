@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 
 import { useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
@@ -50,7 +51,13 @@ export function ProposalDetail({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <header className="flex h-13.5 shrink-0 items-center justify-between gap-2 py-1.5 pr-1 pl-4 tablet:h-15 tablet:pr-2 tablet:pl-5">
+      {/* PC의 선은 아래 본문 줄의 위 선이라 TAB·MO만 둠. */}
+      <header
+        className={cn(
+          "flex h-13.5 shrink-0 items-center justify-between gap-2 py-1.5 pr-1 pl-4 tablet:h-15 tablet:pr-2 tablet:pl-5",
+          !isDesktop && "border-b",
+        )}
+      >
         <h2 className="truncate ds-text-base-none-semibold">
           {t("detail.title")}
         </h2>

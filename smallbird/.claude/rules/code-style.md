@@ -6,7 +6,13 @@ paths:
 
 # 코드 스타일
 
-포맷, import 정렬, `any`·type import, `enum`·default export 금지, 훅 규칙, 접근성 기본 검사는 Prettier/ESLint가 집행하므로 여기에 적지 않습니다. 파일·변수·타입의 대소문자 규칙도 주변 코드를 따릅니다. 이 문서는 도구가 판단하지 못하는 규칙만 다룹니다.
+포맷, import 정렬, `any`·type import, `enum`·default export 금지, 훅 규칙, 접근성 기본 검사는 Prettier/ESLint가 집행하므로 여기에 적지 않습니다. 변수·타입의 대소문자 규칙도 주변 코드를 따릅니다. 이 문서는 도구가 판단하지 못하는 규칙만 다룹니다.
+
+## 파일 이름
+
+- 컴포넌트를 export하는 `.tsx`는 PascalCase(`CampaignCard.tsx`)이고, 나머지 파일(`.tsx` 훅 포함)과 폴더는 kebab-case입니다(`use-countdown.ts`). 로케일 파일은 언어 코드를 그대로 씁니다(`zh-CN.json`).
+- 테스트는 대상 파일 표기를 따릅니다(`use-countdown.test.ts`). shadcn CLI가 만든 `shared/ui` 파일은 kebab-case입니다.
+- 파일 이름을 바꾸면 문서·skill·스크립트 주석의 경로와 `vi.mock` 경로 문자열도 고칩니다(tsc는 import만 잡습니다). export 이름은 그대로 둡니다.
 
 ## 이벤트 핸들러 이름
 

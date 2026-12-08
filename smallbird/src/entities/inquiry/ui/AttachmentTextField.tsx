@@ -20,7 +20,7 @@ import { Button } from "@/shared/ui/button";
 
 import { ATTACHMENT_LIMITS, getAttachmentKind } from "../lib/attachment-rules";
 
-import type { InquiryAttachments } from "../model/useInquiryAttachments";
+import type { InquiryAttachments } from "../model/use-inquiry-attachments";
 import type { ComponentProps } from "react";
 
 // 동영상의 첫 장면을 뽑는 동안과 뽑지 못했을 때는 빈 칸 위에 재생 아이콘만 얹음(FileThumbnail이 아이콘을 그림).

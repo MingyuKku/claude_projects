@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Tabs as TabsPrimitive } from "radix-ui"
 import * as React from "react"
 
-import { useActiveTabIndicator } from "@/shared/lib/useActiveTabIndicator"
+import { useActiveTabIndicator } from "@/shared/lib/use-active-tab-indicator"
 import { cn } from "@/shared/lib/utils"
 
 function Tabs({

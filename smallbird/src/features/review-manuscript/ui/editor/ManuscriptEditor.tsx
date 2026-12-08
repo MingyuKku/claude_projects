@@ -7,6 +7,7 @@ import {
   useManuscriptDraft,
 } from "@/entities/campaign-progress";
 import { LoadError } from "@/entities/creator";
+import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
@@ -203,7 +204,10 @@ function LoadedEditor({
       onSave={() => void handleSave()}
       isBusy={isBusy}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 tablet:gap-6 tablet:px-5 tablet:pb-5">
+      <ScrollPanel
+        className="flex-1"
+        contentClassName="flex flex-col gap-4 px-4 pt-4 tablet:gap-5 tablet:px-5 desktop:gap-6"
+      >
         {/* v2 순서: 글자 원고는 사진·동영상이 맨 위(유튜브·틱톡은 그 아래 제목). */}
         {format.kind !== "rich" && (
           <ManuscriptMediaEditor
@@ -225,7 +229,8 @@ function LoadedEditor({
             }}
           />
         )}
-        <div className="flex min-h-90 flex-1 flex-col gap-2 tablet:min-h-130">
+        {/* contain: 긴 본문이 칸을 늘리지 않고 편집 칸 안에서 스크롤되게 함 */}
+        <div className="flex min-h-97 flex-1 flex-col gap-2 [contain:size] tablet:min-h-130">
           <p className="ds-text-sm-5-medium">
             {t("editor.body")}
             <span className="ds-text-sm-5-semibold text-primary"> *</span>
@@ -251,7 +256,7 @@ function LoadedEditor({
               value={text}
               maxLength={format.bodyMaxLength}
               className="flex-1"
-              textareaClassName="h-full"
+              textareaClassName="h-auto flex-1"
               disabled={isBusy}
               onChange={(event) => {
                 setText(event.target.value);
@@ -260,29 +265,29 @@ function LoadedEditor({
             />
           )}
         </div>
-        <div className="flex gap-3 pb-4 tablet:pb-0">
-          <Button
-            variant="outline"
-            className="flex-1 text-primary"
-            onClick={() => toast(tCommon("status.comingSoon"))}
-          >
-            <WandSparkles />
-            {t("editor.ai")}
-          </Button>
-          <Button
-            className="flex-1"
-            isLoading={saver.pending === "request"}
-            disabled={
-              isBusy ||
-              !hasChanges ||
-              isBodyEmpty ||
-              (hasTitle && title.trim() === "")
-            }
-            onClick={() => void handleRequest()}
-          >
-            {t("editor.request")}
-          </Button>
-        </div>
+      </ScrollPanel>
+      <div className="flex shrink-0 gap-3 p-5">
+        <Button
+          variant="outline"
+          className="flex-1 text-primary"
+          onClick={() => toast(tCommon("status.comingSoon"))}
+        >
+          <WandSparkles />
+          {t("editor.ai")}
+        </Button>
+        <Button
+          className="flex-1"
+          isLoading={saver.pending === "request"}
+          disabled={
+            isBusy ||
+            !hasChanges ||
+            isBodyEmpty ||
+            (hasTitle && title.trim() === "")
+          }
+          onClick={() => void handleRequest()}
+        >
+          {t("editor.request")}
+        </Button>
       </div>
       <ManuscriptEditorDialogs
         isSentOpen={isSent}

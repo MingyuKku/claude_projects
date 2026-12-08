@@ -54,7 +54,7 @@ vi.mock("@/features/realtime-consultation", () => ({
     isRequesting: false,
   }),
 }));
-vi.mock("@/shared/lib/useMediaQuery", () => ({
+vi.mock("@/shared/lib/use-media-query", () => ({
   useMediaQuery: () => mocks.isDesktop,
 }));
 vi.mock("@/widgets/bigbird-inquiry-workspace", () => ({

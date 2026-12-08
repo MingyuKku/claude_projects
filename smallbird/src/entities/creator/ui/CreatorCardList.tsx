@@ -19,6 +19,16 @@ import { CreatorBookmarkToggle } from "./CreatorRowActions";
 import type { CreatorViewModel, MatchingPlatform } from "../model/types";
 import type { ReactNode } from "react";
 
+export type CreatorCardLayout = "matching" | "progress";
+
+export const CARD_LAYOUT_CLASS_NAMES: Record<
+  CreatorCardLayout,
+  { gap: string; value: string }
+> = {
+  matching: { gap: "gap-3", value: "leading-5" },
+  progress: { gap: "gap-4", value: "leading-4" },
+};
+
 interface CreatorCardListProps {
   items: CreatorViewModel[];
   selectedKeys: ReadonlySet<string>;
@@ -30,6 +40,7 @@ interface CreatorCardListProps {
   onClickItem: (creator: CreatorViewModel) => void;
   /** 카드 아래(다음 쪽 표식·읽는 중·재시도). */
   footer?: ReactNode;
+  layout?: CreatorCardLayout;
   className?: string;
 }
 
@@ -42,16 +53,18 @@ export function CreatorCardList({
   onClickPropose,
   onClickItem,
   footer,
+  layout = "matching",
   className,
 }: CreatorCardListProps) {
   const { t } = useTranslation("entities/creator");
   const { term } = useCreatorTerms();
   const { findPlatform } = useCreatorLabels();
   const getMetricTexts = useCreatorMetricTexts();
+  const { gap, value } = CARD_LAYOUT_CLASS_NAMES[layout];
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
-      <ul aria-label={t("list.label")} className="flex flex-col gap-3">
+    <div className={cn("flex flex-col", gap, className)}>
+      <ul aria-label={t("list.label")} className={cn("flex flex-col", gap)}>
         {items.map((item) => {
           const metrics = getMetricTexts(item);
 
@@ -104,17 +117,23 @@ export function CreatorCardList({
                 </div>
                 <div className="flex flex-col gap-2 px-3 pb-3">
                   <dl className="flex gap-2">
-                    <MetricCell className="min-w-30" label={term("platform")}>
+                    <MetricCell
+                      className="min-w-30"
+                      valueClassName={value}
+                      label={term("platform")}
+                    >
                       <PlatformName platform={findPlatform(item.platformIdx)} />
                     </MetricCell>
                     <MetricCell
                       className="min-w-0"
+                      valueClassName={value}
                       label={t("column.brandIndex")}
                     >
                       {metrics.brandIndex}
                     </MetricCell>
                     <MetricCell
                       className="min-w-0"
+                      valueClassName={value}
                       label={t("column.groupBuyIndex")}
                     >
                       {metrics.groupBuyIndex}
@@ -143,12 +162,19 @@ export function CreatorCardList({
 interface MetricCellProps {
   label: string;
   className?: string;
+  /** 값 글자의 줄 높이(leading-*). */
+  valueClassName: string;
   children: ReactNode;
 }
 
 // 칸 셋이 폭을 나누되, 플랫폼 칸은 최소 폭이 있고 이름이 길면 글자만큼 넓어짐.
 // 시안 테두리는 안쪽 선이라 크기를 늘리지 않게 inset ring으로 그림. 글자는 기기별 토큰이 아닌 고정값.
-function MetricCell({ label, className, children }: MetricCellProps) {
+function MetricCell({
+  label,
+  className,
+  valueClassName,
+  children,
+}: MetricCellProps) {
   return (
     <div
       className={cn(
@@ -159,7 +185,12 @@ function MetricCell({ label, className, children }: MetricCellProps) {
       <dt className="pt-3 pb-1 text-xs leading-4 font-semibold break-words text-foreground">
         {label}
       </dt>
-      <dd className="mt-auto truncate pb-3 text-sm leading-5 text-foreground">
+      <dd
+        className={cn(
+          "mt-auto truncate pb-3 text-sm text-foreground",
+          valueClassName,
+        )}
+      >
         {children}
       </dd>
     </div>

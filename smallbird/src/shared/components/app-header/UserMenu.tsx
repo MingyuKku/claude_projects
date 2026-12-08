@@ -1,6 +1,6 @@
 import { ChevronDown, LogOut, Settings } from "lucide-react";
 
-import { useMenuFocusReturn } from "@/shared/lib/useMenuFocusReturn";
+import { useMenuFocusReturn } from "@/shared/lib/use-menu-focus-return";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import {

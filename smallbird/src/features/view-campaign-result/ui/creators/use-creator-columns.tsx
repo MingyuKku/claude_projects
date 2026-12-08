@@ -18,8 +18,11 @@ const METRIC_KEYS: (keyof CreatorPerformanceMetrics)[] = [
   "share",
 ];
 
+const METRIC_COLUMN_CLASS_NAME = "w-21.75";
+const INTERACTION_COLUMN_CLASS_NAME = "w-27.25";
+
 // ponytail: 플랫폼 칸은 캠페인 등록 플랫폼 로고(서버 플랫폼 이름은 형식 미정). 행마다 다르면 서버 값으로 바꿈.
-const PLATFORM_ICONS: Record<CampaignPlatform, PlatformIconName> = {
+export const PLATFORM_ICONS: Record<CampaignPlatform, PlatformIconName> = {
   INSTAGRAM: "instagram",
   REELS: "instagram",
   NAVER_BLOG: "naver",
@@ -39,6 +42,7 @@ export function useCreatorColumns(
     {
       id: "platform",
       header: t("creators.column.platform"),
+      className: METRIC_COLUMN_CLASS_NAME,
       isCentered: true,
       render: () =>
         platform ? (
@@ -54,6 +58,10 @@ export function useCreatorColumns(
     ...METRIC_KEYS.map((key) => ({
       id: key,
       header: t(`creators.column.${key}`),
+      className:
+        key === "interaction"
+          ? INTERACTION_COLUMN_CLASS_NAME
+          : METRIC_COLUMN_CLASS_NAME,
       isCentered: true,
       render: (row: CreatorPerformanceRow) => {
         const value = row.metrics[key];

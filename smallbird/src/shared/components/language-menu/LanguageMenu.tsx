@@ -1,8 +1,8 @@
 import { Check, ChevronDown, Globe } from "lucide-react";
 
 import { MEDIA_QUERY } from "@/shared/config";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
-import { useMenuFocusReturn } from "@/shared/lib/useMenuFocusReturn";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
+import { useMenuFocusReturn } from "@/shared/lib/use-menu-focus-return";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import {

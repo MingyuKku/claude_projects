@@ -11,18 +11,15 @@ import {
   useRealtimeSessionLines,
 } from "@/entities/inquiry";
 import { EditableChatMessage } from "@/features/edit-inquiry-message";
-import {
-  ChatDivider,
-  MY_AVATAR_CLASS_NAME,
-} from "@/shared/components/chat-message";
+import { ChatDivider } from "@/shared/components/chat-message";
 import { EmptyState } from "@/shared/components/empty-state";
 import { useTranslation } from "@/shared/i18n";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useRefreshListOnRead } from "@/shared/lib";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 import { formatDividerDate, formatMessageTime } from "../lib/format";
 import { IS_BUYER_WRITE_ENABLED } from "../model/constants";
 import { isQnaSource } from "../model/menu";
-import { useRefreshListOnRead } from "../model/useRefreshListOnRead";
 import { QnaConversation } from "./QnaConversation";
 
 import type { BuyerInquiryViewModel } from "@/entities/inquiry";
@@ -177,7 +174,7 @@ function PurchaserConversation({
                   name={name}
                   // 텍스트만 있는 말풍선과 같은 프로필 이미지. 빠지면 첨부가 붙은 메시지만 기본 아바타로 보임.
                   avatarSrc={isMine ? myAvatarSrc : avatarSrc}
-                  avatarClassName={isMine ? MY_AVATAR_CLASS_NAME : undefined}
+                  hasAvatarBorder={isMine}
                   size={isTablet ? "sm" : "md"}
                   rowClassName={isMine ? "desktop:gap-3" : undefined}
                   time={
@@ -190,7 +187,7 @@ function PurchaserConversation({
                             message={groupedText}
                             name={name}
                             avatarSrc={myAvatarSrc}
-                            avatarClassName={MY_AVATAR_CLASS_NAME}
+                            hasAvatarBorder
                             time={formatMessageTime(groupedText.createdAt)}
                             size={isTablet ? "sm" : "md"}
                             // Figma 구매자 PC 내 메시지(6756:28994)는 아바타와 12px, 나머지는 8px입니다. 텍스트만 보낸 말풍선(아래)과 같습니다.
@@ -220,7 +217,7 @@ function PurchaserConversation({
                     message={row.message}
                     name={name}
                     avatarSrc={isMine ? myAvatarSrc : avatarSrc}
-                    avatarClassName={isMine ? MY_AVATAR_CLASS_NAME : undefined}
+                    hasAvatarBorder={isMine}
                     time={formatMessageTime(row.message.createdAt)}
                     size={isTablet ? "sm" : "md"}
                     // Figma 구매자 PC 내 메시지(6756:28994)는 아바타와 12px, 나머지는 8px입니다.

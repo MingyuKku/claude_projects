@@ -401,7 +401,11 @@ describe("매칭 상세보기", () => {
 
     expect(screen.getByText("캠페인 제안 및 협상 단계")).toBeInTheDocument();
     expect(screen.getByText("안녕하세요, 함께해 주세요.")).toBeInTheDocument();
-    expect(screen.getByText("2026.12.01 ~ 2026.12.10")).toBeInTheDocument();
+    // 제안 카드에 희망 업로드 일정은 보이지 않음.
+    expect(screen.queryByText("희망 업로드 일정")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("2026.12.01 ~ 2026.12.10"),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "수락" })).toBeEnabled();
 
     await user.click(screen.getByRole("tab", { name: "크리에이터 정보" }));

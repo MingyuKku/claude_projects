@@ -5,7 +5,7 @@ import { PayCard, PayCardAddButton } from "@/shared/components/cards";
 import { EmptyState } from "@/shared/components/empty-state";
 import { SkeletonGroup } from "@/shared/components/skeleton-presets";
 import { useTranslation } from "@/shared/i18n";
-import { useDialogTarget } from "@/shared/lib/useDialogTarget";
+import { useDialogTarget } from "@/shared/lib/use-dialog-target";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";

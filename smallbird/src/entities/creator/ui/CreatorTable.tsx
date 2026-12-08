@@ -56,9 +56,8 @@ const COLUMN_CLASS_NAMES = {
   actions: "min-w-27 desktop:min-w-25.5",
 };
 
-// 시안 머리글 높이·배경. 체크박스가 있는 공통 머리글은 여백이 커서 덮음.
-const TABLE_CLASS_NAME =
-  "data-[header-tone=gray]:[--table-header-bg:color-mix(in_oklab,var(--color-muted)_40%,var(--color-background))] [&_th]:h-12 [&_th]:py-0";
+// 체크박스가 있는 공통 머리글은 여백이 커서 높이를 덮음.
+const TABLE_CLASS_NAME = "[&_th]:h-12 [&_th]:py-0";
 
 // 자리를 차지하는 스크롤바는 열 합이 폭을 넘어 가로로 넘치게 하므로 겹치는 스크롤바를 쓰고, 머리글 높이만큼 내려 시작함.
 const SCROLL_BAR_STYLE = { top: "3rem" };
@@ -181,7 +180,7 @@ export function CreatorTable({
               </TableCell>
               <TableCell className="max-w-0 desktop:px-3">
                 <div className="flex items-center ds-gap-3">
-                  <Avatar size="sm">
+                  <Avatar size="sm" hasBorder>
                     <AvatarImage
                       src={item.profileImageUrl ?? undefined}
                       alt=""

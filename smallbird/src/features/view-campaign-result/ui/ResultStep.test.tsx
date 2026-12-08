@@ -235,6 +235,8 @@ describe("ResultStep", () => {
     await user.click(within(list).getByRole("button", { name: "평가하기" }));
     const submit = await screen.findByRole("button", { name: "평가 등록하기" });
     expect(submit).toBeDisabled();
+    // 채널 주소가 API에 없어 캠페인 플랫폼 버튼은 꺼 둠.
+    expect(screen.getByRole("button", { name: "인스타그램" })).toBeDisabled();
     await user.click(screen.getByRole("radio", { name: "5점" }));
     await user.type(
       screen.getByPlaceholderText("다른 캠페인을 위해 피드백을 작성해 주세요."),
@@ -285,9 +287,12 @@ describe("ResultStep", () => {
     await user.click(
       within(list).getAllByRole("button", { name: "상세 보기" })[0]!,
     );
-    expect(
-      await screen.findByText("크리에이터 성과 상세보기"),
-    ).toBeInTheDocument();
+    const title = await screen.findByText("크리에이터 성과 상세보기");
+    expect(title).toBeInTheDocument();
+    // TAB·MO 전체 화면은 스크롤 영역이 아니라 결과 본문 루트를 직접 덮음.
+    const layer = title.closest("[data-flush-screen] > div");
+    expect(layer?.parentElement).toHaveAttribute("data-flush-screen");
+    expect(layer?.closest("[data-slot=scroll-area]")).toBeNull();
     expect(screen.getAllByText("1,200").length).toBeGreaterThan(0);
 
     // 최근 포스팅 내용은 페이지가 넣는 피드 화면이라 넘긴 행(userIdx)만 확인.

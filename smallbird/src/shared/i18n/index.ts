@@ -5,7 +5,7 @@ export {
   changeLanguage,
   onLanguageChanged,
   registerLanguageLoader,
-} from "./changeLanguage";
+} from "./change-language";
 export {
   COMMON_NAMESPACE,
   DEFAULT_LANGUAGE,
@@ -20,6 +20,6 @@ export {
   formatNumericDate,
   formatNumericDateTime,
 } from "./format";
-export { initI18n } from "./initI18n";
+export { initI18n } from "./init-i18n";
 export { useLanguage } from "./language";
-export { resolveLanguage } from "./resolveLanguage";
+export { resolveLanguage } from "./resolve-language";

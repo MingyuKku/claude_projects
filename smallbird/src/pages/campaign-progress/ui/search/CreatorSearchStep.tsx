@@ -185,6 +185,7 @@ export function CreatorSearchStep({
       }
       sortableKeys={isBookmarkTab ? undefined : SORTABLE_KEYS}
       groupBuyMetrics={groupBuyMetrics}
+      cardLayout="progress"
       hiddenColumnIds={
         isDesktop
           ? undefined
@@ -217,6 +218,7 @@ export function CreatorSearchStep({
         }
         onClickDetailFilter={() => setOpenPanel("detail")}
         isTabletActionsOnSearchRow
+        hasWideMobileGap
         filterSelects={
           <BasicFilterSelects
             categories={categoryOptions.categories}
@@ -239,7 +241,7 @@ export function CreatorSearchStep({
       {!isTabletUp && (
         // 스크롤바가 화면 끝에 오도록 본문 좌우 여백까지 넓힘.
         <ScrollPanel
-          className="-mx-4 mt-(--ds-gap-3) flex-1"
+          className="-mx-4 mt-3 flex-1"
           contentClassName="flex flex-col px-4"
         >
           {creatorList}

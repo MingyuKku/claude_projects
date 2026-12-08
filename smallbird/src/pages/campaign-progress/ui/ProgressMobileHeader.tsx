@@ -59,7 +59,7 @@ export function ProgressMobileHeader({
           className="w-55.5 max-w-none border-r-0 tablet:max-w-none"
         >
           <SheetTitle className="sr-only">{t("nav.label")}</SheetTitle>
-          <div className="flex h-full flex-col bg-muted/40">
+          <div className="flex h-full flex-col">
             <div className="flex h-12 shrink-0 items-center justify-end py-1 pr-0.5">
               <SheetClose asChild>
                 <Button
@@ -71,14 +71,17 @@ export function ProgressMobileHeader({
                 </Button>
               </SheetClose>
             </div>
-            <ScrollPanel className="flex-1" contentClassName="px-4 pt-1 pb-4">
+            {/* 위 1은 첫 항목 선택 링 자리라, 그만큼 머리줄 쪽으로 올려 첫 항목을 머리줄 바로 아래에 둠. */}
+            <ScrollPanel
+              className="-mt-1 flex-1"
+              contentClassName="px-4 pt-1 pb-4"
+            >
               <ProgressStepNav
                 detail={detail}
                 currentStep={currentStep}
                 size="sm"
-                // 시안 MO 메뉴(13288:433621): 구분선 위아래 12, 라벨 행간 20, 번호 배지 높이 16.
                 // 등록 화면 MO 메뉴도 같은 공용 부품이라 공용 값은 두고 여기서만 맞춤.
-                className="[&_[data-slot=badge]]:h-4 [&_button_span]:leading-5 [&_hr]:my-3"
+                className="[&_button_span]:leading-5 [&_hr]:mt-4 [&_hr]:mb-3 [&_ol+hr]:mt-3 [&_ol+hr]:mb-4"
                 onSelected={() => setIsDrawerOpen(false)}
               />
             </ScrollPanel>

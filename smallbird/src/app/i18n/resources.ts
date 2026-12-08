@@ -1,6 +1,6 @@
 import { DEFAULT_LANGUAGE, type Language } from "@/shared/i18n";
 
-import { parseLocalePath } from "./localePath";
+import { parseLocalePath } from "./locale-path";
 
 type Messages = Record<string, unknown>;
 

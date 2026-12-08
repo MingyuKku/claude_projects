@@ -41,8 +41,8 @@ export {
   useInquiryUploadJob,
   useInquiryUploadStore,
 } from "./model/upload-jobs";
-export { useInquiryAttachments } from "./model/useInquiryAttachments";
-export type { InquiryAttachments } from "./model/useInquiryAttachments";
+export { useInquiryAttachments } from "./model/use-inquiry-attachments";
+export type { InquiryAttachments } from "./model/use-inquiry-attachments";
 export { AttachmentTextField } from "./ui/AttachmentTextField";
 export { ConversationFiles } from "./ui/ConversationFiles";
 export { InquiryUploadStatus } from "./ui/InquiryUploadStatus";

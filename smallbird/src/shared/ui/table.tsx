@@ -12,8 +12,9 @@ import { cn } from "@/shared/lib/utils"
 // 가로로 넘치면 첫 열은 고정(sticky)하고 나머지만 스크롤함. 고정 칸은 아래로 지나가는 내용을 가려야 해서 불투명 배경이
 // 필요한데, 행 배경(메뉴 열림·선택)과 머리글 배경이 반투명이라 그대로 쓰면 비침. 그래서 배경을 바탕색과 섞은 불투명 색을
 // CSS 변수로 두고, 행은 --table-row-bg를 바꾸며 고정 칸은 같은 변수를 읽어 행과 같은 색이 됨.
+// Header Gray 배경은 머리글 줄과 칸의 muted 배경이 두 겹으로 쌓인 색임.
 const TABLE_COLOR_VARIABLES =
-  "[--table-row-hover:color-mix(in_oklab,var(--color-muted)_50%,var(--color-background))] [--table-row-selected:var(--color-muted)] data-[header-tone=gray]:[--table-header-bg:color-mix(in_oklab,var(--color-muted)_40%,var(--color-background))]"
+  "[--table-row-hover:color-mix(in_oklab,var(--color-muted)_50%,var(--color-background))] [--table-row-selected:var(--color-muted)] data-[header-tone=gray]:[--table-header-bg:color-mix(in_oklab,var(--color-muted)_64%,var(--color-background))]"
 
 // 고정 첫 열. 가로로 스크롤해 뒤 열이 첫 열 밑으로 들어간 동안만 오른쪽에 옅은 그림자를 둬 경계를 보임
 // (스크롤하지 않았을 때는 시안 그대로). 칸 자체의 box-shadow는 칸 경계 밖으로 몇 px만 번져 거의 보이지 않아서,

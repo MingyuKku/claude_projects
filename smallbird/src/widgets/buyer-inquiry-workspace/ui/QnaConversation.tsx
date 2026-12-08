@@ -2,17 +2,13 @@ import { LoaderCircle } from "lucide-react";
 
 import { deleteQnaReply, editQnaReply, useQnaDetail } from "@/entities/inquiry";
 import { EditableChatMessage } from "@/features/edit-inquiry-message";
-import {
-  ChatDivider,
-  ChatMessage,
-  MY_AVATAR_CLASS_NAME,
-} from "@/shared/components/chat-message";
+import { ChatDivider, ChatMessage } from "@/shared/components/chat-message";
 import { EmptyState } from "@/shared/components/empty-state";
 import { useTranslation } from "@/shared/i18n";
+import { useRefreshListOnRead } from "@/shared/lib";
 
 import { formatDividerDate, formatMessageTime } from "../lib/format";
 import { IS_BUYER_WRITE_ENABLED } from "../model/constants";
-import { useRefreshListOnRead } from "../model/useRefreshListOnRead";
 
 import type {
   BuyerInquiryViewModel,
@@ -145,7 +141,7 @@ function QnaReply({
       message={message}
       name={advertiserName}
       avatarSrc={avatarSrc}
-      avatarClassName={MY_AVATAR_CLASS_NAME}
+      hasAvatarBorder
       time={reply.writtenAt ? formatMessageTime(reply.writtenAt) : ""}
       canModify={IS_BUYER_WRITE_ENABLED}
       onChanged={onChanged}

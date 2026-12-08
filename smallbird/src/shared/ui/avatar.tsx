@@ -26,6 +26,11 @@ const avatarVariants = cva(
         circle: "rounded-full",
         rounded: "",
       },
+      // 테두리는 이미지·기본 이미지 위에 덧그려 사진·아이콘 크기가 줄지 않게 함.
+      hasBorder: {
+        true: "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-border",
+        false: "",
+      },
     },
     compoundVariants: [
       { shape: "rounded", size: "xxs", className: "rounded-sm" },
@@ -38,7 +43,7 @@ const avatarVariants = cva(
         className: "rounded-2xl",
       },
     ],
-    defaultVariants: { size: "md", shape: "circle" },
+    defaultVariants: { size: "md", shape: "circle", hasBorder: false },
   }
 )
 
@@ -46,6 +51,7 @@ function Avatar({
   className,
   size = "md",
   shape = "circle",
+  hasBorder = false,
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Root> &
   VariantProps<typeof avatarVariants>) {
@@ -53,7 +59,7 @@ function Avatar({
     <AvatarPrimitive.Root
       data-slot="avatar"
       data-size={size}
-      className={cn(avatarVariants({ size, shape }), className)}
+      className={cn(avatarVariants({ size, shape, hasBorder }), className)}
       {...props}
     />
   )

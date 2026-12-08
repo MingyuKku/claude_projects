@@ -18,7 +18,7 @@ vi.mock("@/entities/inquiry", () => ({
     mutate: vi.fn(),
   }),
 }));
-vi.mock("@/shared/lib/useMediaQuery", () => ({
+vi.mock("@/shared/lib/use-media-query", () => ({
   useMediaQuery: (query: string) =>
     mocks.width >= Number(/\d+/.exec(query)?.[0]),
 }));

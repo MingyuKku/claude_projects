@@ -8,7 +8,7 @@ import {
   fieldFocusRingClassName,
   fieldOpenRingClassName,
 } from "@/shared/lib/field-ring";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import { Calendar } from "@/shared/ui/calendar";
 import {

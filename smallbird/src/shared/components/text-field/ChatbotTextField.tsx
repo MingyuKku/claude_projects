@@ -5,7 +5,7 @@ import { Button } from "@/shared/ui/button";
 
 import { FileDropHint } from "./FileDropHint";
 import { fieldTextareaClassName } from "./styles";
-import { useTextLength } from "./useTextLength";
+import { useTextLength } from "./use-text-length";
 
 import type { ComponentProps, ReactNode } from "react";
 

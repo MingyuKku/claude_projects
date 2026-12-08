@@ -377,12 +377,7 @@ describe("PostingGuideStep 예시 카드", () => {
     return user;
   }
 
-  it("제목·코멘트가 빈 카드가 있으면 확정을 막고, 쓰고 벗어나면 카드만 저장한다", async () => {
-    const filled = guideWithExamples([
-      { ...IMAGE_CARD, title: "제목", comment: "코멘트" },
-      VIDEO_CARD,
-    ]);
-    vi.mocked(serverApiV3.put).mockResolvedValue(filled);
+  it("카드 제목·코멘트는 써도 바로 보내지 않고, 빈 카드가 있으면 확정을 막는다", async () => {
     const user = await openExamples();
 
     const [confirmButton] = screen.getAllByRole("button", {
@@ -394,48 +389,91 @@ describe("PostingGuideStep 예시 카드", () => {
     await user.type(screen.getByLabelText(/이미지 코멘트/), "코멘트");
     await user.click(document.body);
 
-    await waitFor(() =>
-      expect(serverApiV3.put).toHaveBeenCalledWith(
-        "/campaign/20/posting-guide/examples/files/5",
-        { title: "제목", comment: "코멘트" },
-      ),
-    );
-    await waitFor(() => expect(confirmButton).toBeEnabled());
+    expect(confirmButton).toBeEnabled();
+    expect(serverApiV3.put).not.toHaveBeenCalled();
     // 인스타그램 캠페인은 타임코드 입력이 없음.
     expect(screen.queryByText("타임코드 입력")).toBeNull();
   });
 
-  it("카드를 쓰고 바로 임시저장을 누르면 한 번에 카드 저장 뒤 기본 조건을 저장한다", async () => {
-    let finishCard = () => {};
-    vi.mocked(serverApiV3.put).mockImplementation(((path: string) =>
-      path.endsWith("/examples/files/5")
-        ? new Promise((resolve) => {
-            finishCard = () => resolve(guide);
-          })
-        : Promise.resolve(guide)) as never);
+  it("카드 안 추가하기로 고른 이미지는 가지고 있다가, 임시저장 때 제목·코멘트와 함께 보낸 뒤 기본 조건을 저장한다", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:new");
+    URL.revokeObjectURL = vi.fn();
+    vi.mocked(serverApiV3.post).mockImplementation(((path: string) =>
+      Promise.resolve(
+        path === "/campaign/files"
+          ? {
+              attachmentIdx: 30,
+              url: "https://cdn.example/new.png",
+              mediaType: "IMAGE",
+            }
+          : guide,
+      )) as never);
+    vi.mocked(serverApiV3.put).mockResolvedValue(guide);
     const user = await openExamples();
 
     await user.type(screen.getByLabelText(/이미지 제목/), "제목");
+    const [cardInput] = document.querySelectorAll<HTMLInputElement>(
+      'input[accept="image/*"]',
+    );
+    await user.upload(
+      cardInput!,
+      new File(["c"], "c.png", { type: "image/png" }),
+    );
+    await user.click(document.body);
+
+    expect(
+      await screen.findByRole("img", { name: "3번째 파일" }),
+    ).toHaveAttribute("src", "blob:new");
+    expect(serverApiV3.post).not.toHaveBeenCalled();
+    expect(serverApiV3.put).not.toHaveBeenCalled();
+
     const [saveButton] = screen.getAllByRole("button", { name: "임시저장" });
     await user.click(saveButton as HTMLElement);
 
-    // 카드 저장(입력칸을 벗어날 때)이 끝나기 전에는 기본 조건을 보내지 않음.
-    await waitFor(() =>
-      expect(serverApiV3.put).toHaveBeenCalledWith(
-        "/campaign/20/posting-guide/examples/files/5",
-        expect.objectContaining({ title: "제목" }),
-      ),
-    );
-    expect(serverApiV3.put).not.toHaveBeenCalledWith(
-      "/campaign/20/posting-guide/basic-condition",
-      expect.anything(),
-    );
-    finishCard();
     await waitFor(() =>
       expect(serverApiV3.put).toHaveBeenCalledWith(
         "/campaign/20/posting-guide/basic-condition",
         expect.anything(),
       ),
+    );
+    expect(serverApiV3.post).toHaveBeenCalledWith(
+      "/campaign/20/posting-guide/examples/files/5/files",
+      { attachmentIdx: 30 },
+    );
+    expect(serverApiV3.put).toHaveBeenCalledWith(
+      "/campaign/20/posting-guide/examples/files/5",
+      { title: "제목", comment: "" },
+    );
+    const paths = vi.mocked(serverApiV3.put).mock.calls.map(([path]) => path);
+    expect(
+      paths.indexOf("/campaign/20/posting-guide/examples/files/5"),
+    ).toBeLessThan(paths.indexOf("/campaign/20/posting-guide/basic-condition"));
+  });
+
+  it("확정할 때도 쓰던 카드 내용을 먼저 보낸다", async () => {
+    vi.mocked(serverApiV3.put).mockResolvedValue(guide);
+    const user = await openExamples();
+
+    await user.type(screen.getByLabelText(/이미지 제목/), "제목");
+    await user.type(screen.getByLabelText(/이미지 코멘트/), "코멘트");
+    const [confirmButton] = screen.getAllByRole("button", {
+      name: "가이드 확정",
+    });
+    await user.click(confirmButton as HTMLElement);
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "확인",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(serverApiV3.put).toHaveBeenCalledWith(
+        "/campaign/20/posting-guide/confirm",
+      ),
+    );
+    expect(serverApiV3.put).toHaveBeenCalledWith(
+      "/campaign/20/posting-guide/examples/files/5",
+      { title: "제목", comment: "코멘트" },
     );
   });
 
@@ -532,16 +570,79 @@ describe("PostingGuideStep 예시 카드", () => {
     );
   });
 
-  it("제목 저장이 실패하면 입력칸을 서버 값으로 되돌린다", async () => {
+  it("이미지 연결 뒤 제목 저장이 실패하면, 다시 저장할 때 이미지는 다시 보내지 않는다", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:new");
+    URL.revokeObjectURL = vi.fn();
+    vi.mocked(serverApiV3.post).mockImplementation(((path: string) =>
+      Promise.resolve(
+        path === "/campaign/files"
+          ? {
+              attachmentIdx: 30,
+              url: "https://cdn.example/new.png",
+              mediaType: "IMAGE",
+            }
+          : guide,
+      )) as never);
+    let isTitleFailing = true;
+    vi.mocked(serverApiV3.put).mockImplementation(((path: string) =>
+      path.endsWith("/examples/files/5") && isTitleFailing
+        ? Promise.reject(new ApiError(500, { result: false }))
+        : Promise.resolve(guide)) as never);
+    const user = await openExamples();
+
+    await user.type(screen.getByLabelText(/이미지 제목/), "제목");
+    const [cardInput] = document.querySelectorAll<HTMLInputElement>(
+      'input[accept="image/*"]',
+    );
+    await user.upload(
+      cardInput!,
+      new File(["c"], "c.png", { type: "image/png" }),
+    );
+    const [saveButton] = screen.getAllByRole("button", { name: "임시저장" });
+    await user.click(saveButton as HTMLElement);
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        "저장에 실패했습니다. 다시 시도해 주세요.",
+      ),
+    );
+
+    isTitleFailing = false;
+    await user.click(saveButton as HTMLElement);
+    await waitFor(() =>
+      expect(serverApiV3.put).toHaveBeenCalledWith(
+        "/campaign/20/posting-guide/basic-condition",
+        expect.anything(),
+      ),
+    );
+    const appendCalls = vi
+      .mocked(serverApiV3.post)
+      .mock.calls.filter(([path]) => path.endsWith("/examples/files/5/files"));
+    expect(appendCalls).toHaveLength(1);
+    expect(serverApiV3.put).toHaveBeenCalledWith(
+      "/campaign/20/posting-guide/examples/files/5",
+      { title: "제목", comment: "" },
+    );
+  });
+
+  it("카드 저장이 실패하면 쓴 내용을 남기고 저장 실패를 알린다", async () => {
     vi.mocked(serverApiV3.put).mockRejectedValue(
       new ApiError(500, { result: false }),
     );
     const user = await openExamples();
     const title = screen.getByLabelText(/이미지 제목/);
     await user.type(title, "새 제목");
-    await user.click(document.body);
+    const [saveButton] = screen.getAllByRole("button", { name: "임시저장" });
+    await user.click(saveButton as HTMLElement);
 
-    await waitFor(() => expect(title).toHaveValue(""));
-    expect(toast.error).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        "저장에 실패했습니다. 다시 시도해 주세요.",
+      ),
+    );
+    expect(title).toHaveValue("새 제목");
+    expect(serverApiV3.put).not.toHaveBeenCalledWith(
+      "/campaign/20/posting-guide/basic-condition",
+      expect.anything(),
+    );
   });
 });

@@ -15,7 +15,6 @@ interface ReferenceUrlFieldProps {
   disabled?: boolean;
 }
 
-// 참고 URL(시안 14165:273265): 맨 위 입력칸 + "추가", 아래로 추가한 주소마다 "삭제". MO는 버튼이 입력칸 아래 한 줄.
 export function ReferenceUrlField({
   value,
   onChangeValue,
@@ -39,51 +38,44 @@ export function ReferenceUrlField({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{t("basic.referenceUrl")}</Label>
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-2 tablet:flex-row">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={id}>{t("basic.referenceUrl")}</Label>
+        <Input
+          id={id}
+          type="url"
+          placeholder={t("basic.referenceUrlPlaceholder")}
+          value={input}
+          disabled={disabled}
+          onChange={(event) => setInput(event.target.value)}
+          onKeyDown={handleKeyDown}
+        />
+        <Button variant="outline" disabled={disabled || !url} onClick={add}>
+          <Plus aria-hidden />
+          {t("basic.addUrl")}
+        </Button>
+      </div>
+      {value.map((item) => (
+        <div key={item} className="flex flex-col gap-2 tablet:flex-row">
           <Input
-            id={id}
-            type="url"
-            placeholder={t("basic.referenceUrlPlaceholder")}
-            value={input}
+            readOnly
+            value={item}
+            aria-label={t("basic.referenceUrl")}
             disabled={disabled}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={handleKeyDown}
           />
           <Button
-            variant="outline"
+            variant="outline-foreground"
             className="tablet:w-20 tablet:shrink-0"
-            disabled={disabled || !url}
-            onClick={add}
+            disabled={disabled}
+            onClick={() =>
+              onChangeValue(value.filter((saved) => saved !== item))
+            }
           >
-            <Plus aria-hidden />
-            {t("basic.addUrl")}
+            <TrashIcon aria-hidden />
+            {t("basic.removeUrl")}
           </Button>
         </div>
-        {value.map((item) => (
-          <div key={item} className="flex flex-col gap-2 tablet:flex-row">
-            <Input
-              readOnly
-              value={item}
-              aria-label={t("basic.referenceUrl")}
-              disabled={disabled}
-            />
-            <Button
-              variant="outline-foreground"
-              className="tablet:w-20 tablet:shrink-0"
-              disabled={disabled}
-              onClick={() =>
-                onChangeValue(value.filter((saved) => saved !== item))
-              }
-            >
-              <TrashIcon aria-hidden />
-              {t("basic.removeUrl")}
-            </Button>
-          </div>
-        ))}
-      </div>
+      ))}
     </div>
   );
 }

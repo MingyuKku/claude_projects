@@ -85,7 +85,7 @@ export function ChatSuggestionCard({
 
   return (
     <article className={cn(cardVariants({ size }), className)}>
-      <header className="flex items-center gap-1.5 border-b border-border p-3.75">
+      <header className="flex items-center gap-1.5 p-3.75">
         <Badge variant={badge.variant} size="sm">
           {badge.label}
         </Badge>
@@ -93,6 +93,7 @@ export function ChatSuggestionCard({
           {title}
         </h3>
       </header>
+      <div aria-hidden="true" className="mx-3.75 h-px shrink-0 bg-border" />
       <div className="flex flex-col gap-3 px-3.75 pt-4 pb-3.75">
         {notice && (
           <p className={noticeVariants({ status: notice.status })}>

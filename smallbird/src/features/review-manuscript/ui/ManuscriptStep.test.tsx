@@ -243,7 +243,10 @@ beforeEach(() => {
 // 종료 캠페인은 페이지가 `isReadOnly`·`isAddonClosed`로 넘김.
 function renderStep(
   entry: string,
-  { isClosed = false }: { isClosed?: boolean } = {},
+  {
+    isClosed = false,
+    isGroupBuy = false,
+  }: { isClosed?: boolean; isGroupBuy?: boolean } = {},
 ) {
   const router = createMemoryRouter(
     [
@@ -256,6 +259,7 @@ function renderStep(
             myName="tester"
             isReadOnly={isClosed}
             isAddonClosed={isClosed}
+            isGroupBuy={isGroupBuy}
             renderMobileHeader={(actions) => actions}
             renderMobileHeaderTitled={(title) => <h1>{title}</h1>}
             renderCreatorInfo={(proposalIdx) => (
@@ -609,6 +613,22 @@ describe("원고 상세", () => {
       );
     });
 
+    it("TAB·MO 상세 머리줄의 닫기도 고친 내용이 있으면 묻고, 나가면 목록으로 돌아간다", async () => {
+      const user = await openEditor();
+      await user.type(await screen.findByLabelText(/원고 제목/), "!");
+      await user.click(screen.getByRole("button", { name: "닫기" }));
+
+      expect(await screen.findByText("원고 수정 취소")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "취소" }));
+      expect(screen.getByLabelText(/원고 제목/)).toHaveValue("덴탈츄 원고!");
+
+      await user.click(screen.getByRole("button", { name: "닫기" }));
+      await user.click(
+        await screen.findByRole("button", { name: "에디터 나가기" }),
+      );
+      expect(screen.queryByLabelText(/원고 제목/)).toBeNull();
+    });
+
     it("PC 드로어를 Esc로 닫을 때 고친 내용이 있으면 묻고, 취소하면 그대로 둔다", async () => {
       // PC 폭(모든 미디어 쿼리 참). 이 테스트에서만 바꾸고 되돌림.
       const originalMatchMedia = window.matchMedia;
@@ -873,6 +893,19 @@ describe("원고컨펌 부가서비스 결제", () => {
     await waitFor(() =>
       expect(router.state.location.search).not.toContain("addon="),
     );
+  });
+
+  it("공구형 캠페인은 동의 문구에 공구 수수료 안내를 넣는다", async () => {
+    renderStep("/?addon=1", { isGroupBuy: true });
+
+    expect(await screen.findByText(/공구 수수료는/)).toBeInTheDocument();
+  });
+
+  it("공구형이 아니면 공구 수수료 안내를 넣지 않는다", async () => {
+    renderStep("/?addon=1");
+
+    await screen.findByRole("checkbox", { name: /결제에 동의/ });
+    expect(screen.queryByText(/공구 수수료는/)).toBeNull();
   });
 
   it("잔액이 모자라면 충전 버튼을 보인다", async () => {

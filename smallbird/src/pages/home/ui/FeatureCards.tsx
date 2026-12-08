@@ -8,7 +8,7 @@ import { MEDIA_QUERY } from "@/shared/config";
 import { ROUTES } from "@/shared/config/routes";
 import { useTranslation } from "@/shared/i18n";
 import { usePromiseState } from "@/shared/lib";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { cn } from "@/shared/lib/utils";
 
 import { useTapAction } from "../lib/use-tap-action";

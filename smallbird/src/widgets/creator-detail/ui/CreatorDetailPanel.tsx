@@ -265,7 +265,7 @@ export function CreatorDetailPanel({
           </ScrollPanel>
           <footer className="flex shrink-0 justify-end ds-p-5">
             <Button
-              className="h-9.5 desktop:h-10"
+              className="h-9.5 w-full tablet:w-auto desktop:h-10"
               disabled={!onClickPropose || !detail}
               onClick={handleClickPropose}
             >

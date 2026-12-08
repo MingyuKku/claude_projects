@@ -1,7 +1,7 @@
 // 번역 리소스 타입 생성과 검사. 의존성 없이 Node 만으로 동작합니다.
 //   node scripts/i18n.mjs          → src/app/i18n/resources.gen.d.ts 생성 (pnpm i18n)
 //   node scripts/i18n.mjs --check  → 리소스 검사 (pnpm i18n:check)
-// 경로 → namespace 규칙은 src/app/i18n/localePath.ts 와 같게 유지합니다.
+// 경로 → namespace 규칙은 src/app/i18n/locale-path.ts 와 같게 유지합니다.
 import { globSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 

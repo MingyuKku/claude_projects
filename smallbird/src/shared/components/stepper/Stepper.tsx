@@ -7,7 +7,7 @@ import { cn } from "@/shared/lib/utils";
 import type { ReactNode } from "react";
 
 // Figma Stepper(7225:139726): Step Symbol(Default/Active × sm/lg) 사이를 Step Trail 선으로 이음.
-// Active는 완료된 단계(체크)이고, 두 Active 단계 사이의 선도 Active(primary)가 됨.
+// Active는 완료된 단계(체크). 연결선은 완료 구간도 같은 색(컴포넌트 정의의 Active 선은 안 씀).
 // 알려진 한계: 완료 여부가 색과 체크 아이콘(aria-hidden)으로만 전달됨. 실제 진행 안내에 쓰게 되면
 // 완료 단계에 번역 가능한 sr-only 문구(예: "완료")를 prop으로 받아 추가함.
 const symbolVariants = cva(
@@ -64,12 +64,7 @@ export function Stepper({
           <Fragment key={step.id}>
             {index > 0 && (
               <li aria-hidden className={trailVariants({ size })}>
-                <span
-                  className={cn(
-                    "h-[1.5px] w-full",
-                    isActive ? "bg-primary" : "bg-sidebar-border",
-                  )}
-                />
+                <span className="h-[1.5px] w-full bg-sidebar-border" />
               </li>
             )}
             <li

@@ -12,9 +12,9 @@
   },
   "basic": {
     "title": "基本条件设置",
-    "photoCount": "照片数(最少)",
+    "photoCount": "最少照片数",
     "photoUnit": "张以上",
-    "videoCount": "视频数(最少)",
+    "videoCount": "最少视频数",
     "videoUnit": "个以上",
     "keywords": "必填关键词（话题标签）",
     "notice": "注意事项",

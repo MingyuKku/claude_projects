@@ -1,5 +1,5 @@
 import { ChevronLeft, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useReloadManuscriptConversation } from "@/entities/campaign-progress";
 import { EmptyState } from "@/shared/components/empty-state";
@@ -8,6 +8,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import { ManuscriptEditor } from "../editor/ManuscriptEditor";
+import { ManuscriptEditorDialogs } from "../editor/ManuscriptEditorDialogs";
 import { ManuscriptConversation } from "./ManuscriptConversation";
 import { ManuscriptConversationHeader } from "./ManuscriptConversationHeader";
 import { PostitPanel } from "./PostitPanel";
@@ -69,6 +70,16 @@ export function ManuscriptDetail({
     onEditorOpenChange?.(next !== null);
   };
   useEffect(() => () => onEditorOpenChange?.(false), [onEditorOpenChange]);
+  // TAB·MO는 에디터 위에도 상세 머리줄의 닫기가 있어, 고친 내용이 있으면 닫기 전에 물음.
+  const [isEditorDirty, setIsEditorDirty] = useState(false);
+  const [isLeaveOpen, setIsLeaveOpen] = useState(false);
+  const changeEditorDirty = useCallback(
+    (isDirty: boolean) => {
+      setIsEditorDirty(isDirty);
+      onEditorDirtyChange?.(isDirty);
+    },
+    [onEditorDirtyChange],
+  );
   const isMobile = layout === "mobile";
   const changeSide = (next: Side) => {
     setSide(next);
@@ -129,7 +140,7 @@ export function ManuscriptDetail({
       isEditing={editor.isEditing}
       layout={layout}
       onClickMemo={openMemo}
-      onDirtyChange={onEditorDirtyChange}
+      onDirtyChange={changeEditorDirty}
       onClose={() => {
         changeEditor(null);
         if (isDesktop) changeSide("info");
@@ -170,7 +181,7 @@ export function ManuscriptDetail({
         size="icon"
         className="size-12 [&_svg:not([class*='size-'])]:size-6"
         aria-label={tCommon("action.close")}
-        onClick={onClose}
+        onClick={() => (isEditorDirty ? setIsLeaveOpen(true) : onClose())}
       >
         <X />
       </Button>
@@ -195,8 +206,8 @@ export function ManuscriptDetail({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      {/* 에디터는 자기 머리줄(뒤로·메모·임시 저장)이 있어 상세 머리줄을 숨김. */}
-      {!editorView && header}
+      {/* PC 에디터는 자기 머리줄(뒤로·메모·임시 저장)만 씀. */}
+      {!(isDesktop && editorView) && header}
       {isDesktop ? (
         // 대화는 에디터가 열려도 같은 자리에 숨겨 두어 입력 중인 글을 남김.
         <div
@@ -253,6 +264,14 @@ export function ManuscriptDetail({
           )}
         </div>
       )}
+      <ManuscriptEditorDialogs
+        isLeaveOpen={isLeaveOpen}
+        onCancelLeave={() => setIsLeaveOpen(false)}
+        onLeave={() => {
+          setIsLeaveOpen(false);
+          onClose();
+        }}
+      />
     </div>
   );
 }

@@ -56,6 +56,8 @@ interface ManuscriptStepProps {
   isReadOnly: boolean;
   /** 후속 처리 기간부터 부가서비스 신청(결제)을 막음(B-4). */
   isAddonClosed: boolean;
+  /** 공구형이면 부가서비스 결제 동의 문구에 공구 수수료 안내를 넣음. */
+  isGroupBuy: boolean;
   renderMobileHeader: (actions: ReactNode) => ReactNode;
   /** 크리에이터 정보 패널(매칭 상세와 같은 부품). */
   renderCreatorInfo: (
@@ -76,6 +78,7 @@ export function ManuscriptStep({
   myName,
   isReadOnly,
   isAddonClosed,
+  isGroupBuy,
   renderMobileHeader,
   renderCreatorInfo,
   renderMobileHeaderTitled,
@@ -223,6 +226,7 @@ export function ManuscriptStep({
       <ManuscriptAddonPaymentView
         campaignIdx={campaignIdx}
         isReadOnly={isAddonClosed}
+        isGroupBuy={isGroupBuy}
         mobileHeader={renderMobileHeaderTitled(t("addOn.paymentTitle"))}
         renderCharge={renderCharge}
         // 결제하지 않고 돌아가도 다시 읽음(다른 곳에서 이미 신청했으면 409를 받은 뒤 미신청 화면이 남지 않게).

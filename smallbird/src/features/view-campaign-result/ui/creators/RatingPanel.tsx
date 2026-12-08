@@ -1,4 +1,3 @@
-import { SquareArrowOutUpRight } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -6,16 +5,16 @@ import { FEEDBACK_MAX_LENGTH, rateCreator } from "@/entities/campaign-progress";
 import { CreatorPanel } from "@/entities/creator";
 import { isApiError } from "@/shared/api";
 import { Inform } from "@/shared/components/inform";
-import { getCreatorName } from "@/shared/components/progress-list";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
-import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { Separator } from "@/shared/ui/separator";
 
+import { PerformanceProfile } from "./PerformanceProfile";
 import { RatingStars } from "./RatingStars";
 
+import type { CampaignPlatform } from "@/entities/campaign";
 import type { CreatorPerformanceRow } from "@/entities/campaign-progress";
 
 const CONFLICT_STATUS = 409;
@@ -23,6 +22,7 @@ const CONFLICT_STATUS = 409;
 interface RatingPanelProps {
   campaignIdx: number;
   row: CreatorPerformanceRow;
+  platform: CampaignPlatform | null;
   onClose: () => void;
   onRated: () => void;
 }
@@ -31,6 +31,7 @@ interface RatingPanelProps {
 export function RatingPanel({
   campaignIdx,
   row,
+  platform,
   onClose,
   onRated,
 }: RatingPanelProps) {
@@ -64,40 +65,13 @@ export function RatingPanel({
     <CreatorPanel
       title={t(saved ? "rating.viewTitle" : "rating.panelTitle")}
       onClose={onClose}
+      headerSize="large"
     >
       <ScrollPanel
         className="min-h-0 flex-1"
-        contentClassName="flex flex-col gap-5 px-5 pt-5"
+        contentClassName="flex flex-col ds-gap-5 ds-px-5 ds-pt-5"
       >
-        {/* 시안(14597:351416): 프로필 줄 80(아바타 가운데) 바로 아래 버튼 줄, 그 아래 구분선. */}
-        <section className="flex flex-col">
-          <div className="flex h-20 items-center gap-3">
-            <Avatar size="xl">
-              <AvatarImage src={row.profileImageUrl ?? undefined} alt="" />
-              <AvatarPlaceholder />
-            </Avatar>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <p className="truncate ds-text-lg-none-semibold">
-                {getCreatorName(row)}
-              </p>
-              <p className="truncate ds-text-base-none-normal text-muted-foreground">
-                @{row.handle}
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="outline-foreground"
-            size="sm"
-            disabled={!row.postingUrl}
-            onClick={() =>
-              row.postingUrl &&
-              window.open(row.postingUrl, "_blank", "noopener,noreferrer")
-            }
-          >
-            {t("rating.openPosting")}
-            <SquareArrowOutUpRight />
-          </Button>
-        </section>
+        <PerformanceProfile row={row} platform={platform} isStackedOnDesktop />
         <Separator />
         <section className="flex flex-col gap-3 tablet:gap-4">
           <h3 className="ds-text-sm-none-semibold">{t("rating.title")}</h3>

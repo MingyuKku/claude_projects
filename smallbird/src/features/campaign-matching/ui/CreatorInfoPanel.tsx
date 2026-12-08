@@ -113,14 +113,19 @@ function InfoContent({
   );
   const { creator, campaign, offer } = info;
   const platformCode = toMatchingPlatform(creator.platformIdx);
+  // 크리에이터 채팅과 달리 TAB에서도 캠페인 이미지를 늘리지 않음.
+  const imageClassName = cn(
+    "aspect-[235/93] w-58.75 rounded-md border bg-muted tablet:aspect-[235/81]",
+    isChat && "tablet:w-full",
+  );
 
   return (
     <ScrollPanel
       className="flex-1"
       contentClassName={cn(
-        "flex flex-col gap-4 p-4 tablet:gap-6 tablet:p-5",
+        "flex flex-col gap-4 p-4 tablet:gap-5 tablet:p-5 desktop:gap-6",
         isChat &&
-          "tablet:gap-5 desktop:gap-6 [&>[data-slot=info-group]]:gap-2 tablet:[&>[data-slot=info-group]]:gap-3",
+          "[&>[data-slot=info-group]]:gap-2 tablet:[&>[data-slot=info-group]]:gap-3",
       )}
     >
       <div className="flex items-center gap-3 py-2 tablet:gap-4">
@@ -151,13 +156,10 @@ function InfoContent({
           <img
             src={campaign.imageUrl}
             alt=""
-            className="aspect-[235/93] w-58.75 rounded-md border bg-muted object-cover tablet:aspect-[235/81] tablet:w-full"
+            className={cn(imageClassName, "object-cover")}
           />
         ) : (
-          <div
-            aria-hidden
-            className="aspect-[235/93] w-58.75 rounded-md border bg-muted tablet:aspect-[235/81] tablet:w-full"
-          />
+          <div aria-hidden className={imageClassName} />
         )}
         <div className="flex flex-col gap-1.5">
           <p className="ds-text-sm-5-semibold">{campaign.name}</p>

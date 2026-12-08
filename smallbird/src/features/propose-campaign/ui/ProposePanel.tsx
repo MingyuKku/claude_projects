@@ -174,8 +174,8 @@ export function ProposePanel({
     >
       <div
         className={cn(
-          "flex min-h-0 flex-1 ds-gap-5 ds-px-5",
-          isBatch ? "ds-pt-5" : "pt-4",
+          "flex min-h-0 flex-1 ds-gap-5",
+          isBatch ? "ds-px-5 ds-pt-5" : "px-5 pt-4",
         )}
       >
         {!isSingleColumn && creatorList}
@@ -186,13 +186,13 @@ export function ProposePanel({
           <ScrollPanel
             className={cn(
               "-m-1 min-w-0 flex-1",
-              isEdgeScroll && "-mr-(--ds-p-5)",
+              isEdgeScroll && (isBatch ? "-mr-(--ds-p-5)" : "-mr-5"),
               !isSingleColumn &&
                 "[&>[data-slot=scroll-area-viewport]>div]:h-full",
             )}
             contentClassName={cn(
               "flex min-h-0 flex-col ds-gap-4 p-1",
-              isEdgeScroll && "ds-pr-5",
+              isEdgeScroll && (isBatch ? "ds-pr-5" : "pr-5"),
             )}
           >
             {isSingleColumn && (
@@ -220,7 +220,10 @@ export function ProposePanel({
         {isFormVisible ? (
           <Button
             // PC 일괄: 오른쪽 열 내용이 링 여백만큼 안쪽에서 시작하므로 버튼도 같은 자리·폭에 맞춤.
-            className={cn(isBatch && "desktop:ml-1")}
+            className={cn(
+              "tablet:h-9.5 tablet:justify-self-end desktop:h-10 desktop:justify-self-auto",
+              isBatch && "desktop:ml-1",
+            )}
             disabled={!values || checkedTargets.length === 0 || isSending}
             onClick={() => void handleClickPropose()}
           >

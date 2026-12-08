@@ -4,6 +4,7 @@ import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery } from "@/shared/lib";
+import { cn } from "@/shared/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/shared/ui/sheet";
 
 import type { ReactNode } from "react";
@@ -17,6 +18,8 @@ interface MoneyPaymentScreenProps {
   isHeaderKeptWhileCharging?: boolean;
   /** 충전 화면을 열기 직전(결제창 복귀용으로 결제 대상을 남기는 등). */
   onBeforeCharge?: () => void;
+  /** MO 본문 바깥 여백을 좁힘(결제 레이아웃의 `isCompact`와 같이 씀). */
+  isCompact?: boolean;
   /** 결제 본문. `openCharge`를 결제 요약의 충전 버튼에 연결. */
   children: (openCharge: () => void) => ReactNode;
 }
@@ -28,6 +31,7 @@ export function MoneyPaymentScreen({
   renderCharge,
   isHeaderKeptWhileCharging = true,
   onBeforeCharge,
+  isCompact = false,
   children,
 }: MoneyPaymentScreenProps) {
   const { t } = useTranslation();
@@ -55,7 +59,10 @@ export function MoneyPaymentScreen({
       {mobileHeader}
       <ScrollPanel
         className="flex-1"
-        contentClassName="flex flex-col px-5 pt-1 pb-5 tablet:p-5"
+        contentClassName={cn(
+          "flex flex-col tablet:p-5",
+          isCompact ? "p-4" : "px-5 pt-1 pb-5",
+        )}
       >
         {children(openCharge)}
       </ScrollPanel>

@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { MEDIA_QUERY } from "@/shared/config";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import {
   Drawer,

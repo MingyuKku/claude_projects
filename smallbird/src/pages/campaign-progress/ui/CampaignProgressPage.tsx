@@ -116,6 +116,7 @@ export function CampaignProgressPage() {
               <DeliveryStep
                 campaignIdx={detail.campaignIdx}
                 isReadOnly={locks.isFinalEnded}
+                isGroupBuy={detail.productType === "GROUP_BUY"}
                 renderMobileHeader={(actions) => (
                   <ProgressMobileHeader
                     detail={detail}
@@ -144,6 +145,7 @@ export function CampaignProgressPage() {
                 myName={session.displayName}
                 isReadOnly={locks.isFinalEnded}
                 isAddonClosed={locks.isNewActionClosed}
+                isGroupBuy={detail.productType === "GROUP_BUY"}
                 renderMobileHeaderTitled={(title) => (
                   <ProgressMobileHeader
                     detail={detail}

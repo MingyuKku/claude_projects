@@ -189,14 +189,16 @@ export function ProposalConversation({
         className="flex-1"
         contentClassName="flex flex-col gap-3 px-4 pb-4 tablet:gap-4 tablet:px-5 tablet:pb-5"
       >
-        <MessageAlert
-          status="loading"
-          icon={<Handshake aria-hidden className="size-5" />}
-          title={t("detail.notice.title")}
-          description={t("detail.notice.description")}
-          caption={t("detail.notice.caption")}
-          className="sticky top-4 z-1 mt-4 tablet:top-5 tablet:mt-5"
-        />
+        {/* 위쪽 여백까지 같은 배경으로 함께 고정해, 스크롤된 말풍선이 카드 위 틈으로 비치지 않게 함. */}
+        <div className="sticky top-0 z-1 bg-muted pt-4 tablet:pt-5">
+          <MessageAlert
+            status="loading"
+            icon={<Handshake aria-hidden className="size-5" />}
+            title={t("detail.notice.title")}
+            description={t("detail.notice.description")}
+            caption={t("detail.notice.caption")}
+          />
+        </div>
         {renderBody()}
       </ScrollPanel>
       {isCounterOpen && offer && canDecide && (

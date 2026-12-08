@@ -9,7 +9,6 @@ import {
 import { CreatorSheet, LoadError } from "@/entities/creator";
 import {
   ListEmptyState,
-  ListPagination,
   resolveEmptyKind,
 } from "@/shared/components/list-filter";
 import {
@@ -31,10 +30,12 @@ import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 import { TAB_QUERY, TABLE_SKELETON_COLUMNS } from "../model/constants";
 import { PostingInquiry } from "./PostingInquiry";
+import { PostingListFooter } from "./PostingListFooter";
 import { PostingRowActions } from "./PostingRowActions";
 import { PostingFooter, PostingMetrics } from "./PostingSummary";
 import { usePostingApprove } from "./use-posting-approve";
 import { usePostingColumns } from "./use-posting-columns";
+import { useRestoreScroll } from "./use-restore-scroll";
 
 import type { RenderCreatorInfo } from "./PostingInquiry";
 import type { PostingRow } from "@/entities/campaign-progress";
@@ -71,11 +72,10 @@ export function PostingStep({
   const params = useProgressListParams(isPostingStatus);
   const [searchParams, setSearchParams] = useSearchParams();
   const isListTab = searchParams.get(TAB_QUERY) === "list";
-  const { list, error, mutate } = usePostingConfirms({
+  const postings = usePostingConfirms({
     campaignIdx,
     keyword: params.keyword,
     status: params.status,
-    page: params.page,
     pageSize: params.pageSize,
   });
   const columns = usePostingColumns();
@@ -83,7 +83,7 @@ export function PostingStep({
   const [opened, setOpened] = useState<PostingRow | null>(null);
   const inquiry =
     opened &&
-    (list?.rows.find((row) => row.userIdx === opened.userIdx) ?? opened);
+    (postings.rows.find((row) => row.userIdx === opened.userIdx) ?? opened);
   const [isInquiryOpen, setIsInquiryOpen] = useState(false);
 
   // 승인한(또는 409로 이미 승인된) 포스팅. 다시 읽기 전이나 목록에서 빠져도 버튼을 바로 끔(되돌릴 수 없음).
@@ -92,7 +92,7 @@ export function PostingStep({
   );
   const { requestApprove, dialog } = usePostingApprove(
     campaignIdx,
-    () => void mutate(),
+    () => void postings.reload(),
     (row) => {
       const mapIdx = row.postingMapIdx;
       if (mapIdx !== null)
@@ -108,7 +108,10 @@ export function PostingStep({
     if (row.postingUrl)
       window.open(row.postingUrl, "_blank", "noopener,noreferrer");
   };
+  // TAB·MO는 문의가 목록 자리를 대신 그려, 닫고 돌아오면 보던 위치를 되돌림.
+  const { restoreScroll, saveScroll } = useRestoreScroll();
   const openInquiry = (row: PostingRow) => {
+    saveScroll();
     setOpened(row);
     setIsInquiryOpen(true);
   };
@@ -124,9 +127,23 @@ export function PostingStep({
     </Button>
   );
 
-  const body = error ? (
-    <LoadError onClickRetry={() => void mutate()} />
-  ) : !list ? (
+  const listFooter = (
+    <PostingListFooter
+      loadedCount={postings.rows.length}
+      hasMore={postings.hasMore}
+      isLoadingMore={postings.isLoadingMore}
+      isLoadMoreError={postings.isLoadMoreError}
+      onLoadMore={postings.loadMore}
+      onRetry={() => void postings.reload()}
+    />
+  );
+  // 0건이면 목록 아래의 다시 시도 자리가 없어 실패를 본문에서 알림.
+  const isListFailed =
+    postings.isError ||
+    (postings.isLoadMoreError && postings.rows.length === 0);
+  const body = isListFailed ? (
+    <LoadError onClickRetry={() => void postings.reload()} />
+  ) : !postings.hasData ? (
     <SkeletonGroup>
       {isDesktop ? (
         <TableSkeleton
@@ -138,7 +155,7 @@ export function PostingStep({
         <Skeleton className="h-75 rounded-lg" />
       )}
     </SkeletonGroup>
-  ) : list.rows.length === 0 && params.page === 1 ? (
+  ) : postings.rows.length === 0 ? (
     <ListEmptyState
       kind={resolveEmptyKind(params.keyword, params.status !== null)}
       keyword={params.keyword}
@@ -146,12 +163,14 @@ export function PostingStep({
     />
   ) : (
     <ProgressList
-      rows={list.rows}
+      rows={postings.rows}
       getKey={(row) => row.userIdx}
       columns={columns}
       detailHeader={t("column.posting")}
       isDesktop={isDesktop}
       label={t("list.label")}
+      isTableScrollable
+      listFooter={listFooter}
       onOpenDetail={openInquiry}
       profileClassName="w-42"
       detailClassName="w-27"
@@ -184,17 +203,8 @@ export function PostingStep({
       ]}
     />
   );
-  const pagination = list && !error && (
-    <ListPagination
-      page={params.page}
-      totalPages={list.hasMore ? params.page + 1 : params.page}
-      totalCount={(params.page - 1) * params.pageSize + list.rows.length}
-      buildHref={params.buildPageHref}
-      onChangePage={params.setPage}
-    />
-  );
   const metrics = (
-    <PostingMetrics counts={list && !error ? list.counts : null} />
+    <PostingMetrics counts={postings.isError ? null : postings.counts} />
   );
   const toolbar = (
     <ProgressListToolbar
@@ -207,9 +217,10 @@ export function PostingStep({
       }))}
       onRefresh={() => {
         params.reset();
-        void mutate();
+        void postings.reload();
       }}
       isPageSizeHidden
+      className="gap-3"
     />
   );
   const footer = (
@@ -261,12 +272,9 @@ export function PostingStep({
           </TabsList>
         </Tabs>
         {isListTab ? (
-          <section className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3">
-              {toolbar}
-              {body}
-            </div>
-            {pagination}
+          <section className="flex flex-col gap-3">
+            {toolbar}
+            {body}
           </section>
         ) : (
           metrics
@@ -277,22 +285,19 @@ export function PostingStep({
         <h2 className="ds-text-base-none-semibold">{t("title")}</h2>
         {metrics}
         {/* PC 시안: 집계 카드와 검색 줄 사이 24(본문 간격 16 + 8). */}
-        <section className="flex flex-col gap-4 desktop:mt-2">
-          <div className="flex flex-col gap-3">
-            {toolbar}
-            {body}
-          </div>
-          {pagination}
+        <section className="flex flex-col gap-3 desktop:mt-2 desktop:min-h-75 desktop:flex-1">
+          {toolbar}
+          {body}
         </section>
       </>
     );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div ref={restoreScroll} className="flex min-h-0 flex-1 flex-col">
       {renderMobileHeader(null)}
       <ScrollPanel
-        className="flex-1"
-        contentClassName="flex flex-col gap-4 px-5 pt-1 pb-5 tablet:gap-5 tablet:p-5 desktop:gap-4"
+        className="flex-1 desktop:[&>[data-slot=scroll-area-viewport]>div]:h-full"
+        contentClassName="flex flex-col gap-4 px-5 pt-1 pb-5 tablet:gap-5 tablet:p-5 desktop:min-h-0 desktop:gap-4"
       >
         {content}
       </ScrollPanel>

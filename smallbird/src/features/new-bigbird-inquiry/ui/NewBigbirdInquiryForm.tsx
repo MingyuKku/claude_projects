@@ -125,7 +125,7 @@ export function NewBigbirdInquiryForm({
               }
               scrollBarStyle={{ top: CAMPAIGN_TABLE_HEADER_HEIGHT }}
             >
-              {/* Figma 새 문의 캠페인 표(11315:50062): 행 MO 56·TAB 이상 48, 머리글 배경 muted 40%(headerTone="gray" 기본값). */}
+              {/* Figma 새 문의 캠페인 표(11315:50062): 행 MO 56·TAB 이상 48. */}
               <Table
                 className="table-fixed"
                 size="sm"

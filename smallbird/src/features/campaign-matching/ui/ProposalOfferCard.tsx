@@ -78,13 +78,6 @@ export function ProposalOfferCard({
       }
       details={[
         { label: t("offer.content"), value: offer.campaignType ?? "-" },
-        {
-          label: t("offer.schedule"),
-          value: format.formatDateRange(
-            offer.uploadScheduleStart,
-            offer.uploadScheduleEnd,
-          ),
-        },
       ]}
       actions={actions}
     />

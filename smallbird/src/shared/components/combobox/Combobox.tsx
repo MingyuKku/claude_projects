@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 
 import { FormField } from "@/shared/components/form-field";
 import { fieldFocusRingClassName } from "@/shared/lib/field-ring";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import {

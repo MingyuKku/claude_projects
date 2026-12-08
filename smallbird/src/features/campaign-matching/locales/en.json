@@ -69,7 +69,6 @@
     "amount": "Offer amount",
     "fee": "Fee",
     "content": "Type",
-    "schedule": "Preferred upload",
     "rejected": "The proposal was declined."
   },
   "counter": {

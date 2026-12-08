@@ -54,6 +54,7 @@ function renderSlot(entry: string) {
             myName="tester"
             isReadOnly={false}
             isAddonClosed={false}
+            isGroupBuy={false}
             renderMobileHeader={(actions) => actions}
             renderMobileHeaderTitled={(title) => <h1>{title}</h1>}
             renderCreatorInfo={() => <p>크리에이터 정보</p>}

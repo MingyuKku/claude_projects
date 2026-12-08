@@ -6,7 +6,7 @@ import { useNavigate } from "react-router";
 import { TextField } from "@/shared/components/text-field";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -15,9 +15,9 @@ import {
   EXPAND_ACTION_MIN_LINES,
   MOBILE_EXPAND_ACTION_MIN_LINES,
 } from "../model/constants";
-import { useExpandTransition } from "../model/useExpandTransition";
-import { useInlineExpand } from "../model/useInlineExpand";
-import { useTextareaOverflow } from "../model/useTextareaOverflow";
+import { useExpandTransition } from "../model/use-expand-transition";
+import { useInlineExpand } from "../model/use-inline-expand";
+import { useTextareaOverflow } from "../model/use-textarea-overflow";
 import { PlatformSelect } from "./PlatformSelect";
 
 import type { CreatorPlatform } from "@/entities/platform";

@@ -34,7 +34,7 @@ export function TableSkeleton({
 
   return (
     <div className="overflow-hidden rounded-lg border">
-      <div className="flex h-12 items-center border-b bg-muted/40">
+      <div className="flex h-12 items-center border-b bg-muted/64">
         {columnClassNames.map((_, column) => (
           <div key={column} className="flex-1 px-4">
             <Skeleton className="h-4 w-12" />

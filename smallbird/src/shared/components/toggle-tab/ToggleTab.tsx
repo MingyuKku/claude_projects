@@ -1,6 +1,6 @@
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 
-import { useActiveTabIndicator } from "@/shared/lib/useActiveTabIndicator";
+import { useActiveTabIndicator } from "@/shared/lib/use-active-tab-indicator";
 import { cn } from "@/shared/lib/utils";
 
 import type { ReactNode } from "react";

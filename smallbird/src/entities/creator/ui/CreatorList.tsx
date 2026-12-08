@@ -6,11 +6,12 @@ import {
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery } from "@/shared/lib";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { CreatorCardList } from "./CreatorCardList";
+import { CARD_LAYOUT_CLASS_NAMES, CreatorCardList } from "./CreatorCardList";
 import { CreatorTable } from "./CreatorTable";
 import { LoadMoreFooter } from "./LoadMoreFooter";
 import { useCreatorColumns } from "./use-creator-columns";
@@ -21,6 +22,7 @@ import type {
   CreatorViewModel,
   MatchingPlatformCode,
 } from "../model/types";
+import type { CreatorCardLayout } from "./CreatorCardList";
 import type { GroupBuyMetricSet } from "./use-creator-columns";
 import type { ReactNode } from "react";
 
@@ -48,6 +50,8 @@ interface CreatorListProps {
   hiddenColumnIds?: readonly string[];
   /** 공구형 캠페인 탐색. PC 표의 칸 구성이 바뀜. */
   groupBuyMetrics?: GroupBuyMetricSet;
+  /** MO 카드 모양. 캠페인 진행 탐색은 카드 사이 간격·지표 칸 높이가 다름. */
+  cardLayout?: CreatorCardLayout;
   /** TAB에서 0건이면 표 틀 없이 안내만 그림(크리에이터 검색 시안 14758:353043). */
   isTabletEmptyPlain?: boolean;
 }
@@ -77,6 +81,7 @@ export function CreatorList({
   hiddenColumnIds,
   groupBuyMetrics,
   isTabletEmptyPlain,
+  cardLayout,
 }: CreatorListProps) {
   const { t } = useTranslation("entities/creator");
   const { t: tCommon } = useTranslation();
@@ -114,9 +119,14 @@ export function CreatorList({
     }
 
     return (
-      <SkeletonGroup className="flex flex-col gap-3">
+      <SkeletonGroup
+        className={cn(
+          "flex flex-col",
+          CARD_LAYOUT_CLASS_NAMES[cardLayout ?? "matching"].gap,
+        )}
+      >
         {Array.from({ length: SKELETON_CARD_COUNT }, (_, card) => (
-          <CreatorCardSkeleton key={card} />
+          <CreatorCardSkeleton key={card} layout={cardLayout} />
         ))}
       </SkeletonGroup>
     );
@@ -175,12 +185,15 @@ export function CreatorList({
       onClickPropose={onClickPropose}
       onClickItem={onClickItem}
       footer={footer}
+      layout={cardLayout}
     />
   );
 }
 
 // CreatorCardList 카드 한 장과 같은 치수
-function CreatorCardSkeleton() {
+function CreatorCardSkeleton({ layout }: { layout?: CreatorCardLayout }) {
+  const cellClassName = layout === "progress" ? "h-15" : "h-16";
+
   return (
     <Card>
       <div className="flex items-center p-4">
@@ -198,9 +211,9 @@ function CreatorCardSkeleton() {
       </div>
       <div className="flex flex-col gap-2 px-3 pb-3">
         <div className="flex gap-2">
-          <Skeleton className="h-16 flex-1" />
-          <Skeleton className="h-16 flex-1" />
-          <Skeleton className="h-16 flex-1" />
+          <Skeleton className={cn(cellClassName, "flex-1")} />
+          <Skeleton className={cn(cellClassName, "flex-1")} />
+          <Skeleton className={cn(cellClassName, "flex-1")} />
         </div>
         <Skeleton className="h-9.5 w-full" />
       </div>

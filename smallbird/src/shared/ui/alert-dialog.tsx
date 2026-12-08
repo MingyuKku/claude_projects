@@ -123,7 +123,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("text-sm leading-(--ds-leading-6) text-muted-foreground", className)}
+      className={cn("text-sm leading-(--ds-leading-6) text-muted-foreground ko:max-tablet:break-keep", className)}
       {...props}
     />
   )

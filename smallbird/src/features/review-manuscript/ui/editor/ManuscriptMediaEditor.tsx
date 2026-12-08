@@ -84,14 +84,17 @@ export function ManuscriptMediaEditor({
           <span className="ds-text-sm-5-semibold text-primary"> *</span>
         </h3>
         <p className="ds-text-sm-5-normal text-muted-foreground">
-          {t(`editor.media.hint.${kind}`)}
+          {t("editor.media.hint.order")}{" "}
+          <span className="max-tablet:block">
+            {t(`editor.media.hint.${kind}`)}
+          </span>
         </p>
       </div>
       <button
         type="button"
         disabled={disabled || isFull}
         onClick={() => inputRef.current?.click()}
-        className="flex min-h-35 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border bg-background p-4 text-center text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 tablet:p-5"
+        className="flex min-h-61 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border bg-background p-4 text-center text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 tablet:min-h-35 tablet:p-5"
       >
         <Upload aria-hidden className="size-5" />
         <span className="flex flex-col gap-0.5">

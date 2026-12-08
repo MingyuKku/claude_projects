@@ -112,8 +112,9 @@ export function usePostingGuideForm({
         await before?.();
         return saveCondition();
       }),
-    confirm: () =>
+    confirm: (before?: () => Promise<void>) =>
       run("confirm", async () => {
+        await before?.();
         await saveCondition();
         return confirmPostingGuide(campaignIdx);
       }),

@@ -9,7 +9,7 @@ import {
 import { ROUTES } from "@/shared/config";
 import { formatNumber, useTranslation } from "@/shared/i18n";
 
-import { useLogoutAction } from "../model/useLogoutAction";
+import { useLogoutAction } from "../model/use-logout-action";
 import { AlertPopover } from "./AlertPopover";
 import { GuideLanguageButtons } from "./GuideLanguageButtons";
 

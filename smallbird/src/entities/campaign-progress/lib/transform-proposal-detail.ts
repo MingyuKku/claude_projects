@@ -9,13 +9,23 @@ import type {
   ProposalMessagesResponse,
 } from "../model/proposal-detail-schema";
 
+const OFFER_MESSAGE_TYPES = new Set([
+  "PROPOSAL_INITIAL",
+  "PROPOSAL_RENEGOTIATE",
+]);
+
 export function transformProposalConversation(
   response: ProposalMessagesResponse,
 ): ProposalConversation {
   const card = response.proposalCard;
+  // 제안·재제안 메시지는 같은 내용을 제안 카드로 그리므로, 카드가 있으면 글로는 보이지 않음.
   return {
     messages: response.messages
       .filter((message) => message.deleteTime === null)
+      .filter(
+        (message) =>
+          !(card && OFFER_MESSAGE_TYPES.has(message.messageType ?? "")),
+      )
       .map((message, index) => ({
         key: String(message.messageIdx ?? `i${index}`),
         body: message.body,

@@ -13,8 +13,9 @@ interface DetailPanelProps {
   /** 있으면 제목 앞 "<"(송장 입력에서 조회로 돌아감). */
   onBack?: () => void;
   footer?: ReactNode;
-  /** MO 본문 여백·섹션 간격 16, 머리줄 왼쪽 16(매장 방문 상세 시안). 없으면 20. */
+  /** MO 본문 여백·머리줄 왼쪽을 좁게 둠. */
   isNarrowOnMobile?: boolean;
+  contentClassName?: string;
   children: ReactNode;
 }
 
@@ -25,6 +26,7 @@ export function DetailPanel({
   onBack,
   footer,
   isNarrowOnMobile = false,
+  contentClassName,
   children,
 }: DetailPanelProps) {
   const { t: tCommon } = useTranslation();
@@ -63,18 +65,13 @@ export function DetailPanel({
         className="flex-1"
         contentClassName={cn(
           "flex flex-col gap-5 p-5",
-          isNarrowOnMobile && "gap-4 p-4 tablet:gap-5 tablet:p-5",
+          isNarrowOnMobile && "p-4 tablet:p-5",
+          contentClassName,
         )}
       >
         {children}
       </ScrollPanel>
-      {footer && (
-        <footer
-          className={cn("shrink-0 p-5", isNarrowOnMobile && "p-4 tablet:p-5")}
-        >
-          {footer}
-        </footer>
-      )}
+      {footer && <footer className="shrink-0 p-5">{footer}</footer>}
     </div>
   );
 }

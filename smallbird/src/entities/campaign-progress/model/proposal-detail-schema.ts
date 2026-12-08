@@ -21,6 +21,7 @@ export const proposalMessagesSchema = z.object({
         writeTime: nullableString,
         deleteTime: nullableString,
         isUserMessage: z.boolean(),
+        messageType: nullableString,
       }),
     )
     .nullish()

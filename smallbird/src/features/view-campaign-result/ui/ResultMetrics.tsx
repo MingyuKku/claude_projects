@@ -39,6 +39,8 @@ interface ResultMetricsProps {
   keys?: readonly (keyof CampaignResultMetrics)[];
   /** 칸 배치(기본 PC 4열·TAB·MO 2열). */
   className?: string;
+  /** 카드 하나하나의 모양(기본은 진행 집계 카드 보정). */
+  cardClassName?: string;
 }
 
 /** 핵심 성과 8칸. PC 4열, TAB·MO 2열. 수집 안 된 값은 "-". */
@@ -46,6 +48,7 @@ export function ResultMetrics({
   metrics,
   keys,
   className,
+  cardClassName,
 }: ResultMetricsProps) {
   const { t } = useTranslation("features/view-campaign-result");
   return (
@@ -61,7 +64,7 @@ export function ResultMetrics({
           return (
             <CountCard
               key={key}
-              className={PROGRESS_METRIC_CARD_CLASS}
+              className={cn(PROGRESS_METRIC_CARD_CLASS, cardClassName)}
               icon={<Icon aria-hidden />}
               title={t(`metric.${key}`)}
               value={value === null ? "-" : formatNumber(value)}

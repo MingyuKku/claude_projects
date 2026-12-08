@@ -1,4 +1,4 @@
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
@@ -24,6 +24,7 @@ interface ChatMessageProps {
   avatarSrc?: string;
   /** 아바타 이미지에 더하는 클래스(로고처럼 잘리면 안 되는 이미지에 여백을 줄 때). */
   avatarClassName?: string;
+  hasAvatarBorder?: boolean;
   /** 메시지 본문. 텍스트로만 렌더링함. 첨부만 있는 메시지면 생략함. */
   message?: string;
   side?: MessageSide;
@@ -47,6 +48,7 @@ export function ChatMessage({
   name,
   avatarSrc,
   avatarClassName,
+  hasAvatarBorder,
   message,
   side = "other",
   size = "lg",
@@ -65,7 +67,7 @@ export function ChatMessage({
   const align = isMe ? "items-end" : "items-start";
 
   const avatar = (
-    <Avatar size={isSmall ? "sm" : "md"}>
+    <Avatar size={isSmall ? "sm" : "md"} hasBorder={hasAvatarBorder}>
       {avatarSrc && (
         <AvatarImage src={avatarSrc} alt="" className={avatarClassName} />
       )}

@@ -72,7 +72,7 @@ export function CampaignSection({
             {campaigns.map((campaign) => (
               <CarouselItem
                 key={campaign.campaignIdx}
-                className="basis-1/2 pl-(--ds-gap-3)"
+                className="basis-full pl-(--ds-gap-3) tablet:basis-1/2"
               >
                 <SelectableCard
                   role="radio"

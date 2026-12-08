@@ -10,8 +10,8 @@ import { useBuyerInquiries } from "@/entities/inquiry";
 import { EmptyState } from "@/shared/components/empty-state";
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import { showBrowserNotification } from "@/shared/lib/browserNotification";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { showBrowserNotification } from "@/shared/lib/browser-notification";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import {
   BuyerInquiryPanels,
   BuyerInquiryWorkspace,

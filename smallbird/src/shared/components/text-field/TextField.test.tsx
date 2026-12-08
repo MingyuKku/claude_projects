@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 
 import { TextField } from "./index";
-import { clampToMaxLength } from "./useTextLength";
+import { clampToMaxLength } from "./use-text-length";
 
 function Controlled({ maxLength }: { maxLength: number }) {
   const [text, setText] = useState("");

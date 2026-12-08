@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
 
-import type { IdleAlert } from "../model/useRealtimeConversation";
+import type { IdleAlert } from "../model/use-realtime-conversation";
 
 interface RealtimeIdleAlertProps {
   alert: IdleAlert | null;

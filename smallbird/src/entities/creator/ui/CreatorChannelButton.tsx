@@ -8,7 +8,8 @@ import { usePlatformName } from "../lib/use-platform-name";
 import type { MatchingPlatform } from "../model/types";
 
 interface CreatorChannelButtonProps {
-  platform: MatchingPlatform;
+  /** 번호는 쓰지 않아 없어도 됨(캠페인 플랫폼에는 번호가 없음). */
+  platform: Omit<MatchingPlatform, "platformIdx"> & { platformIdx?: number };
   /** 원본 채널 주소. 없으면 같은 모양으로 꺼 둠. */
   url: string | null;
   size: "xs" | "sm";

@@ -26,7 +26,6 @@ import {
   ChatDivider,
   ChatMessage,
   MessageAlert,
-  MY_AVATAR_CLASS_NAME,
 } from "@/shared/components/chat-message";
 import { EmptyState } from "@/shared/components/empty-state";
 import { TextField } from "@/shared/components/text-field";
@@ -77,15 +76,14 @@ interface BigbirdInquiryConversationProps {
 /** 연결 실패 안내 카드를 보여 주는 시간. 그 뒤 대화는 일반 문의처럼 이어감(사용자 결정 2026-10-29). */
 const FAILED_CARD_MS = 10_000;
 
-// 빅버드 문의는 항상 같은 빅버드 담당자와 하는 대화라 상대 아바타를 빅버드 로고(심볼)로 고정함. 로고가 원에 잘리지 않게 여백을 두고,
-// 테두리는 내 프로필 이미지와 같게 둠(rounded-[inherit]가 없으면 사각형 테두리가 원에 잘림).
-const MANAGER_AVATAR_CLASS =
-  "rounded-[inherit] border border-border bg-background object-contain p-1.5";
+// 빅버드 문의는 항상 같은 빅버드 담당자와 하는 대화라 상대 아바타를 빅버드 로고(심볼)로 고정함. 로고가 원에 잘리지 않게 여백을 둠.
+const MANAGER_AVATAR_CLASS = "bg-background object-contain p-1.75";
 
 function toAvatarProps(isMine: boolean, myAvatarSrc?: string) {
-  return isMine
-    ? { avatarSrc: myAvatarSrc, avatarClassName: MY_AVATAR_CLASS_NAME }
+  const avatar = isMine
+    ? { avatarSrc: myAvatarSrc }
     : { avatarSrc: managerSymbol, avatarClassName: MANAGER_AVATAR_CLASS };
+  return { ...avatar, hasAvatarBorder: true };
 }
 
 // 운영 앱용 인사말 등 자동 안내는 숨기고, 연결 안내만 구분선으로 보임.

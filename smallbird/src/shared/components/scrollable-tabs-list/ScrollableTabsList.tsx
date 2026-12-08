@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
 
-import { useScrollActiveTabIntoView } from "@/shared/lib/useScrollActiveTabIntoView";
+import { useScrollActiveTabIntoView } from "@/shared/lib/use-scroll-active-tab-into-view";
 import { cn } from "@/shared/lib/utils";
 import { TabsList } from "@/shared/ui/tabs";
 

@@ -6,7 +6,7 @@ import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 
-import { splitByKeyword } from "./splitByKeyword";
+import { splitByKeyword } from "./split-by-keyword";
 
 import type { ComponentProps } from "react";
 

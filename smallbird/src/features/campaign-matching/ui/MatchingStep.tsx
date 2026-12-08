@@ -256,7 +256,7 @@ export function MatchingStep({
           {!isListTab && <MatchingNotice />}
           <MatchingTabs value={params.tab} onChange={params.setTab} />
           {isListTab ? (
-            <section className="flex flex-col gap-4">
+            <section className="flex flex-col gap-3">
               <MatchingCompactToolbar
                 params={params}
                 statusOptions={statusOptions}

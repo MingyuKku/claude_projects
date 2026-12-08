@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import { useRef } from "react";
 
 import { useTranslation } from "@/shared/i18n";
-import { SortableGrid, SortableItem } from "@/shared/lib/sortable";
+import { SortableGrid, SortableItem } from "@/shared/lib/Sortable";
 import { Button } from "@/shared/ui/button";
 
 import { ExampleCard, IMAGE_ACCEPT, VIDEO_ACCEPT } from "./ExampleCard";

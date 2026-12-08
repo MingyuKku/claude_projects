@@ -4,8 +4,8 @@ export {
   PROGRESS_METRIC_CARD_CLASS,
   SEARCH_MAX_LENGTH,
 } from "./constants";
-export { CreatorAvatar, CreatorCell, getCreatorName } from "./creator";
-export type { ProgressCreator } from "./creator";
+export { CreatorAvatar, CreatorCell, getCreatorName } from "./Creator";
+export type { ProgressCreator } from "./Creator";
 export { ProgressList } from "./ProgressList";
 export type { ProgressListColumn } from "./ProgressList";
 export { ProgressListToolbar } from "./ProgressListToolbar";

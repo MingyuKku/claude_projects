@@ -9,7 +9,7 @@ import { emptyHeightVariants } from "@/shared/components/list-filter";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { orEmptyValue, useMediaQuery } from "@/shared/lib";
-import { useDialogTarget } from "@/shared/lib/useDialogTarget";
+import { useDialogTarget } from "@/shared/lib/use-dialog-target";
 import {
   Table,
   TableBody,

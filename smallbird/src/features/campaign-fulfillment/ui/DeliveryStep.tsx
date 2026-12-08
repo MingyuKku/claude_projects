@@ -26,6 +26,8 @@ import type { ReactNode } from "react";
 interface DeliveryStepProps {
   campaignIdx: number;
   isReadOnly: boolean;
+  /** 공구형은 TAB 제목·툴바가 브랜드형과 다름. */
+  isGroupBuy: boolean;
   renderMobileHeader: (actions: ReactNode) => ReactNode;
 }
 
@@ -33,6 +35,7 @@ interface DeliveryStepProps {
 export function DeliveryStep({
   campaignIdx,
   isReadOnly,
+  isGroupBuy,
   renderMobileHeader,
 }: DeliveryStepProps) {
   const { t } = useTranslation("features/campaign-fulfillment");
@@ -127,8 +130,9 @@ export function DeliveryStep({
     <FulfillmentLayout
       isLoadFailed={Boolean(error)}
       onRetry={() => void mutate()}
-      // 시안 제목: PC "협찬 제품 배송 관리", TAB·MO "제품 배송 관리".
-      title={t(step.isDesktop ? "delivery.title" : "delivery.titleShort")}
+      title={t(
+        step.isDesktop || isGroupBuy ? "delivery.title" : "delivery.titleShort",
+      )}
       layout={step.layout}
       params={params}
       toolbar={
@@ -147,6 +151,7 @@ export function DeliveryStep({
             else void mutate();
           }}
           extraActions={downloads}
+          isTabletSingleRow={isGroupBuy}
         />
       }
       rowCount={page?.items.length}

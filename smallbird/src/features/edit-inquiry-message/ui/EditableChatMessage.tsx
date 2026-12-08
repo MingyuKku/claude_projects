@@ -33,6 +33,7 @@ interface EditableChatMessageProps {
   name: string;
   avatarSrc?: string;
   avatarClassName?: string;
+  hasAvatarBorder?: boolean;
   time: string;
   /** 말풍선 크기(여백·글자 크기). 최대 폭은 크기와 상관없이 메시지 행 폭의 비율입니다. */
   size?: MessageSize;
@@ -73,6 +74,7 @@ export function EditableChatMessage({
   name,
   avatarSrc,
   avatarClassName,
+  hasAvatarBorder,
   time,
   size,
   rowClassName,
@@ -133,6 +135,7 @@ export function EditableChatMessage({
         name={name}
         avatarSrc={avatarSrc}
         avatarClassName={avatarClassName}
+        hasAvatarBorder={hasAvatarBorder}
         side={side}
         message={message.body}
         time={time}
@@ -149,7 +152,7 @@ export function EditableChatMessage({
       <MessageEditor
         name={name}
         avatarSrc={avatarSrc}
-        avatarClassName={avatarClassName}
+        hasAvatarBorder={hasAvatarBorder}
         value={text}
         onChangeValue={setText}
         maxLength={MAX_LENGTH}
@@ -178,6 +181,7 @@ export function EditableChatMessage({
         name={name}
         avatarSrc={avatarSrc}
         avatarClassName={avatarClassName}
+        hasAvatarBorder={hasAvatarBorder}
         side={side}
         message={message.body}
         time={time}

@@ -14,15 +14,11 @@ import {
   toRoundStatus,
   useProposalDecision,
 } from "@/features/campaign-matching";
-import {
-  ChatDivider,
-  ChatMessage,
-  MY_AVATAR_CLASS_NAME,
-} from "@/shared/components/chat-message";
+import { ChatDivider, ChatMessage } from "@/shared/components/chat-message";
 import { EmptyState } from "@/shared/components/empty-state";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import { useMediaQuery } from "@/shared/lib";
+import { useMediaQuery, useRefreshListOnRead } from "@/shared/lib";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -64,6 +60,13 @@ export function CreatorChatConversation({
   // 카드 제목·진행 내용·남은 재제안 횟수는 매칭 대화 API의 지금 카드에만 있음.
   const { conversation, mutate: mutateOffer } = useProposalConversation(
     proposal.proposalIdx,
+  );
+  // 읽음 처리는 매칭 대화 API가 하므로, 열어 둔 방이 안 읽음이면 대화를 다시 받은 뒤 목록을 받음.
+  useRefreshListOnRead(
+    chat.key,
+    chat.hasUnread,
+    conversation !== undefined,
+    () => void mutateOffer().then(onChanged),
   );
   const decision = useProposalDecision(proposal.proposalIdx, () => {
     void mutate();
@@ -198,14 +201,13 @@ export function CreatorChatConversation({
         : row.message.senderId;
     const name = isMine ? senderId || t("advertiser") : creatorName;
     const avatarSrc = isMine ? myAvatarSrc : creatorAvatar;
-    const avatarClassName = isMine ? MY_AVATAR_CLASS_NAME : undefined;
     if (row.type === "files") {
       return (
         <ConversationFiles
           row={row}
           name={name}
           avatarSrc={avatarSrc}
-          avatarClassName={avatarClassName}
+          hasAvatarBorder={isMine}
           size="md"
           time={row.text ? formatMessageTime(row.text.createdAt) : undefined}
         />
@@ -225,7 +227,7 @@ export function CreatorChatConversation({
       <ChatMessage
         name={name}
         avatarSrc={avatarSrc}
-        avatarClassName={avatarClassName}
+        hasAvatarBorder={isMine}
         side={isMine ? "me" : "other"}
         size="md"
         // 시안: 말풍선 최대 폭 PC 340, TAB·MO는 행 폭(아바타·시각 뺀 나머지)을 채움. 내 메시지 아바타 간격 PC·TAB 12.

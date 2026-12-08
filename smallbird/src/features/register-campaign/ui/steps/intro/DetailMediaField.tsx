@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { useTranslation } from "@/shared/i18n";
 import { formatDuration } from "@/shared/lib/format-duration";
-import { SortableGrid, SortableItem } from "@/shared/lib/sortable";
+import { SortableGrid, SortableItem } from "@/shared/lib/Sortable";
 import { cn } from "@/shared/lib/utils";
 
 import {

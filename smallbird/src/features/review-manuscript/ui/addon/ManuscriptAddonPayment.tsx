@@ -16,7 +16,9 @@ import {
   PaymentMethodCard,
   PaymentSummaryCard,
 } from "@/shared/components/money-payment";
+import { MEDIA_QUERY } from "@/shared/config";
 import { formatNumber, useTranslation } from "@/shared/i18n";
+import { useMediaQuery } from "@/shared/lib";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,6 +37,8 @@ const CONFLICT_STATUS = 409;
 interface ManuscriptAddonPaymentProps {
   campaignIdx: number;
   isReadOnly: boolean;
+  /** 공구형이면 공구 수수료 안내를 동의 문구에 넣음. */
+  isGroupBuy: boolean;
   onCharge: () => void;
   /** 취소·완료 뒤 원고 컨펌 화면으로. */
   onClose: (isPaid: boolean) => void;
@@ -44,10 +48,12 @@ interface ManuscriptAddonPaymentProps {
 export function ManuscriptAddonPayment({
   campaignIdx,
   isReadOnly,
+  isGroupBuy,
   onCharge,
   onClose,
 }: ManuscriptAddonPaymentProps) {
   const { t } = useTranslation("features/review-manuscript");
+  const isDesktop = useMediaQuery(MEDIA_QUERY.desktop);
   const consentId = useId();
   const refreshBalance = useRefreshBigbirdMoneyBalance();
   const { addon, error, mutate } = useManuscriptAddon(campaignIdx);
@@ -112,9 +118,16 @@ export function ManuscriptAddonPayment({
     }
   };
 
+  const consentNotices = [
+    t("addOn.consent.only"),
+    isDesktop ? t("addOn.consent.matched") : t("addOn.consent.matchedShort"),
+    ...(isGroupBuy ? [t("addOn.consent.groupBuy")] : []),
+  ];
+
   return (
     <>
       <MoneyPaymentLayout
+        isCompact
         title={t("addOn.paymentTitle")}
         notice={[
           t("addOn.notice.fee", { amount: formatNumber(addon.feePerHead) }),
@@ -159,7 +172,7 @@ export function ManuscriptAddonPayment({
         <PaymentConsentCard
           id={consentId}
           label={t("addOn.consent.label")}
-          notices={[t("addOn.consent.only"), t("addOn.consent.usable")]}
+          notices={consentNotices}
           isChecked={isAgreed}
           onCheckedChange={setIsAgreed}
         />

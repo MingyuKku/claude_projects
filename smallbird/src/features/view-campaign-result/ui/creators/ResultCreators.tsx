@@ -59,6 +59,8 @@ const SKELETON_COLUMNS = [
 interface ResultCreatorsProps {
   campaignIdx: number;
   platform: CampaignPlatform | null;
+  /** TAB·MO에서 상세·평가 전체 화면이 덮을 영역(`relative`·`data-flush-screen`). */
+  overlayRoot: HTMLElement | null;
   /** 상세의 최근 포스팅(크리에이터 피드 화면, 다른 레이어라 페이지가 넘김). */
   renderRecentPostings: (row: CreatorPerformanceRow) => ReactNode;
 }
@@ -67,6 +69,7 @@ interface ResultCreatorsProps {
 export function ResultCreators({
   campaignIdx,
   platform,
+  overlayRoot,
   renderRecentPostings,
 }: ResultCreatorsProps) {
   const { t } = useTranslation("features/view-campaign-result");
@@ -220,6 +223,7 @@ export function ResultCreators({
       key={ratingRow.userIdx}
       campaignIdx={campaignIdx}
       row={ratingRow}
+      platform={platform}
       onClose={() => setIsRatingOpen(false)}
       onRated={() => {
         setIsRatingOpen(false);
@@ -232,6 +236,7 @@ export function ResultCreators({
     <CreatorPerformanceDetail
       key={detailOpened.userIdx}
       row={detailOpened}
+      platform={platform}
       recentPostings={renderRecentPostings(detailOpened)}
       onClose={() => setIsDetailOpen(false)}
     />
@@ -280,7 +285,11 @@ export function ResultCreators({
           {detail}
         </CreatorSheet>
       ) : (
-        isDetailOpen && <CreatorFullScreen>{detail}</CreatorFullScreen>
+        isDetailOpen && (
+          <CreatorFullScreen container={overlayRoot}>
+            {detail}
+          </CreatorFullScreen>
+        )
       )}
       {isDesktop ? (
         <CreatorSheet
@@ -294,7 +303,11 @@ export function ResultCreators({
           {ratingPanel}
         </CreatorSheet>
       ) : (
-        isRatingOpen && <CreatorFullScreen>{ratingPanel}</CreatorFullScreen>
+        isRatingOpen && (
+          <CreatorFullScreen container={overlayRoot}>
+            {ratingPanel}
+          </CreatorFullScreen>
+        )
       )}
     </section>
   );

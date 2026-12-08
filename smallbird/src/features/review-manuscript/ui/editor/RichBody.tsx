@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 
+import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { useTranslation } from "@/shared/i18n";
 import {
   createElementTiptapExtensions,
@@ -17,7 +18,7 @@ import type { RefObject } from "react";
 
 // element-tiptap이 만든 서식(제목·인용·목록·체크리스트·구분선·이미지)은 에디터가 그리는 요소라 하위 선택자로 꾸밈.
 const contentClassName = cn(
-  "min-h-full ds-text-base-6-normal text-foreground outline-none",
+  "flex-1 ds-text-base-6-normal text-foreground outline-none",
   "[&_h1]:text-3xl [&_h2]:text-2xl [&_h3]:text-xl [&_h4]:text-lg [&_h1,&_h2,&_h3,&_h4]:font-semibold",
   "[&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground",
   "[&_ul]:list-disc [&_ol]:list-decimal [&_ol,&_ul]:pl-6",
@@ -97,10 +98,12 @@ export function RichBody({
           onInsertMedia={onInsertMedia}
         />
       )}
-      <EditorContent
-        editor={editor}
-        className="min-h-0 flex-1 overflow-y-auto px-4 py-5 tablet:px-12 tablet:py-10"
-      />
+      <ScrollPanel
+        className="flex-1"
+        contentClassName="flex flex-col px-6 py-4 tablet:px-8 tablet:py-6 desktop:px-12 desktop:py-10"
+      >
+        <EditorContent editor={editor} className="flex flex-1 flex-col" />
+      </ScrollPanel>
     </div>
   );
 }

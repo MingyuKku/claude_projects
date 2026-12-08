@@ -5,4 +5,4 @@ export { TextField } from "./TextField";
 export { TextCounter } from "./TextCounter";
 export { TextFieldPanel } from "./TextFieldPanel";
 export { fieldTextareaClassName } from "./styles";
-export { clampToMaxLength } from "./useTextLength";
+export { clampToMaxLength } from "./use-text-length";

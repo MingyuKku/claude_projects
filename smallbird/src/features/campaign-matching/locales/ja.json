@@ -69,7 +69,6 @@
     "amount": "提案金額",
     "fee": "手数料",
     "content": "進行内容",
-    "schedule": "希望アップロード日程",
     "rejected": "提案が辞退されました。"
   },
   "counter": {

@@ -95,13 +95,28 @@ beforeEach(() => {
   vi.mocked(toast.error).mockClear();
 });
 
-function renderStep({ isReadOnly = false }: { isReadOnly?: boolean } = {}) {
+afterEach(() => vi.unstubAllGlobals());
+
+/** jsdom에는 matchMedia가 없어 기본은 MO 배치. 화면 폭을 흉내 냄. */
+function stubScreenWidth(width: number) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: width >= Number(/min-width: (\d+)px/.exec(query)?.[1] ?? Infinity),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+function renderStep({
+  isReadOnly = false,
+  isGroupBuy = false,
+}: { isReadOnly?: boolean; isGroupBuy?: boolean } = {}) {
   render(
     <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
       <MemoryRouter initialEntries={["/"]}>
         <DeliveryStep
           campaignIdx={20}
           isReadOnly={isReadOnly}
+          isGroupBuy={isGroupBuy}
           renderMobileHeader={(actions) => actions}
         />
       </MemoryRouter>
@@ -197,6 +212,55 @@ describe("DeliveryStep", () => {
     );
     expect(toast).toHaveBeenCalledWith("송장을 등록했습니다.");
   });
+
+  it.each([
+    { isGroupBuy: true, title: "협찬 제품 배송 관리", pageSizeCount: 0 },
+    { isGroupBuy: false, title: "제품 배송 관리", pageSizeCount: 1 },
+  ])(
+    "TAB 제목과 개수 선택은 공구형 여부를 따른다(공구형 $isGroupBuy)",
+    async ({ isGroupBuy, title, pageSizeCount }) => {
+      stubScreenWidth(768);
+      renderStep({ isGroupBuy });
+      await screen.findAllByText("크리에이터2");
+
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+      expect(screen.queryAllByText("10개 보기")).toHaveLength(pageSizeCount);
+      expect(
+        screen.getByRole("button", { name: "전체 배송 명단" }),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    { width: 1440, backCount: 1 },
+    { width: 768, backCount: 0 },
+    { width: 360, backCount: 0 },
+  ])(
+    "송장 입력의 뒤로가기 버튼은 PC에만 있다(폭 $width)",
+    async ({ width, backCount }) => {
+      stubScreenWidth(width);
+      const user = userEvent.setup();
+      renderStep();
+
+      await user.click(
+        (
+          await screen.findAllByRole("button", {
+            name: "크리에이터1 상세 보기",
+          })
+        )[0] as HTMLElement,
+      );
+      await user.click(
+        await screen.findByRole("button", { name: "송장 등록하기" }),
+      );
+
+      expect(
+        screen.getByRole("button", { name: "송장 등록 완료" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryAllByRole("button", { name: "뒤로가기" }),
+      ).toHaveLength(backCount);
+    },
+  );
 
   it("종료된 캠페인은 송장 버튼이 없다", async () => {
     const user = userEvent.setup();

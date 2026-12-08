@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { ScrollPanel } from "@/shared/components/scroll-panel";
@@ -33,6 +34,8 @@ export function ResultStep({
   renderRecentPostings,
 }: ResultStepProps) {
   const { t } = useTranslation("features/view-campaign-result");
+  // 크리에이터 상세·평가 전체 화면이 스크롤 영역이 아니라 본문 전체(MO는 서브헤더 포함)를 덮게 옮겨 그릴 자리.
+  const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = toResultTab(searchParams.get(TAB_QUERY));
   const setTab = (next: string) =>
@@ -47,7 +50,11 @@ export function ResultStep({
     );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div
+      ref={setOverlayRoot}
+      data-flush-screen
+      className="relative flex min-h-0 flex-1 flex-col"
+    >
       {renderMobileHeader(null)}
       <ScrollPanel
         className="flex-1"
@@ -81,6 +88,7 @@ export function ResultStep({
             <ResultCreators
               campaignIdx={campaignIdx}
               platform={platform}
+              overlayRoot={overlayRoot}
               renderRecentPostings={renderRecentPostings}
             />
           </TabsContent>

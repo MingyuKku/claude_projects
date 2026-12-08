@@ -1,12 +1,12 @@
 import { GripVertical, Plus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { POSTING_GUIDE_LIMITS } from "@/entities/campaign-progress";
 import { FileThumbnail } from "@/shared/components/file-list";
 import { FormField } from "@/shared/components/form-field";
 import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
-import { SortableGrid, SortableItem } from "@/shared/lib/sortable";
+import { SortableGrid, SortableItem } from "@/shared/lib/Sortable";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 
@@ -47,27 +47,9 @@ export function ExampleCard({
 }: ExampleCardProps) {
   const { t } = useTranslation("features/write-posting-guide");
   const type = example.mediaType;
-  const [title, setTitle] = useState(example.title);
-  const [comment, setComment] = useState(example.comment);
   const inputRef = useRef<HTMLInputElement>(null);
-  // 저장이 차례로 끝나는 동안 바뀐 서버 값. 실패하면 이 값으로 되돌림(앞선 저장의 결과를 잃지 않게).
-  const latest = useRef(example);
-  useEffect(() => {
-    latest.current = example;
-  }, [example]);
+  const { title, comment } = actions.textOf(example);
   const isImage = type === "IMAGE";
-
-  function saveText() {
-    const text = { title: title.trim(), comment: comment.trim() };
-    if (text.title === example.title && text.comment === example.comment)
-      return;
-    // 실패하면 입력칸을 서버 값으로 되돌림(화면과 저장값이 어긋나지 않게).
-    void actions.updateText(example.idx, text).then((isSaved) => {
-      if (isSaved) return;
-      setTitle(latest.current.title);
-      setComment(latest.current.comment);
-    });
-  }
 
   return (
     <div className="group/card flex flex-col gap-3">
@@ -109,6 +91,24 @@ export function ExampleCard({
                 alt={t("examples.file", { index: 1 })}
               />
             )}
+            {isImage &&
+              actions.pendingImagesOf(example.idx).map((image, index) => (
+                <FileThumbnail
+                  key={image.key}
+                  src={image.url}
+                  alt={t("examples.file", {
+                    index: example.files.length + index + 1,
+                  })}
+                  onClickRemove={
+                    disabled
+                      ? undefined
+                      : () => actions.removePendingImage(example.idx, image.key)
+                  }
+                  removeLabel={t("examples.removeFile", {
+                    index: example.files.length + index + 1,
+                  })}
+                />
+              ))}
             {isImage && !disabled && (
               <>
                 <button
@@ -139,14 +139,7 @@ export function ExampleCard({
           </div>
         </div>
       </div>
-      <div
-        {...stopDrag}
-        onBlur={(event) => {
-          // 제목 → 코멘트처럼 카드 안에서 칸을 옮길 때는 저장하지 않음.
-          if (!event.currentTarget.contains(event.relatedTarget)) saveText();
-        }}
-        className="flex flex-col gap-3"
-      >
+      <div {...stopDrag} className="flex flex-col gap-3">
         <FormField
           label={t(`examples.title.${type}`)}
           isRequired
@@ -158,7 +151,9 @@ export function ExampleCard({
               maxLength={POSTING_GUIDE_LIMITS.exampleTitleLength}
               placeholder={t(`examples.titlePlaceholder.${type}`)}
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) =>
+                actions.changeText(example, { title: event.target.value })
+              }
             />
           )}
         </FormField>
@@ -176,7 +171,9 @@ export function ExampleCard({
               maxLength={POSTING_GUIDE_LIMITS.exampleCommentLength}
               placeholder={t(`examples.commentPlaceholder.${type}`)}
               value={comment}
-              onChange={(event) => setComment(event.target.value)}
+              onChange={(event) =>
+                actions.changeText(example, { comment: event.target.value })
+              }
             />
           )}
         </FormField>

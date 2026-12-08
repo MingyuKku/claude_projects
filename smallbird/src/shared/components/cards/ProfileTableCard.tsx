@@ -95,7 +95,7 @@ export function ProfileTableCard({
       </div>
       {footer && <div className="-mt-1 px-4 pb-4">{footer}</div>}
       <Separator className="mx-4 data-[orientation=horizontal]:w-auto" />
-      <dl className="flex flex-col pt-2.5 pb-4 text-sm leading-5 text-foreground">
+      <dl className="flex flex-col pt-2.5 pb-4 text-sm leading-4 text-foreground [&_[data-slot=badge]]:leading-4">
         {rows.map((row) => (
           <div key={row.id} className="flex h-12 items-center">
             <dt className="w-36 shrink-0 truncate px-4 font-semibold">

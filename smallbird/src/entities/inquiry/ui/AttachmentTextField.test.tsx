@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { useInquiryAttachments } from "../model/useInquiryAttachments";
+import { useInquiryAttachments } from "../model/use-inquiry-attachments";
 import { AttachmentTextField } from "./AttachmentTextField";
 
 function Harness() {

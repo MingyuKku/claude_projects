@@ -34,7 +34,7 @@ interface DeliveryDetailPanelProps {
   campaignIdx: number;
   proposalIdx: number;
   isReadOnly: boolean;
-  /** TAB·MO는 새로고침이 전체 폭 버튼(시안). */
+  /** TAB·MO. 새로고침이 전체 폭 버튼이고 송장 입력에 뒤로가기가 없음. */
   isCompact: boolean;
   onClose: () => void;
   /** 송장을 저장하면 목록도 다시 읽음. */
@@ -57,17 +57,22 @@ export function DeliveryDetailPanel({
   );
   const [isEditing, setIsEditing] = useState(false);
   const hasInvoice = Boolean(detail?.invoiceNumber);
+  const viewPanelProps = {
+    title: t("delivery.detail.title"),
+    onClose,
+    isNarrowOnMobile: true,
+  };
 
   if (error && !detail) {
     return (
-      <DetailPanel title={t("delivery.detail.title")} onClose={onClose}>
+      <DetailPanel {...viewPanelProps}>
         <LoadError onClickRetry={() => void mutate()} />
       </DetailPanel>
     );
   }
   if (!detail) {
     return (
-      <DetailPanel title={t("delivery.detail.title")} onClose={onClose}>
+      <DetailPanel {...viewPanelProps}>
         <Skeleton className="h-50 w-full" />
         <Skeleton className="h-28 w-full" />
       </DetailPanel>
@@ -80,7 +85,7 @@ export function DeliveryDetailPanel({
         campaignIdx={campaignIdx}
         proposalIdx={proposalIdx}
         detail={detail}
-        onBack={() => setIsEditing(false)}
+        onBack={isCompact ? undefined : () => setIsEditing(false)}
         onClose={onClose}
         onSaved={() => {
           setIsEditing(false);
@@ -94,8 +99,7 @@ export function DeliveryDetailPanel({
   const refresh = () => void mutate();
   return (
     <DetailPanel
-      title={t("delivery.detail.title")}
-      onClose={onClose}
+      {...viewPanelProps}
       footer={
         !isReadOnly && (
           <Button
@@ -204,7 +208,7 @@ interface InvoiceFormProps {
   campaignIdx: number;
   proposalIdx: number;
   detail: DeliveryDetail;
-  onBack: () => void;
+  onBack?: () => void;
   onClose: () => void;
   onSaved: () => void;
 }

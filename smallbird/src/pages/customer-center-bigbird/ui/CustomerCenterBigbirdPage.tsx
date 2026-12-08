@@ -30,7 +30,7 @@ import {
 import { EmptyState } from "@/shared/components/empty-state";
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { Button } from "@/shared/ui/button";
 import {
   BigbirdInquiryConversation,

@@ -106,7 +106,7 @@ export function FulfillmentLayout<S extends string>({
         <h2 className="hidden ds-text-base-none-semibold tablet:block">
           {title}
         </h2>
-        <section className="flex flex-col gap-5">
+        <section className="flex flex-col gap-5 desktop:gap-4">
           <div className="flex flex-col gap-2 tablet:gap-3">
             {toolbar}
             {body}

@@ -33,10 +33,12 @@ interface ProgressListToolbarProps<S extends string> {
   onRefresh: () => void;
   /** 화면별 추가 버튼(예: 배송 명단·송장 양식·송장 업로드). PC는 줄 오른쪽, TAB·MO는 다음 줄. */
   extraActions?: ReactNode;
-  /** TAB 한 줄 [검색 · 상태 108(+바깥 선 1씩 = 110) · 새로고침], N개 보기 없음(원고 컨펌 시안). */
+  /** TAB 첫 줄이 [검색 · 상태 · 새로고침]이고 N개 보기 없음. 추가 버튼은 다음 줄. */
   isTabletSingleRow?: boolean;
   /** N개 보기를 두지 않음(포스팅 확인 시안). 개수는 주소의 기본값을 씀. */
   isPageSizeHidden?: boolean;
+  /** TAB·MO 줄 묶음에 더할 클래스(화면마다 다른 줄 사이 간격). */
+  className?: string;
 }
 
 // 시안: PC 한 줄 [검색 287 · 상태 120 · 새로고침 … 버튼들 · N개 보기 120],
@@ -50,6 +52,7 @@ export function ProgressListToolbar<S extends string>({
   extraActions,
   isTabletSingleRow = false,
   isPageSizeHidden = false,
+  className,
 }: ProgressListToolbarProps<S>) {
   const { t: tCommon } = useTranslation();
   const statusLabelId = useId();
@@ -123,29 +126,31 @@ export function ProgressListToolbar<S extends string>({
     );
   }
 
-  if (isSingleRow) {
-    return (
-      <div className="flex items-center gap-3">
-        {search}
-        {status}
-        {refresh}
-      </div>
-    );
-  }
-
   // MO 시안은 줄 사이 8, TAB은 12.
   return (
-    <div className="flex flex-col gap-2 tablet:gap-3">
-      {search}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+    <div className={cn("flex flex-col gap-2 tablet:gap-3", className)}>
+      {isSingleRow ? (
+        <div className="flex items-center gap-3">
+          {search}
           {status}
           {refresh}
         </div>
-        {pageSize}
-      </div>
+      ) : (
+        <>
+          {search}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {status}
+              {refresh}
+            </div>
+            {pageSize}
+          </div>
+        </>
+      )}
       {extraActions && (
-        <div className="grid grid-cols-3 gap-2">{extraActions}</div>
+        <div className="grid grid-cols-3 gap-2 tablet:gap-3">
+          {extraActions}
+        </div>
       )}
     </div>
   );

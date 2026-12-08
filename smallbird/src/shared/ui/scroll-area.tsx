@@ -9,7 +9,7 @@ import {
   SCROLLBAR_TOUCH_IDLE_CLASS_NAME,
   SCROLLBAR_TRACK_HOVER_CLASS_NAME,
 } from "@/shared/lib/scrollbar-style"
-import { useScrollbarIdle } from "@/shared/lib/useScrollbarIdle"
+import { useScrollbarIdle } from "@/shared/lib/use-scrollbar-idle"
 import { cn } from "@/shared/lib/utils"
 
 function ScrollArea({

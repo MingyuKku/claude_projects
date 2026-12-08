@@ -3,6 +3,7 @@ import { SquareMenu } from "lucide-react";
 import { ProfileTableCard } from "@/shared/components/cards";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
+import { ScrollArea, ScrollBar } from "@/shared/ui/scroll-area";
 import {
   Table,
   TableBody,
@@ -13,10 +14,13 @@ import {
 } from "@/shared/ui/table";
 import { toggleVariants } from "@/shared/ui/toggle";
 
-import { CreatorAvatar, CreatorCell, getCreatorName } from "./creator";
+import { CreatorAvatar, CreatorCell, getCreatorName } from "./Creator";
 
-import type { ProgressCreator } from "./creator";
+import type { ProgressCreator } from "./Creator";
 import type { ReactNode } from "react";
+
+// PC 표 머리글 높이. 스크롤바가 머리글 아래에서 시작하게 함.
+const TABLE_HEADER_HEIGHT = 48;
 
 export interface ProgressListColumn<T> {
   id: string;
@@ -47,6 +51,10 @@ interface ProgressListProps<T extends ProgressCreator> {
   renderCardFooter?: (row: T) => ReactNode;
   /** PC에서 상세 칸 뒤에 붙는 칸(예: 완료 승인). 카드에는 없음. */
   trailingColumns?: ProgressListColumn<T>[];
+  /** PC 표를 부모가 준 높이 안에서 스크롤하고 머리글을 고정함. 부모는 높이가 정해진 세로 flex여야 함. */
+  isTableScrollable?: boolean;
+  /** 목록 바로 아래(PC는 스크롤 영역 안)에 놓는 이어 읽기 표식·로딩 표시. */
+  listFooter?: ReactNode;
 }
 
 // PC 표 / TAB·MO 카드(한 열). 프로필 칸과 상세 버튼은 공통이고 가운데 칸은 화면마다 다름.
@@ -64,6 +72,8 @@ export function ProgressList<T extends ProgressCreator>({
   renderDetail,
   renderCardFooter,
   trailingColumns = [],
+  isTableScrollable = false,
+  listFooter,
 }: ProgressListProps<T>) {
   const { t } = useTranslation();
 
@@ -82,14 +92,26 @@ export function ProgressList<T extends ProgressCreator>({
     renderDetail ? renderDetail(row, isDesktop) : defaultDetailButton(row);
 
   if (isDesktop) {
-    return (
+    const table = (
       <Table
         headerTone="gray"
         size="xs"
         className="[&_th]:h-12 [&_th]:py-0!"
+        containerClassName={
+          isTableScrollable
+            ? "overflow-visible rounded-none border-0"
+            : undefined
+        }
         aria-label={label}
       >
-        <TableHeader>
+        <TableHeader
+          className={
+            // sticky 머리글은 border-collapse에서 테두리가 따라오지 않아 그림자로 아래 선을 그림.
+            isTableScrollable
+              ? "sticky top-0 z-10 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)] [&_tr]:border-b-0"
+              : undefined
+          }
+        >
           <TableRow>
             <TableHead className={profileClassName}>
               {t("progressList.profile")}
@@ -159,9 +181,29 @@ export function ProgressList<T extends ProgressCreator>({
         </TableBody>
       </Table>
     );
+
+    if (!isTableScrollable) {
+      return (
+        <>
+          {table}
+          {listFooter}
+        </>
+      );
+    }
+    return (
+      <ScrollArea
+        type="auto"
+        className="min-h-0 rounded-lg border border-border"
+        scrollBarStyle={{ top: TABLE_HEADER_HEIGHT }}
+      >
+        {table}
+        {listFooter}
+        <ScrollBar orientation="horizontal" className="z-20" />
+      </ScrollArea>
+    );
   }
 
-  return (
+  const cards = (
     <ul aria-label={label} className="flex flex-col gap-4">
       {rows.map((row) => (
         <li key={getKey(row)}>
@@ -180,5 +222,12 @@ export function ProgressList<T extends ProgressCreator>({
         </li>
       ))}
     </ul>
+  );
+
+  return (
+    <>
+      {cards}
+      {listFooter}
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { RotateCw, Settings2 } from "lucide-react";
 
 import { useTranslation } from "@/shared/i18n";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import { useCreatorTerms } from "../lib/use-creator-terms";
@@ -22,6 +23,8 @@ interface CreatorToolbarProps {
   onClickDetailFilter?: () => void;
   /** TAB에서 새로고침·상세 필터를 검색 줄에 두고 선택은 다음 줄에 둠(캠페인 진행 탐색 시안). */
   isTabletActionsOnSearchRow?: boolean;
+  /** MO에서 검색 칸과 필터 버튼 사이를 넓게 둠. */
+  hasWideMobileGap?: boolean;
 }
 
 export function CreatorToolbar({
@@ -34,6 +37,7 @@ export function CreatorToolbar({
   onClickBasicFilter,
   onClickDetailFilter,
   isTabletActionsOnSearchRow = false,
+  hasWideMobileGap = false,
 }: CreatorToolbarProps) {
   const { t } = useTranslation("entities/creator");
   const { term } = useCreatorTerms();
@@ -49,7 +53,9 @@ export function CreatorToolbar({
 
   if (!isTabletUp) {
     return (
-      <div className="flex flex-col ds-gap-3">
+      <div
+        className={cn("flex flex-col", hasWideMobileGap ? "gap-3" : "ds-gap-3")}
+      >
         {search}
         <div className="flex gap-2">
           <Button

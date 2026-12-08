@@ -11,7 +11,7 @@ import { DateRangePicker } from "@/shared/components/date-picker";
 import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { toDateRange, toIsoDate } from "@/shared/lib/date-range";
-import { useMediaQuery } from "@/shared/lib/useMediaQuery";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import {

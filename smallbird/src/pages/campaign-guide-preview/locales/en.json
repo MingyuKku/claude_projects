@@ -12,9 +12,9 @@
   },
   "basic": {
     "title": "Basic conditions",
-    "photoCount": "Photos (min.)",
+    "photoCount": "Min. photos",
     "photoUnit": "or more",
-    "videoCount": "Videos (min.)",
+    "videoCount": "Min. videos",
     "videoUnit": "or more",
     "keywords": "Required keywords (hashtags)",
     "notice": "Notes",

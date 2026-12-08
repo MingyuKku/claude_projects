@@ -18,7 +18,6 @@ interface ExamplesPanelProps {
 }
 
 // 예시 이미지/영상 첨부 탭(시안 14165:273166): 콘텐츠 개요(필수, 300자) + 이미지·영상 예시 카드.
-// 예시 카드는 동작마다 바로 저장(임시저장 버튼과 별개).
 export function ExamplesPanel({
   contentGuide,
   onChangeContentGuide,

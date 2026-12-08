@@ -32,7 +32,7 @@
   },
   "addOn": {
     "title": "Add-on not purchased.",
-    "description": "Draft review requires the add-on service.",
+    "description": "AI review requires the add-on service.",
     "pay": "Buy add-on",
     "paymentTitle": "Add-on (draft review) payment",
     "back": "Back to draft review",
@@ -51,7 +51,9 @@
     "consent": {
       "label": "I have read the notes below and agree to pay.",
       "only": "Payment is made with Bigbird Money only.",
-      "usable": "Once paid, the draft review add-on is available."
+      "matched": "Once paid, the creator is matched and content work can begin.",
+      "matchedShort": "Once paid, the creator is matched and content work can begin.",
+      "groupBuy": "Group-buy fees are settled after the group buy ends."
     },
     "completed": {
       "title": "Add-on purchased",
@@ -181,8 +183,9 @@
         "video": "Videos"
       },
       "hint": {
-        "all": "Upload in posting order. (Up to 4 images, 1 video)",
-        "video": "Upload in posting order. (Up to 4 videos)"
+        "order": "Upload in posting order.",
+        "all": "(Up to 4 images, 1 video)",
+        "video": "(Up to 4 videos)"
       },
       "upload": "Upload in posting order.",
       "uploadLimit": {

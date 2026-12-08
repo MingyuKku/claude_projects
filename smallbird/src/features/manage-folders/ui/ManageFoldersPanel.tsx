@@ -13,7 +13,7 @@ import {
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { SkeletonGroup } from "@/shared/components/skeleton-presets";
 import { useTranslation } from "@/shared/i18n";
-import { SortableGrid, SortableItem } from "@/shared/lib/sortable";
+import { SortableGrid, SortableItem } from "@/shared/lib/Sortable";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 

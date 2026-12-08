@@ -8,6 +8,8 @@ import { ApiError, serverApiV3 } from "@/shared/api";
 
 import { PostingStep } from "./PostingStep";
 
+import type { Cache } from "swr";
+
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   serverApiV3: { get: vi.fn(), post: vi.fn() },
@@ -60,7 +62,7 @@ const LIST = {
 };
 
 const requests: unknown[] = [];
-let getList: () => unknown = () => LIST;
+let getList: (config: unknown) => unknown = () => LIST;
 
 beforeEach(() => {
   requests.length = 0;
@@ -70,7 +72,7 @@ beforeEach(() => {
     .mockImplementation(((path: string, config: unknown) => {
       if (path === "/campaign/20/posting-confirm") {
         requests.push(config);
-        const next = getList();
+        const next = getList(config);
         return next instanceof Promise ? next : Promise.resolve(next);
       }
       return Promise.reject(new Error(`unmocked ${path}`));
@@ -80,13 +82,27 @@ beforeEach(() => {
   vi.mocked(toast.error).mockClear();
 });
 
+// 테스트가 중간에 실패해도 IntersectionObserver 대역이 다음 테스트로 새지 않게 함.
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 // 페이지가 넣는 대화·크리에이터 정보는 다른 feature라 자리만 그림.
 function renderStep(
   entry = "/?tab=list",
-  { onOpenResult = vi.fn() }: { onOpenResult?: () => void } = {},
+  {
+    onOpenResult = vi.fn(),
+    cache = new Map(),
+  }: { onOpenResult?: () => void; cache?: Cache } = {},
 ) {
-  render(
-    <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
+  return render(
+    <SWRConfig
+      value={{
+        provider: () => cache,
+        shouldRetryOnError: false,
+        dedupingInterval: 0,
+      }}
+    >
       <MemoryRouter initialEntries={[entry]}>
         <PostingStep
           campaignIdx={20}
@@ -100,6 +116,23 @@ function renderStep(
         />
       </MemoryRouter>
     </SWRConfig>,
+  );
+}
+
+// 표식이 그려지면 곧바로 보인 것으로 알림.
+function stubReachedSentinel() {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(private callback: IntersectionObserverCallback) {}
+      observe() {
+        this.callback(
+          [{ isIntersecting: true } as IntersectionObserverEntry],
+          this as unknown as IntersectionObserver,
+        );
+      }
+      disconnect() {}
+    },
   );
 }
 
@@ -137,6 +170,165 @@ describe("PostingStep", () => {
     );
     expect(within(list).getAllByText("1,200")).not.toHaveLength(0);
     expect(requests[0]).toEqual({ params: { page: 1, pageSize: 10 } });
+  });
+
+  it("목록 끝이 보이면 다음 묶음을 이어 읽고, 쪽 번호는 두지 않는다", async () => {
+    stubReachedSentinel();
+    getList = (config) => {
+      const page = (config as { params: { page: number } }).params.page;
+      return {
+        ...LIST,
+        list: [creator(page, `크리에이터${page}`, "REGISTERED")],
+        hasMore: page < 3,
+      };
+    };
+    const list = await openList();
+
+    expect(await within(list).findByText("크리에이터3")).toBeInTheDocument();
+    expect(within(list).getByText("크리에이터1")).toBeInTheDocument();
+    expect(
+      requests.map(
+        (config) => (config as { params: { page: number } }).params.page,
+      ),
+    ).toEqual([1, 2, 3]);
+    expect(screen.queryByRole("navigation", { name: /페이지/ })).toBeNull();
+  });
+
+  it("이어 읽기에 실패하면 읽은 줄과 다시 시도를 남기고, 누르면 이어 붙인다", async () => {
+    stubReachedSentinel();
+    const user = userEvent.setup();
+    let isSecondFailing = true;
+    getList = (config) => {
+      const page = (config as { params: { page: number } }).params.page;
+      if (page === 2 && isSecondFailing) {
+        return Promise.reject(new ApiError(500, null));
+      }
+      return {
+        ...LIST,
+        list: [creator(page, `크리에이터${page}`, "REGISTERED")],
+        hasMore: page < 2,
+      };
+    };
+    const list = await openList();
+    const retry = await screen.findByRole("button", { name: "다시 시도" });
+    expect(within(list).getByText("크리에이터1")).toBeInTheDocument();
+    const before = requests.length;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(requests).toHaveLength(before);
+
+    isSecondFailing = false;
+    await user.click(retry);
+
+    expect(await screen.findByText("크리에이터2")).toBeInTheDocument();
+  });
+
+  it("읽어 둔 목록이 있어도 단계에 다시 들어오면 다시 읽는다", async () => {
+    const cache: Cache = new Map();
+    const first = renderStep("/?tab=list", { cache });
+    await screen.findAllByLabelText("포스팅 목록");
+    first.unmount();
+    const before = requests.length;
+
+    renderStep("/?tab=list", { cache });
+
+    await waitFor(() => expect(requests.length).toBeGreaterThan(before));
+  });
+
+  it("검색을 풀어 읽어 둔 목록으로 돌아오면 다시 읽는다", async () => {
+    const user = userEvent.setup();
+    await openList();
+    await user.type(
+      screen.getByPlaceholderText("원하는 조건을 입력해 보세요."),
+      "하루{Enter}",
+    );
+    await waitFor(() =>
+      expect(requests.at(-1)).toEqual({
+        params: { keyword: "하루", page: 1, pageSize: 10 },
+      }),
+    );
+    const before = requests.length;
+
+    await user.click(screen.getByRole("button", { name: "새로고침" }));
+
+    await waitFor(() =>
+      expect(requests.slice(before)).toContainEqual({
+        params: { page: 1, pageSize: 10 },
+      }),
+    );
+  });
+
+  it("0건 목록을 다시 읽다 실패하면 빈 안내가 아니라 오류를 보인다", async () => {
+    const user = userEvent.setup();
+    getList = () => ({ ...LIST, list: [] });
+    renderStep();
+    await screen.findByText("아직 포스팅할 크리에이터가 없습니다.");
+    getList = () => Promise.reject(new ApiError(500, null));
+
+    await user.click(screen.getByRole("button", { name: "새로고침" }));
+
+    expect(
+      await screen.findByRole("button", { name: "다시 시도" }),
+    ).toBeInTheDocument();
+  });
+
+  it("다시 읽어 쪽이 줄면 이어 읽기 표시를 남기지 않는다", async () => {
+    stubReachedSentinel();
+    let isShrunk = false;
+    getList = (config) => {
+      const page = (config as { params: { page: number } }).params.page;
+      return {
+        ...LIST,
+        list: [creator(page, `크리에이터${page}`, "REGISTERED")],
+        hasMore: !isShrunk && page < 2,
+      };
+    };
+    const user = userEvent.setup();
+    const list = await openList();
+    await within(list).findByText("크리에이터2");
+    isShrunk = true;
+
+    await user.click(screen.getByRole("button", { name: "새로고침" }));
+
+    await waitFor(() =>
+      expect(screen.queryByText("크리에이터2")).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("다른 조건의 목록을 받는 동안에도 집계는 직전 값을 둔다", async () => {
+    const user = userEvent.setup();
+    await openList();
+    getList = () => new Promise(() => undefined);
+
+    await user.type(
+      screen.getByPlaceholderText("원하는 조건을 입력해 보세요."),
+      "하루{Enter}",
+    );
+    await waitFor(() => expect(requests).toHaveLength(2));
+    await user.click(screen.getByRole("tab", { name: "포스팅 현황" }));
+
+    expect(screen.getByText("전체 포스팅 인원")).toBeInTheDocument();
+    expect(screen.queryByText("-")).not.toBeInTheDocument();
+  });
+
+  it("TAB·MO에서 문의를 닫으면 보던 스크롤 위치로 돌아온다", async () => {
+    const user = userEvent.setup();
+    const list = await openList();
+    const viewport = () =>
+      screen
+        .getAllByLabelText("포스팅 목록")[0]!
+        .closest('[data-slot="scroll-area-viewport"]')!;
+    viewport().scrollTop = 240;
+
+    await user.click(
+      within(list).getByRole("button", {
+        name: "하루뷰티 포스팅 확인 문의하기",
+      }),
+    );
+    await user.click(await screen.findByRole("button", { name: "닫기" }));
+
+    await screen.findAllByLabelText("포스팅 목록");
+    expect(viewport().scrollTop).toBe(240);
   });
 
   it("포스팅 등록 줄만 완료 승인할 수 있고, 확인 뒤 승인 API를 부른다", async () => {

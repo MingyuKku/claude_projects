@@ -31,6 +31,7 @@ interface ConversationFilesProps {
   /** 상대(왼쪽) 아바타 이미지와 그 이미지에 더할 클래스. 없으면 기본 아바타. */
   avatarSrc?: string;
   avatarClassName?: string;
+  hasAvatarBorder?: boolean;
   /** 앞의 텍스트 말풍선 옆에 보이는 시각. */
   time?: string;
   /** 말풍선 크기. TAB은 작은 형태(아바타 32·이름 한 줄)를 씀(Figma 11315:50501). 기본 md. */
@@ -53,6 +54,7 @@ export function ConversationFiles({
   name,
   avatarSrc,
   avatarClassName,
+  hasAvatarBorder,
   time,
   size,
   rowClassName,
@@ -168,6 +170,7 @@ export function ConversationFiles({
           name={name}
           avatarSrc={avatarSrc}
           avatarClassName={avatarClassName}
+          hasAvatarBorder={hasAvatarBorder}
           size={size}
           rowClassName={rowClassName}
           side={row.isMine ? "me" : "other"}

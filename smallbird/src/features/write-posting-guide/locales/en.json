@@ -12,7 +12,8 @@
     },
     "inUse": "In use",
     "needsPayment": "Payment needed",
-    "serviceInUse": "Using AI service"
+    "serviceInUse": "Using AI service",
+    "notSubscribed": "No AI service"
   },
   "tab": {
     "basic": "Basic conditions",
@@ -31,7 +32,7 @@
     "noticePlaceholder": "Write any notes.",
     "referenceUrl": "Reference URL",
     "referenceUrlPlaceholder": "Enter a reference URL.",
-    "addUrl": "Add",
+    "addUrl": "Add URL",
     "removeUrl": "Delete",
     "editor": {
       "toolbar": "Formatting",
@@ -60,7 +61,7 @@
   "dialog": {
     "skip": {
       "title": "Skip posting guide",
-      "description": "The guide is optional. Without it, creators' posts may be lower quality. If you already used the Posting Guide, its fee won't be refunded.",
+      "description": "The guide is optional. Without it, creators' posts may be lower quality. If you already used the AI Posting Guide, its fee won't be refunded.",
       "action": "Skip"
     },
     "confirm": {
