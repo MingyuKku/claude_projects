@@ -1,5 +1,5 @@
 import { Handshake, LoaderCircle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import {
   getDisplayStatus,
@@ -7,6 +7,7 @@ import {
   useProposalConversation,
 } from "@/entities/campaign-progress";
 import { LoadError } from "@/entities/creator";
+import { ConversationFiles, groupChatMessages } from "@/entities/inquiry";
 import { ChatMessage, MessageAlert } from "@/shared/components/chat-message";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { useTranslation } from "@/shared/i18n";
@@ -21,6 +22,7 @@ import { CounterOfferForm } from "./CounterOfferForm";
 import { ProposalDecisionDialogs } from "./ProposalDecisionDialogs";
 import { ProposalOfferCard } from "./ProposalOfferCard";
 
+import type { TimelineItem } from "../lib/conversation-timeline";
 import type {
   CampaignProposal,
   ProposalMessage,
@@ -132,43 +134,69 @@ export function ProposalConversation({
         />
       </div>
     );
-    const messageRow = (message: ProposalMessage) => (
-      <ChatMessage
-        key={message.key}
-        side={message.isMine ? "me" : "other"}
-        size="md"
-        name={message.isMine ? myName : creatorName}
-        avatarSrc={
-          message.isMine ? undefined : (proposal.profileImageUrl ?? undefined)
-        }
-        message={message.body}
-        time={format.formatTime(message.writtenAt)}
-      />
-    );
+    const nameOf = (isMine: boolean) => (isMine ? myName : creatorName);
+    const avatarOf = (isMine: boolean) =>
+      isMine ? undefined : (proposal.profileImageUrl ?? undefined);
+    // 같은 쪽이 이어 보낸 첨부는 고객센터 대화처럼 썸네일 묶음으로 그림.
+    const messageRows = (messages: ProposalMessage[]) =>
+      groupChatMessages(
+        messages.map((message) => ({
+          ...message,
+          writeTime: message.writtenAt,
+        })),
+      ).map((group) =>
+        group.type === "message" ? (
+          <ChatMessage
+            key={group.message.key}
+            side={group.message.isMine ? "me" : "other"}
+            size="md"
+            name={nameOf(group.message.isMine)}
+            avatarSrc={avatarOf(group.message.isMine)}
+            message={group.message.body}
+            time={format.formatTime(group.message.writtenAt)}
+          />
+        ) : (
+          <ConversationFiles
+            key={`f-${group.id}`}
+            row={group.row}
+            name={nameOf(group.row.isMine)}
+            avatarSrc={avatarOf(group.row.isMine)}
+            size="md"
+            time={
+              group.textMessage
+                ? format.formatTime(group.textMessage.writtenAt)
+                : undefined
+            }
+          />
+        ),
+      );
     // 라운드 이력이 있으면 라운드마다 카드를 보낸 시각 자리에, 없으면(예전 응답) 지금 라운드 카드만 맨 뒤에.
     if (offer && conversation.rounds.length > 0) {
       return (
         <>
-          {buildTimeline(conversation.messages, conversation.rounds).map(
-            (item) =>
-              item.kind === "message"
-                ? messageRow(item.message)
-                : offerCard(
-                    item.isLatest
-                      ? offer
-                      : {
-                          ...offer,
-                          status: toRoundStatus(item.round, offer),
-                          round: item.round.round,
-                          amount: item.round.amount,
-                          groupBuyFeeRate: item.round.groupBuyFeeRate,
-                          uploadScheduleStart: item.round.uploadScheduleStart,
-                          uploadScheduleEnd: item.round.uploadScheduleEnd,
-                        },
-                    item.round.isFromCreator,
-                    item.isLatest,
-                    item.key,
-                  ),
+          {splitMessageRuns(
+            buildTimeline(conversation.messages, conversation.rounds),
+          ).map((item) =>
+            item.kind === "messages" ? (
+              <Fragment key={item.key}>{messageRows(item.messages)}</Fragment>
+            ) : (
+              offerCard(
+                item.isLatest
+                  ? offer
+                  : {
+                      ...offer,
+                      status: toRoundStatus(item.round, offer),
+                      round: item.round.round,
+                      amount: item.round.amount,
+                      groupBuyFeeRate: item.round.groupBuyFeeRate,
+                      uploadScheduleStart: item.round.uploadScheduleStart,
+                      uploadScheduleEnd: item.round.uploadScheduleEnd,
+                    },
+                item.round.isFromCreator,
+                item.isLatest,
+                item.key,
+              )
+            ),
           )}
           <div ref={endRef} />
         </>
@@ -176,7 +204,7 @@ export function ProposalConversation({
     }
     return (
       <>
-        {conversation.messages.map(messageRow)}
+        {messageRows(conversation.messages)}
         {offer && offerCard(offer, isFromCreator, true)}
         <div ref={endRef} />
       </>
@@ -228,4 +256,24 @@ export function ProposalConversation({
       />
     </div>
   );
+}
+
+type TimelineRun =
+  | { kind: "messages"; key: string; messages: ProposalMessage[] }
+  | Extract<TimelineItem, { kind: "round" }>;
+
+/** 라운드 카드 사이의 이어진 메시지를 한 묶음으로(첨부 묶음이 카드를 넘지 않게). */
+function splitMessageRuns(items: TimelineItem[]): TimelineRun[] {
+  const runs: TimelineRun[] = [];
+  for (const item of items) {
+    if (item.kind === "round") {
+      runs.push(item);
+      continue;
+    }
+    const last = runs.at(-1);
+    if (last?.kind === "messages") last.messages.push(item.message);
+    else
+      runs.push({ kind: "messages", key: item.key, messages: [item.message] });
+  }
+  return runs;
 }

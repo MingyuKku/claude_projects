@@ -260,9 +260,14 @@ export function usePullToRefresh({
           isScrolling = false;
         });
       });
-      if (gesture?.isEngaged && gesture.isOverscrollDriven) {
+      if (gesture?.isEngaged) {
         const overscroll = Math.max(0, -(gesture.scroller?.scrollTop ?? 0));
-        update(Math.min(overscroll, MAX_DISTANCE), toPhase(overscroll));
+        // 당기기 판정 순간에는 브라우저가 아직 늘이지 않아 scrollTop이 0일 수 있음. 그때 손가락 거리로 정해 두면 이후
+        // 내용이 늘어나는 양과 표시가 벌어져 겹치므로, 늘어나기 시작하면 그때부터 늘어난 양을 따라감.
+        if (gesture.isOverscrollDriven || overscroll > 0) {
+          gesture.isOverscrollDriven = true;
+          update(Math.min(overscroll, MAX_DISTANCE), toPhase(overscroll));
+        }
       }
     }
 

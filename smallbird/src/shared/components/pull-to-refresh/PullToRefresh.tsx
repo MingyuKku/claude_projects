@@ -53,7 +53,12 @@ export function PullToRefresh({
     >
       <div
         className={cn(
-          "flex size-10 translate-y-[calc(var(--ptr-distance,0)*1px-100%)] items-center justify-center text-primary opacity-(--ptr-progress,0) will-change-transform",
+          "flex size-10 items-center justify-center text-primary opacity-(--ptr-progress,0) will-change-transform",
+          // 새로고침 중에는 당긴 거리와 상관없이 영역 위쪽에 붙임. 놓으면 내용이 제자리로 돌아와 당겨 둔 빈자리가 사라지므로
+          // 그 자리(기준 거리)에 두면 내용 한가운데를 가림.
+          isRefreshing
+            ? "translate-y-0"
+            : "translate-y-[calc(var(--ptr-distance,0)*1px-100%)]",
           !isDragging &&
             "transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none",
         )}

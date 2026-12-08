@@ -9,8 +9,8 @@ import {
   useManuscriptConversation,
 } from "@/entities/campaign-progress";
 import { LoadError } from "@/entities/creator";
+import { groupChatMessages } from "@/entities/inquiry";
 import { isApiError } from "@/shared/api";
-import { ChatMessage } from "@/shared/components/chat-message";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { TextField } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
@@ -26,6 +26,7 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 
+import { ManuscriptChatGroup } from "./ManuscriptChatGroup";
 import { ManuscriptConversationHeader } from "./ManuscriptConversationHeader";
 import { ManuscriptSubmitCard } from "./ManuscriptSubmitCard";
 
@@ -185,36 +186,39 @@ export function ManuscriptConversation({
     );
     return (
       <>
-        {conversation.messages.map((message, index) => {
+        {groupChatMessages(conversation.messages).map((group, index) => {
+          const message =
+            group.type === "message" ? group.message : group.textMessage;
           const hasCard =
-            message.submission !== null ||
-            (!hasSubmissionMeta &&
-              message.messageIdx !== null &&
-              message.messageIdx === conversation.submitMessageIdx);
+            message !== null &&
+            (message.submission !== null ||
+              (!hasSubmissionMeta &&
+                message.messageIdx !== null &&
+                message.messageIdx === conversation.submitMessageIdx));
+          const isMine =
+            group.type === "message" ? group.message.isMine : group.row.isMine;
+          const name = isMine ? myName : (row.nickname ?? `@${row.handle}`);
+          const avatarSrc = isMine
+            ? undefined
+            : (row.profileImageUrl ?? undefined);
           return (
             // 시안: 원고 카드는 제출 메시지 말풍선 아래(아바타 40 + 간격 8만큼 들여 씀), 말풍선과 8.
             <div
-              key={message.messageIdx ?? `i${index}`}
+              key={
+                group.type === "files"
+                  ? `f-${group.id}`
+                  : (group.message.messageIdx ?? `i${index}`)
+              }
               className="flex flex-col gap-2"
             >
-              <ChatMessage
-                side={message.isMine ? "me" : "other"}
-                size="md"
-                name={
-                  message.isMine ? myName : (row.nickname ?? `@${row.handle}`)
-                }
-                avatarSrc={
-                  message.isMine
-                    ? undefined
-                    : (row.profileImageUrl ?? undefined)
-                }
-                message={message.body || message.attachment?.fileName}
-                time={formatTime(message.writeTime)}
+              <ManuscriptChatGroup
+                group={group}
+                name={name}
+                avatarSrc={avatarSrc}
+                formatTime={formatTime}
               />
               {hasCard && (
-                <div
-                  className={cn(message.isMine ? "self-end pr-12" : "pl-12")}
-                >
+                <div className={cn(isMine ? "self-end pr-12" : "pl-12")}>
                   {card(message.submission)}
                 </div>
               )}

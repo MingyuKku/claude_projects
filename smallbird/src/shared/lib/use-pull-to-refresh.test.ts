@@ -204,6 +204,28 @@ describe("usePullToRefresh", () => {
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 
+  it("당기기 시작할 때는 늘어나지 않았다가 도중에 늘어나기 시작해도 늘어난 양을 따라간다", async () => {
+    const { scroller, item, indicator, hook } = setup({ isOverflowing: true });
+    // 시작 판정 순간에는 브라우저가 아직 늘이지 않아 scrollTop이 0임. 이때 손가락 거리를 따라가기 시작함.
+    pull(item, 60);
+    await nextFrames(1);
+    expect(indicator.style.getPropertyValue("--ptr-distance")).toBe("26");
+
+    // 그 뒤 브라우저가 늘이기 시작하면 스피너는 손가락이 아니라 내용이 내려온 만큼만 따라가야 겹치지 않음.
+    scroller.scrollTop = -40;
+    act(() => {
+      fireEvent.scroll(scroller);
+    });
+    await nextFrames(1);
+    expect(indicator.style.getPropertyValue("--ptr-distance")).toBe("40");
+
+    // 이후 손가락이 더 움직여도 손가락 거리로 되돌아가지 않음.
+    touchMove(item, 400);
+    await nextFrames(1);
+    expect(indicator.style.getPropertyValue("--ptr-distance")).toBe("40");
+    expect(hook.result.current.phase).toBe("pulling");
+  });
+
   it("당기는 중에 손가락 아래 요소가 다시 그려져 빠져도 손을 떼면 표시가 사라진다", async () => {
     const { item, indicator, onRefresh, hook } = setup();
     pull(item, SHORT_OF_THRESHOLD);

@@ -28,9 +28,19 @@ export function transformProposalConversation(
       )
       .map((message, index) => ({
         key: String(message.messageIdx ?? `i${index}`),
+        messageIdx: message.messageIdx,
         body: message.body,
         isMine: message.isUserMessage,
         writtenAt: message.writeTime,
+        attachment:
+          message.attachmentIdx === null
+            ? null
+            : {
+                attachmentIdx: message.attachmentIdx,
+                fileName: message.fileName,
+                fileSize: message.fileSize,
+                fileType: message.fileType,
+              },
       })),
     offer: card && {
       campaignName: card.campaignName,

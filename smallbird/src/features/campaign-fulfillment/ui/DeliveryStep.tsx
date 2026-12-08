@@ -28,6 +28,8 @@ interface DeliveryStepProps {
   isReadOnly: boolean;
   /** 공구형은 TAB 제목·툴바가 브랜드형과 다름. */
   isGroupBuy: boolean;
+  /** PICK형 브랜드형은 제품 옵션이 없음(수량은 보임). */
+  hasOption: boolean;
   renderMobileHeader: (actions: ReactNode) => ReactNode;
 }
 
@@ -36,6 +38,7 @@ export function DeliveryStep({
   campaignIdx,
   isReadOnly,
   isGroupBuy,
+  hasOption,
   renderMobileHeader,
 }: DeliveryStepProps) {
   const { t } = useTranslation("features/campaign-fulfillment");
@@ -67,10 +70,13 @@ export function DeliveryStep({
     },
     {
       id: "product",
-      header: t("column.productOption"),
+      header: t(hasOption ? "column.productOption" : "column.product"),
       className: "w-68",
       render: (row) => (
-        <ProductCell name={row.productName} option={row.productOption} />
+        <ProductCell
+          name={row.productName}
+          option={hasOption ? row.productOption : null}
+        />
       ),
     },
     {

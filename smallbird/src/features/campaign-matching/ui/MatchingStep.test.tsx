@@ -414,6 +414,52 @@ describe("매칭 상세보기", () => {
     expect(screen.queryByText("희망 업로드일")).not.toBeInTheDocument();
   });
 
+  it("크리에이터가 보낸 이미지·동영상은 첨부 썸네일로 보인다", async () => {
+    const attachment = (
+      messageIdx: number,
+      attachmentIdx: number,
+      fileName: string,
+      fileType: string,
+    ) => ({
+      ...MESSAGES.messages[1]!,
+      messageIdx,
+      // 첨부 메시지는 body에 파일 주소가 옴(백엔드 2026-12-08).
+      body: `https://cdn.example/${fileName}`,
+      attachmentIdx,
+      fileName,
+      fileSize: 1024,
+      fileType,
+      writeTime: "2026-11-27T10:05:00",
+    });
+    const getMock = vi.mocked(serverApiV3.get).getMockImplementation()!;
+    vi.mocked(serverApiV3.get).mockImplementation(((
+      path: string,
+      config: unknown,
+    ) =>
+      path === "/matching/influencer/proposal/1/messages"
+        ? Promise.resolve({
+            ...MESSAGES,
+            messages: [
+              ...MESSAGES.messages,
+              attachment(13, 70, "photo.png", "image/png"),
+              attachment(14, 71, "clip.mp4", "video/mp4"),
+            ],
+          })
+        : getMock(path, config as never)) as never);
+    await openDetail();
+
+    expect(screen.getByRole("img", { name: "photo.png" })).toHaveAttribute(
+      "src",
+      "https://cdn.example/photo.png",
+    );
+    expect(
+      screen.getByRole("button", { name: "clip.mp4" }).querySelector("video"),
+    ).toHaveAttribute(
+      "src",
+      expect.stringContaining("https://cdn.example/clip.mp4"),
+    );
+  });
+
   it("금액을 다시 제안한다", async () => {
     const user = await openDetail();
 

@@ -25,11 +25,17 @@ import type { ReactNode } from "react";
 
 interface VisitStepProps {
   campaignIdx: number;
+  /** PICK형 브랜드형은 수량·제품 옵션이 없어 칸을 뺌. */
+  hasQuantity: boolean;
   renderMobileHeader: (actions: ReactNode) => ReactNode;
 }
 
 // 4단계 매장 방문 관리(조회만). 기록이 없는 매칭 건도 방문 예정으로 옴.
-export function VisitStep({ campaignIdx, renderMobileHeader }: VisitStepProps) {
+export function VisitStep({
+  campaignIdx,
+  hasQuantity,
+  renderMobileHeader,
+}: VisitStepProps) {
   const { t } = useTranslation("features/campaign-fulfillment");
   const params = useProgressListParams(isVisitStatus);
   const step = useStepLayout();
@@ -61,15 +67,22 @@ export function VisitStep({ campaignIdx, renderMobileHeader }: VisitStepProps) {
       header: t("column.product"),
       className: "w-73",
       render: (row) => (
-        <ProductCell name={row.productName} option={row.productOption} />
+        <ProductCell
+          name={row.productName}
+          option={hasQuantity ? row.productOption : null}
+        />
       ),
     },
-    {
-      id: "quantity",
-      header: t("column.quantity"),
-      className: "w-30",
-      render: (row) => row.quantity ?? "-",
-    },
+    ...(hasQuantity
+      ? [
+          {
+            id: "quantity",
+            header: t("column.quantity"),
+            className: "w-30",
+            render: (row: VisitRow) => row.quantity ?? "-",
+          },
+        ]
+      : []),
     {
       id: "visitedAt",
       header: t("column.visitedAt"),

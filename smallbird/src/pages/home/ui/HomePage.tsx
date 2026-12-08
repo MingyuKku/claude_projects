@@ -26,6 +26,8 @@ export function HomePage() {
       <SessionAppShell
         session={session}
         mainClassName="p-0"
+        // 본문이 정적 소개와 검색 폼뿐이라 다시 받을 화면 데이터가 없음. 세션은 홈으로 이동할 때마다 다시 확인함.
+        isPullToRefreshEnabled={false}
         isKeyboardAware
         keyboardGapClassName={KEYBOARD_GAP_CLASS_NAME}
       >

@@ -109,7 +109,8 @@ function stubScreenWidth(width: number) {
 function renderStep({
   isReadOnly = false,
   isGroupBuy = false,
-}: { isReadOnly?: boolean; isGroupBuy?: boolean } = {}) {
+  hasOption = true,
+}: { isReadOnly?: boolean; isGroupBuy?: boolean; hasOption?: boolean } = {}) {
   render(
     <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
       <MemoryRouter initialEntries={["/"]}>
@@ -117,6 +118,7 @@ function renderStep({
           campaignIdx={20}
           isReadOnly={isReadOnly}
           isGroupBuy={isGroupBuy}
+          hasOption={hasOption}
           renderMobileHeader={(actions) => actions}
         />
       </MemoryRouter>
@@ -125,6 +127,25 @@ function renderStep({
 }
 
 describe("DeliveryStep", () => {
+  it("PICK형 브랜드형은 제품 옵션을 보이지 않고 수량은 보인다", async () => {
+    vi.mocked(serverApiV3.get).mockImplementation(((path: string) =>
+      /\/delivery$/.test(path)
+        ? Promise.resolve({
+            list: [
+              { ...deliveryRow(1, "NOT_SHIPPED", null), productOption: "블루" },
+            ],
+            hasMore: false,
+          })
+        : Promise.reject(new Error(`unmocked ${path}`))) as never);
+    renderStep({ hasOption: false });
+
+    expect(
+      (await screen.findAllByText("반려다움 덴탈츄")).length,
+    ).toBeGreaterThan(0);
+    expect((await screen.findAllByText("1개")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("블루")).not.toBeInTheDocument();
+  });
+
   it("첫 쪽을 읽고, 배송 명단을 내려받고 송장 엑셀을 올리면 결과를 알린 뒤 다시 읽는다", async () => {
     vi.mocked(serverApiV3.download).mockResolvedValue({
       blob: new Blob(["x"]),

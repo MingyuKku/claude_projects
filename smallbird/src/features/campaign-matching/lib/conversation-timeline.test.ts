@@ -8,9 +8,11 @@ import type {
 
 const message = (key: string, writtenAt: string | null): ProposalMessage => ({
   key,
+  messageIdx: null,
   body: key,
   isMine: false,
   writtenAt,
+  attachment: null,
 });
 
 const round = (

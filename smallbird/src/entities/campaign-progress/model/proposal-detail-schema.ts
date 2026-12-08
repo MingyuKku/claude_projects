@@ -17,10 +17,18 @@ export const proposalMessagesSchema = z.object({
     .array(
       z.object({
         messageIdx: nullableNumber,
-        body: z.string(),
+        // 첨부만 보낸 메시지는 본문이 비어 올 수 있음.
+        body: z
+          .string()
+          .nullish()
+          .transform((value) => value ?? ""),
         writeTime: nullableString,
         deleteTime: nullableString,
         isUserMessage: z.boolean(),
+        attachmentIdx: nullableNumber,
+        fileName: nullableString,
+        fileSize: nullableNumber,
+        fileType: nullableString,
         messageType: nullableString,
       }),
     )

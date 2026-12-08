@@ -8,6 +8,7 @@ import boundaries from "eslint-plugin-boundaries";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import perfectionist from "eslint-plugin-perfectionist";
 import reactHooks from "eslint-plugin-react-hooks";
+import unicorn from "eslint-plugin-unicorn";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -289,6 +290,32 @@ export default defineConfig([
     // 프로젝트는 React Compiler를 쓰지 않아 실제 문제가 없으므로 DataTable만 끈다. 컴파일러 도입 시 재검토.
     files: ["src/shared/components/data-table/**/*.{ts,tsx}"],
     rules: { "react-hooks/incompatible-library": "off" },
+  },
+
+  {
+    // 파일·폴더 이름 표기(.claude/rules/code-style.md "파일 이름"). 폴더도 같은 표기로 검사한다.
+    // 컴포넌트를 export하는 .tsx가 PascalCase인지는 린트가 판단하지 못해 문서 규칙으로 둔다.
+    // zh-CN.ts는 로케일 코드(BCP 47) 표기를 그대로 쓰는 파일이라 제외한다.
+    files: ["src/**/*.ts"],
+    plugins: { unicorn },
+    rules: {
+      "unicorn/filename-case": [
+        "error",
+        { case: "kebabCase", ignore: [/^zh-CN\./] },
+      ],
+    },
+  },
+
+  {
+    // .tsx는 컴포넌트(PascalCase)와 훅·헬퍼(kebab-case)가 섞여 있어 두 표기를 모두 허용한다.
+    files: ["src/**/*.tsx"],
+    plugins: { unicorn },
+    rules: {
+      "unicorn/filename-case": [
+        "error",
+        { cases: { kebabCase: true, pascalCase: true } },
+      ],
+    },
   },
 
   // 포맷은 Prettier 담당. 충돌하는 ESLint 규칙을 끈다 — 항상 마지막.

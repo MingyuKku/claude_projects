@@ -3,11 +3,18 @@ import type { ProposalStatus } from "./proposal";
 /** 대화 한 줄. 삭제된 메시지는 트랜스포머가 뺌. */
 export interface ProposalMessage {
   key: string;
+  messageIdx: number | null;
   body: string;
   /** 광고주(나)가 보낸 메시지. */
   isMine: boolean;
   /** ISO. 서버가 못 읽으면 null. */
   writtenAt: string | null;
+  attachment: {
+    attachmentIdx: number;
+    fileName: string | null;
+    fileSize: number | null;
+    fileType: string | null;
+  } | null;
 }
 
 /** 지금 라운드의 제안 카드. */

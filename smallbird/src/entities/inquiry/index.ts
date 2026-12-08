@@ -47,6 +47,11 @@ export { AttachmentTextField } from "./ui/AttachmentTextField";
 export { ConversationFiles } from "./ui/ConversationFiles";
 export { InquiryUploadStatus } from "./ui/InquiryUploadStatus";
 export { groupAttachments } from "./lib/group-attachments";
+export { groupChatMessages } from "./lib/group-chat-messages";
+export type {
+  ChatMessageGroup,
+  ChatMessageSource,
+} from "./lib/group-chat-messages";
 export {
   isRealtimeInquiryStatus,
   matchesInquiryStatusFilter,

@@ -6,7 +6,7 @@ paths:
 
 # 코드 스타일
 
-포맷, import 정렬, `any`·type import, `enum`·default export 금지, 훅 규칙, 접근성 기본 검사는 Prettier/ESLint가 집행하므로 여기에 적지 않습니다. 변수·타입의 대소문자 규칙도 주변 코드를 따릅니다. 이 문서는 도구가 판단하지 못하는 규칙만 다룹니다.
+포맷, import 정렬, `any`·type import, `enum`·default export 금지, 훅 규칙, 접근성 기본 검사, 파일 이름의 camelCase·snake_case 금지는 Prettier/ESLint가 집행하므로 여기에 적지 않습니다. 변수·타입의 대소문자 규칙도 주변 코드를 따릅니다. 이 문서는 도구가 판단하지 못하는 규칙만 다룹니다.
 
 ## 파일 이름
 

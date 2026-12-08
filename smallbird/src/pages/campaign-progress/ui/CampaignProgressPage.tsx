@@ -58,6 +58,9 @@ export function CampaignProgressPage() {
   const locks = detail
     ? getProgressLocks(detail)
     : { isNewActionClosed: false, isFinalEnded: false };
+  // PICK형 브랜드형 협찬은 제품 옵션이 없고, 매장 방문은 수량도 없음.
+  const isPickBrand =
+    detail?.serviceType === "PICK" && detail.productType === "BRAND";
   const stepTitle = currentStep
     ? t(`step.${currentStep}`)
     : t("overview.title");
@@ -117,6 +120,7 @@ export function CampaignProgressPage() {
                 campaignIdx={detail.campaignIdx}
                 isReadOnly={locks.isFinalEnded}
                 isGroupBuy={detail.productType === "GROUP_BUY"}
+                hasOption={!isPickBrand}
                 renderMobileHeader={(actions) => (
                   <ProgressMobileHeader
                     detail={detail}
@@ -129,6 +133,7 @@ export function CampaignProgressPage() {
             ) : currentStep === "visit" ? (
               <VisitStep
                 campaignIdx={detail.campaignIdx}
+                hasQuantity={!isPickBrand}
                 renderMobileHeader={(actions) => (
                   <ProgressMobileHeader
                     detail={detail}

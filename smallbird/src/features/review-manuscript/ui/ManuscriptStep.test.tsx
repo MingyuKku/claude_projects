@@ -387,6 +387,26 @@ describe("원고 상세", () => {
     expect(await screen.findByText("원고 승인 완료")).toBeInTheDocument();
   });
 
+  it("대화의 이미지 첨부는 파일 이름 대신 썸네일로 보인다", async () => {
+    CHAT.messages.push({
+      ...message(4, "https://cdn.example/draft.jpg", false),
+      attachmentIdx: 80,
+      fileName: "draft.jpg",
+      fileSize: 2048,
+      fileType: "image/jpeg",
+    } as never);
+    try {
+      await openDetail("하루뷰티");
+
+      expect(
+        await screen.findByRole("img", { name: "draft.jpg" }),
+      ).toHaveAttribute("src", "https://cdn.example/draft.jpg");
+      expect(screen.queryByText("draft.jpg")).not.toBeInTheDocument();
+    } finally {
+      CHAT.messages.pop();
+    }
+  });
+
   it("글을 보낸다", async () => {
     const user = await openDetail("하루뷰티");
 

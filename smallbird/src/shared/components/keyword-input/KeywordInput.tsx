@@ -59,6 +59,8 @@ export function KeywordInput({
               aria-invalid={isInvalid || control["aria-invalid"]}
               placeholder={placeholder}
               value={input}
+              // 지정하지 않으면 Android의 동작 키가 "다음"이 되어 Enter 이벤트 없이 포커스만 옮기므로 칩이 추가되지 않음.
+              enterKeyHint="enter"
               className={cn(maxCount !== undefined && "pr-14")}
               onChange={(event) =>
                 setInput(stripKeywordComma(event.target.value))

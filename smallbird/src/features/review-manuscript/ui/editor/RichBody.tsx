@@ -98,8 +98,9 @@ export function RichBody({
           onInsertMedia={onInsertMedia}
         />
       )}
+      {/* 바깥 칸들의 높이가 정해지지 않아 스크롤 칸의 100% 높이가 풀리지 않으므로, 스크롤 칸을 이 틀에 붙여 본문이 틀 안에서 스크롤되게 함 */}
       <ScrollPanel
-        className="flex-1"
+        className="flex-1 [&>[data-slot=scroll-area-viewport]]:absolute [&>[data-slot=scroll-area-viewport]]:inset-0"
         contentClassName="flex flex-col px-6 py-4 tablet:px-8 tablet:py-6 desktop:px-12 desktop:py-10"
       >
         <EditorContent editor={editor} className="flex flex-1 flex-col" />
