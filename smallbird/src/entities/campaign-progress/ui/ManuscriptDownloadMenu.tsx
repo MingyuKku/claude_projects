@@ -3,10 +3,6 @@ import { tryit } from "radash";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import {
-  downloadManuscriptFile,
-  useManuscriptFiles,
-} from "@/entities/campaign-progress";
 import { useTranslation } from "@/shared/i18n";
 import { saveFile } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
@@ -24,7 +20,10 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 
-import type { ManuscriptFile } from "@/entities/campaign-progress";
+import { downloadManuscriptFile } from "../api/manuscript-download-api";
+import { useManuscriptFiles } from "../api/use-manuscript-files";
+
+import type { ManuscriptFile } from "../model/manuscript-download";
 
 interface ManuscriptDownloadMenuProps {
   campaignIdx: number;
@@ -43,7 +42,7 @@ export function ManuscriptDownloadMenu({
   manuscriptMapId,
   isDrawer,
 }: ManuscriptDownloadMenuProps) {
-  const { t } = useTranslation("features/review-manuscript");
+  const { t } = useTranslation("entities/campaign-progress");
   const [isOpen, setIsOpen] = useState(false);
   const { files, isError, reload } = useManuscriptFiles(
     campaignIdx,
@@ -53,7 +52,7 @@ export function ManuscriptDownloadMenu({
 
   const versionLabel = (file: ManuscriptFile) =>
     t(
-      `detail.download.version.${file.version === "ORIGINAL" ? "original" : "edited"}`,
+      `download.version.${file.version === "ORIGINAL" ? "original" : "edited"}`,
     );
   const formatLabel = (file: ManuscriptFile) =>
     file.format === "WORD" ? "Word" : "PDF";
@@ -70,7 +69,7 @@ export function ManuscriptDownloadMenu({
       file.format,
     );
     if (error) {
-      toast.error(t("detail.download.failed"));
+      toast.error(t("download.failed"));
       return;
     }
     saveFile(result.blob, result.fileName ?? fileName(file));
@@ -81,15 +80,15 @@ export function ManuscriptDownloadMenu({
     ? [
         {
           key: "retry",
-          label: t("detail.download.retry"),
+          label: t("download.retry"),
           onSelect: () => void reload(),
         },
       ]
     : files === undefined
-      ? [{ key: "loading", label: t("detail.download.loading") }]
+      ? [{ key: "loading", label: t("download.loading") }]
       : files.map((file) => ({
           key: `${file.version}-${file.format}`,
-          label: t("detail.download.item", {
+          label: t("download.item", {
             version: versionLabel(file),
             format: formatLabel(file),
           }),
@@ -100,7 +99,7 @@ export function ManuscriptDownloadMenu({
     <Button
       variant="ghost-foreground"
       size="icon-xs"
-      aria-label={t("detail.card.download")}
+      aria-label={t("card.download")}
     >
       <Download />
     </Button>
@@ -111,9 +110,7 @@ export function ManuscriptDownloadMenu({
       <Drawer open={isOpen} onOpenChange={setIsOpen}>
         <DrawerTrigger asChild>{trigger}</DrawerTrigger>
         <DrawerContent>
-          <DrawerTitle className="sr-only">
-            {t("detail.card.download")}
-          </DrawerTitle>
+          <DrawerTitle className="sr-only">{t("card.download")}</DrawerTitle>
           <div className="px-4 py-4">
             <div className="flex flex-col pt-0.5 pb-1.5">
               {rows.map((row) =>

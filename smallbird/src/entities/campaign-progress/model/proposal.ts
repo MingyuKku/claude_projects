@@ -16,6 +16,8 @@ export function isProposalStatus(value: string): value is ProposalStatus {
 /** 매칭 목록 한 줄. 상태가 모르는 값이면 `status`가 null이고 `rawStatus`를 그대로 보임. */
 export interface CampaignProposal {
   proposalIdx: number;
+  /** 매칭 대화 스레드. 고객센터 크리에이터 문의 목록의 inquiryIdx와 같음. */
+  threadIdx: number | null;
   platformIdx: number;
   handle: string;
   nickname: string | null;

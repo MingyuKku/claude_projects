@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import { Paperclip } from "lucide-react";
 
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { clampToMaxLength } from "@/shared/components/text-field";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
@@ -60,9 +61,11 @@ export function MessageEditor({
   return (
     <div className={cn(editorVariants({ size }), className)}>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="truncate text-right text-sm leading-none font-medium text-foreground">
-          {name}
-        </p>
+        <FullTextHint
+          text={name}
+          overflow="ellipsis"
+          className="text-right text-sm leading-none font-medium text-foreground"
+        />
         <div className="flex flex-col rounded-lg bg-background">
           <div className="flex flex-col gap-2 px-3.5 py-2">
             {attachments}

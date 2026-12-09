@@ -43,11 +43,28 @@ export function DateRangePicker({
   className,
 }: DateRangePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  // 고르는 중인 시작일. 종료일까지 정해져야 값으로 넘기고, 닫으면 버려 기존 값으로 되돌림.
+  const [pendingFrom, setPendingFrom] = useState<Date>();
   const hasTwoMonths = useMediaQuery(TWO_MONTHS_QUERY);
+  const shown: DateRange | undefined = pendingFrom
+    ? { from: pendingFrom, to: undefined }
+    : value;
 
-  function handleSelect(next: DateRange | undefined) {
-    onValueChange(next);
-    if (next?.from && next.to) setIsOpen(false);
+  function handleOpenChange(open: boolean) {
+    setIsOpen(open);
+    if (!open) setPendingFrom(undefined);
+  }
+
+  // react-day-picker는 빈 범위의 첫 클릭을 {from, to: 같은 날}로 돌려주므로 범위는 누른 날짜로 직접 계산함.
+  // 시작일이 없거나(완성된 범위면 새로 시작) 시작일보다 앞을 누르면 그 날을 시작일로 두고, 그 밖에는 종료일로 확정하고 닫음.
+  function handleSelect(_next: DateRange | undefined, day: Date) {
+    const from = pendingFrom ?? (value?.to ? undefined : value?.from);
+    if (!from || day < from) {
+      setPendingFrom(day);
+      return;
+    }
+    onValueChange({ from, to: day });
+    handleOpenChange(false);
   }
 
   const trigger = (
@@ -64,8 +81,8 @@ export function DateRangePicker({
       )}
     >
       <span className="min-w-0 flex-1 truncate">
-        {value?.from
-          ? `${formatDate(value.from)}${value.to ? ` ~ ${formatDate(value.to)}` : ""}`
+        {shown?.from
+          ? `${formatDate(shown.from)}${shown.to ? ` ~ ${formatDate(shown.to)}` : ""}`
           : placeholder}
       </span>
       <CalendarIcon className="ml-4 size-4 shrink-0" />
@@ -83,8 +100,8 @@ export function DateRangePicker({
           : String.raw`w-full [&_.rdp-month\_grid]:w-full [&_.rdp-range\_end:not(.rdp-range\_start)]:rounded-l-none [&_.rdp-range\_end:not(.rdp-range\_start)]:bg-[linear-gradient(to_right,var(--color-muted)_50%,transparent_50%)] [&_.rdp-range\_middle]:rounded-none [&_.rdp-range\_middle]:bg-muted [&_.rdp-range\_start:not(.rdp-range\_end)]:rounded-r-none [&_.rdp-range\_start:not(.rdp-range\_end)]:bg-[linear-gradient(to_right,transparent_50%,var(--color-muted)_50%)]`
       }
       numberOfMonths={hasTwoMonths ? 2 : 1}
-      defaultMonth={value?.from}
-      selected={value}
+      defaultMonth={shown?.from}
+      selected={shown}
       onSelect={handleSelect}
     />
   );
@@ -92,7 +109,7 @@ export function DateRangePicker({
   // MO는 한 달 달력을 아래 시트로 엶(Figma 6790:138595: 손잡이 아래 위·아래 16, 좌우 8)
   if (!hasTwoMonths) {
     return (
-      <Drawer open={isOpen} onOpenChange={setIsOpen}>
+      <Drawer open={isOpen} onOpenChange={handleOpenChange}>
         <DrawerTrigger asChild>{trigger}</DrawerTrigger>
         <DrawerContent className="px-2 pb-4">
           <DrawerTitle className="sr-only">{placeholder}</DrawerTitle>
@@ -104,7 +121,7 @@ export function DateRangePicker({
   }
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
+    <Popover open={isOpen} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent align="start" className="w-auto border-0 p-0">
         {calendar}

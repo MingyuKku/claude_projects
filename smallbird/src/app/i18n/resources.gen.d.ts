@@ -1,6 +1,7 @@
 // pnpm i18n 이 생성하는 파일입니다. 직접 수정하지 않습니다.
 // 각 namespace 의 ko.json 을 키 원본으로 삼아 t() 의 키를 타입 검사합니다.
 import type entitiesBigbirdMoney from "../../entities/bigbird-money/locales/ko.json";
+import type entitiesCampaignProgress from "../../entities/campaign-progress/locales/ko.json";
 import type entitiesCampaign from "../../entities/campaign/locales/ko.json";
 import type entitiesCreator from "../../entities/creator/locales/ko.json";
 import type entitiesSubscription from "../../entities/subscription/locales/ko.json";
@@ -88,6 +89,7 @@ declare module "i18next" {
       common: typeof common;
       "entities/bigbird-money": typeof entitiesBigbirdMoney;
       "entities/campaign": typeof entitiesCampaign;
+      "entities/campaign-progress": typeof entitiesCampaignProgress;
       "entities/creator": typeof entitiesCreator;
       "entities/subscription": typeof entitiesSubscription;
       "features/bigbird-money-history": typeof featuresBigbirdMoneyHistory;

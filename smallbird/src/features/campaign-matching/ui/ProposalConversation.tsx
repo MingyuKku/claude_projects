@@ -4,6 +4,9 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import {
   getDisplayStatus,
   isAwaitingAdvertiser,
+  ManuscriptCard,
+  ProposalOfferCard,
+  ProposalRoundCard,
   useProposalConversation,
 } from "@/entities/campaign-progress";
 import { LoadError } from "@/entities/creator";
@@ -14,22 +17,21 @@ import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-import { buildTimeline, toRoundStatus } from "../lib/conversation-timeline";
+import { buildTimeline } from "../lib/conversation-timeline";
 import { getProposalName } from "../lib/selection";
 import { useProposalDecision } from "../lib/use-proposal-decision";
 import { useProposalFormat } from "../lib/use-proposal-format";
 import { CounterOfferForm } from "./CounterOfferForm";
 import { ProposalDecisionDialogs } from "./ProposalDecisionDialogs";
-import { ProposalOfferCard } from "./ProposalOfferCard";
 
 import type { TimelineItem } from "../lib/conversation-timeline";
 import type {
   CampaignProposal,
   ProposalMessage,
-  ProposalOffer,
 } from "@/entities/campaign-progress";
 
 interface ProposalConversationProps {
+  campaignIdx: number;
   proposal: CampaignProposal;
   /** 내 메시지 이름(광고주 계정 이름). */
   myName: string;
@@ -41,8 +43,9 @@ interface ProposalConversationProps {
   onPayNow: () => void;
 }
 
-// 제안·협상 대화. 라운드 이력(B-25)이 있으면 라운드마다 카드를 보낸 시각 자리에 끼우고 버튼은 지금 라운드에만, 없으면 지금 카드 하나를 끝에 둠.
+// 제안·협상 대화. 카드 배치는 아래 renderBody 주석과 buildTimeline.
 export function ProposalConversation({
+  campaignIdx,
   proposal,
   myName,
   isReadOnly,
@@ -116,24 +119,6 @@ export function ProposalConversation({
         />
       );
     }
-    const offerCard = (
-      card: ProposalOffer,
-      isFromSender: boolean,
-      isCurrent: boolean,
-      key?: string,
-    ) => (
-      <div
-        key={key}
-        className={cn("flex", isFromSender ? "justify-start" : "justify-end")}
-      >
-        <ProposalOfferCard
-          offer={card}
-          displayStatus={isCurrent ? getDisplayStatus(proposal) : null}
-          size={isCompact ? "sm" : "md"}
-          actions={isCurrent && canDecide && decisionActions}
-        />
-      </div>
-    );
     const nameOf = (isMine: boolean) => (isMine ? myName : creatorName);
     const avatarOf = (isMine: boolean) =>
       isMine ? undefined : (proposal.profileImageUrl ?? undefined);
@@ -144,34 +129,60 @@ export function ProposalConversation({
           ...message,
           writeTime: message.writtenAt,
         })),
-      ).map((group) =>
-        group.type === "message" ? (
-          <ChatMessage
-            key={group.message.key}
-            side={group.message.isMine ? "me" : "other"}
-            size="md"
-            name={nameOf(group.message.isMine)}
-            avatarSrc={avatarOf(group.message.isMine)}
-            message={group.message.body}
-            time={format.formatTime(group.message.writtenAt)}
-          />
-        ) : (
-          <ConversationFiles
-            key={`f-${group.id}`}
-            row={group.row}
-            name={nameOf(group.row.isMine)}
-            avatarSrc={avatarOf(group.row.isMine)}
-            size="md"
-            time={
-              group.textMessage
-                ? format.formatTime(group.textMessage.writtenAt)
-                : undefined
-            }
-          />
-        ),
-      );
-    // 라운드 이력이 있으면 라운드마다 카드를 보낸 시각 자리에, 없으면(예전 응답) 지금 라운드 카드만 맨 뒤에.
-    if (offer && conversation.rounds.length > 0) {
+      ).map((group) => {
+        // 원고 제출 메시지 뒤에 첨부가 이어지면 첨부 묶음 위 글(textMessage)로 들어감.
+        const source =
+          group.type === "message" ? group.message : group.textMessage;
+        const isMine =
+          group.type === "message" ? group.message.isMine : group.row.isMine;
+        const bubble =
+          group.type === "message" ? (
+            <ChatMessage
+              side={isMine ? "me" : "other"}
+              size="md"
+              name={nameOf(isMine)}
+              avatarSrc={avatarOf(isMine)}
+              message={group.message.body}
+              time={format.formatTime(group.message.writtenAt)}
+            />
+          ) : (
+            <ConversationFiles
+              row={group.row}
+              name={nameOf(isMine)}
+              avatarSrc={avatarOf(isMine)}
+              size="md"
+              time={
+                group.textMessage
+                  ? format.formatTime(group.textMessage.writtenAt)
+                  : undefined
+              }
+            />
+          );
+        return (
+          <div
+            key={group.type === "message" ? group.message.key : `f-${group.id}`}
+            className="flex flex-col gap-2"
+          >
+            {bubble}
+            {source?.manuscript && (
+              // 결정은 원고 컨펌 화면에서만 해 내려받기만 둠.
+              <ManuscriptCard
+                campaignIdx={campaignIdx}
+                manuscriptMapId={source.manuscript.manuscriptMapId}
+                title={source.manuscript.title}
+                isMobile={isCompact}
+                isMine={isMine}
+              />
+            )}
+          </div>
+        );
+      });
+    // 카드 메시지나 라운드 이력이 있으면 카드를 그 자리에(buildTimeline), 둘 다 없으면(예전 응답) 지금 제안 카드만 맨 뒤에.
+    if (
+      offer &&
+      (conversation.rounds.length > 0 ||
+        conversation.messages.some((message) => message.proposal))
+    ) {
       return (
         <>
           {splitMessageRuns(
@@ -180,22 +191,15 @@ export function ProposalConversation({
             item.kind === "messages" ? (
               <Fragment key={item.key}>{messageRows(item.messages)}</Fragment>
             ) : (
-              offerCard(
-                item.isLatest
-                  ? offer
-                  : {
-                      ...offer,
-                      status: toRoundStatus(item.round, offer),
-                      round: item.round.round,
-                      amount: item.round.amount,
-                      groupBuyFeeRate: item.round.groupBuyFeeRate,
-                      uploadScheduleStart: item.round.uploadScheduleStart,
-                      uploadScheduleEnd: item.round.uploadScheduleEnd,
-                    },
-                item.round.isFromCreator,
-                item.isLatest,
-                item.key,
-              )
+              <ProposalRoundCard
+                key={item.key}
+                round={item.round}
+                offer={offer}
+                isLatest={item.isLatest}
+                proposal={proposal}
+                size={isCompact ? "sm" : "md"}
+                actions={canDecide && decisionActions}
+              />
             ),
           )}
           <div ref={endRef} />
@@ -205,7 +209,22 @@ export function ProposalConversation({
     return (
       <>
         {messageRows(conversation.messages)}
-        {offer && offerCard(offer, isFromCreator, true)}
+        {offer && (
+          // 라운드 이력이 없는 예전 응답: 지금 제안만 차례에 따라 놓음.
+          <div
+            className={cn(
+              "flex",
+              isFromCreator ? "justify-start" : "justify-end",
+            )}
+          >
+            <ProposalOfferCard
+              offer={offer}
+              displayStatus={getDisplayStatus(proposal)}
+              size={isCompact ? "sm" : "md"}
+              actions={canDecide && decisionActions}
+            />
+          </div>
+        )}
         <div ref={endRef} />
       </>
     );

@@ -1,3 +1,5 @@
+import type { ProposalRound } from "./proposal-detail";
+
 export interface ManuscriptMessage {
   /** 실시간 구간 메시지는 null(키는 화면이 순번으로 만듦). */
   messageIdx: number | null;
@@ -13,6 +15,8 @@ export interface ManuscriptMessage {
   } | null;
   /** 원고 제출 메시지면 그 회차(카드). */
   submission: ManuscriptSubmission | null;
+  /** 제안 카드 메시지면 그 라운드. */
+  proposal: ProposalRound | null;
 }
 
 /** 대화 속 원고 제출 카드 한 장. */

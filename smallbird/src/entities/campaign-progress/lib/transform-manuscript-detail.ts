@@ -1,3 +1,5 @@
+import { isResultType } from "./round-status";
+
 import type {
   ManuscriptConversation,
   Postit,
@@ -10,6 +12,7 @@ import type {
 import type { z } from "zod";
 
 const SUBMIT_TYPE = "MANUSCRIPT_SUBMIT";
+const PROPOSAL_OFFER = "PROPOSAL_OFFER";
 
 // 삭제된 메시지는 뺌(매칭 대화와 같음).
 export function transformManuscriptConversation(
@@ -40,6 +43,23 @@ export function transformManuscriptConversation(
                 manuscriptMapId: message.refId,
                 status: message.manuscriptCheckStatus ?? "",
                 title: message.manuscriptTitle,
+              }
+            : null,
+        proposal:
+          message.refType === PROPOSAL_OFFER && message.proposalRound !== null
+            ? {
+                round: message.proposalRound,
+                // 수락·거절 카드는 보낸 쪽에, 제안·재제안 카드는 제안한 쪽에 놓음.
+                isFromCreator: isResultType(message.messageType)
+                  ? !message.isUserMessage
+                  : message.proposalProposedBy === "INFLUENCER",
+                amount: message.proposalAmount ?? 0,
+                groupBuyFeeRate: message.proposalGroupBuyFeeRate,
+                uploadScheduleStart: message.proposalUploadScheduleStart,
+                uploadScheduleEnd: message.proposalUploadScheduleEnd,
+                action: message.proposalAction ?? "",
+                sentAt: message.writeTime,
+                messageType: message.messageType,
               }
             : null,
       })),

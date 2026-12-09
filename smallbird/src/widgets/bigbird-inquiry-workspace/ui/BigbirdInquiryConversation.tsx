@@ -28,6 +28,7 @@ import {
   MessageAlert,
 } from "@/shared/components/chat-message";
 import { EmptyState } from "@/shared/components/empty-state";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { TextField } from "@/shared/components/text-field";
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
@@ -385,9 +386,15 @@ export function BigbirdInquiryConversation({
                     ? inquiry.statusCode
                     : t(STATUS_LABEL_KEY[inquiry.status])}
                 </Badge>
-                <span className="-my-0.5 truncate py-0.5">
-                  {t(title.key, { name: "name" in title ? title.name : "" })}
-                </span>
+                <FullTextHint
+                  text={t(title.key, {
+                    name: "name" in title ? title.name : "",
+                  })}
+                  overflow="ellipsis"
+                  isHoverOnly
+                  className="min-w-0"
+                  textClassName="-my-0.5 py-0.5"
+                />
               </button>
             </h2>
           </>

@@ -1,3 +1,4 @@
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
@@ -136,14 +137,15 @@ export function ChatMessage({
   // Figma는 이름 줄 높이 14(leading-none)인데, 말줄임(overflow hidden)이 g·y 같은 영문 아래 획을 자릅니다.
   // 위아래 2px 여유를 주고 같은 만큼 바깥 여백을 빼서 배치는 시안과 같게 둡니다.
   const nameText = (
-    <p
+    <FullTextHint
+      text={name}
+      overflow="ellipsis"
       className={cn(
-        "-my-0.5 truncate py-0.5 text-sm leading-none font-medium text-foreground",
+        "text-sm leading-none font-medium text-foreground",
         isMe && "text-right",
       )}
-    >
-      {name}
-    </p>
+      textClassName="-my-0.5 py-0.5"
+    />
   );
 
   if (isSmall) {

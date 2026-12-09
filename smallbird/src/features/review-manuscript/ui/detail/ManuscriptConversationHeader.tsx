@@ -1,5 +1,6 @@
 import { ChevronLeft, NotepadText } from "lucide-react";
 
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -39,8 +40,8 @@ export function ManuscriptConversationHeader({
   if (!isMobile) {
     return (
       <header className="flex h-15 shrink-0 items-center gap-3 border-b bg-background px-5">
-        <h3 className="min-w-0 flex-1 truncate ds-text-base-7-semibold">
-          {title}
+        <h3 className="min-w-0 flex-1 ds-text-base-7-semibold">
+          <FullTextHint text={title} overflow="ellipsis" />
         </h3>
         {memoButton}
         {infoButton}
@@ -60,8 +61,8 @@ export function ManuscriptConversationHeader({
             <ChevronLeft />
           </Button>
         )}
-        <h3 className="min-w-0 flex-1 truncate ds-text-base-7-semibold">
-          {title}
+        <h3 className="min-w-0 flex-1 ds-text-base-7-semibold">
+          <FullTextHint text={title} overflow="ellipsis" />
         </h3>
       </div>
       {/* 상세 정보가 없으면(제안 번호 없음) 메모 하나로 폭 전체. */}

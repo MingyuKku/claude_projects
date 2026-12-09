@@ -9,6 +9,7 @@ export function transformProposalList(
   return {
     items: response.data.map((item) => ({
       proposalIdx: item.proposalIdx,
+      threadIdx: item.threadIdx,
       platformIdx: item.platformIdx,
       handle: item.platformId,
       nickname: item.nickname,

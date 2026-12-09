@@ -55,6 +55,7 @@ export function transformCreatorChatsToViewModels(
       key: String(proposal.proposalIdx),
       proposal: {
         proposalIdx: proposal.proposalIdx,
+        threadIdx: chat.threadIdx,
         platformIdx: proposal.platformIdx,
         handle: proposal.platformId,
         nickname: proposal.nickname,
@@ -96,25 +97,16 @@ export function transformCreatorTimeline(
         : [],
     ),
   );
+  // 제안 카드 값·위치 규칙은 고객센터 문의와 같은 변환(parseProposalCard)이 만든 값을 씀. 삭제된 카드 메시지는 말풍선.
   return rows.map((row, index) => {
     const message = messages[index]!;
     const key = `${row.messageIdx ?? row.writeTime ?? "n"}-${index}`;
-    if (row.refType !== PROPOSAL_OFFER || row.proposalRound === null)
-      return { kind: "message", key, message };
+    if (!message.proposal) return { kind: "message", key, message };
     return {
       kind: "offer",
       key,
-      isLatest: row.proposalRound === lastRound,
-      round: {
-        round: row.proposalRound,
-        isFromCreator: row.proposalProposedBy === "INFLUENCER",
-        amount: row.proposalAmount ?? 0,
-        groupBuyFeeRate: row.proposalGroupBuyFeeRate,
-        uploadScheduleStart: row.proposalUploadScheduleStart,
-        uploadScheduleEnd: row.proposalUploadScheduleEnd,
-        action: row.proposalAction ?? "",
-        sentAt: row.writeTime,
-      },
+      isLatest: message.proposal.round === lastRound,
+      round: message.proposal,
     };
   });
 }

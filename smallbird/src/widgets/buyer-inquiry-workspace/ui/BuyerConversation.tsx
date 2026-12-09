@@ -1,6 +1,11 @@
 import { LoaderCircle } from "lucide-react";
-import { Fragment, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
+import {
+  ManuscriptCard,
+  ProposalRoundCard,
+  toFallbackOffer,
+} from "@/entities/campaign-progress";
 import {
   ConversationFiles,
   groupAttachments,
@@ -13,11 +18,13 @@ import {
 import { EditableChatMessage } from "@/features/edit-inquiry-message";
 import { ChatDivider } from "@/shared/components/chat-message";
 import { EmptyState } from "@/shared/components/empty-state";
+import { MEDIA_QUERY } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { useRefreshListOnRead } from "@/shared/lib";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 import { formatDividerDate, formatMessageTime } from "../lib/format";
+import { useCreatorProposal } from "../lib/use-creator-proposal";
 import { IS_BUYER_WRITE_ENABLED } from "../model/constants";
 import { isQnaSource } from "../model/menu";
 import { QnaConversation } from "./QnaConversation";
@@ -69,6 +76,7 @@ function PurchaserConversation({
   const { t: tCommon } = useTranslation();
   // Figma 구매자 대화 말풍선: TAB(6791:59549)은 작은 형태(아바타 32·최대 200), MO·PC는 최대 340입니다.
   const isTablet = useMediaQuery(TABLET_ONLY_QUERY);
+  const isMobile = !useMediaQuery(MEDIA_QUERY.tabletUp);
   const {
     messages: fetchedMessages,
     isLoading,
@@ -90,6 +98,7 @@ function PurchaserConversation({
     messages !== undefined,
     onRead,
   );
+  const { proposal, offer } = useCreatorProposal(inquiry, !isOtherDevice);
   const realtimeLines = useRealtimeSessionLines(inquiry, realtimeFinishedAt);
   const shownMessages = messages
     ? insertRealtimeLines(messages, realtimeLines, {
@@ -124,12 +133,22 @@ function PurchaserConversation({
     );
   }
   // 구매자 앱이 문의를 시작할 때 보내는 캠페인 JSON auto 메시지는 상세 패널과 내용이 겹쳐 숨깁니다.
+  // 크리에이터 문의는 크리에이터 채팅과 같게 자동 메시지(제안·수락·원고 제출 안내)도 보임.
   // 삭제된 메시지는 서버가 소프트삭제로 행을 돌려주므로 그 자리에 삭제 안내 칩으로 남김.
+  const isCreator = inquiry.source === "creator";
   const rows = groupAttachments(
     (shownMessages ?? []).filter(
-      (message) => message.kind !== "system" && !message.campaign,
+      (message) =>
+        !message.campaign && (isCreator || message.kind !== "system"),
     ),
   );
+  const lastRound = Math.max(
+    -1,
+    ...(shownMessages ?? []).flatMap((message) =>
+      message.proposal ? [message.proposal.round] : [],
+    ),
+  );
+  const baseOffer = offer ?? toFallbackOffer(proposal, inquiry.campaignName);
   if (rows.length === 0) {
     return (
       <EmptyState
@@ -211,8 +230,17 @@ function PurchaserConversation({
                 <ChatDivider className="self-center">
                   {row.message.body}
                 </ChatDivider>
+              ) : row.message.proposal ? (
+                // 제안 결정은 크리에이터 채팅·매칭 상세에서 하므로 여기서는 보기만.
+                <ProposalRoundCard
+                  round={row.message.proposal}
+                  offer={baseOffer}
+                  isLatest={row.message.proposal.round === lastRound}
+                  proposal={proposal}
+                  size={isMobile ? "sm" : "md"}
+                />
               ) : (
-                <Fragment>
+                <div className="flex flex-col gap-2">
                   <EditableChatMessage
                     message={row.message}
                     name={name}
@@ -227,7 +255,18 @@ function PurchaserConversation({
                     onChanged={() => void mutate()}
                     onDeleted={(deleted) => void markDeleted(deleted)}
                   />
-                </Fragment>
+                  {row.message.manuscript && inquiry.campaignIdx !== null && (
+                    // 결정은 원고 컨펌 화면에서만 해 내려받기만 둠.
+                    <ManuscriptCard
+                      campaignIdx={inquiry.campaignIdx}
+                      manuscriptMapId={row.message.manuscript.manuscriptMapId}
+                      title={row.message.manuscript.title}
+                      isMobile={isMobile}
+                      isMine={isMine}
+                      className={manuscriptIndent(isMine, isTablet)}
+                    />
+                  )}
+                </div>
               )}
             </li>
           );
@@ -236,4 +275,10 @@ function PurchaserConversation({
       <div ref={endRef} />
     </>
   );
+}
+
+// TAB 말풍선은 아바타 32라 들여쓰기가 작고, PC 내 말풍선은 아바타 간격이 12라 한 칸 더 들임.
+function manuscriptIndent(isMine: boolean, isTablet: boolean) {
+  if (isTablet) return isMine ? "pr-10" : "pl-10";
+  return isMine ? "desktop:pr-13" : undefined;
 }

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { useSWRConfig } from "swr";
 
 import { CreatorInfoPanel } from "@/features/campaign-matching";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
@@ -81,14 +82,20 @@ export function CreatorChatPanels({
           )}
           <AvatarPlaceholder />
         </Avatar>
-        <strong className="-my-0.5 min-w-0 flex-1 truncate py-0.5 text-base leading-none font-semibold">
-          {proposal.nickname ?? proposal.handle}
-        </strong>
+        <FullTextHint
+          text={proposal.nickname ?? proposal.handle}
+          overflow="ellipsis"
+          className="min-w-0 flex-1 text-base leading-none font-semibold"
+          textClassName="-my-0.5 py-0.5"
+        />
       </>
     ) : (
-      <strong className="-my-0.5 min-w-0 flex-1 truncate py-0.5 text-base leading-none font-semibold">
-        {t("card.title", { campaignName: chat.campaignName ?? "" })}
-      </strong>
+      <FullTextHint
+        text={t("card.title", { campaignName: chat.campaignName ?? "" })}
+        overflow="ellipsis"
+        className="min-w-0 flex-1 text-base leading-none font-semibold"
+        textClassName="-my-0.5 py-0.5"
+      />
     );
 
   return (

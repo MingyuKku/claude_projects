@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import { DateRangePicker } from "@/shared/components/date-picker";
 import { OptionSelect } from "@/shared/components/option-select";
@@ -56,42 +56,6 @@ export function DateField({
         className={className}
       />
     </>
-  );
-}
-
-interface InlineDateFieldProps {
-  field: DateFilterField;
-  from?: string;
-  to?: string;
-  onCommit: (from: string | undefined, to: string | undefined) => void;
-  className?: string;
-}
-
-// PC·TAB 툴바의 날짜. 시작일만 고른 중간 상태는 주소에 쓰지 않으므로 안에서 들고 있다가
-// 시작·종료가 모두 정해지거나 지워질 때 적용함. 적용된 값이 밖에서 바뀌면(새로고침·뒤로 가기) 호출하는 쪽이 key로 다시 그림.
-export function InlineDateField({
-  field,
-  from,
-  to,
-  onCommit,
-  className,
-}: InlineDateFieldProps) {
-  const [draft, setDraft] = useState({ from, to });
-
-  return (
-    <DateField
-      field={field}
-      from={draft.from}
-      to={draft.to}
-      placeholder={field.label}
-      className={className}
-      onChange={(nextFrom, nextTo) => {
-        setDraft({ from: nextFrom, to: nextTo });
-        if ((nextFrom && nextTo) || (!nextFrom && !nextTo)) {
-          onCommit(nextFrom, nextTo);
-        }
-      }}
-    />
   );
 }
 

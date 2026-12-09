@@ -173,8 +173,6 @@ export type {
   CreatorPerformanceMetrics,
   CreatorPerformanceRow,
 } from "./model/creator-performance";
-export { downloadManuscriptFile } from "./api/manuscript-download-api";
-export { useManuscriptFiles } from "./api/use-manuscript-files";
 export type { ManuscriptFile } from "./model/manuscript-download";
 export {
   downloadDeliveryRecipients,
@@ -198,3 +196,8 @@ export type {
   ManuscriptMediaChange,
 } from "./model/manuscript-draft";
 export { useManuscriptDraft } from "./api/use-manuscript-draft";
+export { ManuscriptCard } from "./ui/ManuscriptCard";
+export { ProposalOfferCard } from "./ui/ProposalOfferCard";
+export { ProposalRoundCard } from "./ui/ProposalRoundCard";
+export { toFallbackOffer } from "./lib/fallback-offer";
+export { isResultType, toRoundStatus } from "./lib/round-status";

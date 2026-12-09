@@ -57,20 +57,6 @@
   "unit": {
     "won": "KRW"
   },
-  "offer": {
-    "badge": {
-      "PROPOSED": "Proposal",
-      "NEGOTIATING": "Renegotiation",
-      "ACCEPTED": "Awaiting payment",
-      "PAID": "Matched",
-      "REJECTED": "Declined",
-      "EXPIRED": "Expired"
-    },
-    "amount": "Offer amount",
-    "fee": "Fee",
-    "content": "Type",
-    "rejected": "The proposal was declined."
-  },
   "counter": {
     "action": "Counter",
     "title": "Counter offer",

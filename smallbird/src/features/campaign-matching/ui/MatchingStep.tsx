@@ -175,6 +175,7 @@ export function MatchingStep({
   const detail = detailProposal && (
     <ProposalDetail
       key={detailProposal.proposalIdx}
+      campaignIdx={campaignIdx}
       proposal={detailProposal}
       myName={myName}
       isReadOnly={isReadOnly}

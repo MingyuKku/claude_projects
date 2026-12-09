@@ -146,4 +146,43 @@ describe("transformCreatorTimeline", () => {
       message: { isMine: false, body: "답장" },
     });
   });
+
+  it("수락·거절 카드는 보낸 쪽에 두고 메시지 종류를 넘긴다", () => {
+    const card = (fields: Record<string, unknown>) =>
+      message({
+        refType: "PROPOSAL_OFFER",
+        proposalRound: 1,
+        proposalAmount: 1000,
+        ...fields,
+      });
+    const items = transformCreatorTimeline(
+      creatorTimelineSchema.parse({
+        result: true,
+        data: [
+          // 크리에이터 재제안을 광고주가 수락.
+          card({
+            messageIdx: 1,
+            messageType: "PROPOSAL_ACCEPTED",
+            isUserMessage: true,
+            proposalProposedBy: "INFLUENCER",
+            proposalAction: "ACCEPTED",
+          }),
+          // 광고주 제안을 크리에이터가 거절.
+          card({
+            messageIdx: 2,
+            messageType: "PROPOSAL_REJECTED",
+            isUserMessage: false,
+            proposalProposedBy: "ADVERTISER",
+            proposalAction: "REJECTED",
+          }),
+        ],
+      }),
+    );
+    expect(items[0]).toMatchObject({
+      round: { isFromCreator: false, messageType: "PROPOSAL_ACCEPTED" },
+    });
+    expect(items[1]).toMatchObject({
+      round: { isFromCreator: true, messageType: "PROPOSAL_REJECTED" },
+    });
+  });
 });

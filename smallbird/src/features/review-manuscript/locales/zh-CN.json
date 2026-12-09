@@ -75,8 +75,6 @@
     "conflict": "目前无法处理，请确认稿件状态。",
     "failed": "处理失败，请稍后再试。",
     "card": {
-      "title": "已提交稿件",
-      "download": "下载稿件",
       "edit": "修改",
       "approve": "批准稿件"
     },
@@ -84,16 +82,6 @@
       "title": "稿件已批准",
       "description": "稿件已批准，请确认发布。",
       "confirm": "完成"
-    },
-    "download": {
-      "loading": "正在加载文件信息",
-      "retry": "无法加载文件信息，重试",
-      "failed": "无法下载稿件，请稍后再试。",
-      "version": {
-        "original": "原稿",
-        "edited": "修改稿"
-      },
-      "item": "以{{format}}下载{{version}}"
     }
   },
   "postit": {

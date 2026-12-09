@@ -2,12 +2,8 @@ import { ChatSuggestionCard } from "@/shared/components/chat-message";
 import { formatNumber, useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 
-import { useProposalFormat } from "../lib/use-proposal-format";
-
-import type {
-  ProposalOffer,
-  ProposalStatus,
-} from "@/entities/campaign-progress";
+import type { ProposalStatus } from "../model/proposal";
+import type { ProposalOffer } from "../model/proposal-detail";
 import type { Badge } from "@/shared/ui/badge";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -40,8 +36,7 @@ export function ProposalOfferCard({
   actions,
   className,
 }: ProposalOfferCardProps) {
-  const { t } = useTranslation("features/campaign-matching");
-  const format = useProposalFormat();
+  const { t } = useTranslation("entities/campaign-progress");
   const { status } = offer;
   const badgeKey =
     status === "NEGOTIATING" && displayStatus === "PROPOSED"
@@ -64,7 +59,7 @@ export function ProposalOfferCard({
           : undefined
       }
       amountLabel={t("offer.amount")}
-      amount={format.formatWon(offer.amount)}
+      amount={t("offer.won", { amount: formatNumber(offer.amount) })}
       amountCaption={
         offer.groupBuyFeeRate !== null && (
           <>

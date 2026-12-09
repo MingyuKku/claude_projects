@@ -1,3 +1,4 @@
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -129,12 +130,19 @@ export function ProposalTable({
                   <div className="flex min-w-0 items-center gap-3">
                     <ProposalAvatar proposal={proposal} size="sm" />
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <p className="-mb-1 truncate pb-1 ds-text-sm-none-medium text-foreground">
-                        {name}
-                      </p>
-                      <p className="truncate ds-text-xs-4-normal text-muted-foreground">
-                        @{proposal.handle}
-                      </p>
+                      <FullTextHint
+                        text={name}
+                        overflow="ellipsis"
+                        isHoverOnly
+                        className="ds-text-sm-none-medium text-foreground"
+                        textClassName="-mb-1 pb-1"
+                      />
+                      <FullTextHint
+                        text={`@${proposal.handle}`}
+                        overflow="ellipsis"
+                        isHoverOnly
+                        className="ds-text-xs-4-normal text-muted-foreground"
+                      />
                     </div>
                   </div>
                 </TableCell>

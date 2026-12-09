@@ -8,6 +8,7 @@ function proposal(
 ): CampaignProposal {
   return {
     proposalIdx: 1,
+    threadIdx: null,
     platformIdx: 1,
     handle: "haru",
     nickname: null,

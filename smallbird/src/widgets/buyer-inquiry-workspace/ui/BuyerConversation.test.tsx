@@ -305,3 +305,140 @@ describe("상대 메시지의 프로필 이미지", () => {
     );
   });
 });
+
+describe("크리에이터 문의 대화의 원고·제안 카드", () => {
+  it("원고 카드는 내려받기만 있고, 제안 카드는 결정 버튼 없이 보인다", async () => {
+    firestore.data = undefined;
+    vi.mocked(serverApiV3.get).mockResolvedValue({
+      result: true,
+      data: [
+        {
+          threadIdx: 501,
+          sequence: 1318,
+          viewing: null,
+          toUserIdx: 1,
+          fmUserIdx: 77,
+          campaignIdx: 10,
+          finishTime: null,
+          created: "2026-10-01T10:00:00",
+          boardType: true,
+          status: "ANSWERED",
+          messages: [
+            {
+              ...restMessage(1, "제안을 보냈습니다", 1, "2026-10-01T10:00:00"),
+              messageType: "PROPOSAL_INITIAL",
+              refType: "PROPOSAL_OFFER",
+              proposalRound: 0,
+              proposalAmount: 300000,
+              proposalProposedBy: "CLIENT",
+              proposalAction: "ACCEPTED",
+            },
+            {
+              ...restMessage(
+                2,
+                "원고를 제출했습니다",
+                77,
+                "2026-10-02T10:00:00",
+              ),
+              messageType: "MANUSCRIPT_SUBMIT",
+              refType: "MANUSCRIPT_MAP",
+              refId: 5801,
+              manuscriptTitle: "1회차 원고",
+            },
+          ],
+        },
+      ],
+    });
+    renderConversation({ ...inquiry, campaignName: "반려다움 캠페인" });
+
+    expect(await screen.findByText("1회차 원고")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "원고 내려받기" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /원고 승인/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /수정/ })).toBeNull();
+    expect(screen.getByText("반려다움 캠페인")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /수락|거절/ })).toBeNull();
+  });
+
+  it("제안 카드와 수락 카드를 한 장씩 보이고, 제안 카드는 캠페인 제안·결제가 끝난 수락 카드는 매칭 완료다", async () => {
+    firestore.data = undefined;
+    const thread = {
+      result: true,
+      data: [
+        {
+          threadIdx: 501,
+          sequence: 1318,
+          viewing: null,
+          toUserIdx: 1,
+          fmUserIdx: 77,
+          campaignIdx: 10,
+          finishTime: null,
+          created: "2026-10-01T10:00:00",
+          boardType: true,
+          status: "WAITING",
+          messages: [
+            {
+              ...restMessage(1, "캠페인 제안", 1, "2026-10-01T10:00:00"),
+              auto: true,
+              messageType: "PROPOSAL_INITIAL",
+              refType: "PROPOSAL_OFFER",
+              proposalRound: 0,
+              proposalAmount: 10000,
+              proposalProposedBy: "ADVERTISER",
+              proposalAction: "ACCEPTED",
+            },
+            // 카드 값 없는 일반 자동 메시지도 크리에이터 문의에서는 보임.
+            {
+              ...restMessage(3, "자동 안내", 77, "2026-10-01T10:00:30"),
+              auto: true,
+            },
+            {
+              ...restMessage(
+                2,
+                "제안을 수락했습니다.",
+                77,
+                "2026-10-01T10:01:00",
+              ),
+              auto: true,
+              messageType: "PROPOSAL_ACCEPTED",
+              refType: "PROPOSAL_OFFER",
+              proposalRound: 0,
+              proposalAmount: 10000,
+              proposalProposedBy: "ADVERTISER",
+              proposalAction: "ACCEPTED",
+            },
+          ],
+        },
+      ],
+    };
+    const proposals = {
+      result: true,
+      data: [
+        {
+          proposalIdx: 9,
+          threadIdx: 501,
+          platformIdx: 1,
+          platformId: "haru",
+          status: "PAID",
+          amount: 10000,
+        },
+      ],
+    };
+    vi.mocked(serverApiV3.get).mockImplementation(async (url: string) => {
+      if (url === "/matching/influencer/proposal") return proposals;
+      if (url.startsWith("/matching/")) throw new Error("대화 없음");
+      return thread;
+    });
+    renderConversation(inquiry);
+
+    expect(await screen.findByText("매칭 완료")).toBeInTheDocument();
+    expect(screen.getByText("자동 안내")).toBeInTheDocument();
+    const [offerCard, acceptCard] = screen.getAllByRole("article");
+    expect(offerCard).toHaveTextContent("캠페인 제안");
+    expect(acceptCard).toHaveTextContent("매칭 완료");
+    // 제안 카드는 제안한 광고주 쪽(오른쪽), 수락 카드는 보낸 크리에이터 쪽(왼쪽).
+    expect(offerCard?.parentElement).toHaveClass("justify-end");
+    expect(acceptCard?.parentElement).toHaveClass("justify-start");
+  });
+});

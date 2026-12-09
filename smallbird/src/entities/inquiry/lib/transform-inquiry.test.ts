@@ -127,9 +127,22 @@ describe("inquiryThreadListSchema", () => {
   it("nullable이 아닌 필드가 null이면 거부한다", () => {
     const response = {
       result: true,
-      data: [thread({ messages: [message({ body: null as never })] })],
+      data: [thread({ messages: [message({ isUserMessage: null as never })] })],
     };
     expect(inquiryThreadListSchema.safeParse(response).success).toBe(false);
+  });
+
+  it("첨부만 보낸 메시지의 본문 null은 빈 본문으로 읽는다", () => {
+    const response = {
+      result: true,
+      data: [
+        thread({
+          messages: [message({ body: null as never, attachmentIdx: 2951 })],
+        }),
+      ],
+    };
+    const parsed = inquiryThreadListSchema.parse(response);
+    expect(parsed.data[0]!.messages![0]!.body).toBe("");
   });
 });
 
@@ -1003,4 +1016,61 @@ describe("transformBigbirdInquiryListItemToViewModel: 출금 문의", () => {
     // 캠페인 문의의 title은 출금 문의로 보지 않음(출금 스레드는 캠페인이 없음)
     expect(isWithdrawal({ campaignIdx: 700, title: "아무 제목" })).toBe(false);
   });
+});
+
+describe("transformInquiryMessageToViewModel: 원고·제안 카드", () => {
+  it("원고 제출 메시지에 회차와 제목을 담는다", () => {
+    const viewModel = transformInquiryMessageToViewModel(
+      message({
+        messageType: "MANUSCRIPT_SUBMIT",
+        refType: "MANUSCRIPT_MAP",
+        refId: 5801,
+        manuscriptTitle: "1회차 원고",
+      }),
+    );
+    expect(viewModel.manuscript).toEqual({
+      manuscriptMapId: 5801,
+      title: "1회차 원고",
+    });
+    expect(viewModel.proposal).toBeNull();
+  });
+
+  it("제안 카드 메시지에 라운드 값을 담는다", () => {
+    const viewModel = transformInquiryMessageToViewModel(
+      message({
+        messageType: "PROPOSAL_RENEGOTIATE",
+        refType: "PROPOSAL_OFFER",
+        proposalRound: 1,
+        proposalAmount: 300000,
+        proposalProposedBy: "INFLUENCER",
+        proposalAction: "PROPOSED",
+      }),
+    );
+    expect(viewModel.proposal).toMatchObject({
+      round: 1,
+      amount: 300000,
+      isFromCreator: true,
+      action: "PROPOSED",
+    });
+  });
+
+  it("카드 값이 없거나 삭제된 메시지는 카드를 만들지 않는다", () => {
+    expect(transformInquiryMessageToViewModel(message()).manuscript).toBeNull();
+    expect(
+      transformInquiryMessageToViewModel(
+        message({
+          messageType: "MANUSCRIPT_SUBMIT",
+          refId: 5801,
+          deleteTime: "2026-12-08T10:00:00",
+        }),
+      ).manuscript,
+    ).toBeNull();
+  });
+});
+
+it("자동 메시지로 온 카드도 숨기지 않는다", () => {
+  const viewModel = transformInquiryMessageToViewModel(
+    message({ auto: true, messageType: "MANUSCRIPT_SUBMIT", refId: 5801 }),
+  );
+  expect(viewModel.kind).toBe("text");
 });

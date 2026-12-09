@@ -10,7 +10,7 @@ import { Button } from "@/shared/ui/button";
 
 import { DEFAULT_FIELD_WIDTH } from "./constants";
 import { FilterDialog } from "./FilterDialog";
-import { InlineDateField, SelectField } from "./FilterFields";
+import { DateField, SelectField } from "./FilterFields";
 import { ListSearch } from "./ListSearch";
 
 import type { FilterField, FilterValues } from "./filter-fields";
@@ -194,13 +194,13 @@ export function FilterToolbar({
           style={getFieldWidthStyle(field)}
         >
           {field.type === "date" ? (
-            <InlineDateField
-              // 적용된 값이 밖에서 바뀌면(새로고침·뒤로 가기) 입력 중이던 값을 버리고 다시 그림.
-              key={`${values[`${field.id}From`]}~${values[`${field.id}To`]}`}
+            // 달력이 종료일까지 고른 범위만 넘기므로 바로 주소에 씀.
+            <DateField
               field={field}
               from={values[`${field.id}From`]}
               to={values[`${field.id}To`]}
-              onCommit={(from, to) =>
+              placeholder={field.label}
+              onChange={(from, to) =>
                 setValue(
                   from && to
                     ? { [`${field.id}From`]: from, [`${field.id}To`]: to }

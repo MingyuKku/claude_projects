@@ -16,9 +16,10 @@ import type { ReactNode } from "react";
 
 type FilesRow = Extract<ConversationRow, { type: "files" }>;
 
-/** 이미지·동영상의 표시 주소. 글과 첨부를 한 메시지로 저장해 body가 글이면 첨부 받기 주소를 씀. */
+/** 이미지·동영상의 표시 주소. body가 파일 주소면 그대로, 글이거나 비어 있으면 첨부 받기 주소를 씀. */
 function getMediaSrc(message: InquiryMessageViewModel) {
-  if (!hasOwnText(message) || !message.attachment) return message.body;
+  const isBodyFileUrl = message.body.trim() !== "" && !hasOwnText(message);
+  if (isBodyFileUrl || !message.attachment) return message.body;
   return getAttachmentDownloadUrl(
     message.kind === "video" ? "video" : "image",
     message.attachment.attachmentIdx,

@@ -30,6 +30,18 @@ export const proposalMessagesSchema = z.object({
         fileSize: nullableNumber,
         fileType: nullableString,
         messageType: nullableString,
+        /** messageType=MANUSCRIPT_SUBMIT이면 원고 회차 manuscriptMapId. */
+        refId: nullableNumber,
+        manuscriptTitle: nullableString,
+        /** 제안 카드 메시지면 PROPOSAL_OFFER(그때 proposal* 값이 그 라운드). */
+        refType: nullableString,
+        proposalRound: nullableNumber,
+        proposalAmount: nullableNumber,
+        proposalGroupBuyFeeRate: nullableNumber,
+        proposalUploadScheduleStart: nullableString,
+        proposalUploadScheduleEnd: nullableString,
+        proposalProposedBy: nullableString,
+        proposalAction: nullableString,
       }),
     )
     .nullish()

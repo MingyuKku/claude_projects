@@ -38,6 +38,15 @@ export const manuscriptChatSchema = z.object({
         refId: nullableNumber,
         manuscriptCheckStatus: nullableString,
         manuscriptTitle: nullableString,
+        /** 제안 카드면 PROPOSAL_OFFER(그때 proposal* 값이 그 라운드). */
+        refType: nullableString,
+        proposalRound: nullableNumber,
+        proposalAmount: nullableNumber,
+        proposalGroupBuyFeeRate: nullableNumber,
+        proposalUploadScheduleStart: nullableString,
+        proposalUploadScheduleEnd: nullableString,
+        proposalProposedBy: nullableString,
+        proposalAction: nullableString,
       }),
     )
     .nullish()

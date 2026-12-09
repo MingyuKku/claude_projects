@@ -57,20 +57,6 @@
   "unit": {
     "won": "韩元"
   },
-  "offer": {
-    "badge": {
-      "PROPOSED": "活动提案",
-      "NEGOTIATING": "重新协商",
-      "ACCEPTED": "待付款",
-      "PAID": "匹配完成",
-      "REJECTED": "已拒绝",
-      "EXPIRED": "已过期"
-    },
-    "amount": "提案金额",
-    "fee": "手续费",
-    "content": "进行内容",
-    "rejected": "提案已被拒绝。"
-  },
   "counter": {
     "action": "重新提案",
     "title": "重新提出金额",

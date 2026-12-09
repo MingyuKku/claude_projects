@@ -1,0 +1,31 @@
+{
+  "card": {
+    "title": "제출한 원고",
+    "download": "원고 내려받기"
+  },
+  "download": {
+    "loading": "파일 정보를 불러오는 중",
+    "retry": "파일 정보를 불러오지 못했습니다. 다시 시도",
+    "failed": "원고를 내려받지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "version": {
+      "original": "원본",
+      "edited": "수정본"
+    },
+    "item": "{{version}} {{format}}로 다운로드"
+  },
+  "offer": {
+    "badge": {
+      "PROPOSED": "캠페인 제안",
+      "NEGOTIATING": "재협상 요청",
+      "ACCEPTED": "결제 대기",
+      "PAID": "매칭 완료",
+      "REJECTED": "거절",
+      "EXPIRED": "만료"
+    },
+    "amount": "제안 금액",
+    "fee": "수수료",
+    "content": "진행 내용",
+    "rejected": "제안이 거절되었습니다.",
+    "won": "{{amount}}원"
+  }
+}

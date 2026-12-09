@@ -14,6 +14,11 @@ export const proposalListSchema = z.object({
     .array(
       z.object({
         proposalIdx: z.number().int(),
+        threadIdx: z
+          .number()
+          .int()
+          .nullish()
+          .transform((value) => value ?? null),
         platformIdx: z.number().int(),
         platformId: z.string(),
         nickname: z

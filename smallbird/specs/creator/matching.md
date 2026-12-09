@@ -299,9 +299,9 @@ OpenAPI 응답 → Zod 검증 → 트랜스포머 → SWR 훅 → UI. V3는 `ser
 
 Figma 12-03 시안 PC `14104:218298`(제안·협상)·`14104:218427`(캠페인 진행 중)·`14104:218436`(Empty), 캐시 `.claude/figma-cache/creator-chat-14104/`.
 
-- 고객센터 크리에이터 문의와 같은 스레드를 다른 UI로 보여 줌. 화면은 `widgets/creator-chat-workspace`(고객센터 위젯과 따로), 제안 카드·다시 제안·수락/거절 알럿·크리에이터 정보 패널은 `features/campaign-matching`을 그대로 씀.
+- 고객센터 크리에이터 문의와 같은 스레드를 다른 UI로 보여 줌. 화면은 `widgets/creator-chat-workspace`(고객센터 위젯과 따로), 제안 카드는 `entities/campaign-progress`(ProposalRoundCard, 네 화면 공통), 다시 제안·수락/거절 알럿·크리에이터 정보 패널은 `features/campaign-matching`을 그대로 씀.
 - 목록: 크리에이터 채팅 목록(`GET /v3/creator-chat`, Swagger 2026-12-03 18시)의 진행 단계를 배지로(PROPOSAL 제안·협상 초록, IN_PROGRESS 캠페인 진행 중 파랑, MANUSCRIPT_CONFIRM 원고 컨펌 노랑, ENDED 캠페인 완료 회색, 모르는 값은 서버 값 그대로). 모집형(제안 번호 없음)은 다루지 않음(사용자 2026-12-03). 제안 상태·차례·프로필은 매칭 채팅함을 `proposalIdx`로, 크리에이터 문의 계정은 크리에이터 문의 목록(최대 100건)을 `threadIdx = inquiryIdx`로 붙임(채팅 목록에 계정 번호가 없음). 채팅은 최대 100건만 받음.
-- 대화: 크리에이터 문의 캠페인 통합 타임라인. 제안 카드(`refType=PROPOSAL_OFFER`)는 보낸 자리에, 라운드가 가장 큰 카드가 지금 제안이고 광고주 응답 차례면 거절·다시 제안·수락 버튼. 카드 제목·진행 내용·남은 재제안 횟수는 매칭 대화 API의 지금 카드 값.
+- 대화: 크리에이터 문의 캠페인 통합 타임라인. 제안 카드(`refType=PROPOSAL_OFFER`)는 보낸 자리에 한 장씩, 광고주 응답 차례인 마지막 제안 카드에만 거절·다시 제안·수락 버튼(배지·위치 규칙은 `specs/campaign/progress.md` "제안 카드 표시 규칙"). 카드 제목·진행 내용·남은 재제안 횟수는 매칭 대화 API의 지금 카드 값. 원고 제출 메시지(`messageType=MANUSCRIPT_SUBMIT`, `refId`=manuscriptMapId) 아래에는 원고 카드를 붙이고 내려받기만 둠(수정·원고 승인은 캠페인 진행 원고 컨펌에서, 사용자 2026-12-09). 고객센터 크리에이터 문의도 같은 카드·자동 메시지 표시를 씀.
 - 입력창: 캠페인 진행 중·원고 컨펌일 때만. 매칭 자유 채팅 API로 보내고(결제 전·캠페인 완료면 서버가 막음), 첨부는 한 건씩 올려 따로 보냄.
 - 실시간: 목록의 크리에이터 문의 계정 Firestore 문서를 구독해 바뀌면 목록·대화를 다시 받음.
 - 안 읽음(파란 점): 읽음 처리는 매칭 대화(`GET .../proposal/{proposalIdx}/messages`)가 함. 열어 둔 방이 안 읽음이면 이 대화를 다시 받은 뒤 목록을 다시 받아 점을 지움(보던 방에 새 메시지가 오면 점이 잠깐 켜졌다 꺼질 수 있음).

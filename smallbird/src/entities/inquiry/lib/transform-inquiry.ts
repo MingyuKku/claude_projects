@@ -14,6 +14,8 @@ import type {
   InquiryCampaign,
   InquiryCampaignDetail,
   InquiryCampaignDetailViewModel,
+  InquiryManuscriptCard,
+  InquiryProposalCard,
   InquiryCampaignViewModel,
   InquiryMessage,
   InquiryMessageKind,
@@ -134,7 +136,13 @@ export function transformInquiryMessageToViewModel(
   const isDeleted = message.deleteTime !== null;
   const campaign = isDeleted ? null : parseCampaignCard(message);
   const withdrawal = isDeleted ? null : parseWithdrawalCard(message);
+  const manuscript = isDeleted ? null : parseManuscriptCard(message);
+  const proposal = isDeleted
+    ? null
+    : parseProposalCard(message, isFromMe(message));
   const kind = withdrawal ? "withdrawalCard" : toKind(message, campaign);
+  // 원고·제안 카드는 서버가 자동 메시지로 남겨도 숨기지 않음.
+  const shownKind = manuscript || proposal ? "text" : kind;
   return {
     id: message.messageIdx ?? fallback.id,
     // 캠페인 카드는 v2 호환으로 광고주가 보낸 auto 메시지(isUserMessage: false)로 저장됨. 내가 보낸 카드로 그림.
@@ -142,7 +150,7 @@ export function transformInquiryMessageToViewModel(
     isMine: withdrawal
       ? withdrawal.status === "requested"
       : isFromMe(message) || campaign !== null,
-    kind: isDeleted ? "text" : kind,
+    kind: isDeleted ? "text" : shownKind,
     body: toPlainBody(message.body),
     createdAt: message.writeTime
       ? toDate(message.writeTime)
@@ -153,6 +161,8 @@ export function transformInquiryMessageToViewModel(
     senderId: message.identifier || null,
     campaign,
     withdrawal,
+    manuscript,
+    proposal,
     attachment:
       isDeleted || message.attachmentIdx === null
         ? null
@@ -162,6 +172,45 @@ export function transformInquiryMessageToViewModel(
             fileSize: message.fileSize,
             fileType: message.fileType,
           },
+  };
+}
+
+const MANUSCRIPT_SUBMIT = "MANUSCRIPT_SUBMIT";
+const PROPOSAL_OFFER = "PROPOSAL_OFFER";
+
+function parseManuscriptCard(
+  message: InquiryMessage,
+): InquiryManuscriptCard | null {
+  if (message.messageType !== MANUSCRIPT_SUBMIT || message.refId == null)
+    return null;
+  return {
+    manuscriptMapId: message.refId,
+    title: message.manuscriptTitle ?? null,
+  };
+}
+
+const RESULT_TYPES = new Set(["PROPOSAL_ACCEPTED", "PROPOSAL_REJECTED"]);
+
+/** `isMine`은 말풍선과 같은 기준의 보낸 쪽(수락·거절 카드 위치). */
+function parseProposalCard(
+  message: InquiryMessage,
+  isMine: boolean,
+): InquiryProposalCard | null {
+  if (message.refType !== PROPOSAL_OFFER || message.proposalRound == null)
+    return null;
+  return {
+    round: message.proposalRound,
+    // 수락·거절 카드는 보낸 쪽에, 제안·재제안 카드는 제안한 쪽에 놓음.
+    isFromCreator: RESULT_TYPES.has(message.messageType ?? "")
+      ? !isMine
+      : message.proposalProposedBy === "INFLUENCER",
+    amount: message.proposalAmount ?? 0,
+    groupBuyFeeRate: message.proposalGroupBuyFeeRate ?? null,
+    uploadScheduleStart: message.proposalUploadScheduleStart ?? null,
+    uploadScheduleEnd: message.proposalUploadScheduleEnd ?? null,
+    action: message.proposalAction ?? "",
+    sentAt: message.writeTime,
+    messageType: message.messageType ?? null,
   };
 }
 

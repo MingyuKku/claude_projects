@@ -201,7 +201,6 @@ export function BuyerInquiryFilterDialog({
               setDraft((current) => ({
                 ...current,
                 startDate: range?.from ? toIsoDate(range.from) : undefined,
-                // 시작일만 고른 중간 상태는 종료일 없이 둡니다. 적용할 때는 둘이 모두 있어야 서버로 갑니다.
                 endDate: range?.to ? toIsoDate(range.to) : undefined,
               }))
             }

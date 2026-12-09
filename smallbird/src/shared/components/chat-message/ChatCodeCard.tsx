@@ -2,6 +2,7 @@ import { cva } from "class-variance-authority";
 import { Copy } from "lucide-react";
 import { useState } from "react";
 
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { cn } from "@/shared/lib/utils";
 
 // Figma Chat Base / Card Type=Codebox(5198:105400 Medium, 6743:12967 Small):
@@ -112,12 +113,16 @@ export function ChatCodeCard({
           <h3
             className={cn(
               // 글자 크기 클래스가 leading-none을 덮어쓰지 않도록 크기·줄 높이는 text.title에 함께 둡니다.
-              // leading-none + 말줄임이 g 같은 아래 획을 자르지 않게 위아래 2px 여유를 둡니다.
-              "-my-0.5 truncate py-0.5 font-semibold text-foreground",
+              "font-semibold text-foreground",
               text.title,
             )}
           >
-            {title}
+            {/* leading-none + 말줄임이 g 같은 아래 획을 자르지 않게 위아래 2px 여유를 둡니다. */}
+            <FullTextHint
+              text={title}
+              overflow="ellipsis"
+              textClassName="-my-0.5 py-0.5"
+            />
           </h3>
           {/* 유형(PICK형 등)은 카드 JSON에 없어 값이 없을 수 있습니다. 시안 높이를 지키려고 줄 자리는 늘 남깁니다. */}
           <p className={cn("text-sm text-foreground", text.description)}>

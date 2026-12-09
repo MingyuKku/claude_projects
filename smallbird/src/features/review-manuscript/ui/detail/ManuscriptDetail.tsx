@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { useReloadManuscriptConversation } from "@/entities/campaign-progress";
 import { EmptyState } from "@/shared/components/empty-state";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -198,8 +199,8 @@ export function ManuscriptDetail({
       >
         <ChevronLeft />
       </Button>
-      <h3 className="min-w-0 flex-1 truncate ds-text-base-7-semibold">
-        {title}
+      <h3 className="min-w-0 flex-1 ds-text-base-7-semibold">
+        <FullTextHint text={title} overflow="ellipsis" />
       </h3>
     </div>
   );

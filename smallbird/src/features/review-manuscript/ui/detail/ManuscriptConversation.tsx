@@ -9,7 +9,6 @@ import {
   useManuscriptConversation,
 } from "@/entities/campaign-progress";
 import { LoadError } from "@/entities/creator";
-import { groupChatMessages } from "@/entities/inquiry";
 import { isApiError } from "@/shared/api";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { TextField } from "@/shared/components/text-field";
@@ -26,7 +25,7 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 
-import { ManuscriptChatGroup } from "./ManuscriptChatGroup";
+import { ManuscriptChatList } from "./ManuscriptChatList";
 import { ManuscriptConversationHeader } from "./ManuscriptConversationHeader";
 import { ManuscriptSubmitCard } from "./ManuscriptSubmitCard";
 
@@ -40,13 +39,6 @@ const CONFLICT_STATUS = 409;
 const ATTACH_ACCEPT =
   "image/*,.pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt";
 
-function formatTime(value: string | null) {
-  if (!value) return undefined;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return undefined;
-  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
-}
-
 /**
  * 광고주가 아직 결정하지 않은 회차: 제출됨(CHECK), 직권 수정을 시작해 임시 저장만 한 상태(EDITING).
  * 수정 요청을 보낸 뒤(PROCEEDING)·승인 뒤는 결정이 끝난 것(B-9).
@@ -55,9 +47,11 @@ const UNDECIDED_STATUSES = ["CHECK", "EDITING"];
 
 interface ManuscriptConversationProps {
   campaignIdx: number;
-  /** 대화 상대(원고·포스팅 줄 모두 이 네 값만 씀). */
+  /** 대화 상대(원고·포스팅 줄 모두 이 값만 씀). */
   row: Pick<ManuscriptRow, "handle" | "nickname" | "profileImageUrl"> & {
     manuscriptMapId: number;
+    /** 대화 속 제안 카드의 제목·진행 내용을 채움. 없으면 카드 제목은 화면 제목. */
+    proposalIdx?: number | null;
   };
   title: string;
   myName: string;
@@ -141,12 +135,13 @@ export function ManuscriptConversation({
   };
 
   const isMobile = layout === "mobile";
-  const card = (submission: ManuscriptSubmission | null) => (
+  const card = (submission: ManuscriptSubmission | null, isMine: boolean) => (
     <ManuscriptSubmitCard
       campaignIdx={campaignIdx}
       manuscriptMapId={submission?.manuscriptMapId ?? mapId}
       title={submission?.title ?? null}
       isMobile={isMobile}
+      isMine={isMine}
       // 회차 정보가 없는 예전 대화는 가장 최근 제출에만 카드를 붙여 결정 버튼을 보임.
       // 결정은 지금 연 회차에만(승인·수정 API가 이 회차 기준).
       isDecisionShown={
@@ -181,50 +176,16 @@ export function ManuscriptConversation({
         />
       );
     }
-    const hasSubmissionMeta = conversation.messages.some(
-      (message) => message.submission !== null,
-    );
     return (
       <>
-        {groupChatMessages(conversation.messages).map((group, index) => {
-          const message =
-            group.type === "message" ? group.message : group.textMessage;
-          const hasCard =
-            message !== null &&
-            (message.submission !== null ||
-              (!hasSubmissionMeta &&
-                message.messageIdx !== null &&
-                message.messageIdx === conversation.submitMessageIdx));
-          const isMine =
-            group.type === "message" ? group.message.isMine : group.row.isMine;
-          const name = isMine ? myName : (row.nickname ?? `@${row.handle}`);
-          const avatarSrc = isMine
-            ? undefined
-            : (row.profileImageUrl ?? undefined);
-          return (
-            // 시안: 원고 카드는 제출 메시지 말풍선 아래(아바타 40 + 간격 8만큼 들여 씀), 말풍선과 8.
-            <div
-              key={
-                group.type === "files"
-                  ? `f-${group.id}`
-                  : (group.message.messageIdx ?? `i${index}`)
-              }
-              className="flex flex-col gap-2"
-            >
-              <ManuscriptChatGroup
-                group={group}
-                name={name}
-                avatarSrc={avatarSrc}
-                formatTime={formatTime}
-              />
-              {hasCard && (
-                <div className={cn(isMine ? "self-end pr-12" : "pl-12")}>
-                  {card(message.submission)}
-                </div>
-              )}
-            </div>
-          );
-        })}
+        <ManuscriptChatList
+          conversation={conversation}
+          row={row}
+          myName={myName}
+          title={title}
+          isMobile={isMobile}
+          renderSubmitCard={card}
+        />
         <div ref={endRef} />
       </>
     );

@@ -294,10 +294,15 @@ load_existing_note() {
 
 # publish <RESULT> <본문> : 노트를 만들어 게시(또는 DRY_RUN 출력)한다. 게시 실패는 SHA 와 함께 로그에 남기고 실패로 끝낸다.
 publish() {
-  local result="$1" body="$2" header note payload
+  local result="$1" body="$2" header note payload counts=""
+  # 지적 건수는 모든 묶음을 끝까지 리뷰했을 때만 붙인다. 미완료 묶음의 지적은 findings 에 없어 0건으로 잘못 보일 수 있다.
+  # ALL_REVIEWED 는 결과 합치기 단계에서 정해지므로 그 전의 조기 게시에서는 비어 있다.
+  if [ "${ALL_REVIEWED:-0}" = "1" ]; then
+    counts="$(jq -rs '"필수 수정 \([.[] | select(.severity == "blocker")] | length) · 권장 \([.[] | select(.severity != "blocker")] | length)"' "$WORK/findings.jsonl" 2>/dev/null || true)"
+  fi
   case "$result" in
-    PASS) header='✅ AI 코드 리뷰 — Blocker 없음' ;;
-    FAIL) header='🚨 AI 코드 리뷰 — Blocker 있음' ;;
+    PASS) header="✅ AI 코드 리뷰 — ${counts:-필수 수정 없음}" ;;
+    FAIL) header="🚨 AI 코드 리뷰 — ${counts:-필수 수정 있음}" ;;
     *) header='⚠️ AI 코드 리뷰 — 검토 미완료 (결과를 PASS 로 보지 마세요)' ;;
   esac
 

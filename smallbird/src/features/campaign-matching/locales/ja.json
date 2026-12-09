@@ -57,20 +57,6 @@
   "unit": {
     "won": "ウォン"
   },
-  "offer": {
-    "badge": {
-      "PROPOSED": "キャンペーン提案",
-      "NEGOTIATING": "再交渉依頼",
-      "ACCEPTED": "決済待ち",
-      "PAID": "マッチング完了",
-      "REJECTED": "辞退",
-      "EXPIRED": "期限切れ"
-    },
-    "amount": "提案金額",
-    "fee": "手数料",
-    "content": "進行内容",
-    "rejected": "提案が辞退されました。"
-  },
   "counter": {
     "action": "再提案",
     "title": "金額を再提案",

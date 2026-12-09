@@ -1,0 +1,31 @@
+{
+  "card": {
+    "title": "Submitted draft",
+    "download": "Download draft"
+  },
+  "download": {
+    "loading": "Loading files",
+    "retry": "Couldn't load files. Try again",
+    "failed": "Couldn't download the draft. Please try again later.",
+    "version": {
+      "original": "Original",
+      "edited": "Edited"
+    },
+    "item": "Download {{version}} {{format}}"
+  },
+  "offer": {
+    "badge": {
+      "PROPOSED": "Proposal",
+      "NEGOTIATING": "Renegotiation",
+      "ACCEPTED": "Awaiting payment",
+      "PAID": "Matched",
+      "REJECTED": "Declined",
+      "EXPIRED": "Expired"
+    },
+    "amount": "Offer amount",
+    "fee": "Fee",
+    "content": "Type",
+    "rejected": "The proposal was declined.",
+    "won": "₩{{amount}}"
+  }
+}

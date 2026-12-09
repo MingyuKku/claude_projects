@@ -1,3 +1,4 @@
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 
 /** 목록 행의 크리에이터(진행 단계 응답 공통 모양). */
@@ -33,12 +34,16 @@ export function CreatorCell({ creator }: { creator: ProgressCreator }) {
     <div className="flex min-w-0 items-center gap-3">
       <CreatorAvatar creator={creator} size="sm" />
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="truncate ds-text-sm-none-medium">
-          {getCreatorName(creator)}
-        </p>
-        <p className="truncate ds-text-xs-4-normal text-muted-foreground">
-          @{creator.handle}
-        </p>
+        <FullTextHint
+          text={getCreatorName(creator)}
+          overflow="ellipsis"
+          className="ds-text-sm-none-medium"
+        />
+        <FullTextHint
+          text={`@${creator.handle}`}
+          overflow="ellipsis"
+          className="ds-text-xs-4-normal text-muted-foreground"
+        />
       </div>
     </div>
   );

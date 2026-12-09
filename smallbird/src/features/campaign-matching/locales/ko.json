@@ -57,20 +57,6 @@
   "unit": {
     "won": "원"
   },
-  "offer": {
-    "badge": {
-      "PROPOSED": "캠페인 제안",
-      "NEGOTIATING": "재협상 요청",
-      "ACCEPTED": "결제 대기",
-      "PAID": "매칭 완료",
-      "REJECTED": "거절",
-      "EXPIRED": "만료"
-    },
-    "amount": "제안 금액",
-    "fee": "수수료",
-    "content": "진행 내용",
-    "rejected": "제안이 거절되었습니다."
-  },
   "counter": {
     "action": "다시 제안",
     "title": "금액 다시 제안하기",

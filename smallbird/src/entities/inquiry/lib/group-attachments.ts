@@ -28,7 +28,11 @@ export const hasOwnText = (message: InquiryMessageViewModel) =>
   isFile(message) && message.body.trim() !== "" && !FILE_URL.test(message.body);
 
 const isPlainText = (message: InquiryMessageViewModel) =>
-  message.kind === "text" && !message.campaign && !message.isDeleted;
+  message.kind === "text" &&
+  !message.campaign &&
+  !message.manuscript &&
+  !message.proposal &&
+  !message.isDeleted;
 
 /**
  * 같은 쪽이 연달아 보낸 첨부 메시지를 한 줄로 묶고, 바로 앞의 텍스트가 있으면 그 말풍선 아래에 붙임

@@ -7,6 +7,7 @@ import {
 } from "@/entities/inquiry";
 import { ClipboardButton } from "@/shared/components/clipboard-button";
 import { EmptyState } from "@/shared/components/empty-state";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { useTranslation } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
@@ -149,7 +150,9 @@ function Row({ label, value }: { label: string; value: string | null }) {
       <dt className="shrink-0 font-medium whitespace-nowrap text-muted-foreground">
         {label}
       </dt>
-      <dd className="truncate text-right">{value}</dd>
+      <dd className="min-w-0 text-right">
+        <FullTextHint text={value} overflow="ellipsis" className="text-right" />
+      </dd>
     </dl>
   );
 }

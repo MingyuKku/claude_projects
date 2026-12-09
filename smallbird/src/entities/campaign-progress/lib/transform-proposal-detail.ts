@@ -1,4 +1,5 @@
 import { isProposalStatus } from "../model/proposal";
+import { isResultType } from "./round-status";
 
 import type {
   ProposalConversation,
@@ -9,6 +10,8 @@ import type {
   ProposalMessagesResponse,
 } from "../model/proposal-detail-schema";
 
+const MANUSCRIPT_SUBMIT = "MANUSCRIPT_SUBMIT";
+const PROPOSAL_OFFER = "PROPOSAL_OFFER";
 const OFFER_MESSAGE_TYPES = new Set([
   "PROPOSAL_INITIAL",
   "PROPOSAL_RENEGOTIATE",
@@ -18,13 +21,18 @@ export function transformProposalConversation(
   response: ProposalMessagesResponse,
 ): ProposalConversation {
   const card = response.proposalCard;
-  // 제안·재제안 메시지는 같은 내용을 제안 카드로 그리므로, 카드가 있으면 글로는 보이지 않음.
+  // 제안·재제안·수락·거절 메시지는 서버가 준 카드 값으로 그 자리에 카드 한 장씩 그림.
+  // 카드 값 없는 예전 제안·재제안 메시지는 라운드 카드로 대신 그려 글로는 보이지 않음.
   return {
     messages: response.messages
       .filter((message) => message.deleteTime === null)
       .filter(
         (message) =>
-          !(card && OFFER_MESSAGE_TYPES.has(message.messageType ?? "")),
+          !(
+            card &&
+            message.refType !== PROPOSAL_OFFER &&
+            OFFER_MESSAGE_TYPES.has(message.messageType ?? "")
+          ),
       )
       .map((message, index) => ({
         key: String(message.messageIdx ?? `i${index}`),
@@ -41,6 +49,27 @@ export function transformProposalConversation(
                 fileSize: message.fileSize,
                 fileType: message.fileType,
               },
+        manuscript:
+          message.messageType === MANUSCRIPT_SUBMIT && message.refId !== null
+            ? { manuscriptMapId: message.refId, title: message.manuscriptTitle }
+            : null,
+        proposal:
+          message.refType === PROPOSAL_OFFER && message.proposalRound !== null
+            ? {
+                round: message.proposalRound,
+                // 수락·거절 카드는 보낸 쪽에, 제안·재제안 카드는 제안한 쪽에 놓음.
+                isFromCreator: isResultType(message.messageType)
+                  ? !message.isUserMessage
+                  : message.proposalProposedBy === "INFLUENCER",
+                amount: message.proposalAmount ?? 0,
+                groupBuyFeeRate: message.proposalGroupBuyFeeRate,
+                uploadScheduleStart: message.proposalUploadScheduleStart,
+                uploadScheduleEnd: message.proposalUploadScheduleEnd,
+                action: message.proposalAction ?? "",
+                sentAt: message.writeTime,
+                messageType: message.messageType,
+              }
+            : null,
       })),
     offer: card && {
       campaignName: card.campaignName,
@@ -62,6 +91,7 @@ export function transformProposalConversation(
       uploadScheduleEnd: round.uploadScheduleEnd,
       action: round.action,
       sentAt: round.sentAt,
+      messageType: null,
     })),
   };
 }

@@ -1,5 +1,6 @@
 import { CreatorChannelButton } from "@/entities/creator";
 import { toMatchingPlatform } from "@/entities/platform";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { formatNumber, useTranslation } from "@/shared/i18n";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
 
@@ -26,13 +27,17 @@ export function PaymentCreatorCard({ item }: { item: ProposalPaymentItem }) {
             <AvatarPlaceholder />
           </Avatar>
           <div className="flex min-w-0 flex-col gap-1">
-            <p className="truncate ds-text-base-none-medium">
-              {item.nickname ?? `@${item.platformId ?? "-"}`}
-            </p>
+            <FullTextHint
+              text={item.nickname ?? `@${item.platformId ?? "-"}`}
+              overflow="ellipsis"
+              className="ds-text-base-none-medium"
+            />
             {item.platformId && (
-              <p className="truncate ds-text-base-none-normal text-muted-foreground">
-                @{item.platformId}
-              </p>
+              <FullTextHint
+                text={`@${item.platformId}`}
+                overflow="ellipsis"
+                className="ds-text-base-none-normal text-muted-foreground"
+              />
             )}
           </div>
         </div>
@@ -58,8 +63,12 @@ export function PaymentCreatorCard({ item }: { item: ProposalPaymentItem }) {
             <dt className="shrink-0 ds-text-sm-none-medium text-muted-foreground">
               {row.label}
             </dt>
-            <dd className="min-w-0 truncate text-right ds-text-sm-none-normal">
-              {row.value ?? "-"}
+            <dd className="min-w-0 text-right ds-text-sm-none-normal">
+              <FullTextHint
+                text={row.value ?? "-"}
+                overflow="ellipsis"
+                className="text-right"
+              />
             </dd>
           </div>
         ))}

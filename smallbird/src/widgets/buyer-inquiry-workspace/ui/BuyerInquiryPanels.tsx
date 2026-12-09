@@ -11,6 +11,7 @@ import {
   useInquiryUserImage,
   usePurchaserConversation,
 } from "@/entities/inquiry";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
@@ -115,9 +116,12 @@ export function BuyerInquiryPanels({
             {avatarSrc && <AvatarImage src={avatarSrc} alt="" />}
             <AvatarPlaceholder />
           </Avatar>
-          <strong className="-my-0.5 min-w-0 flex-1 truncate py-0.5 text-base leading-none font-semibold">
-            {writerName}
-          </strong>
+          <FullTextHint
+            text={writerName}
+            overflow="ellipsis"
+            className="min-w-0 flex-1 text-base leading-none font-semibold"
+            textClassName="-my-0.5 py-0.5"
+          />
           {realtimeInquiryIdx !== null && isThreadRealtime && (
             <RealtimeFinishButton
               inquiry={inquiry}

@@ -9,6 +9,7 @@ import {
 } from "@/entities/inquiry";
 import { ClipboardButton } from "@/shared/components/clipboard-button";
 import { EmptyState } from "@/shared/components/empty-state";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { formatNumber, useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarImage, AvatarPlaceholder } from "@/shared/ui/avatar";
@@ -91,18 +92,27 @@ export function BuyerInquiryDetailPanel({
         {/* Figma Profile(6756:41079): 14px·leading-none, 이름 SemiBold, 연락처 Regular, 간격 6.
             leading-none + 말줄임이 g·@ 아래 획을 잘라 위아래 2px 여유(-my-0.5 py-0.5)를 둡니다. */}
         <div className="flex min-w-0 flex-col gap-1.5 text-sm leading-none">
-          <strong className="-my-0.5 truncate py-0.5 font-semibold">
-            {detail.writerName ?? t("unknownWriter")}
-          </strong>
+          <FullTextHint
+            text={detail.writerName ?? t("unknownWriter")}
+            overflow="ellipsis"
+            className="font-semibold"
+            textClassName="-my-0.5 py-0.5"
+          />
           {detail.email && (
-            <span className="-my-0.5 truncate py-0.5 text-muted-foreground">
-              {detail.email}
-            </span>
+            <FullTextHint
+              text={detail.email}
+              overflow="ellipsis"
+              className="text-muted-foreground"
+              textClassName="-my-0.5 py-0.5"
+            />
           )}
           {detail.phoneNumber && (
-            <span className="-my-0.5 truncate py-0.5 text-muted-foreground">
-              {detail.phoneNumber}
-            </span>
+            <FullTextHint
+              text={detail.phoneNumber}
+              overflow="ellipsis"
+              className="text-muted-foreground"
+              textClassName="-my-0.5 py-0.5"
+            />
           )}
         </div>
       </div>
@@ -183,9 +193,11 @@ export function BuyerInquiryDetailPanel({
                 <span className="shrink-0 text-xs leading-4 font-medium whitespace-nowrap text-muted-foreground">
                   {t("creator")}
                 </span>
-                <span className="min-w-0 truncate text-xs leading-4 font-medium">
-                  {detail.creatorNickname}
-                </span>
+                <FullTextHint
+                  text={detail.creatorNickname}
+                  overflow="ellipsis"
+                  className="min-w-0 text-right text-xs leading-4 font-medium"
+                />
               </div>
             )}
             {detail.campaignCode && (
@@ -245,7 +257,9 @@ function Row({ label, value }: { label: string; value: string | null }) {
       <dt className="shrink-0 font-medium whitespace-nowrap text-muted-foreground">
         {label}
       </dt>
-      <dd className="truncate text-right">{value}</dd>
+      <dd className="min-w-0 text-right">
+        <FullTextHint text={value} overflow="ellipsis" className="text-right" />
+      </dd>
     </dl>
   );
 }

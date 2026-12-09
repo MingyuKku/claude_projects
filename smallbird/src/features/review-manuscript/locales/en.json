@@ -75,8 +75,6 @@
     "conflict": "This can't be done now. Please check the draft status.",
     "failed": "Something went wrong. Please try again later.",
     "card": {
-      "title": "Submitted draft",
-      "download": "Download draft",
       "edit": "Edit",
       "approve": "Approve"
     },
@@ -84,16 +82,6 @@
       "title": "Draft approved",
       "description": "The draft is approved. Please check the posting.",
       "confirm": "Done"
-    },
-    "download": {
-      "loading": "Loading files",
-      "retry": "Couldn't load files. Try again",
-      "failed": "Couldn't download the draft. Please try again later.",
-      "version": {
-        "original": "Original",
-        "edited": "Edited"
-      },
-      "item": "Download {{version}} {{format}}"
     }
   },
   "postit": {

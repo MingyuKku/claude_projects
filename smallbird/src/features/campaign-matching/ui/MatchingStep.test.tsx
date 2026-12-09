@@ -460,6 +460,48 @@ describe("매칭 상세보기", () => {
     );
   });
 
+  it("원고 제출 뒤 첨부가 이어져도 원고 카드(내려받기만)를 붙인다", async () => {
+    const getMock = vi.mocked(serverApiV3.get).getMockImplementation()!;
+    vi.mocked(serverApiV3.get).mockImplementation(((
+      path: string,
+      config: unknown,
+    ) =>
+      path === "/matching/influencer/proposal/1/messages"
+        ? Promise.resolve({
+            ...MESSAGES,
+            messages: [
+              ...MESSAGES.messages,
+              {
+                ...MESSAGES.messages[1]!,
+                messageIdx: 15,
+                body: "1회차 원고컨펌입니다.",
+                messageType: "MANUSCRIPT_SUBMIT",
+                refId: 5905,
+                manuscriptTitle: "1회차 원고",
+                writeTime: "2026-11-27T10:05:00",
+              },
+              {
+                ...MESSAGES.messages[1]!,
+                messageIdx: 16,
+                body: "https://cdn.example/photo.png",
+                attachmentIdx: 70,
+                fileName: "photo.png",
+                fileSize: 1024,
+                fileType: "image/png",
+                writeTime: "2026-11-27T10:05:10",
+              },
+            ],
+          })
+        : getMock(path, config as never)) as never);
+    await openDetail();
+
+    expect(screen.getByText("1회차 원고")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "원고 내려받기" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /원고 승인/ })).toBeNull();
+  });
+
   it("금액을 다시 제안한다", async () => {
     const user = await openDetail();
 

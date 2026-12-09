@@ -57,4 +57,37 @@ describe("ConversationFiles", () => {
     );
     expect(download).toHaveAttribute("download", "견적서.pdf");
   });
+
+  it("본문이 빈 사진은 첨부 받기 주소로 그린다", () => {
+    const photo = message({
+      kind: "image",
+      body: "",
+      attachment: {
+        attachmentIdx: 2951,
+        fileName: "deploy-verify-1px.png",
+        fileSize: 67,
+        fileType: null,
+      },
+    });
+    const { container } = render(
+      <ConversationFiles
+        name="광고주"
+        row={{
+          type: "files",
+          id: 1,
+          isMine: true,
+          createdAt: photo.createdAt,
+          text: null,
+          messages: [photo],
+        }}
+      />,
+    );
+
+    const sources = [...container.querySelectorAll("img")].map((img) =>
+      img.getAttribute("src"),
+    );
+    expect(sources).toContainEqual(
+      expect.stringMatching(/\/v3\/help\/file\/download\/image\/2951$/),
+    );
+  });
 });

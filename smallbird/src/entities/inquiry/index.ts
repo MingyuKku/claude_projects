@@ -135,5 +135,7 @@ export type {
   InquiryMessageViewModel,
   QnaReplyInfo,
   WithdrawalCardViewModel,
+  InquiryManuscriptCard,
+  InquiryProposalCard,
 } from "./model/schema";
 export { isOtherDeviceError } from "./lib/other-device";

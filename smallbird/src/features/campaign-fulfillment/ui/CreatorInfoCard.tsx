@@ -1,5 +1,6 @@
 import { CreatorChannelButton } from "@/entities/creator";
 import { toMatchingPlatform } from "@/entities/platform";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import {
   CreatorAvatar,
   getCreatorName,
@@ -27,12 +28,16 @@ export function CreatorInfoCard({
       <div className="flex items-center gap-4 py-2">
         <CreatorAvatar creator={creator} size="2xl" />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-          <p className="w-full truncate ds-text-sm-none-semibold">
-            {getCreatorName(creator)}
-          </p>
-          <p className="w-full truncate ds-text-sm-none-normal text-muted-foreground">
-            @{creator.handle}
-          </p>
+          <FullTextHint
+            text={getCreatorName(creator)}
+            overflow="ellipsis"
+            className="ds-text-sm-none-semibold"
+          />
+          <FullTextHint
+            text={`@${creator.handle}`}
+            overflow="ellipsis"
+            className="ds-text-sm-none-normal text-muted-foreground"
+          />
           <CreatorChannelButton
             platform={{
               platformIdx: creator.platformIdx,

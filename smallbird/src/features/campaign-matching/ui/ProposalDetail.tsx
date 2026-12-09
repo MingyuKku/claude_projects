@@ -14,6 +14,7 @@ import type { CampaignProposal } from "@/entities/campaign-progress";
 type DetailTab = "chat" | "info";
 
 interface ProposalDetailProps {
+  campaignIdx: number;
   proposal: CampaignProposal;
   myName: string;
   isReadOnly: boolean;
@@ -26,6 +27,7 @@ interface ProposalDetailProps {
 
 // 매칭 상세보기(시안 PC 드로어, TAB·MO 목록을 덮는 전체 화면).
 export function ProposalDetail({
+  campaignIdx,
   proposal,
   myName,
   isReadOnly,
@@ -40,6 +42,7 @@ export function ProposalDetail({
 
   const conversation = (
     <ProposalConversation
+      campaignIdx={campaignIdx}
       proposal={proposal}
       myName={myName}
       isReadOnly={isReadOnly}

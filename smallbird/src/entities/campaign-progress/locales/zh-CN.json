@@ -1,0 +1,31 @@
+{
+  "card": {
+    "title": "已提交稿件",
+    "download": "下载稿件"
+  },
+  "download": {
+    "loading": "正在加载文件信息",
+    "retry": "无法加载文件信息，重试",
+    "failed": "无法下载稿件，请稍后再试。",
+    "version": {
+      "original": "原稿",
+      "edited": "修改稿"
+    },
+    "item": "以{{format}}下载{{version}}"
+  },
+  "offer": {
+    "badge": {
+      "PROPOSED": "活动提案",
+      "NEGOTIATING": "重新协商",
+      "ACCEPTED": "待付款",
+      "PAID": "匹配完成",
+      "REJECTED": "已拒绝",
+      "EXPIRED": "已过期"
+    },
+    "amount": "提案金额",
+    "fee": "手续费",
+    "content": "进行内容",
+    "rejected": "提案已被拒绝。",
+    "won": "{{amount}}韩元"
+  }
+}

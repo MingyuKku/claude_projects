@@ -12,7 +12,11 @@ import { normalizeFirestoreTime } from "./firestore-time";
 export const inquiryMessageSchema = z.object({
   messageIdx: z.number().nullable(),
   threadIdx: z.number(),
-  body: z.string(),
+  // 첨부만 보낸 메시지는 Swagger와 달리 본문이 null로 옴. 첨부는 attachmentIdx로 그리므로 빈 본문으로 읽음.
+  body: z
+    .string()
+    .nullable()
+    .transform((value) => value ?? ""),
   userIdx: z.number().nullable(),
   attachmentIdx: z.number().nullable(),
   writeTime: z.string().nullable(),
@@ -27,6 +31,22 @@ export const inquiryMessageSchema = z.object({
   fileSize: z.number().nullable(),
   fileType: z.string().nullable(),
   auto: z.boolean(),
+  /** 카드 메시지 종류(MANUSCRIPT_SUBMIT·PROPOSAL_*). 실시간 구간·예전 응답에는 없음. */
+  messageType: z.string().nullish(),
+  /** 카드가 가리키는 대상 종류(MANUSCRIPT_MAP·PROPOSAL_OFFER). */
+  refType: z.string().nullish(),
+  /** refType=MANUSCRIPT_MAP이면 원고 회차 manuscriptMapId. */
+  refId: z.number().nullish(),
+  manuscriptTitle: z.string().nullish(),
+  proposalRound: z.number().nullish(),
+  proposalAmount: z.number().nullish(),
+  proposalGroupBuyFeeRate: z.number().nullish(),
+  proposalUploadScheduleStart: z.string().nullish(),
+  proposalUploadScheduleEnd: z.string().nullish(),
+  /** INFLUENCER면 크리에이터가 보낸 라운드. */
+  proposalProposedBy: z.string().nullish(),
+  /** 라운드 상태(PROPOSED·SUPERSEDED·ACCEPTED·REJECTED·EXPIRED). */
+  proposalAction: z.string().nullish(),
 });
 export type InquiryMessage = z.infer<typeof inquiryMessageSchema>;
 
@@ -308,6 +328,24 @@ export interface InquiryAttachment {
   fileType: string | null;
 }
 
+export interface InquiryManuscriptCard {
+  manuscriptMapId: number;
+  title: string | null;
+}
+
+export interface InquiryProposalCard {
+  round: number;
+  isFromCreator: boolean;
+  amount: number;
+  groupBuyFeeRate: number | null;
+  uploadScheduleStart: string | null;
+  uploadScheduleEnd: string | null;
+  action: string;
+  sentAt: string | null;
+  /** 카드 메시지 종류(PROPOSAL_INITIAL·RENEGOTIATE·ACCEPTED·REJECTED). */
+  messageType: string | null;
+}
+
 export interface WithdrawalCardViewModel {
   status: "requested" | "approved" | "rejected";
   amount: number;
@@ -339,6 +377,10 @@ export interface InquiryMessageViewModel {
   campaign: CampaignCard | null;
   /** 출금 요청 카드 메시지일 때만 있음. */
   withdrawal?: WithdrawalCardViewModel | null;
+  /** 원고 제출 카드 메시지일 때만 있음. */
+  manuscript?: InquiryManuscriptCard | null;
+  /** 매칭 제안 카드 메시지일 때만 있음. */
+  proposal?: InquiryProposalCard | null;
   attachment: InquiryAttachment | null;
 }
 

@@ -5,6 +5,7 @@ import { useProposalInfo } from "@/entities/campaign-progress";
 import { CreatorChannelButton, LoadError } from "@/entities/creator";
 import { toMatchingPlatform } from "@/entities/platform";
 import { ClipboardButton } from "@/shared/components/clipboard-button";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
 import { fieldTextareaClassName } from "@/shared/components/text-field";
 import { useTranslation } from "@/shared/i18n";
@@ -134,12 +135,16 @@ function InfoContent({
           <AvatarPlaceholder />
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-          <p className="w-full truncate ds-text-sm-none-semibold">
-            {creator.nickname ?? `@${creator.handle}`}
-          </p>
-          <p className="w-full truncate ds-text-sm-none-normal text-muted-foreground">
-            @{creator.handle}
-          </p>
+          <FullTextHint
+            text={creator.nickname ?? `@${creator.handle}`}
+            overflow="ellipsis"
+            className="ds-text-sm-none-semibold"
+          />
+          <FullTextHint
+            text={`@${creator.handle}`}
+            overflow="ellipsis"
+            className="ds-text-sm-none-normal text-muted-foreground"
+          />
           <CreatorChannelButton
             platform={{
               platformIdx: creator.platformIdx,
@@ -251,8 +256,12 @@ function Row({
   return (
     <dl className="flex justify-between gap-2 ds-text-xs-4-normal">
       <dt className="shrink-0 font-medium text-muted-foreground">{label}</dt>
-      <dd className={cn("truncate text-right", isStrong && "font-semibold")}>
-        {value ?? "-"}
+      <dd className={cn("min-w-0 text-right", isStrong && "font-semibold")}>
+        <FullTextHint
+          text={value ?? "-"}
+          overflow="ellipsis"
+          className="text-right"
+        />
       </dd>
     </dl>
   );

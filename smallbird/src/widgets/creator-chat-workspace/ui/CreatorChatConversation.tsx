@@ -2,16 +2,16 @@ import { LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import {
-  getDisplayStatus,
   isAwaitingAdvertiser,
+  ManuscriptCard,
+  ProposalRoundCard,
+  toFallbackOffer,
   useProposalConversation,
 } from "@/entities/campaign-progress";
 import { ConversationFiles } from "@/entities/inquiry";
 import {
   CounterOfferForm,
   ProposalDecisionDialogs,
-  ProposalOfferCard,
-  toRoundStatus,
   useProposalDecision,
 } from "@/features/campaign-matching";
 import { ChatDivider, ChatMessage } from "@/shared/components/chat-message";
@@ -34,9 +34,9 @@ import type { ReactNode } from "react";
 // 크리에이터 채팅 제안 카드 시안(14104:218298·219226): 구분선은 좌우 16 안쪽, 구분선 아래 14.
 // MO는 카드가 폭을 채우고 배지 줄 높이 16(머리 48)·금액 18·금액↔진행 내용 8.
 const OFFER_CARD_CLASS_NAME =
-  "[&>header]:mx-3.75 [&>header]:px-0 [&>header+div]:pt-3.5";
+  "[&>header]:mx-3.75 [&>header]:px-0 [&>header+div+div]:pt-3.5";
 const MOBILE_OFFER_CARD_CLASS_NAME =
-  "w-full [&>header_[data-slot=badge]]:leading-4 [&>header+div_.text-xl]:text-lg [&>div:has(>dl)]:gap-2";
+  "w-full [&>header_[data-slot=badge]]:leading-4 [&>header+div+div_.text-xl]:text-lg [&>div:has(>dl)]:gap-2";
 
 interface CreatorChatConversationProps {
   chat: CreatorChatViewModel;
@@ -115,81 +115,45 @@ export function CreatorChatConversation({
     );
   }
 
-  // 매칭 대화를 받기 전에는 목록 값으로 카드를 먼저 그려 대화가 늦게 밀려 내려가지 않게 함.
-  const baseOffer = offer ?? {
-    campaignName: chat.campaignName ?? "",
-    campaignType: null,
-    status: proposal.status,
-    round: 0,
-    amount: proposal.amount,
-    groupBuyFeeRate: null,
-    uploadScheduleStart: null,
-    uploadScheduleEnd: null,
-    remainingRenegotiations: null,
-  };
+  const baseOffer = offer ?? toFallbackOffer(proposal, chat.campaignName);
 
   function renderOffer(segment: Extract<Segment, { kind: "offer" }>) {
-    const { round, isLatest } = segment;
-    const card = isLatest
-      ? {
-          ...baseOffer,
-          amount: round.amount,
-          groupBuyFeeRate: round.groupBuyFeeRate,
-        }
-      : {
-          ...baseOffer,
-          status: toRoundStatus(round, baseOffer),
-          round: round.round,
-          amount: round.amount,
-          groupBuyFeeRate: round.groupBuyFeeRate,
-          uploadScheduleStart: round.uploadScheduleStart,
-          uploadScheduleEnd: round.uploadScheduleEnd,
-        };
-    const hasActions = isLatest && canDecide;
     return (
-      <div
+      <ProposalRoundCard
+        round={segment.round}
+        offer={baseOffer}
+        isLatest={segment.isLatest}
+        proposal={proposal}
+        size="md"
         className={cn(
-          "flex",
-          round.isFromCreator ? "justify-start" : "justify-end",
+          OFFER_CARD_CLASS_NAME,
+          !isTabletUp && MOBILE_OFFER_CARD_CLASS_NAME,
         )}
-      >
-        <ProposalOfferCard
-          offer={card}
-          displayStatus={isLatest ? getDisplayStatus(proposal) : null}
-          size="md"
-          className={cn(
-            OFFER_CARD_CLASS_NAME,
-            !isTabletUp && MOBILE_OFFER_CARD_CLASS_NAME,
-          )}
-          actions={
-            hasActions && (
-              <>
-                <Button
-                  variant="outline-foreground"
-                  className="w-20"
-                  onClick={() => decision.open("reject")}
-                >
-                  {t("decision.reject")}
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-20"
-                  disabled={!canCounter}
-                  onClick={() => setIsCounterOpen(true)}
-                >
-                  {t("decision.counter")}
-                </Button>
-                <Button
-                  className="w-20"
-                  onClick={() => decision.open("accept")}
-                >
-                  {t("decision.accept")}
-                </Button>
-              </>
-            )
-          }
-        />
-      </div>
+        actions={
+          canDecide && (
+            <>
+              <Button
+                variant="outline-foreground"
+                className="w-20"
+                onClick={() => decision.open("reject")}
+              >
+                {t("decision.reject")}
+              </Button>
+              <Button
+                variant="outline"
+                className="w-20"
+                disabled={!canCounter}
+                onClick={() => setIsCounterOpen(true)}
+              >
+                {t("decision.counter")}
+              </Button>
+              <Button className="w-20" onClick={() => decision.open("accept")}>
+                {t("decision.accept")}
+              </Button>
+            </>
+          )
+        }
+      />
     );
   }
 
@@ -223,7 +187,8 @@ export function CreatorChatConversation({
         <ChatDivider className="self-center">{row.message.body}</ChatDivider>
       );
     }
-    return (
+    const { manuscript } = row.message;
+    const bubble = (
       <ChatMessage
         name={name}
         avatarSrc={avatarSrc}
@@ -236,6 +201,21 @@ export function CreatorChatConversation({
         message={row.message.body}
         time={formatMessageTime(row.message.createdAt)}
       />
+    );
+    if (!manuscript) return bubble;
+    // 결정은 원고 컨펌 화면에서만 해 내려받기만 둠. 내 말풍선은 TAB부터 아바타 간격이 12라 한 칸 더 들임.
+    return (
+      <div className="flex flex-col gap-2">
+        {bubble}
+        <ManuscriptCard
+          campaignIdx={chat.campaignIdx}
+          manuscriptMapId={manuscript.manuscriptMapId}
+          title={manuscript.title}
+          isMobile={!isTabletUp}
+          isMine={isMine}
+          className={isMine ? "tablet:pr-13" : undefined}
+        />
+      </div>
     );
   }
 

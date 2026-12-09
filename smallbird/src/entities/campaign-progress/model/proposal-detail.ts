@@ -15,6 +15,10 @@ export interface ProposalMessage {
     fileSize: number | null;
     fileType: string | null;
   } | null;
+  /** 원고 제출 메시지일 때만 있음. */
+  manuscript: { manuscriptMapId: number; title: string | null } | null;
+  /** 제안 카드 메시지(제안·재제안·수락·거절)일 때만 있음. */
+  proposal: ProposalRound | null;
 }
 
 /** 지금 라운드의 제안 카드. */
@@ -44,6 +48,8 @@ export interface ProposalRound {
   /** 서버 결과 코드(PROPOSED·ACCEPTED·REJECTED·SUPERSEDED·EXPIRED). */
   action: string;
   sentAt: string | null;
+  /** 카드 메시지 종류(PROPOSAL_INITIAL·RENEGOTIATE·ACCEPTED·REJECTED). 라운드 목록에서 만든 카드는 null. */
+  messageType: string | null;
 }
 
 export interface ProposalConversation {

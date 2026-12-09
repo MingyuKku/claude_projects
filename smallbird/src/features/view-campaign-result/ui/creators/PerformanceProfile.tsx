@@ -1,6 +1,7 @@
 import { SquareArrowOutUpRight } from "lucide-react";
 
 import { CreatorChannelButton } from "@/entities/creator";
+import { FullTextHint } from "@/shared/components/full-text-hint";
 import { getCreatorName } from "@/shared/components/progress-list";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
@@ -41,12 +42,16 @@ export function PerformanceProfile({
           <AvatarPlaceholder />
         </Avatar>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <p className="truncate ds-text-lg-none-semibold">
-            {getCreatorName(row)}
-          </p>
-          <p className="truncate ds-text-base-none-normal text-muted-foreground">
-            @{row.handle}
-          </p>
+          <FullTextHint
+            text={getCreatorName(row)}
+            overflow="ellipsis"
+            className="ds-text-lg-none-semibold"
+          />
+          <FullTextHint
+            text={`@${row.handle}`}
+            overflow="ellipsis"
+            className="ds-text-base-none-normal text-muted-foreground"
+          />
         </div>
       </div>
       <div

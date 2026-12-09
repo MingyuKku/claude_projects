@@ -139,6 +139,13 @@ beforeEach(() => {
       if (path === "/campaign/20/posting/10/chat-anchor")
         return Promise.resolve({ threadIdx: 1, messageIdx: 2 });
       if (path === "/campaign/20/posting/memo") return Promise.resolve(POSTITS);
+      if (path === "/matching/influencer/proposal/101/info")
+        return Promise.resolve({
+          result: true,
+          influencer: { platformIdx: 1, platformId: "haru", nickname: null },
+          campaign: { campaignName: "반려다움 덴탈츄", campaignType: "PICK형" },
+          offer: { initialAmount: 100000, currentAmount: 110000 },
+        });
       if (path === "/campaign/20/posting/10/text")
         return Promise.resolve({
           title: "덴탈츄 원고",
@@ -405,6 +412,67 @@ describe("원고 상세", () => {
     } finally {
       CHAT.messages.pop();
     }
+  });
+
+  it("제안 카드는 결정 버튼 없이 보이고, 보낸 때 배지로 남고 수락 카드가 매칭 완료다", async () => {
+    const offer = (
+      idx: number,
+      round: number,
+      proposedBy: string,
+      action: string,
+      messageType: string,
+    ) => ({
+      ...message(idx, "캠페인 제안", proposedBy === "ADVERTISER"),
+      messageType,
+      refType: "PROPOSAL_OFFER",
+      proposalRound: round,
+      proposalAmount: 100000 + round * 10000,
+      proposalProposedBy: proposedBy,
+      proposalAction: action,
+    });
+    chatResponse = {
+      ...CHAT,
+      messages: [
+        offer(20, 0, "ADVERTISER", "SUPERSEDED", "PROPOSAL_INITIAL"),
+        offer(21, 1, "INFLUENCER", "ACCEPTED", "PROPOSAL_RENEGOTIATE"),
+        // 크리에이터 재제안을 광고주가 수락.
+        {
+          ...offer(22, 1, "INFLUENCER", "ACCEPTED", "PROPOSAL_ACCEPTED"),
+          isUserMessage: true,
+        },
+        ...CHAT.messages,
+      ],
+    };
+    await openDetail("하루뷰티");
+
+    expect(await screen.findByText("캠페인 제안")).toBeInTheDocument();
+    // 제목·진행 내용은 제안 정보 조회에서 옴.
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("article")
+          .every(
+            (card) =>
+              within(card).queryByText("반려다움 덴탈츄") !== null &&
+              within(card).queryByText("PICK형") !== null,
+          ),
+      ).toBe(true),
+    );
+    const badges = screen
+      .getAllByRole("article")
+      .map((card) => card.querySelector("[data-slot=badge]")?.textContent);
+    expect(badges).toEqual(["캠페인 제안", "재협상 요청", "매칭 완료"]);
+    // 재제안 카드는 제안한 크리에이터 쪽, 수락 카드는 보낸 광고주 쪽.
+    expect(
+      screen
+        .getAllByRole("article")
+        .map((card) => card.parentElement?.classList.contains("justify-end")),
+    ).toEqual([true, false, true]);
+    expect(screen.getByText("100,000원")).toBeInTheDocument();
+    expect(screen.getAllByText("110,000원")).toHaveLength(2);
+    expect(
+      screen.queryByRole("button", { name: /수락|거절|다시 제안/ }),
+    ).toBeNull();
   });
 
   it("글을 보낸다", async () => {
