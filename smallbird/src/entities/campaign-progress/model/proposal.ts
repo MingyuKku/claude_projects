@@ -15,10 +15,10 @@ export function isProposalStatus(value: string): value is ProposalStatus {
 
 const CHAT_BLOCKED_STATUSES: readonly ProposalStatus[] = [
   "REJECTED",
-  "NEGOTIATING",
+  "PROPOSED",
 ];
 
-/** 거절·재협상 중인 제안은 자유 채팅을 막음. */
+/** 캠페인 제안(제안함)·거절 상태인 제안은 자유 채팅을 막음. */
 export function isProposalChatBlocked(status: ProposalStatus | null) {
   return status !== null && CHAT_BLOCKED_STATUSES.includes(status);
 }

@@ -1,9 +1,15 @@
 import { parseContentDispositionFileName } from "./content-disposition";
+import {
+  isSubscriptionRequiredResponse,
+  useSubscriptionRequiredStore,
+} from "./subscription-required";
 
 export interface RequestOptions {
   params?: Record<string, string | number | boolean | undefined>;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  /** 구독 필요 거절(403 SUBSCRIPTION_REQUIRED)을 호출한 쪽이 직접 안내하면 켬. 끄면 앱 공통 안내가 뜸. */
+  isSubscriptionRequiredHandled?: boolean;
 }
 
 /** Thrown for any non-2xx response. `data` is the parsed body when the server sent one. */
@@ -21,6 +27,17 @@ export class ApiError extends Error {
 
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
+}
+
+// 구독이 필요하다는 거절은 어느 API에서 오든 같은 안내를 띄우려고 여기서 한 번에 알림.
+function toApiError(status: number, data: unknown, options: RequestOptions) {
+  if (
+    !options.isSubscriptionRequiredHandled &&
+    isSubscriptionRequiredResponse(status, data)
+  ) {
+    useSubscriptionRequiredStore.getState().open();
+  }
+  return new ApiError(status, data);
 }
 
 /** 파일 응답. `fileName`은 서버가 `Content-Disposition`으로 준 이름이고 없으면 null. */
@@ -103,7 +120,7 @@ export function createHttpClient(
       signal: options.signal,
     });
     const data = await parseBody(response);
-    if (!response.ok) throw new ApiError(response.status, data);
+    if (!response.ok) throw toApiError(response.status, data, options);
     return data as T;
   }
 
@@ -115,7 +132,7 @@ export function createHttpClient(
       signal: options.signal,
     });
     if (!response.ok)
-      throw new ApiError(response.status, await parseBody(response));
+      throw toApiError(response.status, await parseBody(response), options);
     return {
       blob: await response.blob(),
       fileName: parseContentDispositionFileName(

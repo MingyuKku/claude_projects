@@ -2,6 +2,7 @@ import { LoaderCircle, Paperclip } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useRefreshCampaignDetail } from "@/entities/campaign";
 import {
   approveManuscript,
   sendManuscriptAttachment,
@@ -90,6 +91,7 @@ export function ManuscriptConversation({
     campaignIdx,
     mapId,
   );
+  const refreshCampaignDetail = useRefreshCampaignDetail(campaignIdx);
   const [text, setText] = useState("");
   const [isBusy, setIsBusy] = useState(false);
   const [isApprovedOpen, setIsApprovedOpen] = useState(false);
@@ -162,7 +164,10 @@ export function ManuscriptConversation({
       onApprove={() =>
         void run(
           () => approveManuscript(campaignIdx, mapId),
-          () => setIsApprovedOpen(true),
+          () => {
+            setIsApprovedOpen(true);
+            refreshCampaignDetail();
+          },
         )
       }
     />

@@ -42,6 +42,33 @@ describe("StepSidebar", () => {
     expect(onSelect).toHaveBeenCalledWith("b");
   });
 
+  it("확인할 것이 있는 단계에는 경고와 따로 알림 표시를 읽어 준다", () => {
+    render(
+      <StepSidebar
+        label="진행 단계"
+        warningLabel="처리 필요"
+        noticeLabel="새 포스팅"
+        onSelect={vi.fn()}
+        items={[
+          { id: "a", number: 1, label: "첫 단계", state: "default" },
+          {
+            id: "b",
+            number: 2,
+            label: "둘째 단계",
+            state: "default",
+            hasNotice: true,
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("img", { name: "새 포스팅" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "처리 필요" })).toBeNull();
+    expect(screen.getByRole("button", { name: /둘째 단계/ })).toContainElement(
+      screen.getByRole("img", { name: "새 포스팅" }),
+    );
+  });
+
   it("아래 항목은 단계 목록 뒤에 그리고 현재 화면이면 표시한다", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();

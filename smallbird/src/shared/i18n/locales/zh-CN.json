@@ -16,6 +16,11 @@
     "description": "该菜单登录后才能访问。",
     "action": "前往登录"
   },
+  "subscriptionRequired": {
+    "title": "需要订阅",
+    "description": "需要订阅PICK型。订阅后即可使用。",
+    "action": "去订阅"
+  },
   "status": {
     "loading": "加载中…",
     "checking": "确认中",

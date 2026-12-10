@@ -51,8 +51,7 @@ export function CreatorChatPanels({
   const { mutate } = useSWRConfig();
   const isDetail = searchParams.get("panel") === "detail";
   const { proposal } = chat;
-  const isChatOpen =
-    chat.status !== "ended" && !isProposalChatBlocked(proposal.status);
+  const isChatOpen = !isProposalChatBlocked(proposal.status);
 
   function setPanel(value: "detail" | null) {
     setSearchParams((params) => {

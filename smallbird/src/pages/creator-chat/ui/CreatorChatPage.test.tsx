@@ -31,6 +31,8 @@ const get = vi.mocked(serverApiV3.get);
 const MESSAGES_URL = "/matching/influencer/proposal/1/messages";
 const UNREAD = "읽지 않은 메시지";
 let hasUnread = false;
+let chatStage = "PROPOSAL";
+let proposalStatus = "PROPOSED";
 
 const countCalls = (url: string) =>
   get.mock.calls.filter(([called]) => called === url).length;
@@ -46,7 +48,7 @@ async function respond(url: string): Promise<unknown> {
           campaignIdx: 7851,
           brandName: "반려다움",
           campaignName: "덴탈츄",
-          stage: "PROPOSAL",
+          stage: chatStage,
           lastMessageAt: "2026-12-07T10:00:00",
           hasUnread,
         },
@@ -63,7 +65,7 @@ async function respond(url: string): Promise<unknown> {
           platformIdx: 1,
           platformId: "handle",
           nickname: "닉네임",
-          status: "PROPOSED",
+          status: proposalStatus,
           awaitingResponseFrom: "INFLUENCER",
           amount: 10000,
         },
@@ -144,6 +146,53 @@ describe("CreatorChatPage 안 읽음 표시", () => {
     await waitFor(() =>
       expect(screen.queryByText(UNREAD)).not.toBeInTheDocument(),
     );
+  });
+});
+
+describe("CreatorChatPage 입력창", () => {
+  const INPUT = { name: /문의 내용을 입력하세요/ };
+
+  beforeEach(() => {
+    snapshots.length = 0;
+    get.mockReset();
+    get.mockImplementation(respond);
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  });
+
+  afterEach(() => {
+    chatStage = "PROPOSAL";
+    proposalStatus = "PROPOSED";
+  });
+
+  it("채팅방이 종료(ENDED)돼도 입력창을 보인다", async () => {
+    chatStage = "ENDED";
+    proposalStatus = "PAID";
+    renderChat();
+
+    expect(await screen.findByRole("textbox", INPUT)).toBeInTheDocument();
+  });
+
+  it.each(["REJECTED", "PROPOSED"])(
+    "제안이 %s면 입력창이 없다",
+    async (status) => {
+      proposalStatus = status;
+      renderChat();
+
+      await screen.findByText("@닉네임");
+      expect(screen.queryByRole("textbox", INPUT)).toBeNull();
+    },
+  );
+
+  it("제안이 재협상(NEGOTIATING)이면 입력창을 보인다", async () => {
+    proposalStatus = "NEGOTIATING";
+    renderChat();
+
+    expect(await screen.findByRole("textbox", INPUT)).toBeInTheDocument();
   });
 });
 

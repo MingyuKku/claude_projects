@@ -5,7 +5,7 @@ import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 
 // Figma `Sidebar Sub Base / Toggle`(단계 메뉴 한 칸, md 48 · sm 40)의 목록. 캠페인 등록 사이드바 상태 모음(13320:132889) 기준.
-// 현재 단계는 파란 링(포커스 모양), 비활성은 번호·이름만 흐리게, 오른쪽 표시는 필수 미입력(빨간 느낌표) 하나.
+// 현재 단계는 파란 링(포커스 모양), 비활성은 번호·이름만 흐리게, 오른쪽 표시는 필수 미입력(빨간 느낌표)과 확인할 것(파란 느낌표, 시안에 없어 빨간 느낌표와 같은 자리·크기에 색만 다르게 둠).
 
 export type StepSidebarItemState = "default" | "current" | "disabled";
 
@@ -16,6 +16,8 @@ export interface StepSidebarItem {
   state: StepSidebarItemState;
   /** 필수값이 빠진 단계에 빨간 느낌표를 붙임. */
   hasWarning?: boolean;
+  /** 확인할 것이 있는 단계에 파란 느낌표를 붙임. */
+  hasNotice?: boolean;
 }
 
 const itemVariants = cva(
@@ -51,6 +53,8 @@ interface StepSidebarProps {
   size?: "md" | "sm";
   /** 필수 미입력 아이콘의 스크린 리더 문구. */
   warningLabel: string;
+  /** 파란 느낌표(`hasNotice`)의 스크린 리더 문구. */
+  noticeLabel?: string;
   onSelect: (id: string) => void;
   className?: string;
 }
@@ -62,6 +66,7 @@ export function StepSidebar({
   footerItem,
   size = "md",
   warningLabel,
+  noticeLabel,
   onSelect,
   className,
 }: StepSidebarProps) {
@@ -107,6 +112,13 @@ export function StepSidebar({
                   <CircleAlert
                     className="size-4 shrink-0 text-destructive"
                     aria-label={warningLabel}
+                    role="img"
+                  />
+                )}
+                {item.hasNotice && (
+                  <CircleAlert
+                    className="size-4 shrink-0 text-primary"
+                    aria-label={noticeLabel}
                     role="img"
                   />
                 )}

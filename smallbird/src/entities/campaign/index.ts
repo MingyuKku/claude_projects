@@ -29,6 +29,7 @@ export {
   campaignDetailKey,
   loadCampaignDetail,
   useCampaignDetail,
+  useRefreshCampaignDetail,
 } from "./api/use-campaign-detail";
 export { useCopySources } from "./api/use-copy-sources";
 export { usePostingTopics } from "./api/use-posting-topics";
@@ -57,7 +58,7 @@ export type {
   CampaignStage,
   CampaignTypeFilter,
 } from "./model/codes";
-export type { CampaignDetail } from "./model/detail-types";
+export type { CampaignDetail, CampaignLnbMarks } from "./model/detail-types";
 export {
   CAMPAIGN_DRAFT_STEPS,
   createEmptyDraft,

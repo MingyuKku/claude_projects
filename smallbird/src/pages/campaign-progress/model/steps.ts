@@ -5,6 +5,7 @@ import {
 
 import type {
   CampaignDetail,
+  CampaignLnbMarks,
   CampaignProgressStep,
   CampaignType,
 } from "@/entities/campaign";
@@ -41,6 +42,31 @@ export function getProgressMenuSteps(
     ...(hasManuscript ? (["manuscript"] as const) : []),
     "posting",
   ];
+}
+
+/** 메뉴 단계 옆 느낌표. 빨간색=처리가 필요함, 파란색=확인하지 않은 새 포스팅. */
+export type ProgressStepMark = "warning" | "notice";
+
+/** 배송·방문은 서버가 하나(`dedicated`)로 줌. 포스팅 가이드는 서버 값이 없어 표시하지 않음. */
+const WARNING_KEY: Partial<
+  Record<ProgressMenuStep, keyof CampaignLnbMarks["warnings"]>
+> = {
+  search: "search",
+  matching: "matching",
+  manuscript: "manuscript",
+  delivery: "fulfillment",
+  visit: "fulfillment",
+};
+
+export function getStepMark(
+  detail: CampaignDetail,
+  step: ProgressMenuStep,
+): ProgressStepMark | null {
+  const marks = detail.lnbMarks;
+  if (!marks) return null;
+  if (step === "posting") return marks.hasNewPosting ? "notice" : null;
+  const key = WARNING_KEY[step];
+  return key && marks.warnings[key] ? "warning" : null;
 }
 
 /** 진행 화면에서 볼 수 있는 캠페인. 승인된 PICK형 브랜드형·공구형(데모 제외). */

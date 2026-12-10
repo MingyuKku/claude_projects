@@ -3,7 +3,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { SWRConfig } from "swr";
 
 import { resetCampaignListChanges } from "@/entities/campaign";
-import { serverApiV3 } from "@/shared/api";
+import { serverApiV3, useSubscriptionRequiredStore } from "@/shared/api";
 import { trackHistoryTrail, trackRouterInitialized } from "@/shared/lib";
 
 import { routes } from "./routes";
@@ -84,6 +84,8 @@ export function resetSession(session: unknown) {
   resetSessionMiddleware();
   // 캠페인 목록 변경 기록도 모듈에 남으므로 함께 비움.
   resetCampaignListChanges();
+  // 구독 필요 안내가 열린 채 끝난 앞 테스트의 알럿이 남지 않게 닫음.
+  useSubscriptionRequiredStore.getState().close();
   sessionOutcome = { kind: "value", value: session };
   sessionQueue = [];
   otherHandler = () => Promise.reject(new Error("unmocked"));

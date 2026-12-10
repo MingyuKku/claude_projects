@@ -3,6 +3,7 @@ import { tryit } from "radash";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { useRefreshCampaignDetail } from "@/entities/campaign";
 import {
   LoadError,
   CreatorPanel,
@@ -72,6 +73,7 @@ export function ProposePanel({
   );
   const { checkedKeys, checkedTargets, changeChecked } =
     useCheckedTargets(targets);
+  const refreshCampaignDetail = useRefreshCampaignDetail(fixedCampaignIdx);
   const [pickedForm, setForm] = useState(EMPTY_PROPOSAL_FORM);
   // 고정 캠페인은 고를 것이 없어 처음부터 그 카드를 고른 것으로 봄.
   const fixedCampaign =
@@ -134,6 +136,7 @@ export function ProposePanel({
         count: sent.skippedCount,
       }),
     );
+    refreshCampaignDetail();
     onProposed();
   }
 

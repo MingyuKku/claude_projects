@@ -88,7 +88,9 @@ export async function payCampaign(
   body: { expectedTotalAmount: number; agreements: CampaignPolicyAgreements },
 ) {
   const paid = campaignPaidSchema.parse(
-    await serverApiV3.post(`/campaign/${campaignIdx}/payment`, body),
+    await serverApiV3.post(`/campaign/${campaignIdx}/payment`, body, {
+      isSubscriptionRequiredHandled: true,
+    }),
   );
   markCampaignListChanged();
   return paid;
@@ -157,6 +159,8 @@ export async function completeCampaignDemo(campaignIdx: number) {
 
 /** `POST /v3/campaign/{campaignIdx}/demo/convert`. 작성을 마친 데모를 실제 등록 중 캠페인으로 바꿈(구독 필요). */
 export async function convertCampaignDemo(campaignIdx: number) {
-  await serverApiV3.post(`/campaign/${campaignIdx}/demo/convert`);
+  await serverApiV3.post(`/campaign/${campaignIdx}/demo/convert`, undefined, {
+    isSubscriptionRequiredHandled: true,
+  });
   markCampaignListChanged();
 }

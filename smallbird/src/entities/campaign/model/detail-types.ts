@@ -13,6 +13,19 @@ export const CAMPAIGN_POST_END_PHASES = [
 ] as const;
 export type CampaignPostEndPhase = (typeof CAMPAIGN_POST_END_PHASES)[number];
 
+/** 진행 LNB 느낌표. 서버 값 그대로이고 응답에 없거나 해당 없음이면 꺼짐. */
+export interface CampaignLnbMarks {
+  /** 빨간색. `fulfillment`는 제품발송형·매장방문형의 배송·방문 단계. */
+  warnings: {
+    search: boolean;
+    matching: boolean;
+    manuscript: boolean;
+    fulfillment: boolean;
+  };
+  /** 파란색(포스팅 확인). 확인하지 않은 새 포스팅이 있음. */
+  hasNewPosting: boolean;
+}
+
 /** 상세 조회(A-3)의 화면 모델. 입력값은 `draft`에, 조회 전용 값은 바깥에 둠. */
 export interface CampaignDetail {
   campaignIdx: number;
@@ -37,4 +50,6 @@ export interface CampaignDetail {
   draft: CampaignDraft;
   /** 결제 전이면 null. */
   payment: { paidAmount: number; paidAt: string } | null;
+  /** 진행 화면 밖에서 손으로 만든 모델에는 없을 수 있음. 없으면 꺼짐으로 봄. */
+  lnbMarks?: CampaignLnbMarks;
 }

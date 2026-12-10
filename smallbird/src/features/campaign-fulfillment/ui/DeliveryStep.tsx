@@ -1,3 +1,4 @@
+import { useRefreshCampaignDetail } from "@/entities/campaign";
 import {
   DELIVERY_STATUSES,
   isDeliveryStatus,
@@ -51,7 +52,13 @@ export function DeliveryStep({
     offset: (params.page - 1) * params.pageSize,
     limit: params.pageSize,
   });
+  const refreshCampaignDetail = useRefreshCampaignDetail(campaignIdx);
   const isMobile = step.layout === "mobile";
+  // 송장을 저장하거나 올리면 목록과 LNB의 배송 느낌표를 함께 다시 읽음.
+  const reloadAfterInvoice = () => {
+    void mutate();
+    refreshCampaignDetail();
+  };
 
   const columns: ProgressListColumn<DeliveryRow>[] = [
     {
@@ -113,7 +120,7 @@ export function DeliveryStep({
       campaignIdx={campaignIdx}
       isMobile={isMobile}
       isReadOnly={isReadOnly}
-      onImported={() => void mutate()}
+      onImported={reloadAfterInvoice}
     />
   );
 
@@ -125,7 +132,7 @@ export function DeliveryStep({
       isReadOnly={isReadOnly}
       isCompact={!step.isDesktop}
       onClose={step.closeDetail}
-      onSaved={() => void mutate()}
+      onSaved={reloadAfterInvoice}
     />
   );
 

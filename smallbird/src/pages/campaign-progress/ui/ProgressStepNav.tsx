@@ -4,7 +4,7 @@ import { getCampaignProgressPath } from "@/entities/campaign";
 import { StepSidebar } from "@/shared/components/step-sidebar";
 import { useTranslation } from "@/shared/i18n";
 
-import { getProgressMenuSteps } from "../model/steps";
+import { getProgressMenuSteps, getStepMark } from "../model/steps";
 import { useManuscriptAddOn } from "../model/use-manuscript-add-on";
 
 import type { CampaignDetail, CampaignProgressStep } from "@/entities/campaign";
@@ -25,7 +25,7 @@ interface ProgressStepNavProps {
 // 맨 위 기본정보 + 번호 단계(잠금 없음) + 맨 아래 캠페인 결과(시안 13288:433441). 결과는 진행 중에도 언제든 봄
 // (REQ-14-0125·0143, 사용자 2026-12-02: 여러 크리에이터가 따로 끝나 수시로 확인). 종료 뒤에도 모든 단계 조회(REQ-14-0010),
 // 단계 안의 동작 제한은 각 단계 화면이 맡음.
-// 완료 체크·느낌표는 아직 단계 응답이 없어 그리지 않음(스펙 §3 느낌표).
+// 느낌표는 상세 응답의 값을 그대로 보임(스펙 §3 느낌표). 완료 체크는 쓰지 않음.
 export function ProgressStepNav({
   detail,
   currentStep,
@@ -55,19 +55,24 @@ export function ProgressStepNav({
       label={t("nav.label")}
       size={size}
       className={className}
-      // 진행 단계에는 미입력 표시가 없어 `hasWarning`을 넘기지 않으므로 문구도 쓰이지 않음.
-      warningLabel=""
+      warningLabel={t("nav.warning")}
+      noticeLabel={t("nav.notice")}
       overviewItem={{
         id: OVERVIEW_ID,
         label: t("step.overview"),
         isCurrent: currentStep === null,
       }}
-      items={steps.map((step, index) => ({
-        id: step,
-        number: index + 1,
-        label: t(`step.${step}`),
-        state: step === currentStep ? "current" : "default",
-      }))}
+      items={steps.map((step, index) => {
+        const mark = getStepMark(detail, step);
+        return {
+          id: step,
+          number: index + 1,
+          label: t(`step.${step}`),
+          state: step === currentStep ? "current" : "default",
+          hasWarning: mark === "warning",
+          hasNotice: mark === "notice",
+        };
+      })}
       footerItem={{
         id: RESULT_ID,
         label: t("step.result"),

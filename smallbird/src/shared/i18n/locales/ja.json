@@ -16,6 +16,11 @@
     "description": "このメニューはログイン後にご利用いただけます。",
     "action": "ログインする"
   },
+  "subscriptionRequired": {
+    "title": "サブスクが必要です",
+    "description": "PICK型のサブスクが必要です。ご登録後にご利用ください。",
+    "action": "サブスクに登録"
+  },
   "status": {
     "loading": "読み込み中…",
     "checking": "確認中",

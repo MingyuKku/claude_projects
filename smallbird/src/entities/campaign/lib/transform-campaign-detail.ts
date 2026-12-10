@@ -69,6 +69,15 @@ export function transformCampaignDetail(
     ),
     isDemo: response.demo,
     isDemoCompleted: response.demoCompleted,
+    lnbMarks: {
+      warnings: {
+        search: response.lnbWarnings?.creatorSearch ?? false,
+        matching: response.lnbWarnings?.creatorMatching ?? false,
+        manuscript: response.lnbWarnings?.manuscriptConfirm ?? false,
+        fulfillment: response.lnbWarnings?.dedicated ?? false,
+      },
+      hasNewPosting: response.postingConfirmHasNew ?? false,
+    },
     rejectReason: response.rejectReason || null,
     brand: info.brandName
       ? { name: info.brandName, logoUrl: info.brandLogoUrl }

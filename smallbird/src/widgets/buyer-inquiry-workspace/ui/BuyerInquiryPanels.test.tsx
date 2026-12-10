@@ -300,7 +300,7 @@ describe("크리에이터 문의 답장 입력창", () => {
       return detail;
     });
 
-  it.each(["REJECTED", "NEGOTIATING"])(
+  it.each(["REJECTED", "PROPOSED"])(
     "제안이 %s이면 답장 입력창이 없다",
     async (status) => {
       mockProposal(status);
@@ -310,17 +310,20 @@ describe("크리에이터 문의 답장 입력창", () => {
     },
   );
 
-  it("결제 전 수락 제안이면 답장 입력창이 있다", async () => {
-    mockProposal("ACCEPTED");
-    renderPanels(77, creator);
-    await waitFor(() =>
-      expect(serverApiV3.get).toHaveBeenCalledWith(
-        "/matching/influencer/proposal",
-        expect.anything(),
-      ),
-    );
-    expect(await screen.findByRole("textbox")).toBeInTheDocument();
-  });
+  it.each(["ACCEPTED", "NEGOTIATING"])(
+    "제안이 %s이면 답장 입력창이 있다",
+    async (status) => {
+      mockProposal(status);
+      renderPanels(77, creator);
+      await waitFor(() =>
+        expect(serverApiV3.get).toHaveBeenCalledWith(
+          "/matching/influencer/proposal",
+          expect.anything(),
+        ),
+      );
+      expect(await screen.findByRole("textbox")).toBeInTheDocument();
+    },
+  );
 });
 
 describe("구매자 문의 오른쪽 패널", () => {

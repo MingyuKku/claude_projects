@@ -1,4 +1,4 @@
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 
 import { fillLoaderCache } from "@/shared/lib";
 
@@ -18,6 +18,17 @@ export async function loadCampaignDetail(campaignIdx: number) {
 interface UseCampaignDetailOptions {
   /** 진입 loader(`loadCampaignDetail`)가 방금 캐시를 채운 화면이면 true. 마운트 때 다시 읽지 않음. */
   isFilledByLoader?: boolean;
+}
+
+/**
+ * 진행 LNB 느낌표가 방금 한 동작을 따라가도록 상세를 다시 읽는 함수.
+ * 상세를 읽고 있는 화면이 없거나 캠페인이 정해지지 않았으면 아무 일도 하지 않음.
+ */
+export function useRefreshCampaignDetail(campaignIdx: number | undefined) {
+  const { mutate } = useSWRConfig();
+  return () => {
+    if (campaignIdx !== undefined) void mutate(campaignDetailKey(campaignIdx));
+  };
 }
 
 /** 캠페인 상세(A-3). `null`이면 읽지 않음. 요청 중복 방지를 끈 이유는 스펙 register §5. */

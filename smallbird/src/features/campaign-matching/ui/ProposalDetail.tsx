@@ -18,7 +18,6 @@ interface ProposalDetailProps {
   proposal: CampaignProposal;
   myName: string;
   isReadOnly: boolean;
-  isChatClosed: boolean;
   /** PC는 대화·정보 두 열, TAB·MO는 탭. */
   layout: "desktop" | "tablet" | "mobile";
   onClose: () => void;
@@ -32,7 +31,6 @@ export function ProposalDetail({
   proposal,
   myName,
   isReadOnly,
-  isChatClosed,
   layout,
   onClose,
   onChanged,
@@ -48,7 +46,6 @@ export function ProposalDetail({
       proposal={proposal}
       myName={myName}
       isReadOnly={isReadOnly}
-      isChatClosed={isChatClosed}
       isCompact={layout === "mobile"}
       onChanged={onChanged}
       onPayNow={onPayNow}

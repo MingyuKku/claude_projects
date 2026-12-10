@@ -2,14 +2,16 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { toast } from "sonner";
-import { SWRConfig } from "swr";
+import useSWR, { SWRConfig } from "swr";
 
+import { campaignDetailKey } from "@/entities/campaign";
 import { ApiError, serverApiV3 } from "@/shared/api";
 import { MEDIA_QUERY } from "@/shared/config";
 
 import { CreatorSearchStep } from "./CreatorSearchStep";
 
 import type { SessionViewModel } from "@/entities/session";
+import type { ReactNode } from "react";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -211,10 +213,12 @@ function renderStep({
   groupBuyMetrics,
   proposalCampaignSummary,
   bookmarkPlatformIdx,
+  probe,
 }: {
   entry?: string;
   session?: SessionViewModel;
   bookmarkPlatformIdx?: number;
+  probe?: ReactNode;
   isReadOnly?: boolean;
   isFinalEnded?: boolean;
   groupBuyMetrics?: "social" | "video" | "blog";
@@ -238,8 +242,21 @@ function renderStep({
           bookmarkPlatformIdx={bookmarkPlatformIdx}
         />
       </MemoryRouter>
+      {probe}
     </SWRConfig>,
   );
+}
+
+/** LNB가 쓰는 캠페인 상세를 읽은 횟수를 세는 자리. */
+function createDetailProbe() {
+  const reads: number[] = [];
+
+  function DetailProbe() {
+    useSWR(campaignDetailKey(20), () => reads.push(reads.length + 1));
+    return null;
+  }
+
+  return { reads, probe: <DetailProbe /> };
 }
 
 describe("크리에이터 탐색 단계", () => {
@@ -311,6 +328,44 @@ describe("크리에이터 탐색 단계", () => {
         "캠페인 제안 기간이 끝나 보낼 수 없습니다.",
       ),
     );
+  });
+
+  it("제안을 보내면 LNB가 쓰는 캠페인 상세를 다시 읽는다", async () => {
+    const user = userEvent.setup();
+    const { reads, probe } = createDetailProbe();
+    await renderStep({ probe });
+
+    await screen.findAllByText("하루뷰티");
+    await waitFor(() => expect(reads).toHaveLength(1));
+    await user.click(
+      screen.getAllByRole("button", { name: /캠페인 제안/ })[0] as HTMLElement,
+    );
+    await user.type(await screen.findByLabelText("제안 금액"), "50000");
+    await user.click(sendButton());
+
+    await waitFor(() => expect(reads).toHaveLength(2));
+  });
+
+  it("제안이 실패하면 캠페인 상세를 다시 읽지 않는다", async () => {
+    vi.mocked(serverApiV3.post).mockImplementation((path: string) =>
+      path.endsWith("/proposal/panel")
+        ? Promise.resolve(PANEL)
+        : Promise.reject(new ApiError(409, null)),
+    );
+    const user = userEvent.setup();
+    const { reads, probe } = createDetailProbe();
+    await renderStep({ probe });
+
+    await screen.findAllByText("하루뷰티");
+    await waitFor(() => expect(reads).toHaveLength(1));
+    await user.click(
+      screen.getAllByRole("button", { name: /캠페인 제안/ })[0] as HTMLElement,
+    );
+    await user.type(await screen.findByLabelText("제안 금액"), "50000");
+    await user.click(sendButton());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(reads).toHaveLength(1);
   });
 
   it("PC 표는 팔로워 수만 정렬한다", async () => {

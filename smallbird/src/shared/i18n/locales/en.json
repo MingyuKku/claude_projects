@@ -16,6 +16,11 @@
     "description": "This menu is available after you log in.",
     "action": "Go to log in"
   },
+  "subscriptionRequired": {
+    "title": "Subscription required",
+    "description": "A PICK subscription is required. Subscribe to continue.",
+    "action": "Subscribe"
+  },
   "status": {
     "loading": "Loading…",
     "checking": "Checking…",

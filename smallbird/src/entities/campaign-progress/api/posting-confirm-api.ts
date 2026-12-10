@@ -61,7 +61,11 @@ export function usePostingConfirms({
   keyword,
   status,
   pageSize,
-}: Omit<PostingConfirmQuery, "page">) {
+  onLoaded,
+}: Omit<PostingConfirmQuery, "page"> & {
+  /** 목록을 서버에서 읽는 데 성공한 뒤. 서버가 이 목록을 읽을 때 "새 포스팅" 표시를 끄므로, 그 뒤 LNB 값을 다시 받는 데 씀. */
+  onLoaded?: () => void;
+}) {
   const { data, error, isLoading, size, setSize, mutate } = useInfiniteList(
     (index: number, previous: PostingConfirmList | null) =>
       previous && !previous.hasMore
@@ -84,7 +88,7 @@ export function usePostingConfirms({
         page,
       }),
     // 첫 쪽만 새로 받으면 맨 위에 항목이 생긴 만큼 쪽 경계가 밀려 항목이 빠질 수 있어 끔(공용 useInfinitePages와 같음).
-    { revalidateFirstPage: false },
+    { revalidateFirstPage: false, onSuccess: () => onLoaded?.() },
   );
   const reloadCached = useEffectEvent(() => {
     if (data !== undefined) void mutate();

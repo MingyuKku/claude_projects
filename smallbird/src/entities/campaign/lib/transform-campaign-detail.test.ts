@@ -222,3 +222,54 @@ describe("transformCampaignDetail 공동구매 조건", () => {
     });
   });
 });
+
+describe("transformCampaignDetail 진행 LNB 느낌표", () => {
+  it("서버가 준 빨간·파란 느낌표를 단계 이름으로 읽는다", () => {
+    const response = createResponse();
+    response.lnbWarnings = {
+      creatorSearch: true,
+      creatorMatching: false,
+      manuscriptConfirm: true,
+      dedicated: true,
+    };
+    response.postingConfirmHasNew = true;
+
+    expect(transformCampaignDetail(response).lnbMarks).toEqual({
+      warnings: {
+        search: true,
+        matching: false,
+        manuscript: true,
+        fulfillment: true,
+      },
+      hasNewPosting: true,
+    });
+  });
+
+  it("해당 없음(null)이거나 응답에 없으면 꺼진 것으로 읽는다", () => {
+    const response = createResponse();
+    response.lnbWarnings = {
+      creatorSearch: true,
+      creatorMatching: true,
+      manuscriptConfirm: null,
+      dedicated: null,
+    };
+
+    expect(transformCampaignDetail(response).lnbMarks).toEqual({
+      warnings: {
+        search: true,
+        matching: true,
+        manuscript: false,
+        fulfillment: false,
+      },
+      hasNewPosting: false,
+    });
+    expect(
+      transformCampaignDetail(createResponse()).lnbMarks?.warnings,
+    ).toEqual({
+      search: false,
+      matching: false,
+      manuscript: false,
+      fulfillment: false,
+    });
+  });
+});

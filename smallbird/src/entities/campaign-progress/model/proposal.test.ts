@@ -48,11 +48,11 @@ describe("getDisplayStatus", () => {
 });
 
 describe("isProposalChatBlocked", () => {
-  it("거절·재협상만 채팅을 막고 나머지(모르는 값 포함)는 연다", () => {
+  it("캠페인 제안·거절만 채팅을 막고 나머지(모르는 값 포함)는 연다", () => {
     expect(isProposalChatBlocked("REJECTED")).toBe(true);
-    expect(isProposalChatBlocked("NEGOTIATING")).toBe(true);
+    expect(isProposalChatBlocked("PROPOSED")).toBe(true);
     for (const status of [
-      "PROPOSED",
+      "NEGOTIATING",
       "ACCEPTED",
       "PAID",
       "EXPIRED",

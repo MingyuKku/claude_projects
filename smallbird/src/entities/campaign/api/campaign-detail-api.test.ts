@@ -179,10 +179,11 @@ describe("캠페인 생성·조회·저장·결제", () => {
       agreements: AGREED,
     });
 
-    expect(mockPost).toHaveBeenCalledExactlyOnceWith("/campaign/7/payment", {
-      expectedTotalAmount: 11_000,
-      agreements: AGREED,
-    });
+    expect(mockPost).toHaveBeenCalledExactlyOnceWith(
+      "/campaign/7/payment",
+      { expectedTotalAmount: 11_000, agreements: AGREED },
+      { isSubscriptionRequiredHandled: true },
+    );
     expect(paid).toEqual({
       status: "REVIEWING",
       paidAmount: 11_000,
@@ -347,6 +348,8 @@ describe("데모 전환", () => {
 
     expect(mockPost).toHaveBeenCalledExactlyOnceWith(
       "/campaign/7/demo/convert",
+      undefined,
+      { isSubscriptionRequiredHandled: true },
     );
   });
 

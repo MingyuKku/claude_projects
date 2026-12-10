@@ -2,11 +2,14 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { toast } from "sonner";
-import { SWRConfig } from "swr";
+import useSWR, { SWRConfig } from "swr";
 
+import { campaignDetailKey } from "@/entities/campaign";
 import { ApiError, serverApiV3 } from "@/shared/api";
 
 import { ManuscriptStep } from "./ManuscriptStep";
+
+import type { ReactNode } from "react";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -253,7 +256,8 @@ function renderStep(
   {
     isClosed = false,
     isGroupBuy = false,
-  }: { isClosed?: boolean; isGroupBuy?: boolean } = {},
+    probe,
+  }: { isClosed?: boolean; isGroupBuy?: boolean; probe?: ReactNode } = {},
 ) {
   const router = createMemoryRouter(
     [
@@ -282,9 +286,22 @@ function renderStep(
   render(
     <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
       <RouterProvider router={router} />
+      {probe}
     </SWRConfig>,
   );
   return router;
+}
+
+/** LNB가 쓰는 캠페인 상세를 읽은 횟수를 세는 자리. */
+function createDetailProbe() {
+  const reads: number[] = [];
+
+  function DetailProbe() {
+    useSWR(campaignDetailKey(20), () => reads.push(reads.length + 1));
+    return null;
+  }
+
+  return { reads, probe: <DetailProbe /> };
 }
 
 describe("원고 컨펌 목록", () => {
@@ -364,9 +381,9 @@ describe("원고 목록 제출 일시", () => {
 });
 
 describe("원고 상세", () => {
-  async function openDetail(name: string) {
+  async function openDetail(name: string, probe?: ReactNode) {
     const user = userEvent.setup();
-    renderStep("/?tab=list");
+    renderStep("/?tab=list", { probe });
     const button = (
       await screen.findAllByRole("button", { name: `${name} 상세 보기` })
     )[0] as HTMLElement;
@@ -392,6 +409,30 @@ describe("원고 상세", () => {
       ),
     );
     expect(await screen.findByText("원고 승인 완료")).toBeInTheDocument();
+  });
+
+  it("원고를 승인하면 LNB가 쓰는 캠페인 상세를 다시 읽는다", async () => {
+    const { reads, probe } = createDetailProbe();
+    const user = await openDetail("하루뷰티", probe);
+    await screen.findByText("원고 초안을 전달드립니다.");
+    await waitFor(() => expect(reads).toHaveLength(1));
+
+    await user.click(screen.getByRole("button", { name: "원고 승인" }));
+
+    await waitFor(() => expect(reads).toHaveLength(2));
+  });
+
+  it("원고 승인이 실패하면 캠페인 상세를 다시 읽지 않는다", async () => {
+    vi.mocked(serverApiV3.post).mockRejectedValue(new ApiError(409, null));
+    const { reads, probe } = createDetailProbe();
+    const user = await openDetail("하루뷰티", probe);
+    await screen.findByText("원고 초안을 전달드립니다.");
+    await waitFor(() => expect(reads).toHaveLength(1));
+
+    await user.click(screen.getByRole("button", { name: "원고 승인" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(reads).toHaveLength(1);
   });
 
   it("대화의 이미지 첨부는 파일 이름 대신 썸네일로 보인다", async () => {

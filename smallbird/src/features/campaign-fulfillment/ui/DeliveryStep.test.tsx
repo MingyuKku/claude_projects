@@ -2,11 +2,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { toast } from "sonner";
-import { SWRConfig } from "swr";
+import useSWR, { SWRConfig } from "swr";
 
+import { campaignDetailKey } from "@/entities/campaign";
 import { ApiError, serverApi, serverApiV3 } from "@/shared/api";
 
 import { DeliveryStep } from "./DeliveryStep";
+
+import type { ReactNode } from "react";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -110,7 +113,13 @@ function renderStep({
   isReadOnly = false,
   isGroupBuy = false,
   hasOption = true,
-}: { isReadOnly?: boolean; isGroupBuy?: boolean; hasOption?: boolean } = {}) {
+  probe,
+}: {
+  isReadOnly?: boolean;
+  isGroupBuy?: boolean;
+  hasOption?: boolean;
+  probe?: ReactNode;
+} = {}) {
   render(
     <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
       <MemoryRouter initialEntries={["/"]}>
@@ -122,6 +131,7 @@ function renderStep({
           renderMobileHeader={(actions) => actions}
         />
       </MemoryRouter>
+      {probe}
     </SWRConfig>,
   );
 }
@@ -205,7 +215,15 @@ describe("DeliveryStep", () => {
 
   it("상세에서 송장을 등록한다", async () => {
     const user = userEvent.setup();
-    renderStep();
+    const reads: number[] = [];
+
+    // LNB의 배송 느낌표는 송장이 하나라도 있으면 꺼지므로 등록 뒤 상세를 다시 읽음.
+    function DetailProbe() {
+      useSWR(campaignDetailKey(20), () => reads.push(reads.length + 1));
+      return null;
+    }
+
+    renderStep({ probe: <DetailProbe /> });
 
     await user.click(
       (
@@ -232,6 +250,7 @@ describe("DeliveryStep", () => {
       ),
     );
     expect(toast).toHaveBeenCalledWith("송장을 등록했습니다.");
+    await waitFor(() => expect(reads).toHaveLength(2));
   });
 
   it.each([

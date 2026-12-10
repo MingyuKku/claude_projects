@@ -116,6 +116,17 @@ export const campaignDetailSchema = z.object({
   payment: z
     .object({ paidAmount: z.number().int(), paidAt: z.string() })
     .nullish(),
+  /** 진행 LNB 빨간 느낌표. `manuscriptConfirm`·`dedicated`는 해당 없는 캠페인이면 null. */
+  lnbWarnings: z
+    .object({
+      creatorSearch: z.boolean().nullish(),
+      creatorMatching: z.boolean().nullish(),
+      manuscriptConfirm: z.boolean().nullish(),
+      dedicated: z.boolean().nullish(),
+    })
+    .nullish(),
+  /** 진행 LNB 파란 느낌표. 포스팅 확인 목록을 열면 꺼지고 새 포스팅이 올라오면 다시 켜짐. */
+  postingConfirmHasNew: z.boolean().nullish(),
 });
 export type CampaignDetailResponse = z.infer<typeof campaignDetailSchema>;
 

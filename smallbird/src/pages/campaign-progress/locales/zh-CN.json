@@ -2,7 +2,9 @@
   "title": "活动进行",
   "nav": {
     "label": "进行步骤",
-    "open": "打开进行步骤"
+    "open": "打开进行步骤",
+    "warning": "需要处理",
+    "notice": "未确认的新发布"
   },
   "step": {
     "overview": "基本信息",

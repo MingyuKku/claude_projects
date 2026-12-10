@@ -2,12 +2,14 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { toast } from "sonner";
-import { SWRConfig } from "swr";
+import useSWR, { SWRConfig } from "swr";
 
+import { campaignDetailKey } from "@/entities/campaign";
 import { ApiError, serverApiV3 } from "@/shared/api";
 
 import { PostingStep } from "./PostingStep";
 
+import type { ReactNode } from "react";
 import type { Cache } from "swr";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
@@ -93,7 +95,8 @@ function renderStep(
   {
     onOpenResult = vi.fn(),
     cache = new Map(),
-  }: { onOpenResult?: () => void; cache?: Cache } = {},
+    probe,
+  }: { onOpenResult?: () => void; cache?: Cache; probe?: ReactNode } = {},
 ) {
   return render(
     <SWRConfig
@@ -115,6 +118,7 @@ function renderStep(
           onOpenResult={onOpenResult}
         />
       </MemoryRouter>
+      {probe}
     </SWRConfig>,
   );
 }
@@ -159,6 +163,21 @@ async function approveFromInquiry(list: HTMLElement) {
 }
 
 describe("PostingStep", () => {
+  it("목록을 읽고 나면 LNB가 쓰는 캠페인 상세를 다시 읽는다", async () => {
+    const reads: number[] = [];
+
+    // 서버가 이 목록을 읽을 때 새 포스팅 표시를 꺼서, 상세를 다시 읽어야 LNB의 파란 느낌표가 꺼짐.
+    function DetailProbe() {
+      useSWR(campaignDetailKey(20), () => reads.push(reads.length + 1));
+      return null;
+    }
+
+    renderStep("/?tab=list", { probe: <DetailProbe /> });
+    await screen.findAllByLabelText("포스팅 목록");
+
+    await waitFor(() => expect(reads).toHaveLength(2));
+  });
+
   it("집계·지표·상태를 보이고, 없는 지표는 '-', 0은 0으로 둔다", async () => {
     const list = await openList();
 

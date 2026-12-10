@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { useRefreshCampaignDetail } from "@/entities/campaign";
 import {
   isPostingStatus,
   POSTING_STATUSES,
@@ -72,11 +73,13 @@ export function PostingStep({
   const params = useProgressListParams(isPostingStatus);
   const [searchParams, setSearchParams] = useSearchParams();
   const isListTab = searchParams.get(TAB_QUERY) === "list";
+  const refreshCampaignDetail = useRefreshCampaignDetail(campaignIdx);
   const postings = usePostingConfirms({
     campaignIdx,
     keyword: params.keyword,
     status: params.status,
     pageSize: params.pageSize,
+    onLoaded: refreshCampaignDetail,
   });
   const columns = usePostingColumns();
   // 연 줄. 승인 뒤 다시 읽은 상태를 쓰도록 목록에서 다시 찾고, 빠졌으면 연 때 값.

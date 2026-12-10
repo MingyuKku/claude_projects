@@ -2,11 +2,14 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { toast } from "sonner";
-import { SWRConfig } from "swr";
+import useSWR, { SWRConfig } from "swr";
 
+import { campaignDetailKey } from "@/entities/campaign";
 import { ApiError, serverApiV3 } from "@/shared/api";
 
 import { MatchingStep } from "./MatchingStep";
+
+import type { ReactNode } from "react";
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -200,8 +203,8 @@ function renderStep(
   entry: string,
   {
     isReadOnly = false,
-    isChatClosed = false,
-  }: { isReadOnly?: boolean; isChatClosed?: boolean } = {},
+    probe,
+  }: { isReadOnly?: boolean; probe?: ReactNode } = {},
 ) {
   const router = createMemoryRouter(
     [
@@ -212,7 +215,6 @@ function renderStep(
             campaignIdx={20}
             myName="tester"
             isReadOnly={isReadOnly}
-            isChatClosed={isChatClosed}
             isGroupBuy={false}
             renderMobileHeader={(actions) => actions}
             renderCharge={() => <p>충전 화면</p>}
@@ -225,9 +227,22 @@ function renderStep(
   render(
     <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
       <RouterProvider router={router} />
+      {probe}
     </SWRConfig>,
   );
   return router;
+}
+
+/** LNB가 쓰는 캠페인 상세를 읽은 횟수를 세는 자리. */
+function createDetailProbe() {
+  const reads: number[] = [];
+
+  function DetailProbe() {
+    useSWR(campaignDetailKey(20), () => reads.push(reads.length + 1));
+    return null;
+  }
+
+  return { reads, probe: <DetailProbe /> };
 }
 
 describe("크리에이터 매칭", () => {
@@ -461,18 +476,12 @@ describe("매칭 상세보기", () => {
     );
   });
 
-  it("후속 처리 기간(신규 동작만 마감)에도 매칭 완료 건은 입력창을 보인다", async () => {
+  // 후속 처리 기간과 최종 종료 모두 페이지가 `isReadOnly`로 넘기며, 입력창은 둘 다 보임.
+  it("종료된 캠페인에도 매칭 완료 건은 입력창을 보인다", async () => {
     await openMatchedDetail({ isReadOnly: true });
     expect(
       screen.getByRole("textbox", { name: /문의 내용을 입력하세요/ }),
     ).toBeInTheDocument();
-  });
-
-  it("최종 종료된 캠페인은 매칭 완료 건도 입력창이 없다", async () => {
-    await openMatchedDetail({ isReadOnly: true, isChatClosed: true });
-    expect(
-      screen.queryByRole("textbox", { name: /문의 내용을 입력하세요/ }),
-    ).toBeNull();
   });
 
   it("결제 전 수락 건은 협상 단계 안내와 함께 입력창을 보인다", async () => {
@@ -484,8 +493,31 @@ describe("매칭 상세보기", () => {
     ).toBeInTheDocument();
   });
 
-  it("재협상 중인 건은 입력창 없이 협상 단계 안내를 보인다", async () => {
+  it("재협상 중인 건은 협상 단계 안내와 함께 입력창을 보인다", async () => {
     await openDetail();
+
+    expect(screen.getByText("캠페인 제안 및 협상 단계")).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: /문의 내용을 입력하세요/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("캠페인 제안(제안함) 건은 입력창 없이 협상 단계 안내를 보인다", async () => {
+    const getMock = vi.mocked(serverApiV3.get).getMockImplementation()!;
+    vi.mocked(serverApiV3.get).mockImplementation(((
+      path: string,
+      config: unknown,
+    ) => {
+      const response = getMock(path, config as never);
+      if (path !== "/matching/influencer/proposal") return response;
+      return {
+        ...LIST,
+        data: LIST.data.map((row) =>
+          row.proposalIdx === 2 ? { ...row, status: "PROPOSED" } : row,
+        ),
+      };
+    }) as never);
+    await openMatchedDetail({}, { idx: 2, name: "초록숲" });
 
     expect(screen.getByText("캠페인 제안 및 협상 단계")).toBeInTheDocument();
     expect(
@@ -713,6 +745,52 @@ describe("매칭 결제", () => {
     await waitFor(() =>
       expect(router.state.location.search).not.toContain("pay="),
     );
+  });
+
+  it("결제를 마치면 LNB가 쓰는 캠페인 상세를 다시 읽는다", async () => {
+    mockPreview(0);
+    const user = userEvent.setup();
+    const { reads, probe } = createDetailProbe();
+    renderStep("/?tab=list&pay=2,3", { probe });
+
+    await screen.findAllByText("633,000원");
+    await waitFor(() => expect(reads).toHaveLength(1));
+    await user.click(screen.getByRole("checkbox", { name: /결제에 동의/ }));
+    await user.click(screen.getByRole("button", { name: "결제" }));
+    await user.click(await screen.findByRole("button", { name: "확인" }));
+
+    await waitFor(() => expect(reads).toHaveLength(2));
+  });
+
+  it("채팅에서 시작한 결제를 마치고 채팅으로 돌아갈 때도 상세를 다시 읽는다", async () => {
+    mockPreview(0);
+    const user = userEvent.setup();
+    const { reads, probe } = createDetailProbe();
+    renderStep("/?pay=2&from=chat", { probe });
+
+    await screen.findAllByText("633,000원");
+    await waitFor(() => expect(reads).toHaveLength(1));
+    await user.click(screen.getByRole("checkbox", { name: /결제에 동의/ }));
+    await user.click(screen.getByRole("button", { name: "결제" }));
+    await user.click(
+      await screen.findByRole("button", { name: "채팅으로 돌아가기" }),
+    );
+
+    await waitFor(() => expect(reads).toHaveLength(2));
+  });
+
+  it("결제하지 않고 닫으면 캠페인 상세를 다시 읽지 않는다", async () => {
+    mockPreview(0);
+    const user = userEvent.setup();
+    const { reads, probe } = createDetailProbe();
+    const router = renderStep("/?pay=2", { probe });
+
+    await screen.findAllByText("633,000원");
+    await waitFor(() => expect(reads).toHaveLength(1));
+    await user.click(screen.getByRole("button", { name: "취소" }));
+
+    await waitFor(() => expect(router.state.location.search).toBe(""));
+    expect(reads).toHaveLength(1);
   });
 
   it("채팅에서 시작한 결제는 완료 알림의 확인이 그 제안의 채팅으로 돌아간다", async () => {

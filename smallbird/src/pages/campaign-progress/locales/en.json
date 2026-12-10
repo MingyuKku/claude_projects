@@ -2,7 +2,9 @@
   "title": "Campaign progress",
   "nav": {
     "label": "Progress steps",
-    "open": "Open progress steps"
+    "open": "Open progress steps",
+    "warning": "Action needed",
+    "notice": "New posting to review"
   },
   "step": {
     "overview": "Overview",

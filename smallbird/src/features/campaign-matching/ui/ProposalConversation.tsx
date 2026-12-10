@@ -38,8 +38,6 @@ interface ProposalConversationProps {
   /** 내 메시지 이름(광고주 계정 이름). */
   myName: string;
   isReadOnly: boolean;
-  /** 최종 종료: 매칭 완료 건의 자유 채팅도 닫음. */
-  isChatClosed: boolean;
   /** MO는 작은 카드. */
   isCompact: boolean;
   /** 수락·거절·다시 제안 뒤 목록을 다시 읽음. */
@@ -53,7 +51,6 @@ export function ProposalConversation({
   proposal,
   myName,
   isReadOnly,
-  isChatClosed,
   isCompact,
   onChanged,
   onPayNow,
@@ -84,7 +81,7 @@ export function ProposalConversation({
   // 재제안을 다 쓴 경우(남은 횟수 0) 다시 제안은 끔.
   const canCounter = offer?.remainingRenegotiations !== 0;
   const isMatched = proposal.status === "PAID";
-  const canChat = !isProposalChatBlocked(proposal.status) && !isChatClosed;
+  const canChat = !isProposalChatBlocked(proposal.status);
   const decisionActions = (
     <>
       <Button
