@@ -21,7 +21,8 @@ export interface AccountFields {
   /** Filled once KMC verification finishes. null means not verified yet. */
   certIdx: number | null;
   email: string;
-  idStatus: CheckStatus;
+  /** `denied`는 금지어라서 서버에 묻지 않고 막은 아이디. */
+  idStatus: CheckStatus | "denied";
   emailStatus: CheckStatus;
   /** 서버가 가입 요청에서 비밀번호를 거절한 직후 true. 비밀번호를 고치면 false로 돌아옴. */
   isPasswordRejected: boolean;
@@ -56,6 +57,8 @@ export interface CompanyFields {
 export interface TermsFields {
   service: boolean;
   privacy: boolean;
+  /** 선택 동의. 가입 요청의 `marketingAgreed`로 보냄. */
+  marketing: boolean;
 }
 
 export type JoinStage = "info" | "company" | "terms";
@@ -67,6 +70,7 @@ export interface JoinPayload {
   email: string;
   termsAgreed: boolean;
   personalInformationCollectionAgreed: boolean;
+  marketingAgreed: boolean;
   companyName: string;
   contact: string;
   companyRegistrationNumber: string;

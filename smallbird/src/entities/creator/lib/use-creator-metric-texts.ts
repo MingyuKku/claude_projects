@@ -3,8 +3,8 @@ import { EMPTY_VALUE } from "@/shared/lib";
 
 import {
   formatAverageCount,
-  formatCompactCount,
   formatIndexScore,
+  formatMetricCount,
 } from "./format-metrics";
 
 import type { CreatorViewModel } from "../model/types";
@@ -16,10 +16,7 @@ export function useCreatorMetricTexts() {
   const { t } = useTranslation("entities/creator");
 
   return (creator: CreatorViewModel) => ({
-    followers:
-      creator.followerCount === null
-        ? EMPTY_VALUE
-        : formatCompactCount(creator.followerCount),
+    followers: formatMetricCount(creator.followerCount),
     brandIndex: formatIndexScore(creator.brandIndex),
     groupBuyIndex: formatIndexScore(creator.groupBuyIndex),
     commentWriters: formatAverageCount(creator.avgCommentWriterCount),

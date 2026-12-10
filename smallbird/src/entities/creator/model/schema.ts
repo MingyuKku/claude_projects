@@ -65,6 +65,7 @@ export const creatorListItemSchema = z.object({
   /** 플랫폼에 따라 없는 값은 null(조회수는 유튜브·틱톡, 방문자 수는 네이버 블로그). */
   avgViewCount: z.number().nullish(),
   avgCommentCount: z.number().nullish(),
+  avgLikeCount: z.number().nullish(),
   avgDailyVisitCount: z.number().nullish(),
   expectedCost: z.number().nullable(),
   bookmarked: z.boolean(),
@@ -196,6 +197,10 @@ const crawlerMetricsSchema = z.object({
     .default([]),
   /** 공식 API 값이라 연동한 인스타그램·유튜브만 있음. */
   genderRatio: z.object({ male: z.number(), female: z.number() }).nullish(),
+  /** 공식 API 값이라 연동한 인스타그램·유튜브만 있음. 연령대 코드는 10·20·30·40·50_PLUS, 비율은 %. */
+  ageRatio: z
+    .array(z.object({ ageGroup: z.string(), ratio: z.number() }))
+    .nullish(),
 });
 
 /**

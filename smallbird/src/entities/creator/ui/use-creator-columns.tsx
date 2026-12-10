@@ -2,7 +2,7 @@ import { useTranslation } from "@/shared/i18n";
 import { EMPTY_VALUE } from "@/shared/lib";
 
 import { useCreatorLabels } from "../api/use-creator-labels";
-import { formatGroupBuyCount } from "../lib/format-metrics";
+import { formatMetricCount } from "../lib/format-metrics";
 import { useCreatorMetricTexts } from "../lib/use-creator-metric-texts";
 import { useCreatorTerms } from "../lib/use-creator-terms";
 import { CreatorPlatform } from "./CreatorPlatform";
@@ -53,8 +53,7 @@ const GROUP_BUY_METRIC_VALUES: Record<
   avgViewCount: (creator) => creator.avgViewCount,
   avgCommentCount: (creator) => creator.avgCommentCount,
   avgDailyVisitCount: (creator) => creator.avgDailyVisitCount,
-  // 목록 응답에 평균 좋아요 수가 없음.
-  avgLikeCount: () => null,
+  avgLikeCount: (creator) => creator.avgLikeCount,
 };
 
 // 칸은 시안 폭으로 두고 머리글이 길면 말줄임함(남는 폭은 크리에이터 칸이 가짐).
@@ -175,7 +174,7 @@ export function useCreatorColumns(
               ? widths.sortableMetric
               : (GROUP_BUY_WIDE_METRICS[metric] ?? widths.metric),
           render: (creator) =>
-            formatGroupBuyCount(GROUP_BUY_METRIC_VALUES[metric](creator)),
+            formatMetricCount(GROUP_BUY_METRIC_VALUES[metric](creator)),
         }),
       ),
       { ...expectedCost, header: term("expectedCost"), className: costWidth },

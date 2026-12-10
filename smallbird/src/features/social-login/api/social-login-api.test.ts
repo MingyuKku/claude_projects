@@ -221,4 +221,39 @@ describe("social login api", () => {
       });
     });
   });
+
+  describe("운영 승인 전 계정 (ACCOUNT_NOT_APPROVED)", () => {
+    const login = {
+      kakao: () => kakaoLogin("c", "https://example.com/auth/kakao"),
+      naver: () => naverLogin("c", "state"),
+      google: () => googleLogin("c", "https://example.com/auth/google"),
+      apple: () => appleLogin("c", "https://example.com/auth/apple"),
+    };
+
+    it.each(Object.keys(login) as (keyof typeof login)[])(
+      "%s: 403이면 pending으로 돌려준다",
+      async (platform) => {
+        fetchMock.mockResolvedValueOnce(
+          jsonResponse({ result: false, reason: "ACCOUNT_NOT_APPROVED" }, 403),
+        );
+        await expect(login[platform]()).resolves.toEqual({
+          status: "pending",
+        });
+      },
+    );
+
+    it("상태 코드와 무관하게 reason으로 알아본다", async () => {
+      fetchMock.mockResolvedValueOnce(
+        jsonResponse({ result: false, reason: "ACCOUNT_NOT_APPROVED" }, 401),
+      );
+      await expect(login.apple()).resolves.toEqual({ status: "pending" });
+    });
+
+    it("다른 403 사유는 계속 failed다", async () => {
+      fetchMock.mockResolvedValueOnce(
+        jsonResponse({ result: false, reason: "ACCOUNT_BANNED" }, 403),
+      );
+      await expect(login.apple()).resolves.toEqual({ status: "failed" });
+    });
+  });
 });

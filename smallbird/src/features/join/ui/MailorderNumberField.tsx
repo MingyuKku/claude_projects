@@ -1,7 +1,12 @@
 import { AuthInput, AuthSupportText, AuthText } from "@/shared/components/auth";
 import { useTranslation } from "@/shared/i18n";
 
-import { replaceMailorderPart, sanitizeMailorderPart } from "../lib/mailorder";
+import {
+  filterMailorderRegionInput,
+  finalizeMailorderRegion,
+  replaceMailorderPart,
+  sanitizeMailorderPart,
+} from "../lib/mailorder";
 import {
   MAILORDER_REGION_INDEX,
   MAILORDER_REGION_MAX_LENGTH,
@@ -55,7 +60,16 @@ export function MailorderNumberField({
                   replaceMailorderPart(
                     parts,
                     MAILORDER_REGION_INDEX,
-                    event.target.value,
+                    filterMailorderRegionInput(event.target.value),
+                  ),
+                )
+              }
+              onBlur={() =>
+                onChangeParts(
+                  replaceMailorderPart(
+                    parts,
+                    MAILORDER_REGION_INDEX,
+                    finalizeMailorderRegion(parts[MAILORDER_REGION_INDEX]),
                   ),
                 )
               }

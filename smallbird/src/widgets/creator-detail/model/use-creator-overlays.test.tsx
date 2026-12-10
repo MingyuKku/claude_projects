@@ -22,6 +22,7 @@ function creator(key: string, isBookmarked: boolean): CreatorViewModel {
     avgCommentWriterCount: null,
     avgViewCount: null,
     avgCommentCount: null,
+    avgLikeCount: null,
     avgDailyVisitCount: null,
     expectedCost: null,
     isBookmarked,

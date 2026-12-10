@@ -34,6 +34,13 @@
       "male": "Male",
       "female": "Female"
     },
+    "age": {
+      "10": "10s",
+      "20": "20s",
+      "30": "30s",
+      "40": "40s",
+      "50_PLUS": "50+"
+    },
     "trend": {
       "view": "Views",
       "like": "Likes"

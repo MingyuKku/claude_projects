@@ -37,6 +37,18 @@ export const creatorChatListSchema = z.object({
 });
 export type CreatorChatList = z.infer<typeof creatorChatListSchema>;
 
+/** 크리에이터 채팅 필터의 캠페인 선택지(`GET /v3/creator-chat/campaigns`). 채팅이 있는 캠페인만 중복 없이 옴. */
+export const creatorChatCampaignListSchema = z.array(
+  z.object({
+    campaignIdx: z.number().int(),
+    campaignName: nullableString,
+    brandName: nullableString,
+  }),
+);
+export type CreatorChatCampaignList = z.infer<
+  typeof creatorChatCampaignListSchema
+>;
+
 /** 매칭 채팅함(`GET /v3/matching/influencer/proposal`, campaignIdx 없이 = 전체). 제안 상태·누구 차례인지·크리에이터 프로필을 붙임. */
 export const creatorProposalListSchema = z.object({
   data: z

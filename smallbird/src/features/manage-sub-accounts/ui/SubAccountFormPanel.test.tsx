@@ -135,6 +135,21 @@ describe("SubAccountFormPanel 생성", () => {
     ).toBeDisabled();
   });
 
+  it("금지어가 들어간 아이디는 서버에 묻지 않고 사용할 수 없다고 알린다", async () => {
+    const { user } = setup();
+    await fillAll(user);
+    await user.clear(field(/아이디/));
+    await user.type(field(/아이디/), "myadmin01");
+    await user.click(screen.getByRole("button", { name: "중복 확인" }));
+    expect(
+      await screen.findByText("사용할 수 없는 아이디입니다."),
+    ).toBeInTheDocument();
+    expect(serverApiV3.post).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Sub ID 생성하기" }),
+    ).toBeDisabled();
+  });
+
   it("이미 쓰는 아이디면 오류를 보이고 생성할 수 없다", async () => {
     vi.mocked(serverApiV3.post).mockResolvedValue({ result: true });
     const { user } = setup();

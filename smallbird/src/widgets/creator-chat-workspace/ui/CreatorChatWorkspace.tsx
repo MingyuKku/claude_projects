@@ -15,12 +15,17 @@ import {
   STATUS_BADGE_CLASS_NAME,
   STATUS_BADGE_VARIANT,
 } from "../model/constants";
+import { useCreatorChatFilters } from "../model/use-creator-chat-filters";
+import { CreatorChatFilterChips } from "./CreatorChatFilterChips";
+import { CreatorChatFilterDialog } from "./CreatorChatFilterDialog";
 
-import type { CreatorChatViewModel } from "../model/types";
+import type { CreatorChatCampaign, CreatorChatViewModel } from "../model/types";
 import type { FormEvent, ReactNode } from "react";
 
 interface CreatorChatWorkspaceProps {
   chats: CreatorChatViewModel[] | undefined;
+  /** 필터 선택지. 채팅이 있는 캠페인(서버가 줌). */
+  campaigns: CreatorChatCampaign[];
   isLoading: boolean;
   isError: boolean;
   onClickRetry: () => void;
@@ -34,6 +39,7 @@ interface CreatorChatWorkspaceProps {
 /** 채팅 목록과 채팅방. PC는 나란히, TAB·MO는 한 번에 하나(목록 ↔ 채팅방). */
 export function CreatorChatWorkspace({
   chats,
+  campaigns,
   isLoading,
   isError,
   onClickRetry,
@@ -46,6 +52,9 @@ export function CreatorChatWorkspace({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const keyword = searchParams.get(KEYWORD_PARAM) ?? "";
+  const { filters, applyFilters } = useCreatorChatFilters();
+  const hasFilter =
+    filters.stage !== undefined || filters.campaignIdx !== undefined;
   const hasItems = Boolean(chats?.length);
   const isEmptyList = !isLoading && !isError && !hasItems;
 
@@ -90,7 +99,7 @@ export function CreatorChatWorkspace({
     }
     return (
       <EmptyState
-        type={keyword ? "no-search" : "no-message"}
+        type={keyword || hasFilter ? "no-search" : "no-message"}
         title={t("empty")}
       />
     );
@@ -101,21 +110,42 @@ export function CreatorChatWorkspace({
       <ChatListPanel
         title={t("listTitle")}
         search={
-          <form
-            role="search"
-            key={keyword}
-            onSubmit={handleSubmitSearch}
-            className="flex min-w-0 flex-1"
-          >
-            <SearchInput
-              variant="filled"
-              name={KEYWORD_PARAM}
-              defaultValue={keyword}
-              aria-label={t("searchPlaceholder")}
-              placeholder={t("searchPlaceholder")}
-              className="min-w-0 flex-1"
+          <>
+            <form
+              role="search"
+              key={keyword}
+              onSubmit={handleSubmitSearch}
+              className="flex min-w-0 flex-1"
+            >
+              <SearchInput
+                variant="filled"
+                name={KEYWORD_PARAM}
+                defaultValue={keyword}
+                aria-label={t("searchPlaceholder")}
+                placeholder={t("searchPlaceholder")}
+                className="min-w-0 flex-1"
+              />
+            </form>
+            <CreatorChatFilterDialog
+              value={filters}
+              campaigns={campaigns}
+              onApply={applyFilters}
             />
-          </form>
+          </>
+        }
+        filters={
+          hasFilter ? (
+            <CreatorChatFilterChips
+              filters={filters}
+              campaigns={campaigns}
+              onRemoveStage={() =>
+                applyFilters({ ...filters, stage: undefined })
+              }
+              onRemoveCampaign={() =>
+                applyFilters({ ...filters, campaignIdx: undefined })
+              }
+            />
+          ) : undefined
         }
         isEmpty={!hasItems}
         empty={renderListBody()}

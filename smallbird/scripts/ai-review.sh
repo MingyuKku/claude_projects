@@ -5,7 +5,7 @@
 #   권장 수정 스레드는 막지 않도록 해결된 상태로 단다. diff 줄에 달 수 없는 필수 수정(줄 없음, diff 밖, 위치 거부, diff 불일치)은 MR 전체 스레드로 단다.
 #   그래도 스레드로 달지 못한 필수 수정은 요약 노트에 병합을 막지 않는다는 경고를 남긴다. 권장 수정 중 diff 줄에 달 수 없는 것은 요약 노트에 본문째 남긴다.
 #   확인 필요 등 나머지 항목의 `경로:줄번호` 는 Changes 탭의 해당 파일 링크로 바꾼다.
-#   재실행 시 같은 코드 줄의 지적은 다시 달지 않고, 더 이상 확인되지 않는 지적은 resolve 한다.
+#   재실행 시 같은 코드 줄의 지적은 다시 달지 않고, 더 이상 확인되지 않는 지적은 resolve 한다(이미 해결 상태인 권장 수정은 답글만 남긴다).
 #
 # 인증(둘 중 하나만 등록): ANTHROPIC_API_KEY 또는 CLAUDE_CODE_OAUTH_TOKEN
 # 게시용:                  GITLAB_REVIEW_TOKEN (Project Access Token, api scope)
@@ -831,9 +831,16 @@ post_inline() {
     # 한 번 자동 resolve 한 뒤 사람이 다시 연 코멘트는 사람의 판단으로 보고 다시 닫지 않는다.
     local k did resolved nid auto
     while IFS=$'\t' read -r k did resolved nid auto <&4; do
-      [ "$resolved" = "false" ] && [ "$auto" = "false" ] || continue
+      [ "$auto" = "false" ] || continue
       grep -qxF "$k" "$WORK/current-keys" && continue
-      auto_resolve_thread "$did" "이번 리뷰에서는 이 지적이 더 이상 확인되지 않아 자동으로 해결 처리했습니다. 아직 남아 있다면 다시 열어 주세요." || true
+      if [ "$resolved" = "false" ]; then
+        auto_resolve_thread "$did" "이번 리뷰에서는 이 지적이 더 이상 확인되지 않아 자동으로 해결 처리했습니다. 아직 남아 있다면 다시 열어 주세요." || true
+      # 권장 수정은 처음부터 해결 상태로 달려 위 조건에 걸리지 않으므로, 사라졌다는 사실만 답글로 남긴다(요약 노트와 어긋나 보이지 않게).
+      # 고쳐졌다고 단정하지 않는다(LLM 이 같은 코드에서 지적을 빠뜨리거나, 앞뒤 줄만 바뀌어 다른 지적으로 볼 수 있다).
+      # 사람이 해결한 필수 수정은 그 판단에 답글을 덧붙이지 않는다. 답글이 해결 상태를 풀더라도 auto_resolve_thread 가 다시 해결한다.
+      elif [[ "$k" =~ -r(-[0-9]+)?$ ]]; then
+        auto_resolve_thread "$did" "커밋 \`${HEAD_SHA:0:8}\` 리뷰에서는 이 지적이 다시 나오지 않았습니다." || true
+      fi
     done 4<"$WORK/existing-inline.tsv"
   fi
 }

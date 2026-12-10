@@ -34,6 +34,7 @@
     "idCheckError": "ID確認中にエラーが発生しました",
     "idStatus": {
       "wrong": "すでに使用中のIDです。",
+      "denied": "使用できないIDです。",
       "possible": "使用可能なIDです。",
       "needCheck": "IDの重複確認が必要です"
     },
@@ -101,6 +102,9 @@
       "privacy": {
         "label": "（必須）プライバシーポリシー",
         "title": "プライバシーポリシー"
+      },
+      "marketing": {
+        "label": "（任意）マーケティングメールの受信に同意"
       }
     }
   }

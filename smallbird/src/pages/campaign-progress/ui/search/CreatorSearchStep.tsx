@@ -355,6 +355,7 @@ export function CreatorSearchStep({
         overlays={overlays}
         proposalCampaignIdx={campaignIdx}
         proposalCampaignSummary={proposalCampaignSummary}
+        proposalPlatformIdx={bookmarkPlatformIdx}
         isGroupBuyCampaign={groupBuyMetrics !== undefined}
         isTabletUp={isTabletUp}
         isDesktop={isDesktop}

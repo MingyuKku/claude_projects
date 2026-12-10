@@ -34,6 +34,7 @@
     "idCheckError": "确认账号时发生错误",
     "idStatus": {
       "wrong": "该账号已被使用。",
+      "denied": "该账号无法使用。",
       "possible": "该账号可用。",
       "needCheck": "需要确认账号是否重复"
     },
@@ -101,6 +102,9 @@
       "privacy": {
         "label": "（必选）隐私政策",
         "title": "隐私政策"
+      },
+      "marketing": {
+        "label": "（可选）同意接收营销邮件"
       }
     }
   }

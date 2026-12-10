@@ -24,6 +24,7 @@ export {
 } from "./lib/naver-link";
 export {
   snsLoginFailedStateSchema,
+  snsLoginPendingStateSchema,
   socialLoginPayloadSchema,
 } from "./model/schema";
 export type {

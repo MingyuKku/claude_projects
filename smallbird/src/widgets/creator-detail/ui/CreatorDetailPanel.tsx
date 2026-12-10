@@ -49,6 +49,8 @@ interface CreatorDetailPanelProps {
   onClickBookmark: (creator: CreatorViewModel) => void;
   /** 없으면 제안 버튼은 비활성. */
   onClickPropose?: (creator: CreatorViewModel) => void;
+  /** 캠페인 진행: 이 플랫폼의 계정에만 제안함. 없으면 제한 없음. */
+  proposalPlatformIdx?: number;
   /** 공구형 캠페인 진행에서 연 상세. */
   isGroupBuyCampaign?: boolean;
 }
@@ -69,6 +71,7 @@ function toViewModel(detail: CreatorDetail): CreatorViewModel {
     avgCommentWriterCount: null,
     avgViewCount: null,
     avgCommentCount: null,
+    avgLikeCount: null,
     avgDailyVisitCount: null,
     expectedCost: null,
     isBookmarked: detail.isBookmarked,
@@ -82,6 +85,7 @@ export function CreatorDetailPanel({
   onClose,
   onClickBookmark,
   onClickPropose,
+  proposalPlatformIdx,
   isGroupBuyCampaign,
 }: CreatorDetailPanelProps) {
   const { t } = useTranslation("widgets/creator-detail");
@@ -108,6 +112,9 @@ export function CreatorDetailPanel({
   // MO는 게시물 상세가 헤더·프로필까지 덮음.
   const isPostFullScreen = isMobile && post !== null;
   const isOriginalPlatform = target.platformIdx === creator.platformIdx;
+  const isProposablePlatform =
+    proposalPlatformIdx === undefined ||
+    target.platformIdx === proposalPlatformIdx;
   const platforms = originalDetail?.platforms ?? [
     { platformIdx: creator.platformIdx, platformId: creator.platformId },
   ];
@@ -266,7 +273,7 @@ export function CreatorDetailPanel({
           <footer className="flex shrink-0 justify-end ds-p-5">
             <Button
               className="h-9.5 w-full tablet:w-auto desktop:h-10"
-              disabled={!onClickPropose || !detail}
+              disabled={!onClickPropose || !detail || !isProposablePlatform}
               onClick={handleClickPropose}
             >
               <Mail />

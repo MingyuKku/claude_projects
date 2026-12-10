@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
 import { SWRConfig } from "swr";
 
@@ -86,7 +87,7 @@ async function respond(url: string): Promise<unknown> {
   return { result: true, data: [] };
 }
 
-function renderChat() {
+function renderChat(search = "") {
   const router = createMemoryRouter(
     [
       {
@@ -96,7 +97,7 @@ function renderChat() {
         ],
       },
     ],
-    { initialEntries: [`${ROUTES.creatorChat}/1`] },
+    { initialEntries: [`${ROUTES.creatorChat}/1${search}`] },
   );
   render(
     <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
@@ -143,5 +144,115 @@ describe("CreatorChatPage 안 읽음 표시", () => {
     await waitFor(() =>
       expect(screen.queryByText(UNREAD)).not.toBeInTheDocument(),
     );
+  });
+});
+
+describe("CreatorChatPage 목록 필터", () => {
+  const chat = (proposalIdx: number, campaignIdx: number, name: string) => ({
+    threadIdx: 2390 + proposalIdx,
+    proposalIdx,
+    campaignIdx,
+    brandName: "반려다움",
+    campaignName: name,
+    stage: "IN_PROGRESS",
+    lastMessageAt: "2026-12-07T10:00:00",
+    hasUnread: false,
+  });
+
+  beforeEach(() => {
+    snapshots.length = 0;
+    get.mockReset();
+    // 서버처럼 캠페인 조건에 맞는 채팅만 돌려줌.
+    get.mockImplementation(
+      async (url: string, options?: { params?: { campaignIdx?: number } }) => {
+        if (url === "/creator-chat") {
+          const list = [chat(1, 7851, "덴탈츄"), chat(2, 7852, "사료")];
+          const campaignIdx = options?.params?.campaignIdx;
+          return {
+            list: list.filter(
+              (item) => !campaignIdx || item.campaignIdx === campaignIdx,
+            ),
+          };
+        }
+        if (url === "/creator-chat/campaigns") {
+          return [
+            {
+              campaignIdx: 7851,
+              campaignName: "덴탈츄",
+              brandName: "반려다움",
+            },
+            { campaignIdx: 7852, campaignName: "사료", brandName: "반려다움" },
+          ];
+        }
+        if (url === "/matching/influencer/proposal") {
+          return {
+            data: [1, 2].map((proposalIdx) => ({
+              proposalIdx,
+              threadIdx: 2390 + proposalIdx,
+              campaignIdx: 7850 + proposalIdx,
+              platformIdx: 1,
+              platformId: `handle${proposalIdx}`,
+              nickname: `닉네임${proposalIdx}`,
+              status: "PROPOSED",
+              awaitingResponseFrom: "INFLUENCER",
+              amount: 10000,
+            })),
+          };
+        }
+        return respond(url);
+      },
+    );
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  });
+
+  const chatListParams = () =>
+    get.mock.calls
+      .filter(([url]) => url === "/creator-chat")
+      .map(([, options]) => (options as { params: object }).params);
+
+  it("주소의 진행 유형·캠페인을 서버 조건으로 보내고 캠페인 이름을 칩으로 보인다", async () => {
+    renderChat("?stage=IN_PROGRESS&campaign=7852");
+
+    expect(await screen.findByText("@닉네임2")).toBeInTheDocument();
+    expect(screen.queryByText("@닉네임1")).not.toBeInTheDocument();
+    expect(chatListParams()[0]).toEqual({
+      stage: "IN_PROGRESS",
+      campaignIdx: 7852,
+      pageSize: 100,
+    });
+    expect(
+      await screen.findByRole("button", { name: "사료 조건 해제" }),
+    ).toBeInTheDocument();
+  });
+
+  it("모르는 진행 유형·캠페인 값은 전체로 본다", async () => {
+    renderChat("?stage=UNKNOWN&campaign=abc");
+
+    expect(await screen.findByText("@닉네임1")).toBeInTheDocument();
+    expect(screen.getByText("@닉네임2")).toBeInTheDocument();
+    expect(chatListParams()[0]).toEqual({ pageSize: 100 });
+  });
+
+  it("칩의 ×를 누르면 그 조건만 풀고 목록을 다시 받는다", async () => {
+    const user = userEvent.setup();
+    renderChat("?stage=IN_PROGRESS&campaign=7852");
+    await screen.findByText("@닉네임2");
+
+    await user.click(
+      await screen.findByRole("button", { name: "사료 조건 해제" }),
+    );
+
+    await waitFor(() =>
+      expect(chatListParams().at(-1)).toEqual({
+        stage: "IN_PROGRESS",
+        pageSize: 100,
+      }),
+    );
+    expect(await screen.findByText("@닉네임1")).toBeInTheDocument();
   });
 });

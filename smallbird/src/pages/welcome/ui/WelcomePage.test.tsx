@@ -9,6 +9,7 @@ function renderPage() {
     [
       { path: "/welcome", element: <WelcomePage /> },
       { path: "/", element: <p>홈</p> },
+      { path: "/login", element: <p>로그인 화면</p> },
     ],
     { initialEntries: ["/welcome"] },
   );
@@ -39,5 +40,11 @@ describe("WelcomePage", () => {
     );
 
     expect(router.state.location.pathname).toBe("/");
+  });
+
+  it("로그인을 누르면 로그인 화면으로 이동한다", async () => {
+    const { router } = renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "로그인" }));
+    expect(router.state.location.pathname).toBe("/login");
   });
 });

@@ -14,6 +14,8 @@ import {
   CreatorChatPanels,
   CreatorChatWorkspace,
   KEYWORD_PARAM,
+  useCreatorChatCampaigns,
+  useCreatorChatFilters,
   useCreatorChats,
 } from "@/widgets/creator-chat-workspace";
 
@@ -26,8 +28,11 @@ export function CreatorChatPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const isDesktop = useMediaQuery(MEDIA_QUERY.desktop);
+  const { filters } = useCreatorChatFilters();
+  const campaigns = useCreatorChatCampaigns();
   const { chats, isLoading, isError, mutate } = useCreatorChats(
     searchParams.get(KEYWORD_PARAM) ?? "",
+    filters,
   );
   // PC만 고르지 않고 들어오면 첫 채팅방을 열고, TAB·MO는 목록만 보임(고객센터 문의와 같음).
   const isListOnly = proposalIdx === undefined && !isDesktop;
@@ -42,6 +47,7 @@ export function CreatorChatPage() {
       <title>{t("title")}</title>
       <CreatorChatWorkspace
         chats={chats}
+        campaigns={campaigns}
         isLoading={isLoading}
         isError={isError}
         onClickRetry={() => void mutate()}
@@ -60,9 +66,10 @@ export function CreatorChatPage() {
                   selected.campaignIdx,
                   "matching",
                 ),
-                search: getMatchingPaymentSearch([
-                  selected.proposal.proposalIdx,
-                ]),
+                search: getMatchingPaymentSearch(
+                  [selected.proposal.proposalIdx],
+                  { isFromChat: true },
+                ),
               })
             }
           />

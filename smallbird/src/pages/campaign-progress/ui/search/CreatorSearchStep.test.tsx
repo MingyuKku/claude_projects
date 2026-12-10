@@ -350,7 +350,7 @@ describe("크리에이터 탐색 단계", () => {
     [
       "social",
       ["팔로워 수", "평균 댓글 수", "평균 좋아요 수"],
-      ["1,234", "42", "-"],
+      ["1,234", "42", "3,200.5"],
     ],
     [
       "video",
@@ -370,6 +370,7 @@ describe("크리에이터 탐색 단계", () => {
           ...HARU,
           avgViewCount: 5100,
           avgCommentCount: 42,
+          avgLikeCount: 3200.46,
           avgDailyVisitCount: 870,
         },
       ];

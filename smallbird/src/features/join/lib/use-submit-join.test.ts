@@ -21,6 +21,7 @@ const payload: JoinPayload = {
   email: "a@b.co",
   termsAgreed: true,
   personalInformationCollectionAgreed: true,
+  marketingAgreed: false,
   companyName: "회사",
   contact: "01012345678",
   companyRegistrationNumber: "1234567890",

@@ -1,6 +1,5 @@
 import {
   getPasswordError,
-  isDeniedId,
   isValidEmailFormat,
   isValidIdFormat,
 } from "@/entities/account";
@@ -28,10 +27,11 @@ export const EMPTY_CREATE_VALUES: CreateFormValues = {
 };
 
 /** 아이디 중복확인 진행 상태. 아이디를 고치면 다시 idle이 됨. */
-export type IdCheckStatus = "idle" | "available" | "taken" | "error";
+/** `denied`는 금지어라서 서버에 묻지 않고 막은 아이디. */
+export type IdCheckStatus = "idle" | "available" | "taken" | "denied" | "error";
 
 export interface CreateFormErrors {
-  /** 아이디 형식 오류. 중복확인 결과(taken·error)와 별개. */
+  /** 아이디 형식 오류. 중복확인 결과(taken·denied·error)와 별개. */
   identifier: "format" | null;
   password: PasswordErrorCode | null;
   passwordCheck: "mismatch" | null;
@@ -64,11 +64,6 @@ export function validateCreateForm(
         : null,
     email: values.email && !isValidEmailFormat(values.email) ? "format" : null,
   };
-}
-
-/** 사용 가능 여부를 서버에 묻기 전에 걸러지는 아이디(형식 위반·금지어)인지. 금지어는 중복과 같은 문구로 알림. */
-export function isUncheckableId(identifier: string) {
-  return !isValidIdFormat(identifier) || isDeniedId(identifier);
 }
 
 /**

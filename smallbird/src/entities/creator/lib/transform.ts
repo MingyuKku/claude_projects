@@ -67,6 +67,7 @@ export function transformCreatorToViewModel(
     avgCommentWriterCount: item.avgCommentWriterCount,
     avgViewCount: item.avgViewCount ?? null,
     avgCommentCount: item.avgCommentCount ?? null,
+    avgLikeCount: item.avgLikeCount ?? null,
     avgDailyVisitCount: item.avgDailyVisitCount ?? null,
     expectedCost: item.expectedCost,
     isBookmarked: item.bookmarked,
@@ -220,6 +221,7 @@ export function transformCreatorMetrics(
       }),
     ),
     genderRatio: crawler?.genderRatio ?? null,
+    ageRatio: crawler?.ageRatio ?? null,
   };
 }
 

@@ -1,7 +1,6 @@
 import {
   canCreateSubAccount,
   canEditSubAccount,
-  isUncheckableId,
   toCreateSubAccountBody,
   toEditFormValues,
   toUpdateSubAccountBody,
@@ -69,14 +68,6 @@ describe("validateCreateForm", () => {
   });
 });
 
-describe("isUncheckableId", () => {
-  it("형식 위반과 금지어는 서버에 묻지 않는다", () => {
-    expect(isUncheckableId("ab")).toBe(true);
-    expect(isUncheckableId("myadmin01")).toBe(true);
-    expect(isUncheckableId("sub_user01")).toBe(false);
-  });
-});
-
 describe("canCreateSubAccount", () => {
   const noErrors = validateCreateForm(valid);
 
@@ -85,7 +76,7 @@ describe("canCreateSubAccount", () => {
   });
 
   it("중복확인을 아직 안 했거나 중복·오류 결과면 생성할 수 없다", () => {
-    for (const status of ["idle", "taken", "error"] as const) {
+    for (const status of ["idle", "taken", "denied", "error"] as const) {
       expect(canCreateSubAccount(valid, noErrors, status)).toBe(false);
     }
   });

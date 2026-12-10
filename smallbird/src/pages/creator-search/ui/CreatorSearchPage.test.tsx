@@ -214,7 +214,7 @@ describe("CreatorSearchPage", () => {
     const row = (await screen.findByText("하루뷰티")).closest("tr");
     const cells = within(row as HTMLElement);
     expect(cells.getByText("@haru_beauty")).toBeInTheDocument();
-    expect(cells.getByText("1.2K")).toBeInTheDocument();
+    expect(cells.getByText("1,234")).toBeInTheDocument();
     // 카테고리 칸은 서버가 '전체'가 아닌 값을 줄 때만 이름이 보임(여기서는 목록에 있는 뷰티).
     expect(cells.getByText("뷰티")).toBeInTheDocument();
     expect(screen.getByText("125K")).toBeInTheDocument();

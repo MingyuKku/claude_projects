@@ -10,6 +10,7 @@ import {
   SNS_LINK_V3_PATH,
 } from "../model/constants";
 import {
+  accountNotApprovedResponseSchema,
   needSignupResponseSchema,
   snsLoginV3ResponseSchema,
 } from "../model/schema";
@@ -20,14 +21,15 @@ import type { ApiError } from "@/shared/api";
 /**
  * V3 간편 로그인 공통. 서버가 인가 코드를 교환하고 세션 쿠키를 열어 주므로 `Authorization` 쿠키·`/jwt/login`은 쓰지 않음.
  * 가입되지 않은 계정(`404 NEED_SIGNUP`)은 서버가 확인한 신원 토큰(`snsLinkToken`)과 함께 연동 화면으로 넘김.
- * 그 밖의 거절(차단·휴면·승인 대기·코드 오류)은 `failed`로 돌려 로그인 화면으로 보냄(사유별 안내 문구는 정해지면 추가).
+ * 운영 승인 전 계정(`ACCOUNT_NOT_APPROVED`)은 `pending`으로 돌려 승인 검토중 알럿으로 안내함.
+ * 그 밖의 거절(차단·휴면·코드 오류)은 `failed`로 돌려 로그인 화면으로 보냄(사유별 안내 문구는 정해지면 추가).
  */
 async function snsLoginV3(
   path: string,
   body: Record<string, string>,
 ): Promise<SocialLoginOutcome> {
   const [error, response] = await tryit(serverApiV3.post)(path, body);
-  if (isApiError(error)) return readNeedSignup(error);
+  if (isApiError(error)) return readRejection(error);
   if (error) throw error;
   snsLoginV3ResponseSchema.parse(response);
   return { status: "success" };
@@ -55,6 +57,14 @@ export function naverLogin(
   state: string,
 ): Promise<SocialLoginOutcome> {
   return snsLoginV3(NAVER_LOGIN_V3_PATH, { code, state });
+}
+
+/** 서버가 사유를 여러 상태 코드로 보내므로 승인 전 여부는 상태보다 `reason`으로 먼저 알아봄. */
+function readRejection(error: ApiError): SocialLoginOutcome {
+  if (accountNotApprovedResponseSchema.safeParse(error.data).success) {
+    return { status: "pending" };
+  }
+  return readNeedSignup(error);
 }
 
 function readNeedSignup(error: ApiError): SocialLoginOutcome {

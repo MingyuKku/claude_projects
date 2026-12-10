@@ -53,6 +53,7 @@ export interface CreatorViewModel extends CreatorTarget {
   avgCommentWriterCount: number | null;
   avgViewCount: number | null;
   avgCommentCount: number | null;
+  avgLikeCount: number | null;
   avgDailyVisitCount: number | null;
   expectedCost: number | null;
   isBookmarked: boolean;
@@ -189,6 +190,7 @@ export interface CreatorMetrics extends CreatorMetricValues {
     avgLikeCount: number | null;
   }[];
   genderRatio: { male: number; female: number } | null;
+  ageRatio: { ageGroup: string; ratio: number }[] | null;
 }
 
 /** 팔로워 국가(공식 API) 또는 언어(크롤링) 비율. 큰 비율부터. */

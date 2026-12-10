@@ -22,7 +22,7 @@ import { JoinStepFooter } from "./JoinStepFooter";
 import { TermsDetailView } from "./TermsDetailView";
 
 import type { SocialLinker } from "../lib/use-submit-join";
-import type { TermsFields } from "../model/types";
+import type { TermsDocumentKey } from "../model/constants";
 
 interface JoinTermsStepProps {
   onLinkSocial?: SocialLinker;
@@ -83,20 +83,21 @@ export function JoinTermsStep({ onLinkSocial }: JoinTermsStepProps) {
     },
   });
 
-  const [viewingTerm, setViewingTerm] = useState<keyof TermsFields | null>(
-    null,
-  );
+  const [viewingTerm, setViewingTerm] = useState<TermsDocumentKey | null>(null);
 
-  const isAllChecked = terms.service && terms.privacy;
+  const isAllChecked = terms.service && terms.privacy && terms.marketing;
   const canSubmit = canSubmitTerms(terms, account);
-  const viewingItem = TERMS_ITEMS.find((item) => item.key === viewingTerm);
 
   function handleClickBack() {
     setStage("company");
   }
 
   function handleClickAll() {
-    patchTerms({ service: !isAllChecked, privacy: !isAllChecked });
+    patchTerms({
+      service: !isAllChecked,
+      privacy: !isAllChecked,
+      marketing: !isAllChecked,
+    });
   }
 
   function handleClickCloseTerm() {
@@ -114,11 +115,11 @@ export function JoinTermsStep({ onLinkSocial }: JoinTermsStepProps) {
     void submit();
   }
 
-  if (viewingTerm && viewingItem) {
+  if (viewingTerm) {
     return (
       <TermsDetailView
-        title={t(`terms.item.${viewingItem.key}.title`)}
-        kind={viewingItem.key}
+        title={t(`terms.item.${viewingTerm}.title`)}
+        kind={viewingTerm}
         confirmLabel={t("terms.agree")}
         progress={JOIN_STEP_PROGRESS.terms}
         onClickBack={handleClickCloseTerm}
@@ -173,14 +174,16 @@ export function JoinTermsStep({ onLinkSocial }: JoinTermsStepProps) {
                       {t(`terms.item.${item.key}.label`)}
                     </AuthText>
                   </button>
-                  <AuthTextButton
-                    aria-label={t("terms.viewItem", {
-                      label: t(`terms.item.${item.key}.label`),
-                    })}
-                    onClick={() => setViewingTerm(item.key)}
-                  >
-                    {t("terms.view")}
-                  </AuthTextButton>
+                  {item.hasDocument && (
+                    <AuthTextButton
+                      aria-label={t("terms.viewItem", {
+                        label: t(`terms.item.${item.key}.label`),
+                      })}
+                      onClick={() => setViewingTerm(item.key)}
+                    >
+                      {t("terms.view")}
+                    </AuthTextButton>
+                  )}
                 </div>
               ))}
             </div>

@@ -158,7 +158,8 @@
       "title": "Matching complete",
       "description": "Payment is complete and the matching is confirmed.",
       "cancel": "Cancel",
-      "confirm": "OK"
+      "confirm": "OK",
+      "backToChat": "Back to chat"
     },
     "conflict": "Some creators can't be paid. Please check the amount again.",
     "failed": "Payment failed. Please try again later.",

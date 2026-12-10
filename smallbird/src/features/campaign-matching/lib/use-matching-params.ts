@@ -5,14 +5,27 @@ import { isProposalStatus } from "@/entities/campaign-progress";
 import {
   DEFAULT_PAGE_SIZE,
   PAGE_SIZE_OPTIONS,
+  PAYMENT_FROM_CHAT,
   QUERY,
 } from "../model/constants";
 
 import type { ProposalStatus } from "@/entities/campaign-progress";
 
+interface PaymentSearchOptions {
+  /** 채팅에서 결제를 시작함. 결제를 마치면 채팅으로 돌아감. */
+  isFromChat?: boolean;
+}
+
 /** 매칭 단계에서 이 제안들의 결제 화면을 여는 주소 쿼리. */
-export function getMatchingPaymentSearch(proposalIdxList: number[]) {
-  return `?${new URLSearchParams({ [QUERY.pay]: proposalIdxList.join(",") })}`;
+export function getMatchingPaymentSearch(
+  proposalIdxList: number[],
+  { isFromChat = false }: PaymentSearchOptions = {},
+) {
+  const params = new URLSearchParams({
+    [QUERY.pay]: proposalIdxList.join(","),
+  });
+  if (isFromChat) params.set(QUERY.from, PAYMENT_FROM_CHAT);
+  return `?${params}`;
 }
 
 function toPositiveInt(value: string | null) {
@@ -71,11 +84,14 @@ export function useMatchingParams() {
       update((params) => params.set(QUERY.size, String(next))),
     /** 결제 화면에서 결제할 제안 번호. 비어 있으면 목록. */
     pay,
+    /** 채팅에서 시작한 결제인지. */
+    isFromChat: searchParams.get(QUERY.from) === PAYMENT_FROM_CHAT,
     setPay: (proposalIdxList: number[]) =>
       update((params) => {
         setOrDelete(params, QUERY.pay, proposalIdxList.join(","));
         // 결제 화면을 열거나 닫으면 카드 쪽은 처음으로.
         params.delete(QUERY.payPage);
+        if (proposalIdxList.length === 0) params.delete(QUERY.from);
       }),
     /** 새로고침 버튼: 검색·상태를 지움(개수는 둠). */
     reset: () =>

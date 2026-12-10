@@ -143,6 +143,7 @@ export function SubAccountFormPanel({
   function getIdErrorText() {
     if (errors.identifier) return t("create.error.identifier.format");
     if (idCheck.status === "taken") return t("create.error.identifier.taken");
+    if (idCheck.status === "denied") return t("create.error.identifier.denied");
     if (idCheck.status === "error") return t("create.error.identifier.check");
     if (
       idCheck.status === "idle" &&

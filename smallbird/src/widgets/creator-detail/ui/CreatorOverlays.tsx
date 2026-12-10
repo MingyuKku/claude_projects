@@ -23,6 +23,8 @@ interface CreatorOverlaysProps {
   proposalCampaignIdx?: number;
   /** 공구형 캠페인 진행: 제안 창에 캠페인 목록 대신 보이는 기본 정보. */
   proposalCampaignSummary?: ProposalCampaignSummary;
+  /** 캠페인 진행: 상세에서 이 플랫폼의 계정에만 제안함. */
+  proposalPlatformIdx?: number;
   /** 공구형 캠페인 진행: 상세의 지수 분석에 공구 영향력 지수만 보임. */
   isGroupBuyCampaign?: boolean;
 }
@@ -34,6 +36,7 @@ export function CreatorOverlays({
   isDesktop,
   proposalCampaignIdx,
   proposalCampaignSummary,
+  proposalPlatformIdx,
   isGroupBuyCampaign,
 }: CreatorOverlaysProps) {
   const { detailCreator, saveTargets, proposeTargets } = overlays;
@@ -59,6 +62,7 @@ export function CreatorOverlays({
             onClose={overlays.closeDetail}
             onClickBookmark={overlays.toggleBookmark}
             onClickPropose={handleClickPropose}
+            proposalPlatformIdx={proposalPlatformIdx}
             isGroupBuyCampaign={isGroupBuyCampaign}
           />
         </div>
@@ -105,6 +109,7 @@ export function CreatorOverlays({
             onClose={overlays.closeDetail}
             onClickBookmark={overlays.toggleBookmark}
             onClickPropose={handleClickPropose}
+            proposalPlatformIdx={proposalPlatformIdx}
             isGroupBuyCampaign={isGroupBuyCampaign}
           />
           <ProposeSheet

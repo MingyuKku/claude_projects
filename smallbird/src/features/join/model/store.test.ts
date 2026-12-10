@@ -32,7 +32,11 @@ describe("join store", () => {
       idStatus: "possible",
     });
     expect(state.company.companyName).toBe("Acme");
-    expect(state.terms).toEqual({ service: true, privacy: false });
+    expect(state.terms).toEqual({
+      service: true,
+      privacy: false,
+      marketing: false,
+    });
   });
 
   it("moves between stages", () => {
@@ -56,6 +60,16 @@ describe("join store", () => {
       phoneNumber: "01011112222",
     });
     expect(company.companyContact).toBe("01011112222");
+  });
+
+  it("keeps only digits of the verified phone for the contact", () => {
+    const store = createJoinStore();
+    store.getState().applyCertSuccess({
+      certIdx: 7,
+      name: "홍길동",
+      phoneNumber: "010-1111-2222",
+    });
+    expect(store.getState().company.companyContact).toBe("01011112222");
   });
 
   it("resets to the initial state but keeps the SNS identity", () => {

@@ -38,6 +38,7 @@ describe("buildJoinPayload", () => {
       email: "a@b.co",
       termsAgreed: true,
       personalInformationCollectionAgreed: true,
+      marketingAgreed: false,
       companyName: "Acme",
       contact: "01099998888",
       companyRegistrationNumber: "1234567890",

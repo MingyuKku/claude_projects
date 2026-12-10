@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { generatePath, useNavigate } from "react-router";
 
 import {
   PROPOSAL_STATUSES,
@@ -16,7 +17,7 @@ import {
   SkeletonGroup,
   TableSkeleton,
 } from "@/shared/components/skeleton-presets";
-import { MEDIA_QUERY } from "@/shared/config";
+import { MEDIA_QUERY, ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery } from "@/shared/lib";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -81,6 +82,7 @@ export function MatchingStep({
   // 닫는 동안(드로어 애니메이션) 내용이 비지 않게 연 줄은 남기고 열림만 끔.
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const params = useMatchingParams();
+  const navigate = useNavigate();
   const { list, error, mutate } = useCampaignProposals({
     campaignIdx,
     status: params.status,
@@ -115,6 +117,7 @@ export function MatchingStep({
   }, [nextExpiry, mutate]);
   // 결제 화면은 목록 조회와 상관없이 엶(목록 오류에 막히지 않게).
   if (params.pay.length > 0) {
+    const [firstProposalIdx] = params.pay;
     return (
       <MatchingPaymentView
         key={params.pay.join(",")}
@@ -123,7 +126,11 @@ export function MatchingStep({
         isReadOnly={isReadOnly}
         renderMobileHeader={renderMobileHeader}
         renderCharge={renderCharge}
-        onBeforeCharge={() => savePendingPayment(campaignIdx, params.pay)}
+        onBeforeCharge={() =>
+          savePendingPayment(campaignIdx, params.pay, {
+            isFromChat: params.isFromChat,
+          })
+        }
         onClose={(isPaid) => {
           params.setPay([]);
           if (isPaid) {
@@ -131,6 +138,18 @@ export function MatchingStep({
             void mutate();
           }
         }}
+        onReturnToChat={
+          params.isFromChat
+            ? () => {
+                void mutate();
+                void navigate(
+                  generatePath(ROUTES.creatorChatRoom, {
+                    proposalIdx: String(firstProposalIdx),
+                  }),
+                );
+              }
+            : undefined
+        }
       />
     );
   }

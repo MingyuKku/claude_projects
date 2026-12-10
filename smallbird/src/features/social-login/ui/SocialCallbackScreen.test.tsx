@@ -57,6 +57,13 @@ describe("SocialCallbackScreen", () => {
     ).toBeInTheDocument();
   });
 
+  it("운영 승인 전 계정이면 승인 대기 state와 함께 로그인 화면으로 간다", async () => {
+    renderScreen(() => Promise.resolve({ status: "pending" }));
+    expect(
+      await screen.findByText('login page {"snsLoginPending":true}'),
+    ).toBeInTheDocument();
+  });
+
   it("실행이 던져도 로그인 실패 state와 함께 로그인 화면으로 간다", async () => {
     renderScreen(() => Promise.reject(new Error("network")));
     expect(

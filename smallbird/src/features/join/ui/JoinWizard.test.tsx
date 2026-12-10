@@ -297,18 +297,9 @@ describe("JoinWizard 회사 정보 단계", () => {
     expect(next).toBeDisabled();
 
     await user.type(screen.getByLabelText("회사명"), "빅링크");
-    // 본인인증에서 받은 번호가 채워져 있고, 지우고 다시 입력할 수 있음.
+    // 본인인증에서 받은 번호가 채워지고 고정됨.
     expect(screen.getByLabelText("담당자 연락처")).toHaveValue("01000000000");
-    await user.clear(screen.getByLabelText("담당자 연락처"));
-    await user.type(screen.getByLabelText("담당자 연락처"), "010-1234-5678");
-    expect(screen.getByLabelText("담당자 연락처")).toHaveValue("01012345678");
-    // 서버가 숫자 15자까지 받으므로 그보다 길게 입력해도 15자에서 멈춤.
-    await user.type(screen.getByLabelText("담당자 연락처"), "9012345678");
-    expect(screen.getByLabelText("담당자 연락처")).toHaveValue(
-      "010123456789012",
-    );
-    await user.clear(screen.getByLabelText("담당자 연락처"));
-    await user.type(screen.getByLabelText("담당자 연락처"), "01012345678");
+    expect(screen.getByLabelText("담당자 연락처")).toBeDisabled();
     await user.type(screen.getByLabelText("사업자 등록번호"), "12345678901");
     expect(screen.getByLabelText("사업자 등록번호")).toHaveValue("1234567890");
     // 이메일은 입력을 멈춘 지 300ms 뒤에 자동으로 중복확인함.
@@ -465,18 +456,22 @@ describe("JoinWizard 약관 단계", () => {
     get.mockResolvedValue({ category: [] });
   });
 
-  it("전체 동의는 두 항목을 함께 켜고 끄며, 한 항목을 끄면 전체도 꺼진다", async () => {
+  it("전체 동의는 선택 항목까지 함께 켜고 끄며, 한 항목을 끄면 전체도 꺼진다", async () => {
     const user = userEvent.setup();
     renderWizardWithRoutes();
     await skipToTerms(user);
     const all = screen.getByRole("checkbox", { name: /모든 항목에 동의/ });
     const service = screen.getByRole("checkbox", { name: /이용약관 동의/ });
     const privacy = screen.getByRole("checkbox", { name: /개인정보처리방침/ });
+    const marketing = screen.getByRole("checkbox", {
+      name: /마케팅 정보 이메일 수신 동의/,
+    });
 
     await user.click(all);
     expect(all).toBeChecked();
     expect(service).toBeChecked();
     expect(privacy).toBeChecked();
+    expect(marketing).toBeChecked();
 
     await user.click(service);
     expect(all).not.toBeChecked();
@@ -535,6 +530,55 @@ describe("JoinWizard 약관 단계", () => {
     );
     expect(onLinkSocial).toHaveBeenCalledWith(
       expect.objectContaining({ snsLinkToken: "tok" }),
+    );
+  });
+
+  it("마케팅 동의는 선택이라 필수 두 항목만 동의해도 가입되고 marketingAgreed는 false로 간다", async () => {
+    const user = userEvent.setup();
+    post.mockResolvedValue({ result: "success", userIdx: 7 });
+    renderWizardWithRoutes();
+    await skipToTerms(user);
+
+    expect(
+      screen.queryByRole("button", {
+        name: /마케팅 정보 이메일 수신 동의 보기/,
+      }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: /이용약관 동의/ }));
+    await user.click(
+      screen.getByRole("checkbox", { name: /개인정보처리방침/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "환영합니다" }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("path")).toHaveTextContent("/welcome"),
+    );
+    expect(post).toHaveBeenCalledWith(
+      "/join/1",
+      expect.objectContaining({
+        termsAgreed: true,
+        personalInformationCollectionAgreed: true,
+        marketingAgreed: false,
+      }),
+    );
+  });
+
+  it("마케팅 동의를 켜면 marketingAgreed가 true로 간다", async () => {
+    const user = userEvent.setup();
+    post.mockResolvedValue({ result: "success", userIdx: 7 });
+    renderWizardWithRoutes();
+    await skipToTerms(user);
+
+    await user.click(
+      screen.getByRole("checkbox", { name: /모든 항목에 동의/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "환영합니다" }));
+
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        "/join/1",
+        expect.objectContaining({ marketingAgreed: true }),
+      ),
     );
   });
 

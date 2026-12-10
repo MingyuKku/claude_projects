@@ -31,7 +31,7 @@ export function MatchingStepSlot(props: MatchingStepSlotProps) {
   const { isRequested, closeAlert } = usePaymentReturn({
     // 결제 화면이 다시 열리며 금액 안내(잔액 포함)를 새로 읽음.
     onReturned: () => Promise.resolve(),
-    nextSearchParams: pendingPay ? { pay: pendingPay } : undefined,
+    nextSearchParams: pendingPay ?? undefined,
   });
 
   return (

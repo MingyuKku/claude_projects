@@ -72,6 +72,7 @@
       "identifier": {
         "format": "6–20 characters: letters, numbers, underscores, dots.",
         "taken": "This ID is already taken.",
+        "denied": "This ID can't be used.",
         "needCheck": "Check ID availability.",
         "check": "Couldn't check the ID."
       },

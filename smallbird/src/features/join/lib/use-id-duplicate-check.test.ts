@@ -53,6 +53,13 @@ describe("useIdDuplicateCheck", () => {
     expect(patchAccount).toHaveBeenCalledWith({ idStatus: "wrong" });
   });
 
+  it("금지어가 들어간 아이디는 서버에 묻지 않고 denied로 바꾼다", async () => {
+    const { result, patchAccount } = setup();
+    await act(() => result.current.verifyId("myadmin01"));
+    expect(patchAccount).toHaveBeenCalledWith({ idStatus: "denied" });
+    expect(post).not.toHaveBeenCalled();
+  });
+
   it("요청이 실패하면 idCheckError를 내고, 지우면 사라진다", async () => {
     post.mockRejectedValue(new Error("network"));
     const { result } = setup();

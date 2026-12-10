@@ -17,6 +17,8 @@ interface SnsLoginRowProps {
   onErrorStart: () => void;
   /** 애플 팝업 뒤 로그인이 거절되거나 실패함. 다른 공급자는 복귀 화면이 로그인 화면에 실패 state를 넘김. */
   onFailLogin: () => void;
+  /** 애플 팝업 뒤 운영 승인 전 계정이라 거절됨. 다른 공급자는 복귀 화면이 로그인 화면에 승인 대기 state를 넘김. */
+  onPendingApproval: () => void;
   /** 주면 로그인을 시작하지 않고 이것만 호출함(크리에이터 탭). */
   onInterceptAction?: () => void;
 }
@@ -24,6 +26,7 @@ interface SnsLoginRowProps {
 export function SnsLoginRow({
   onErrorStart,
   onFailLogin,
+  onPendingApproval,
   onInterceptAction,
 }: SnsLoginRowProps) {
   const navigate = useNavigate();
@@ -41,6 +44,8 @@ export function SnsLoginRow({
       navigateToLanding();
     } else if (outcome.status === "needsLink") {
       void navigate(ROUTES.snsLink, { state: { snsData: outcome.snsData } });
+    } else if (outcome.status === "pending") {
+      onPendingApproval();
     } else if (outcome.status === "failed") {
       onFailLogin();
     }

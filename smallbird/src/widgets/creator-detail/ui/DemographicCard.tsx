@@ -2,9 +2,10 @@ import { formatNumber, useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Progress } from "@/shared/ui/progress";
 
+import { AGE_GROUPS } from "../model/constants";
+import { AgeBarChart } from "./AgeBarChart";
 import {
   METRIC_CARD_CLASS_NAME,
-  MetricComingSoon,
   MetricEmpty,
   MetricLegend,
   MetricTitle,
@@ -21,17 +22,33 @@ function formatRatio(value: number) {
 
 interface DemographicCardProps {
   genderRatio: CreatorMetrics["genderRatio"];
+  ageRatio: CreatorMetrics["ageRatio"];
 }
 
-export function DemographicCard({ genderRatio }: DemographicCardProps) {
+export function DemographicCard({
+  genderRatio,
+  ageRatio,
+}: DemographicCardProps) {
   const { t } = useTranslation("widgets/creator-detail");
   const genderTotal = genderRatio ? genderRatio.male + genderRatio.female : 0;
+  const hasAgeRatio =
+    ageRatio?.some(
+      ({ ageGroup, ratio }) =>
+        ratio > 0 && AGE_GROUPS.some((code) => code === ageGroup),
+    ) ?? false;
 
   return (
-    <section className={cn(METRIC_CARD_CLASS_NAME, "ds-gap-6")}>
+    // 시안 테두리는 안쪽이라 CSS 테두리 1px만큼 패딩을 줄임. 이 카드는 TAB·MO도 354(옆 카드는 350)라 부모의 350을 덮음.
+    <section
+      className={cn(METRIC_CARD_CLASS_NAME, "min-h-88.5! ds-gap-6 p-3.75")}
+    >
       <div className="flex flex-1 flex-col ds-gap-3">
         <MetricTitle title={t("metrics.title.demographic")} />
-        <MetricComingSoon />
+        {hasAgeRatio && ageRatio ? (
+          <AgeBarChart ageRatio={ageRatio} />
+        ) : (
+          <MetricEmpty />
+        )}
       </div>
       <div className="flex flex-col ds-gap-3">
         <MetricTitle

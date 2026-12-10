@@ -97,7 +97,7 @@ function renderSlot(entry: string) {
 
 describe("MatchingStepSlot", () => {
   it("충전 결제창에서 돌아오면 남겨 둔 대상으로 결제 화면을 다시 연다", async () => {
-    sessionStorage.setItem("matching-pending-payment:20", "2,3");
+    sessionStorage.setItem("matching-pending-payment:20", "pay=2%2C3");
     const router = renderSlot("/?isPaid=true");
 
     expect(await screen.findByText("충전 요청 완료")).toBeInTheDocument();
@@ -105,5 +105,15 @@ describe("MatchingStepSlot", () => {
       expect(router.state.location.search).toBe("?pay=2%2C3"),
     );
     expect(sessionStorage.getItem("matching-pending-payment:20")).toBeNull();
+  });
+
+  it("채팅에서 시작한 결제는 충전 뒤에도 채팅으로 돌아가도록 표시를 되돌린다", async () => {
+    sessionStorage.setItem("matching-pending-payment:20", "pay=2&from=chat");
+    const router = renderSlot("/?isPaid=true");
+
+    expect(await screen.findByText("충전 요청 완료")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(router.state.location.search).toBe("?pay=2&from=chat"),
+    );
   });
 });

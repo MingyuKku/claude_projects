@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { ROUTES } from "@/shared/config";
@@ -60,5 +61,25 @@ describe("app router", () => {
     expect(
       screen.getByRole("button", { name: "다시 시도" }),
     ).toBeInTheDocument();
+  });
+
+  it("에러 화면에서 홈으로 나갈 수 있다(다시 시도가 같은 오류를 되풀이해도 갇히지 않음)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const Boom = () => {
+      throw new Error("boom");
+    };
+    const router = createMemoryRouter(
+      [
+        { path: "/", element: <p>홈 화면</p> },
+        { path: "/broken", Component: Boom, ErrorBoundary: RouteErrorBoundary },
+      ],
+      { initialEntries: ["/broken"] },
+    );
+    render(<RouterProvider router={router} />);
+
+    await userEvent.click(await screen.findByRole("link", { name: "홈으로" }));
+
+    expect(await screen.findByText("홈 화면")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/");
   });
 });

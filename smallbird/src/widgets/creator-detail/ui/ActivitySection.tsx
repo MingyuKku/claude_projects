@@ -78,7 +78,10 @@ export function ActivitySection({ target, metrics }: ActivitySectionProps) {
             <MetricEmpty />
           )}
         </MetricCard>
-        <DemographicCard genderRatio={metrics.genderRatio} />
+        <DemographicCard
+          genderRatio={metrics.genderRatio}
+          ageRatio={metrics.ageRatio}
+        />
       </div>
       {/* 시안: 추이·댓글 카드는 모든 기기 230 고정(Figma 선은 안쪽이라 CSS 테두리 2px만큼 차트를 줄임). */}
       <div className="grid grid-cols-1 gap-3 *:h-57.5 tablet:grid-cols-2 tablet:gap-4">

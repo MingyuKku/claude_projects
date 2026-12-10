@@ -103,12 +103,15 @@ describe("canProceedFromCompany", () => {
 });
 
 describe("canSubmitTerms", () => {
-  it("needs both terms and a completed verification", () => {
-    const terms = { service: true, privacy: true };
+  it("needs both required terms and a completed verification", () => {
+    const terms = { service: true, privacy: true, marketing: false };
     expect(canSubmitTerms(terms, { certIdx: 3 })).toBe(true);
     expect(canSubmitTerms(terms, { certIdx: null })).toBe(false);
     expect(
-      canSubmitTerms({ service: true, privacy: false }, { certIdx: 3 }),
+      canSubmitTerms(
+        { service: true, privacy: false, marketing: true },
+        { certIdx: 3 },
+      ),
     ).toBe(false);
   });
 });

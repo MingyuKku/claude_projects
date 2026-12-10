@@ -9,7 +9,7 @@ import {
 import {
   formatAverageCount,
   formatCompactCount,
-  formatGroupBuyCount,
+  formatMetricCount,
   formatIndexScore,
 } from "./format-metrics";
 
@@ -49,16 +49,18 @@ describe("formatCompactCount", () => {
   );
 });
 
-describe("formatGroupBuyCount", () => {
+describe("formatMetricCount", () => {
   it("1만 미만은 그대로, 그 위는 K·M·B로 줄이고 값이 없으면 대시", () => {
-    expect(formatGroupBuyCount(null)).toBe("-");
-    expect(formatGroupBuyCount(999)).toBe("999");
-    expect(formatGroupBuyCount(9_999)).toBe("9,999");
-    expect(formatGroupBuyCount(12.34)).toBe("12.3");
-    expect(formatGroupBuyCount(10_000)).toBe("10K");
-    expect(formatGroupBuyCount(999_999)).toBe("999.9K");
-    expect(formatGroupBuyCount(1_200_000)).toBe("1.2M");
-    expect(formatGroupBuyCount(1_250_000_000)).toBe("1.2B");
+    expect(formatMetricCount(null)).toBe("-");
+    expect(formatMetricCount(999)).toBe("999");
+    expect(formatMetricCount(1_250)).toBe("1,250");
+    expect(formatMetricCount(9_999)).toBe("9,999");
+    expect(formatMetricCount(12.34)).toBe("12.3");
+    expect(formatMetricCount(10_000)).toBe("10K");
+    expect(formatMetricCount(999_999)).toBe("999.9K");
+    expect(formatMetricCount(1_200_000)).toBe("1.2M");
+    expect(formatMetricCount(1_000_000_000)).toBe("1B");
+    expect(formatMetricCount(1_250_000_000)).toBe("1.2B");
   });
 });
 

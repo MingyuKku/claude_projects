@@ -24,6 +24,7 @@ describe("join api", () => {
       email: "a@b.co",
       termsAgreed: true,
       personalInformationCollectionAgreed: true,
+      marketingAgreed: false,
       companyName: "Acme",
       contact: "010",
       companyRegistrationNumber: "1",

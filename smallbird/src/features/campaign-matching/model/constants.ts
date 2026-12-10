@@ -12,7 +12,11 @@ export const QUERY = {
   pay: "pay",
   /** 결제 화면 크리에이터 카드 쪽(2쪽부터). 새 탭·새로고침에도 같은 쪽이 열리게 주소에 둠. */
   payPage: "payPage",
+  /** 결제를 시작한 화면. 값이 `chat`이면 결제를 마친 뒤 그 제안의 채팅으로 돌아감. */
+  from: "from",
 } as const;
+
+export const PAYMENT_FROM_CHAT = "chat";
 
 /** 결제 화면에서 한 쪽에 보이는 크리에이터 수(시안). */
 export const PAYMENT_CARDS_PER_PAGE = 2;

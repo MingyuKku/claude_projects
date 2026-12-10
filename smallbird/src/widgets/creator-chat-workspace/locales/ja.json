@@ -25,5 +25,23 @@
     "reject": "辞退",
     "counter": "再提案",
     "accept": "承諾"
+  },
+  "filter": {
+    "action": "フィルター",
+    "title": "フィルター設定",
+    "stage": "進行タイプ",
+    "stageOption": {
+      "ALL": "すべて",
+      "PROPOSAL": "提案・交渉",
+      "IN_PROGRESS": "マッチング完了",
+      "MANUSCRIPT_CONFIRM": "原稿チェック",
+      "ENDED": "キャンペーン終了"
+    },
+    "campaign": "キャンペーン",
+    "campaignPlaceholder": "キャンペーンを選択",
+    "all": "すべて",
+    "apply": "適用",
+    "removeChip": "{{name}}を解除",
+    "campaignFallback": "キャンペーン {{idx}}"
   }
 }

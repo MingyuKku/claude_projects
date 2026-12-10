@@ -1,9 +1,7 @@
 import { tryit } from "radash";
 import { useRef, useState } from "react";
 
-import { checkAccountValue } from "@/entities/account";
-
-import { isUncheckableId } from "./create-form";
+import { checkAccountValue, isDeniedId } from "@/entities/account";
 
 import type { IdCheckStatus } from "./create-form";
 
@@ -23,9 +21,9 @@ export function useIdCheck() {
   }
 
   async function check(identifier: string) {
-    // 금지어는 서버에 묻지 않고 중복과 같은 문구로 알림(회원가입과 같음).
-    if (isUncheckableId(identifier)) {
-      setStatus("taken");
+    // 금지어는 서버에 묻지 않고 "사용할 수 없는" 아이디로 알림(회원가입과 같음).
+    if (isDeniedId(identifier)) {
+      setStatus("denied");
       return;
     }
     requestedIdRef.current = identifier;

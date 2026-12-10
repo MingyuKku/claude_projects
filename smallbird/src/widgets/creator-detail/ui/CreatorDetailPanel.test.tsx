@@ -28,6 +28,7 @@ const creator: CreatorViewModel = {
   avgCommentWriterCount: null,
   avgViewCount: null,
   avgCommentCount: null,
+  avgLikeCount: null,
   avgDailyVisitCount: null,
   expectedCost: null,
   isBookmarked: false,
@@ -54,14 +55,18 @@ function setup(
   layout: "desktop" | "mobile" = "desktop",
   row: CreatorViewModel = creator,
   isGroupBuyCampaign = false,
+  proposalPlatformIdx?: number,
 ) {
-  vi.mocked(serverApiV3.get).mockImplementation(((path: string) => {
+  vi.mocked(serverApiV3.get).mockImplementation(((
+    path: string,
+    options?: { params?: { platformIdx?: number; platformId?: string } },
+  ) => {
     switch (path) {
       case "/matching/influencer/detail":
         return Promise.resolve({
           userIdx: 1,
-          platformIdx: 1,
-          platformId: "haru",
+          platformIdx: options?.params?.platformIdx ?? 1,
+          platformId: options?.params?.platformId ?? "haru",
           nickname: "하루뷰티",
           profileImageUrl: null,
           categoryIdx: 5,
@@ -104,6 +109,10 @@ function setup(
               },
             ],
             genderRatio: { male: 48, female: 52 },
+            ageRatio: [
+              { ageGroup: "20", ratio: 30 },
+              { ageGroup: "30", ratio: 60 },
+            ],
           },
         });
       case "/matching/influencer/merged/follower-country":
@@ -192,6 +201,7 @@ function setup(
     }
   }) as never);
   const onClickBookmark = vi.fn();
+  const onClickPropose = vi.fn();
   render(
     <SWRConfig value={{ provider: () => new Map() }}>
       <CreatorDetailPanel
@@ -199,11 +209,13 @@ function setup(
         layout={layout}
         onClose={vi.fn()}
         onClickBookmark={onClickBookmark}
+        onClickPropose={onClickPropose}
+        proposalPlatformIdx={proposalPlatformIdx}
         isGroupBuyCampaign={isGroupBuyCampaign}
       />
     </SWRConfig>,
   );
-  return { user: userEvent.setup(), onClickBookmark };
+  return { user: userEvent.setup(), onClickBookmark, onClickPropose };
 }
 
 describe("CreatorDetailPanel", () => {
@@ -231,6 +243,12 @@ describe("CreatorDetailPanel", () => {
     expect(
       screen.getByRole("progressbar", { name: "성별 비율" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "30대 60%" }).style.height).toBe(
+      "100%",
+    );
+    expect(screen.getByRole("img", { name: "20대 30%" }).style.height).toBe(
+      "50%",
+    );
     expect(screen.getByText("조회수")).toBeInTheDocument();
     expect(screen.getByText("좋아요 수")).toBeInTheDocument();
   });
@@ -281,6 +299,43 @@ describe("CreatorDetailPanel", () => {
       expect(screen.queryByText("패션")).not.toBeInTheDocument(),
     );
     expect(await screen.findByText("뷰티")).toBeInTheDocument();
+  });
+
+  it("캠페인 플랫폼이 없으면 다른 플랫폼 탭에서도 그 계정으로 제안한다", async () => {
+    const { user, onClickPropose } = setup();
+    await user.click(await screen.findByRole("tab", { name: "유튜브" }));
+
+    const propose = screen.getByRole("button", { name: "캠페인 제안" });
+    await waitFor(() => expect(propose).toBeEnabled());
+    await user.click(propose);
+
+    expect(onClickPropose).toHaveBeenCalledWith(
+      expect.objectContaining({ platformIdx: 3, platformId: "haru_tube" }),
+    );
+  });
+
+  it("캠페인 플랫폼이 정해지면 다른 플랫폼 탭에서는 제안할 수 없고 돌아오면 다시 할 수 있다", async () => {
+    const { user, onClickPropose } = setup("desktop", creator, false, 1);
+    const propose = await screen.findByRole("button", { name: "캠페인 제안" });
+    await waitFor(() => expect(propose).toBeEnabled());
+
+    await user.click(screen.getByRole("tab", { name: "유튜브" }));
+    // 상세를 다 읽은 뒤에도 꺼져 있어야 플랫폼 때문임.
+    await waitFor(() =>
+      expect(serverApiV3.get).toHaveBeenCalledWith(
+        "/matching/influencer/merged/account-metrics",
+        { params: { platformIdx: 3, platformId: "haru_tube", categoryIdx: 5 } },
+      ),
+    );
+    expect(await screen.findByText("73,027")).toBeInTheDocument();
+    expect(propose).toBeDisabled();
+
+    await user.click(screen.getByRole("tab", { name: "인스타그램" }));
+    await waitFor(() => expect(propose).toBeEnabled());
+    await user.click(propose);
+    expect(onClickPropose).toHaveBeenCalledWith(
+      expect.objectContaining({ platformIdx: 1, platformId: "haru" }),
+    );
   });
 
   it("다른 플랫폼 탭은 그 플랫폼의 핸들로 다시 읽는다", async () => {

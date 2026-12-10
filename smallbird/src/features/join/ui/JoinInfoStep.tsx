@@ -35,9 +35,14 @@ type PasswordAgainMessage = "empty" | "passwordMismatch" | "passwordMatch";
 
 /** 중복확인 상태 중 안내 문구가 있는 것만 고름. */
 function isIdStatusWithMessage(
-  status: CheckStatus,
-): status is "wrong" | "possible" | "needCheck" {
-  return status === "wrong" || status === "possible" || status === "needCheck";
+  status: CheckStatus | "denied",
+): status is "wrong" | "denied" | "possible" | "needCheck" {
+  return (
+    status === "wrong" ||
+    status === "denied" ||
+    status === "possible" ||
+    status === "needCheck"
+  );
 }
 
 function resolvePasswordAgainMessage(
@@ -77,7 +82,8 @@ export function JoinInfoStep() {
   // 비밀번호 확인의 "비어 있음" 안내는 입력란에 포커스했다가 비운 채 벗어난 뒤에만 보임.
   const [isPasswordAgainTouched, setIsPasswordAgainTouched] = useState(false);
 
-  const isIdError = Boolean(idFormatError) || idStatus === "wrong";
+  const isIdError =
+    Boolean(idFormatError) || idStatus === "wrong" || idStatus === "denied";
   const isIdPossible = idStatus === "possible";
   let idMessage = "";
   if (idFormatError) idMessage = t(`info.${idFormatError}`);

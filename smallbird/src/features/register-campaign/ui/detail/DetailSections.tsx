@@ -88,6 +88,13 @@ export function DetailSections({
   const { draft } = detail;
   const { info, creator, conditions, policy } = draft;
   const productType = detail.productType ?? "BRAND";
+  const isPick = (detail.serviceType ?? "PICK") === "PICK";
+  // 시안은 시작 - 종료인데 픽형은 시작일만 보임(모집형은 시안대로 둘 다).
+  const startText = formatDateText(info.startDate);
+  const periodRange = isPick
+    ? `${startText} ~`
+    : `${startText} - ${formatDateText(detail.endDate)}`;
+  const periodText = info.startDate ? periodRange : "-";
 
   const won = (amount: number | null) =>
     amount === null ? "-" : t("payment.won", { amount: formatNumber(amount) });
@@ -115,11 +122,7 @@ export function DetailSections({
       >
         <DetailRow label={t("detail.info.name")}>{info.name || "-"}</DetailRow>
         <DetailRow label={t("detail.info.type")}>{typeLabel}</DetailRow>
-        <DetailRow label={t("detail.info.period")}>
-          {info.startDate
-            ? `${formatDateText(info.startDate)} - ${formatDateText(detail.endDate)}`
-            : "-"}
-        </DetailRow>
+        <DetailRow label={t("detail.info.period")}>{periodText}</DetailRow>
         <DetailRow label={t("detail.info.code")}>
           {detail.campaignCode}
         </DetailRow>

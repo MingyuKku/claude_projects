@@ -27,6 +27,22 @@ describe("LoginPage 소셜 로그인 실패 안내", () => {
     ).toBeInTheDocument();
   });
 
+  it("복귀 화면이 승인 대기 state를 넘기면 승인 검토중 알럿을 열고 실패 문구는 보이지 않으며 state는 지운다", async () => {
+    const router = renderLogin({ snsLoginPending: true });
+    expect(
+      await screen.findByText("빅버드 광고주 회원 검토중"),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.state).toBeNull());
+    expect(screen.getByText("빅버드 광고주 회원 검토중")).toBeInTheDocument();
+    expect(
+      screen.queryByText("로그인하지 못했습니다. 다시 시도해 주세요."),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "확인" }));
+    expect(
+      screen.queryByText("빅버드 광고주 회원 검토중"),
+    ).not.toBeInTheDocument();
+  });
+
   it("state가 없으면 안내를 보이지 않는다", () => {
     renderLogin();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

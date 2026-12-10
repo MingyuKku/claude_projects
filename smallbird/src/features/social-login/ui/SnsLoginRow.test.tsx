@@ -20,12 +20,17 @@ function SnsLinkProbe() {
 function renderRow() {
   const onErrorStart = vi.fn();
   const onFailLogin = vi.fn();
+  const onPendingApproval = vi.fn();
   const router = createMemoryRouter(
     [
       {
         path: ROUTES.login,
         element: (
-          <SnsLoginRow onErrorStart={onErrorStart} onFailLogin={onFailLogin} />
+          <SnsLoginRow
+            onErrorStart={onErrorStart}
+            onFailLogin={onFailLogin}
+            onPendingApproval={onPendingApproval}
+          />
         ),
       },
       { path: ROUTES.main, element: <p>main page</p> },
@@ -34,7 +39,7 @@ function renderRow() {
     { initialEntries: [ROUTES.login] },
   );
   render(<RouterProvider router={router} />);
-  return { onErrorStart, onFailLogin };
+  return { onErrorStart, onFailLogin, onPendingApproval };
 }
 
 async function clickApple() {
@@ -77,6 +82,14 @@ describe("SnsLoginRow 애플 로그인", () => {
     await clickApple();
     await vi.waitFor(() => expect(onFailLogin).toHaveBeenCalledOnce());
     expect(onErrorStart).not.toHaveBeenCalled();
+  });
+
+  it("운영 승인 전 계정이면 로그인 실패가 아니라 승인 대기로 알린다", async () => {
+    vi.mocked(loginWithApple).mockResolvedValueOnce({ status: "pending" });
+    const { onFailLogin, onPendingApproval } = renderRow();
+    await clickApple();
+    await vi.waitFor(() => expect(onPendingApproval).toHaveBeenCalledOnce());
+    expect(onFailLogin).not.toHaveBeenCalled();
   });
 
   it("SDK 오류는 시작 실패 안내로 알린다", async () => {

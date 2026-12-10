@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { isRouteErrorResponse, useRouteError } from "react-router";
+import { isRouteErrorResponse, Link, useRouteError } from "react-router";
 
 import { NotFoundPage } from "@/pages/not-found";
+import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { NotFoundError } from "@/shared/lib";
 
@@ -40,13 +41,22 @@ export function RouteErrorBoundary() {
     <main role="alert" className="p-8">
       <h1 className="text-xl font-semibold">{t("error.title")}</h1>
       <p className="mt-2 text-sm text-neutral-600">{message}</p>
-      <button
-        type="button"
-        className="mt-4 rounded-md border px-3 py-1.5 text-sm"
-        onClick={() => window.location.reload()}
-      >
-        {t("action.retry")}
-      </button>
+      {/* 다시 시도는 같은 요청을 되풀이하므로 서버 오류가 계속되면 벗어날 수 없음. 홈은 세션 확인이 실패해도 비로그인으로 열림. */}
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          className="rounded-md border px-3 py-1.5 text-sm"
+          onClick={() => window.location.reload()}
+        >
+          {t("action.retry")}
+        </button>
+        <Link
+          to={ROUTES.home}
+          className="rounded-md border px-3 py-1.5 text-sm"
+        >
+          {t("action.goHome")}
+        </Link>
+      </div>
     </main>
   );
 }

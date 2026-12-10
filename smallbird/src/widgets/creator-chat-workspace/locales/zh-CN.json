@@ -25,5 +25,23 @@
     "reject": "拒绝",
     "counter": "重新提案",
     "accept": "接受"
+  },
+  "filter": {
+    "action": "筛选",
+    "title": "筛选设置",
+    "stage": "进行类型",
+    "stageOption": {
+      "ALL": "全部",
+      "PROPOSAL": "提案·协商",
+      "IN_PROGRESS": "匹配完成",
+      "MANUSCRIPT_CONFIRM": "稿件审核",
+      "ENDED": "活动已结束"
+    },
+    "campaign": "活动",
+    "campaignPlaceholder": "选择活动",
+    "all": "全部",
+    "apply": "应用",
+    "removeChip": "取消{{name}}",
+    "campaignFallback": "活动 {{idx}}"
   }
 }

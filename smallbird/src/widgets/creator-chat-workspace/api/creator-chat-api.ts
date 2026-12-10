@@ -4,10 +4,12 @@ import { useBuyerAccountChanges } from "@/entities/inquiry";
 import { isApiError, serverApiV3 } from "@/shared/api";
 
 import {
+  transformCreatorChatCampaignsToViewModels,
   transformCreatorChatsToViewModels,
   transformCreatorTimeline,
 } from "../lib/transform";
 import {
+  creatorChatCampaignListSchema,
   creatorChatListSchema,
   creatorInquiryListSchema,
   creatorProposalListSchema,
@@ -15,6 +17,7 @@ import {
 } from "../model/schema";
 
 import type { CreatorChatViewModel } from "../model/types";
+import type { CreatorChatFilters } from "../model/use-creator-chat-filters";
 
 /**
  * 서버 최대치. ponytail: 채팅이 100건을 넘으면 넘는 채팅방은 목록에 안 보이고, 크리에이터 문의가 100건을 넘으면
@@ -30,10 +33,18 @@ export function isCreatorMessagesKey(key: unknown) {
   return Array.isArray(key) && key[0] === TIMELINE_KEY;
 }
 
-export async function fetchCreatorChats(keyword: string) {
+export async function fetchCreatorChats(
+  keyword: string,
+  { stage, campaignIdx }: CreatorChatFilters,
+) {
   const [chats, proposals, inquiries] = await Promise.all([
     serverApiV3.get("/creator-chat", {
-      params: { ...(keyword ? { keyword } : {}), pageSize: PAGE_LIMIT },
+      params: {
+        ...(keyword ? { keyword } : {}),
+        ...(stage ? { stage } : {}),
+        ...(campaignIdx ? { campaignIdx } : {}),
+        pageSize: PAGE_LIMIT,
+      },
     }),
     serverApiV3.get("/matching/influencer/proposal"),
     serverApiV3.get("/help/influencer-inquiry", {
@@ -55,10 +66,17 @@ export async function fetchCreatorChats(keyword: string) {
  * 크리에이터 채팅 목록. 크리에이터가 메시지를 보내거나 제안에 답하면 그 크리에이터 문의 계정 Firestore 문서가 바뀌므로
  * 목록의 크리에이터를 구독해 바뀌면 목록과 열린 대화를 다시 받음.
  */
-export function useCreatorChats(keyword: string) {
+export function useCreatorChats(
+  keyword: string,
+  { stage, campaignIdx }: CreatorChatFilters = {},
+) {
   const { data, error, isLoading, mutate } = useSWR(
-    ["creator-chats", keyword] as const,
-    ([, value]) => fetchCreatorChats(value),
+    ["creator-chats", keyword, stage, campaignIdx] as const,
+    ([, value, selectedStage, selectedCampaignIdx]) =>
+      fetchCreatorChats(value, {
+        stage: selectedStage,
+        campaignIdx: selectedCampaignIdx,
+      }),
   );
   const { mutate: mutateGlobal } = useSWRConfig();
   useBuyerAccountChanges(
@@ -71,6 +89,19 @@ export function useCreatorChats(keyword: string) {
     },
   );
   return { chats: data, isLoading, isError: Boolean(error), mutate };
+}
+
+async function fetchCreatorChatCampaigns() {
+  const campaigns = await serverApiV3.get("/creator-chat/campaigns");
+  return transformCreatorChatCampaignsToViewModels(
+    creatorChatCampaignListSchema.parse(campaigns),
+  );
+}
+
+/** 필터의 캠페인 선택지. 채팅이 하나라도 있는 캠페인만 옴. 못 받아도 목록은 그대로 보이므로 선택지만 비움. */
+export function useCreatorChatCampaigns() {
+  const { data } = useSWR("creator-chat-campaigns", fetchCreatorChatCampaigns);
+  return data ?? [];
 }
 
 export async function fetchCreatorTimeline(

@@ -34,7 +34,7 @@ export function useIdDuplicateCheck({
       return;
     }
     if (isDeniedId(value)) {
-      patchAccount({ idStatus: "wrong" });
+      patchAccount({ idStatus: "denied" });
       return;
     }
     setIdFormatError(null);

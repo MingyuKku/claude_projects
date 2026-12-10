@@ -715,6 +715,38 @@ describe("매칭 결제", () => {
     );
   });
 
+  it("채팅에서 시작한 결제는 완료 알림의 확인이 그 제안의 채팅으로 돌아간다", async () => {
+    mockPreview(0);
+    const user = userEvent.setup();
+    const router = renderStep("/?pay=2&from=chat");
+
+    await screen.findAllByText("633,000원");
+    await user.click(screen.getByRole("checkbox", { name: /결제에 동의/ }));
+    await user.click(screen.getByRole("button", { name: "결제" }));
+
+    expect(screen.queryByRole("button", { name: "확인" })).toBeNull();
+    await user.click(
+      await screen.findByRole("button", { name: "채팅으로 돌아가기" }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/creators/chat/2"),
+    );
+  });
+
+  it("결제 화면을 취소로 닫으면 채팅에서 시작했다는 표시도 주소에서 지운다", async () => {
+    mockPreview(0);
+    const user = userEvent.setup();
+    const router = renderStep("/?pay=2&from=chat");
+
+    await screen.findAllByText("633,000원");
+    await user.click(screen.getByRole("button", { name: "취소" }));
+
+    await waitFor(() =>
+      expect(router.state.location.search).not.toContain("from="),
+    );
+    expect(router.state.location.pathname).toBe("/");
+  });
+
   it("크리에이터 카드 쪽 이동은 주소에 쪽을 남겨 새 탭에서도 같은 쪽이 열린다", async () => {
     const preview = paymentPreview(0);
     vi.mocked(serverApiV3.post).mockImplementation((path: string) =>

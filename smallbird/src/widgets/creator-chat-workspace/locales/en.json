@@ -25,5 +25,23 @@
     "reject": "Decline",
     "counter": "Counter",
     "accept": "Accept"
+  },
+  "filter": {
+    "action": "Filter",
+    "title": "Filter Settings",
+    "stage": "Progress type",
+    "stageOption": {
+      "ALL": "All",
+      "PROPOSAL": "Negotiating",
+      "IN_PROGRESS": "Matched",
+      "MANUSCRIPT_CONFIRM": "Draft Review",
+      "ENDED": "Campaign ended"
+    },
+    "campaign": "Campaign",
+    "campaignPlaceholder": "Select a campaign",
+    "all": "All",
+    "apply": "Apply",
+    "removeChip": "Remove {{name}}",
+    "campaignFallback": "Campaign {{idx}}"
   }
 }

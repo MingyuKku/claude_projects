@@ -6,6 +6,7 @@ import { LoginForm, resolveBrand } from "@/features/login";
 import {
   SnsLoginRow,
   snsLoginFailedStateSchema,
+  snsLoginPendingStateSchema,
 } from "@/features/social-login";
 import { TermsDialog, useTermsDialog } from "@/features/view-terms";
 import { HISTORY_BACK } from "@/shared/config";
@@ -36,22 +37,26 @@ export function LoginPage() {
 
   const [tab, setTab] = useState<LoginTab>(DEFAULT_LOGIN_TAB);
   const [isQuestionOpen, setIsQuestionOpen] = useState(false);
-  const [lockedUserId, setLockedUserId] = useState<string | null>(null);
   const [isComingSoonOpen, setIsComingSoonOpen] = useState(false);
   const hasFailedState = snsLoginFailedStateSchema.safeParse(
     location.state,
   ).success;
+  const hasPendingState = snsLoginPendingStateSchema.safeParse(
+    location.state,
+  ).success;
+  // 승인 검토중 알럿. 아이디·비밀번호 로그인과 소셜 로그인이 함께 씀. 복귀 화면이 승인 대기 state와 함께 보내면 처음부터 엶.
+  const [isLockedOpen, setIsLockedOpen] = useState(hasPendingState);
   // 복귀 화면이 실패 state와 함께 보내면 처음부터 로그인 실패 안내를 보임.
   const [snsError, setSnsError] = useState<SnsError | null>(() =>
     hasFailedState ? "login" : null,
   );
 
-  // 새로고침·뒤로가기로 같은 안내가 다시 뜨지 않게 방문 기록의 실패 state를 지움(안내는 위 state로 유지).
+  // 새로고침·뒤로가기로 같은 안내가 다시 뜨지 않게 방문 기록의 실패·승인 대기 state를 지움(안내는 위 state로 유지).
   useEffect(() => {
-    if (hasFailedState) {
+    if (hasFailedState || hasPendingState) {
       void navigate(location.pathname, { replace: true, state: null });
     }
-  }, [hasFailedState, location.pathname, navigate]);
+  }, [hasFailedState, hasPendingState, location.pathname, navigate]);
 
   // 펫플레이는 주 색상만 바뀜. 버튼·탭 밑줄이 쓰는 --primary를 덮어쓰고,
   // 디자인 시스템처럼 hover는 주 색상보다 밝게 파생함.
@@ -136,12 +141,13 @@ export function LoginPage() {
                   {/* 탭이 바뀌면 입력값과 오류 문구를 비움. */}
                   <LoginForm
                     key={tab}
-                    onAccountLocked={setLockedUserId}
+                    onAccountLocked={() => setIsLockedOpen(true)}
                     onInterceptAction={openComingSoon}
                   />
                   <SnsLoginRow
                     onErrorStart={() => setSnsError("start")}
                     onFailLogin={() => setSnsError("login")}
+                    onPendingApproval={() => setIsLockedOpen(true)}
                     onInterceptAction={openComingSoon}
                   />
                   {snsError && (
@@ -180,8 +186,8 @@ export function LoginPage() {
         onClose={terms.closeTerms}
       />
       <LockedAlertDialog
-        isOpen={lockedUserId !== null}
-        onClose={() => setLockedUserId(null)}
+        isOpen={isLockedOpen}
+        onClose={() => setIsLockedOpen(false)}
       />
       <ComingSoonAlertDialog
         isOpen={isComingSoonOpen}

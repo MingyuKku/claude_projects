@@ -25,6 +25,12 @@ export interface CreatorChatViewModel {
   hasUnread: boolean;
 }
 
+/** 필터 선택지의 캠페인. `GET /creator-chat/campaigns`로 받은, 채팅이 있는 캠페인. */
+export interface CreatorChatCampaign {
+  campaignIdx: number;
+  name: string | null;
+}
+
 export type CreatorTimelineItem =
   | { kind: "message"; key: string; message: InquiryMessageViewModel }
   | { kind: "offer"; key: string; round: ProposalRound; isLatest: boolean };

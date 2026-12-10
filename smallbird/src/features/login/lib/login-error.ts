@@ -9,6 +9,7 @@ const HTTP_FORBIDDEN = 403;
 
 // 서버는 401에는 camelCase, 403에는 SCREAMING_CASE 사유를 보냄.
 const REASON_LOCKED = "ACCOUNT_LOCKED";
+const REASON_NOT_APPROVED = "ACCOUNT_NOT_APPROVED";
 const REASON_LOCKED_TEMPORARILY = "accountLocked";
 const REASON_REJECTED = "accountRejected";
 const REASON_EXITED = "accountExited";
@@ -60,7 +61,9 @@ export function mapLoginError(
   const reason = data?.reason;
 
   // 서버가 이 사유를 여러 상태 코드로 보내므로 상태보다 먼저 확인함.
-  if (reason === REASON_LOCKED) return LOCKED_RESULT;
+  if (reason === REASON_LOCKED || reason === REASON_NOT_APPROVED) {
+    return LOCKED_RESULT;
+  }
 
   if (status === HTTP_UNAUTHORIZED) {
     if (reason === REASON_LOCKED_TEMPORARILY && data?.time) {

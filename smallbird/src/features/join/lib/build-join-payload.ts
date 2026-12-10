@@ -26,6 +26,7 @@ export function buildJoinPayload(
     email: account.email,
     termsAgreed: terms.service,
     personalInformationCollectionAgreed: terms.privacy,
+    marketingAgreed: terms.marketing,
     companyName: company.companyName,
     contact: company.companyContact,
     companyRegistrationNumber: company.companyRegistrationNumber,

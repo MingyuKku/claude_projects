@@ -1,6 +1,30 @@
 import type { CreatorChatStatus } from "./types";
 import type { ChatListBadge } from "@/shared/components/chat-list";
 
+/** 필터 옵션 순서는 시안을 따름(제안·협상 → 매칭 완료 → 원고 컨펌 → 캠페인 완료). */
+export const CHAT_STAGES = [
+  "PROPOSAL",
+  "IN_PROGRESS",
+  "MANUSCRIPT_CONFIRM",
+  "ENDED",
+] as const;
+
+/** 서버 진행 단계(`GET /creator-chat`의 `stage`). */
+export type CreatorChatStage = (typeof CHAT_STAGES)[number];
+
+export const STATUS_BY_STAGE = {
+  PROPOSAL: "negotiation",
+  IN_PROGRESS: "inProgress",
+  MANUSCRIPT_CONFIRM: "contentConfirm",
+  ENDED: "ended",
+} satisfies Record<CreatorChatStage, CreatorChatStatus>;
+
+export function isCreatorChatStage(
+  value: string | null,
+): value is CreatorChatStage {
+  return CHAT_STAGES.some((stage) => stage === value);
+}
+
 export const STATUS_BADGE_VARIANT = {
   negotiation: "green",
   inProgress: "blue",
@@ -17,3 +41,9 @@ export const STATUS_BADGE_CLASS_NAME: Partial<
 
 /** 목록 검색어 주소 쿼리. */
 export const KEYWORD_PARAM = "q";
+
+/** 진행 유형 필터 주소 쿼리(서버 `stage` 값). */
+export const STAGE_PARAM = "stage";
+
+/** 캠페인 필터 주소 쿼리(`campaignIdx`). */
+export const CAMPAIGN_PARAM = "campaign";

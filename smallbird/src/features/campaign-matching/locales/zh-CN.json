@@ -158,7 +158,8 @@
       "title": "匹配完成",
       "description": "支付已完成，匹配已确认。",
       "cancel": "取消",
-      "confirm": "确定"
+      "confirm": "确定",
+      "backToChat": "返回聊天"
     },
     "conflict": "有无法支付的创作者，请重新确认金额。",
     "failed": "支付失败，请稍后再试。",

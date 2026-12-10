@@ -1,24 +1,20 @@
 import { isProposalStatus } from "@/entities/campaign-progress";
 import { transformInquiryMessagesToViewModels } from "@/entities/inquiry";
 
+import { isCreatorChatStage, STATUS_BY_STAGE } from "../model/constants";
+
 import type {
+  CreatorChatCampaignList,
   CreatorChatList,
   CreatorInquiryList,
   CreatorProposalList,
   CreatorTimeline,
 } from "../model/schema";
 import type {
-  CreatorChatStatus,
+  CreatorChatCampaign,
   CreatorChatViewModel,
   CreatorTimelineItem,
 } from "../model/types";
-
-const STATUS_BY_STAGE: Record<string, CreatorChatStatus> = {
-  PROPOSAL: "negotiation",
-  IN_PROGRESS: "inProgress",
-  MANUSCRIPT_CONFIRM: "contentConfirm",
-  ENDED: "ended",
-};
 
 const PROPOSAL_OFFER = "PROPOSAL_OFFER";
 
@@ -72,7 +68,9 @@ export function transformCreatorChatsToViewModels(
       brandName: chat.brandName,
       campaignName: chat.campaignName,
       creatorThreadUserIdx: creatorByThread.get(chat.threadIdx) ?? null,
-      status: STATUS_BY_STAGE[chat.stage] ?? null,
+      status: isCreatorChatStage(chat.stage)
+        ? STATUS_BY_STAGE[chat.stage]
+        : null,
       rawStage: chat.stage,
       lastMessageAt: toDate(chat.lastMessageAt),
       hasUnread: chat.hasUnread,
@@ -109,4 +107,13 @@ export function transformCreatorTimeline(
       round: message.proposal,
     };
   });
+}
+
+export function transformCreatorChatCampaignsToViewModels(
+  campaigns: CreatorChatCampaignList,
+): CreatorChatCampaign[] {
+  return campaigns.map((campaign) => ({
+    campaignIdx: campaign.campaignIdx,
+    name: campaign.campaignName,
+  }));
 }

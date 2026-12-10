@@ -1,6 +1,10 @@
 import { devtools } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
 
+import { digitsOnly } from "@/entities/account";
+
+import { CONTACT_MAX_DIGITS } from "./constants";
+
 import type {
   AccountFields,
   CompanyFields,
@@ -28,7 +32,7 @@ export interface JoinActions {
   patchCompany: (patch: Partial<CompanyFields>) => void;
   patchTerms: (patch: Partial<TermsFields>) => void;
   setStage: (stage: JoinStage) => void;
-  /** The contact number defaults to the verified phone; the company step lets the user change it. */
+  /** The contact number is the verified phone, digits only. The company step locks it when it is not empty. */
   applyCertSuccess: (success: CertSuccess) => void;
   reset: () => void;
 }
@@ -65,7 +69,7 @@ function createInitialState(tokenData: SnsTokenData | null): JoinState {
       mailorderFileName: "",
       mailorderFileSize: "",
     },
-    terms: { service: false, privacy: false },
+    terms: { service: false, privacy: false, marketing: false },
     stage: "info",
     tokenData,
   };
@@ -107,7 +111,10 @@ export function createJoinStore(tokenData: SnsTokenData | null = null) {
               },
               company: {
                 ...state.company,
-                companyContact: success.phoneNumber,
+                companyContact: digitsOnly(
+                  success.phoneNumber,
+                  CONTACT_MAX_DIGITS,
+                ),
               },
             }),
             false,

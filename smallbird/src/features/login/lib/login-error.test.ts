@@ -26,6 +26,15 @@ describe("mapLoginError", () => {
     });
   });
 
+  it.each([401, 403])(
+    "%i + ACCOUNT_NOT_APPROVED 는 승인 대기 안내로 보낸다",
+    (status) => {
+      expect(mapLoginError(status, { reason: "ACCOUNT_NOT_APPROVED" })).toEqual(
+        { message: null, isLocked: true, isExpired: false },
+      );
+    },
+  );
+
   it("401 + accountExited 는 탈퇴 문구", () => {
     expect(mapLoginError(401, { reason: "accountExited" })).toEqual({
       message: { code: "exited" },

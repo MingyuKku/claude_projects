@@ -9,10 +9,15 @@ import { Trans, useTranslation } from "@/shared/i18n";
 /** 가입의 마지막 화면. 승인 대기 중이라는 안내만 함. */
 export function WelcomePage() {
   const { t } = useTranslation("pages/welcome");
+  const { t: tCommon } = useTranslation();
   const navigate = useNavigate();
 
   function handleClickBrowse() {
     navigate(ROUTES.home);
+  }
+
+  function handleClickLogin() {
+    navigate(ROUTES.login);
   }
 
   return (
@@ -32,17 +37,26 @@ export function WelcomePage() {
           </div>
         </div>
 
-        <div className="mb-5 h-12 w-full tablet:mb-0">
-          <AuthButton
-            color="primary"
-            className="gap-2"
-            onClick={handleClickBrowse}
-          >
-            <AuthText as="span" size="md" tone="inherit">
-              {t("browse")}
-            </AuthText>
-            <img src={chevronRightWhite} alt="" className="size-4" />
-          </AuthButton>
+        <div className="mb-5 flex w-full flex-col gap-3 tablet:mb-0">
+          <div className="h-12 w-full">
+            <AuthButton
+              color="primary"
+              className="gap-2"
+              onClick={handleClickBrowse}
+            >
+              <AuthText as="span" size="md" tone="inherit">
+                {t("browse")}
+              </AuthText>
+              <img src={chevronRightWhite} alt="" className="size-4" />
+            </AuthButton>
+          </div>
+          <div className="h-12 w-full">
+            <AuthButton color="light" onClick={handleClickLogin}>
+              <AuthText as="span" size="md" tone="inherit">
+                {tCommon("action.login")}
+              </AuthText>
+            </AuthButton>
+          </div>
         </div>
       </div>
     </main>

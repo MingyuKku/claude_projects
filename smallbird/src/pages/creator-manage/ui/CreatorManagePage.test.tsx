@@ -178,7 +178,7 @@ describe("CreatorManagePage", () => {
     expect(cells.getByText("@haru_beauty")).toBeInTheDocument();
     expect(cells.getByText("유튜브")).toBeInTheDocument();
     expect(cells.getByText("뷰티")).toBeInTheDocument();
-    expect(cells.getByText("1.2K")).toBeInTheDocument();
+    expect(cells.getByText("1,234")).toBeInTheDocument();
     expect(cells.getByText("41.2")).toBeInTheDocument();
     // 공구 지수·예측 비용·희망 비용은 값이 없어 대시.
     expect(cells.getAllByText("-")).toHaveLength(3);

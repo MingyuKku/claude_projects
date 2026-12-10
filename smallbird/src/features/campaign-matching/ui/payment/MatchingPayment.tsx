@@ -49,6 +49,8 @@ interface MatchingPaymentProps {
   onCharge: () => void;
   /** 취소·완료 뒤 목록으로. */
   onClose: (isPaid: boolean) => void;
+  /** 있으면 완료 알림의 확인이 목록 대신 이 동작(채팅으로 돌아가기)을 함. */
+  onReturnToChat?: () => void;
 }
 
 // 크리에이터 매칭 결제.
@@ -59,6 +61,7 @@ export function MatchingPayment({
   isReadOnly,
   onCharge,
   onClose,
+  onReturnToChat,
 }: MatchingPaymentProps) {
   const { t } = useTranslation("features/campaign-matching");
   const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
@@ -235,8 +238,14 @@ export function MatchingPayment({
             <AlertDialogCancel onClick={() => onClose(true)}>
               {t("payment.completed.cancel")}
             </AlertDialogCancel>
-            <AlertDialogAction onClick={() => onClose(true)}>
-              {t("payment.completed.confirm")}
+            <AlertDialogAction
+              onClick={onReturnToChat ?? (() => onClose(true))}
+            >
+              {t(
+                onReturnToChat
+                  ? "payment.completed.backToChat"
+                  : "payment.completed.confirm",
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

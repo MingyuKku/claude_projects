@@ -26,8 +26,8 @@ export function formatCompactCount(value: number) {
   return formatNumber(value);
 }
 
-/** 공구형 탐색 표의 수치. 1만 미만은 그대로, 그 위는 `K`·`M`·`B`. */
-export function formatGroupBuyCount(value: number | null) {
+/** 표·카드의 팔로워 등 수치. 1만 미만은 그대로, 그 위는 `K`·`M`·`B`. */
+export function formatMetricCount(value: number | null) {
   if (value === null) return EMPTY_VALUE;
   if (value < TEN_THOUSAND) return formatNumber(value, COMPACT_OPTIONS);
   if (value < BILLION) return formatCompactCount(value);

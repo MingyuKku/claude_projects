@@ -34,6 +34,7 @@
     "idCheckError": "Error checking ID",
     "idStatus": {
       "wrong": "ID already in use.",
+      "denied": "This ID can't be used.",
       "possible": "ID available.",
       "needCheck": "Check ID availability"
     },
@@ -101,6 +102,9 @@
       "privacy": {
         "label": "(Required) Privacy Policy",
         "title": "Privacy Policy"
+      },
+      "marketing": {
+        "label": "(Optional) Agree to marketing emails"
       }
     }
   }

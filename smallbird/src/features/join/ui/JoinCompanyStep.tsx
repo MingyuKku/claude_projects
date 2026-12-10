@@ -81,6 +81,9 @@ export function JoinCompanyStep() {
   ) {
     emailMessage = t(`company.emailStatus.${account.emailStatus}`);
   }
+  // 인증 번호가 있으면 담당자 연락처를 고정함(시안). 서버가 번호를 안 줬을 때만 직접 입력함.
+  const isContactLocked =
+    digitsOnly(account.phoneNumber, CONTACT_MAX_DIGITS) !== "";
   const canSubmit = canProceedFromCompany(account, company);
 
   function handleClickBack() {
@@ -143,6 +146,7 @@ export function JoinCompanyStep() {
                 inputMode="numeric"
                 aria-label={t("company.contact")}
                 placeholder={t("company.noDashPlaceholder")}
+                disabled={isContactLocked}
                 value={company.companyContact}
                 onChange={(event) =>
                   patchCompany({
