@@ -11,10 +11,6 @@
   "closeDetail": "关闭创作者信息",
   "advertiser": "广告主",
   "deletedMessage": "消息已删除。",
-  "messagePlaceholder": "输入咨询内容（最多3,000字）",
-  "revisionPlaceholder": "输入修改要求（最多3,000字）",
-  "send": "发送",
-  "sendFailed": "处理失败，请重试。",
   "status": {
     "negotiation": "提案·协商",
     "inProgress": "活动进行中",

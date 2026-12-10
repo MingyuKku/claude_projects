@@ -10,6 +10,8 @@ interface ManuscriptSubmitCardProps {
   manuscriptMapId: number;
   /** 원고 제목(없으면 기본 문구). */
   title: string | null;
+  /** 내려받는 버전(ORIGINAL·CLIENT_EDIT). */
+  version: string;
   /** MO는 내려받기 메뉴를 드로어로. */
   isMobile: boolean;
   isMine: boolean;
@@ -25,6 +27,7 @@ export function ManuscriptSubmitCard({
   campaignIdx,
   manuscriptMapId,
   title,
+  version,
   isMobile,
   isMine,
   isDecisionShown,
@@ -38,6 +41,7 @@ export function ManuscriptSubmitCard({
       campaignIdx={campaignIdx}
       manuscriptMapId={manuscriptMapId}
       title={title}
+      version={version}
       isMobile={isMobile}
       isMine={isMine}
     >

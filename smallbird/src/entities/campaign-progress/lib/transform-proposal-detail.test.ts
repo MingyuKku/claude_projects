@@ -99,7 +99,7 @@ describe("transformProposalConversation", () => {
     ]);
   });
 
-  it("원고 제출 메시지는 refId가 있을 때만 원고 카드 값을 붙인다", () => {
+  it("원고 제출(원본)·직권 수정 완료(수정본) 메시지는 refId가 있을 때만 원고 카드 값을 붙인다", () => {
     const response = proposalMessagesSchema.parse({
       messages: [
         {
@@ -108,6 +108,11 @@ describe("transformProposalConversation", () => {
           manuscriptTitle: "1회차 원고",
         },
         message(2, "예전 제출", "MANUSCRIPT_SUBMIT"),
+        {
+          ...message(3, "원고 수정이 완료되었습니다.", "REVISION_REQUEST"),
+          refId: 5906,
+          manuscriptTitle: "1회차 원고",
+        },
       ],
     });
 
@@ -115,6 +120,10 @@ describe("transformProposalConversation", () => {
       transformProposalConversation(response).messages.map(
         (item) => item.manuscript,
       ),
-    ).toEqual([{ manuscriptMapId: 5905, title: "1회차 원고" }, null]);
+    ).toEqual([
+      { manuscriptMapId: 5905, title: "1회차 원고", version: "ORIGINAL" },
+      null,
+      { manuscriptMapId: 5906, title: "1회차 원고", version: "CLIENT_EDIT" },
+    ]);
   });
 });

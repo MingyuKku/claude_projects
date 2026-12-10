@@ -71,14 +71,19 @@ beforeEach(() => {
 });
 
 describe("크리에이터 검색 진입", () => {
-  it("로그인하지 않았으면 로그인으로 이동한다", async () => {
+  it("로그인하지 않아도 검색 화면에 들어와 로그인 버튼을 보여 준다", async () => {
     mockSessionError(new ApiError(401, undefined));
     const router = await renderRoute(
       `${ROUTES.creatorSearch}?platform=instagram`,
     );
 
-    await screen.findByLabelText("아이디");
-    expect(router.state.location.pathname).toBe(ROUTES.login);
+    expect(
+      await screen.findByText("해당하는 크리에이터가 없습니다."),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(ROUTES.creatorSearch);
+    expect(
+      screen.getAllByRole("button", { name: "로그인" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("권한이 있으면 셸 안에서 검색 화면을 보여 주고 LNB 현재 위치를 표시한다", async () => {

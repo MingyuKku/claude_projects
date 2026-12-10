@@ -1,0 +1,12 @@
+{
+  "guest": {
+    "title": "会員登録が必要",
+    "description": "この機能は会員登録後に利用できます。",
+    "action": "無料会員登録"
+  },
+  "member": {
+    "title": "利用中のメンバーシップなし",
+    "description": "この機能はPICK型の購読後に利用できます。",
+    "action": "購読"
+  }
+}

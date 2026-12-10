@@ -95,7 +95,8 @@ export function CampaignProgressPage() {
               <CreatorSearchStep
                 campaignIdx={detail.campaignIdx}
                 isReadOnly={locks.isNewActionClosed}
-                userName={session.displayName}
+                isFinalEnded={locks.isFinalEnded}
+                session={session}
                 groupBuyMetrics={getGroupBuyMetricSet(detail)}
                 bookmarkPlatformIdx={getBookmarkPlatformIdx(detail)}
                 proposalCampaignSummary={
@@ -243,6 +244,7 @@ export function CampaignProgressPage() {
                 campaignIdx={detail.campaignIdx}
                 myName={session.displayName}
                 isReadOnly={locks.isNewActionClosed}
+                isChatClosed={locks.isFinalEnded}
                 isGroupBuy={detail.productType === "GROUP_BUY"}
                 renderMobileHeader={(actions, title) => (
                   <ProgressMobileHeader

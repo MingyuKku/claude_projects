@@ -1,3 +1,4 @@
+import { toManuscriptCardVersion } from "./manuscript-card-version";
 import { isResultType } from "./round-status";
 
 import type {
@@ -11,8 +12,21 @@ import type {
 } from "../model/manuscript-detail-schema";
 import type { z } from "zod";
 
-const SUBMIT_TYPE = "MANUSCRIPT_SUBMIT";
 const PROPOSAL_OFFER = "PROPOSAL_OFFER";
+
+function toSubmission(
+  message: z.infer<typeof manuscriptChatSchema>["messages"][number],
+) {
+  const version = toManuscriptCardVersion(message.messageType);
+  return version && message.refId !== null
+    ? {
+        manuscriptMapId: message.refId,
+        status: message.manuscriptCheckStatus ?? "",
+        title: message.manuscriptTitle,
+        version,
+      }
+    : null;
+}
 
 // 삭제된 메시지는 뺌(매칭 대화와 같음).
 export function transformManuscriptConversation(
@@ -37,14 +51,7 @@ export function transformManuscriptConversation(
                 fileType: message.fileType,
               }
             : null,
-        submission:
-          message.messageType === SUBMIT_TYPE && message.refId !== null
-            ? {
-                manuscriptMapId: message.refId,
-                status: message.manuscriptCheckStatus ?? "",
-                title: message.manuscriptTitle,
-              }
-            : null,
+        submission: toSubmission(message),
         proposal:
           message.refType === PROPOSAL_OFFER && message.proposalRound !== null
             ? {

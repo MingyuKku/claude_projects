@@ -117,12 +117,16 @@ function LocationProbe() {
   return <output data-testid="search">{search}</output>;
 }
 
-function setup(path = "/creators/search") {
+// `context`는 레이아웃이 내리는 세션. 비회원은 null.
+function setup(
+  path = "/creators/search",
+  context: unknown = { displayName: "김빅링크" },
+) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <SWRConfig value={{ provider: () => new Map() }}>
         <Routes>
-          <Route element={<Outlet context={{ displayName: "김빅링크" }} />}>
+          <Route element={<Outlet context={context} />}>
             <Route path="/creators/search" element={<CreatorSearchPage />} />
           </Route>
         </Routes>
@@ -1031,5 +1035,62 @@ describe("CreatorSearchPage 상세 필터", () => {
     await user.click(screen.getByRole("button", { name: "닫기" }));
     expect(screen.queryByText("상세 필터 설정")).not.toBeInTheDocument();
     expect(screen.getByText("하루뷰티").closest("[inert]")).toBeNull();
+  });
+});
+
+describe("CreatorSearchPage 이용 등급", () => {
+  it("비회원은 즐겨찾기를 누르면 회원가입 안내가 뜨고 저장하지 않는다", async () => {
+    const user = setup("/creators/search", null);
+
+    await user.click(
+      await screen.findByRole("button", { name: "미나홈 즐겨찾기" }),
+    );
+
+    expect(await screen.findByText("회원가입 필요")).toBeInTheDocument();
+    expect(serverApiV3.post).not.toHaveBeenCalled();
+  });
+
+  it("체험이 끝난 미구독 회원은 상위 10명만 보고 즐겨찾기를 누르면 구독 안내가 뜬다", async () => {
+    items = Array.from({ length: 12 }, (_, index) => ({
+      ...MINA,
+      userIdx: 100 + index,
+      platformId: `creator_${index}`,
+      nickname: `크리에이터${index}`,
+    }));
+    const base = vi.mocked(serverApiV3.get).getMockImplementation()!;
+    vi.mocked(serverApiV3.get).mockImplementation(((
+      path: string,
+      ...rest: unknown[]
+    ) => {
+      if (path === "/mypage/subscription/subscriptions")
+        return Promise.resolve([]);
+      if (path === "/mypage/account/master")
+        return Promise.resolve({
+          result: true,
+          user: {
+            identifier: "tester",
+            email: "tester@example.com",
+            certification: { certIdx: 1, name: "홍길동", phoneNumber: "010" },
+            created: "2020-01-01 00:00",
+          },
+        });
+      return (base as (...args: unknown[]) => unknown)(path, ...rest);
+    }) as never);
+    const user = setup("/creators/search", {
+      displayName: "김빅링크",
+      authority: "MASTER",
+    });
+
+    await screen.findByText("크리에이터9");
+    expect(screen.queryByText("크리에이터10")).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "크리에이터0 즐겨찾기" }),
+    );
+
+    expect(
+      await screen.findByText("이용 중인 멤버십 없음"),
+    ).toBeInTheDocument();
+    expect(serverApiV3.post).not.toHaveBeenCalled();
   });
 });

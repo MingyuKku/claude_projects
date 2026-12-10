@@ -1,0 +1,12 @@
+{
+  "guest": {
+    "title": "需要注册",
+    "description": "注册后即可使用此功能。",
+    "action": "免费注册"
+  },
+  "member": {
+    "title": "暂无会员资格",
+    "description": "订阅PICK型后即可使用此功能。",
+    "action": "订阅"
+  }
+}

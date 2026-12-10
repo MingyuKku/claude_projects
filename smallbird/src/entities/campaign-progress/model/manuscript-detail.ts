@@ -25,6 +25,8 @@ export interface ManuscriptSubmission {
   /** 그 회차의 지금 상태(서버 코드). CHECK면 아직 결정 전. */
   status: string;
   title: string | null;
+  /** 이 카드가 내려받는 버전: 크리에이터 제출은 원본(ORIGINAL), 광고주 직권 수정 완료는 수정본(CLIENT_EDIT). */
+  version: string;
 }
 
 export interface ManuscriptConversation {

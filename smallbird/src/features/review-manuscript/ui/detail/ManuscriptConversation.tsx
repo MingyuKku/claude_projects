@@ -140,13 +140,17 @@ export function ManuscriptConversation({
       campaignIdx={campaignIdx}
       manuscriptMapId={submission?.manuscriptMapId ?? mapId}
       title={submission?.title ?? null}
+      // 회차 정보 없는 예전 대화의 카드는 크리에이터 제출이라 원본.
+      version={submission?.version ?? "ORIGINAL"}
       isMobile={isMobile}
       isMine={isMine}
       // 회차 정보가 없는 예전 대화는 가장 최근 제출에만 카드를 붙여 결정 버튼을 보임.
       // 결정은 지금 연 회차에만(승인·수정 API가 이 회차 기준).
       isDecisionShown={
         !submission ||
-        (UNDECIDED_STATUSES.includes(submission.status) &&
+        // 광고주 직권 수정 완료 카드는 내려받기만(결정은 크리에이터 제출 카드에서).
+        (submission.version === "ORIGINAL" &&
+          UNDECIDED_STATUSES.includes(submission.status) &&
           submission.manuscriptMapId === mapId)
       }
       canDecide={canDecide}

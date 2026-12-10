@@ -13,6 +13,7 @@ import type featuresChangePassword from "../../features/change-password/locales/
 import type featuresChargeBigbirdMoney from "../../features/charge-bigbird-money/locales/ko.json";
 import type featuresCheckoutSubscription from "../../features/checkout-subscription/locales/ko.json";
 import type featuresConfirmPosting from "../../features/confirm-posting/locales/ko.json";
+import type featuresCreatorAccess from "../../features/creator-access/locales/ko.json";
 import type featuresDeleteCampaign from "../../features/delete-campaign/locales/ko.json";
 import type featuresEditAccountProfile from "../../features/edit-account-profile/locales/ko.json";
 import type featuresEditBankAccount from "../../features/edit-bank-account/locales/ko.json";
@@ -100,6 +101,7 @@ declare module "i18next" {
       "features/charge-bigbird-money": typeof featuresChargeBigbirdMoney;
       "features/checkout-subscription": typeof featuresCheckoutSubscription;
       "features/confirm-posting": typeof featuresConfirmPosting;
+      "features/creator-access": typeof featuresCreatorAccess;
       "features/delete-campaign": typeof featuresDeleteCampaign;
       "features/edit-account-profile": typeof featuresEditAccountProfile;
       "features/edit-bank-account": typeof featuresEditBankAccount;

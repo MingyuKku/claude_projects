@@ -198,7 +198,10 @@ afterEach(() => {
 // 충전 화면은 다른 feature라 페이지가 넘기는 자리만 그림.
 function renderStep(
   entry: string,
-  { isReadOnly = false }: { isReadOnly?: boolean } = {},
+  {
+    isReadOnly = false,
+    isChatClosed = false,
+  }: { isReadOnly?: boolean; isChatClosed?: boolean } = {},
 ) {
   const router = createMemoryRouter(
     [
@@ -209,6 +212,7 @@ function renderStep(
             campaignIdx={20}
             myName="tester"
             isReadOnly={isReadOnly}
+            isChatClosed={isChatClosed}
             isGroupBuy={false}
             renderMobileHeader={(actions) => actions}
             renderCharge={() => <p>충전 화면</p>}
@@ -412,6 +416,81 @@ describe("매칭 상세보기", () => {
     expect(await screen.findByText("250,000원")).toBeInTheDocument();
     expect(screen.getByText("모집중")).toBeInTheDocument();
     expect(screen.queryByText("희망 업로드일")).not.toBeInTheDocument();
+  });
+
+  async function openMatchedDetail(
+    options: Parameters<typeof renderStep>[1] = {},
+    target = { idx: 4, name: "빅링크" },
+  ) {
+    const user = userEvent.setup();
+    const getMock = vi.mocked(serverApiV3.get).getMockImplementation()!;
+    vi.mocked(serverApiV3.get).mockImplementation(((
+      path: string,
+      config: unknown,
+    ) =>
+      getMock(
+        path.replace(`/proposal/${target.idx}/`, "/proposal/1/"),
+        config as never,
+      )) as never);
+    vi.mocked(serverApiV3.post).mockResolvedValue({});
+    renderStep("/?tab=list", options);
+    await screen.findAllByText(target.name);
+    await user.click(
+      screen.getAllByRole("button", {
+        name: `${target.name} 매칭 내역 보기`,
+      })[0]!,
+    );
+    await screen.findByText("금액 조정 가능할까요?");
+    return user;
+  }
+
+  it("매칭 완료 건은 협상 단계 안내 대신 입력창을 보이고, 보낸 글을 매칭 대화로 보낸다", async () => {
+    const user = await openMatchedDetail();
+
+    expect(screen.queryByText("캠페인 제안 및 협상 단계")).toBeNull();
+    await user.type(
+      screen.getByRole("textbox", { name: /문의 내용을 입력하세요/ }),
+      "배송 일정 알려 주세요{Enter}",
+    );
+
+    await waitFor(() =>
+      expect(serverApiV3.post).toHaveBeenCalledWith(
+        "/matching/influencer/proposal/4/message",
+        { body: "배송 일정 알려 주세요", attachmentIdx: null },
+      ),
+    );
+  });
+
+  it("후속 처리 기간(신규 동작만 마감)에도 매칭 완료 건은 입력창을 보인다", async () => {
+    await openMatchedDetail({ isReadOnly: true });
+    expect(
+      screen.getByRole("textbox", { name: /문의 내용을 입력하세요/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("최종 종료된 캠페인은 매칭 완료 건도 입력창이 없다", async () => {
+    await openMatchedDetail({ isReadOnly: true, isChatClosed: true });
+    expect(
+      screen.queryByRole("textbox", { name: /문의 내용을 입력하세요/ }),
+    ).toBeNull();
+  });
+
+  it("결제 전 수락 건은 협상 단계 안내와 함께 입력창을 보인다", async () => {
+    await openMatchedDetail({}, { idx: 2, name: "초록숲" });
+
+    expect(screen.getByText("캠페인 제안 및 협상 단계")).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: /문의 내용을 입력하세요/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("재협상 중인 건은 입력창 없이 협상 단계 안내를 보인다", async () => {
+    await openDetail();
+
+    expect(screen.getByText("캠페인 제안 및 협상 단계")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: /문의 내용을 입력하세요/ }),
+    ).toBeNull();
   });
 
   it("크리에이터가 보낸 이미지·동영상은 첨부 썸네일로 보인다", async () => {

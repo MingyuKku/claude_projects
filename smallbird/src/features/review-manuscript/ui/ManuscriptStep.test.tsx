@@ -1098,6 +1098,16 @@ describe("원고컨펌 부가서비스 결제", () => {
         message(2, "확인했습니다", true),
         submitted(3, 10, "CHECK", "2회차 리뷰"),
         submitted(4, 11, "CHECK", "다른 회차"),
+        // 광고주 직권 수정 완료도 같은 회차(10)의 카드지만 내려받기만.
+        {
+          ...submitted(5, 10, "CHECK", "2회차 수정본"),
+          ...message(5, "원고 수정이 완료되었습니다.", true),
+          messageType: "REVISION_REQUEST",
+          refType: "MANUSCRIPT_MAP",
+          refId: 10,
+          manuscriptCheckStatus: "CHECK",
+          manuscriptTitle: "2회차 수정본",
+        },
       ],
     };
     const user = userEvent.setup();
@@ -1116,7 +1126,8 @@ describe("원고컨펌 부가서비스 결제", () => {
     );
     expect(
       screen.getAllByRole("button", { name: "원고 내려받기" }),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
+    expect(screen.getByText("2회차 수정본")).toBeInTheDocument();
   });
 
   it.each([
@@ -1189,15 +1200,12 @@ describe("원고컨펌 부가서비스 결제", () => {
       await screen.findByRole("button", { name: "원고 내려받기" }),
     );
     const drawer = await screen.findByRole("dialog");
-    expect(
-      await within(drawer).findByText("원본 PDF로 다운로드"),
-    ).toBeInTheDocument();
-    expect(
-      within(drawer).getByText("수정본 Word로 다운로드"),
-    ).toBeInTheDocument();
+    expect(await within(drawer).findByText("PDF 다운로드")).toBeInTheDocument();
+    // 제출 카드는 원본 한 버전의 PDF·Word 두 줄만.
+    expect(within(drawer).getAllByText(/ 다운로드$/)).toHaveLength(2);
     expect(screen.queryByRole("menu")).toBeNull();
 
-    await user.click(within(drawer).getByText("원본 PDF로 다운로드"));
+    await user.click(within(drawer).getByText("PDF 다운로드"));
     await waitFor(() =>
       expect(serverApiV3.download).toHaveBeenCalledWith(
         "/campaign/20/posting/10/download",
@@ -1206,49 +1214,67 @@ describe("원고컨펌 부가서비스 결제", () => {
     );
   });
 
-  it("원고 카드 내려받기는 원본·수정본의 PDF·Word를 보이고 고른 파일을 받는다", async () => {
-    // PC 폭(모든 미디어 쿼리 참): 메뉴로 열림. MO는 드로어.
-    const originalMatchMedia = window.matchMedia;
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: true,
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }));
-    onTestFinished(() => {
-      window.matchMedia = originalMatchMedia;
-    });
-    vi.mocked(serverApiV3.download).mockResolvedValue({
-      blob: new Blob(["<html></html>"]),
-      fileName: null,
-    });
-    URL.createObjectURL = vi.fn(() => "blob:x");
-    URL.revokeObjectURL = vi.fn();
-    const user = userEvent.setup();
-    renderStep("/?tab=list");
-    await user.click(
-      (
-        await screen.findAllByRole("button", { name: "하루뷰티 상세 보기" })
-      )[0] as HTMLElement,
-    );
+  it.each([
+    ["크리에이터 제출", null, "ORIGINAL"],
+    ["광고주 직권 수정 완료", "REVISION_REQUEST", "CLIENT_EDIT"],
+  ])(
+    "%s 원고 카드 내려받기는 그 버전(%s→%s)의 PDF·Word만 보이고 고른 파일을 받는다",
+    async (_, messageType, version) => {
+      if (messageType)
+        chatResponse = {
+          ...CHAT,
+          messages: [
+            {
+              ...message(1, "원고 수정이 완료되었습니다.", true),
+              messageType,
+              refType: "MANUSCRIPT_MAP",
+              refId: 10,
+              manuscriptCheckStatus: "PROCEEDING",
+              manuscriptTitle: "1회차 리뷰",
+            },
+          ],
+        };
+      // PC 폭(모든 미디어 쿼리 참): 메뉴로 열림. MO는 드로어.
+      const originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      onTestFinished(() => {
+        window.matchMedia = originalMatchMedia;
+      });
+      vi.mocked(serverApiV3.download).mockResolvedValue({
+        blob: new Blob(["<html></html>"]),
+        fileName: null,
+      });
+      URL.createObjectURL = vi.fn(() => "blob:x");
+      URL.revokeObjectURL = vi.fn();
+      const user = userEvent.setup();
+      renderStep("/?tab=list");
+      await user.click(
+        (
+          await screen.findAllByRole("button", { name: "하루뷰티 상세 보기" })
+        )[0] as HTMLElement,
+      );
 
-    await user.click(
-      await screen.findByRole("button", { name: "원고 내려받기" }),
-    );
-    const items = await screen.findAllByRole("menuitem");
-    expect(items.map((item) => item.textContent)).toEqual([
-      "원본 PDF로 다운로드",
-      "원본 Word로 다운로드",
-      "수정본 PDF로 다운로드",
-      "수정본 Word로 다운로드",
-    ]);
+      await user.click(
+        await screen.findByRole("button", { name: "원고 내려받기" }),
+      );
+      const items = await screen.findAllByRole("menuitem");
+      expect(items.map((item) => item.textContent)).toEqual([
+        "PDF 다운로드",
+        "Word 다운로드",
+      ]);
 
-    await user.click(screen.getByText("수정본 Word로 다운로드"));
-    await waitFor(() =>
-      expect(serverApiV3.download).toHaveBeenCalledWith(
-        "/campaign/20/posting/10/download",
-        { params: { version: "CLIENT_EDIT", format: "WORD" } },
-      ),
-    );
-  });
+      await user.click(screen.getByText("Word 다운로드"));
+      await waitFor(() =>
+        expect(serverApiV3.download).toHaveBeenCalledWith(
+          "/campaign/20/posting/10/download",
+          { params: { version, format: "WORD" } },
+        ),
+      );
+    },
+  );
 });

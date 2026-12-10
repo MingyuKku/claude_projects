@@ -3,8 +3,11 @@ import { useState } from "react";
 import { isSameTargets, useRefreshCreatorDetail } from "@/entities/creator";
 
 import type { CreatorViewModel } from "@/entities/creator";
+import type { CreatorAccess } from "@/features/creator-access";
 
 interface UseCreatorOverlaysOptions {
+  /** 이용 등급. 허용하지 않는 기능을 누르면 창 대신 안내 알럿을 엶. */
+  access: CreatorAccess;
   /** 목록에서 보고 있는 폴더. null이면 `전체`. */
   folderIdx: number | null;
   /** 저장·해제한 뒤 보고 있는 목록을 다시 읽음. */
@@ -17,6 +20,7 @@ interface UseCreatorOverlaysOptions {
 
 /** 상세·즐겨찾기 저장·해제·캠페인 제안 창의 여닫힘. 화면은 `CreatorOverlays`가 그림. */
 export function useCreatorOverlays({
+  access,
   folderIdx,
   onReloadList,
   onDeselect,
@@ -38,6 +42,15 @@ export function useCreatorOverlays({
   const [proposeTargets, setProposeTargets] = useState<
     CreatorViewModel[] | null
   >(null);
+  const [isAccessAlertOpen, setIsAccessAlertOpen] = useState(false);
+
+  // 허용하지 않는 등급은 동작 대신 안내 알럿을 엶.
+  function allow<T>(isAllowed: boolean, action: (value: T) => void) {
+    return (value: T) => {
+      if (isAllowed) action(value);
+      else setIsAccessAlertOpen(true);
+    };
+  }
 
   // 제안 창은 열 때의 크리에이터를 들고 있어, 창 위에서 바꾼 저장 표시를 맞춰 줌.
   function syncBookmark(changed: CreatorViewModel[], isBookmarked: boolean) {
@@ -73,17 +86,25 @@ export function useCreatorOverlays({
     /** TAB·MO에서 목록을 덮는 창이 열려 있음. */
     hasPanel:
       detailCreator !== null || saveTargets !== null || proposeTargets !== null,
-    openDetail: setDetailCreator,
-    openSave: setSaveTargets,
+    isAccessAlertOpen,
+    isGuestAccess: access.level === "guest",
+    openAccessAlert: () => setIsAccessAlertOpen(true),
+    closeAccessAlert: () => setIsAccessAlertOpen(false),
+    openDetail: allow(access.canViewDetail, setDetailCreator),
+    openSave: allow(access.canBookmark, setSaveTargets),
     /** 목록의 해제는 보고 있는 폴더에서만 뺌. */
-    openRemove: (targets: CreatorViewModel[]) => openRemove(targets, folderIdx),
+    openRemove: allow(access.canBookmark, (targets: CreatorViewModel[]) =>
+      openRemove(targets, folderIdx),
+    ),
     /** 꺼 둔 환경에서는 없음(버튼 비활성). */
-    openPropose: isProposalEnabled ? setProposeTargets : undefined,
+    openPropose: isProposalEnabled
+      ? allow(access.canPropose, setProposeTargets)
+      : undefined,
     /** 상세·제안 창은 폴더와 상관없는 화면이라 모든 폴더에서 뺌. */
-    toggleBookmark: (creator: CreatorViewModel) => {
+    toggleBookmark: allow(access.canBookmark, (creator: CreatorViewModel) => {
       if (creator.isBookmarked) openRemove([creator], null);
       else setSaveTargets([creator]);
-    },
+    }),
     closeDetail: () => setDetailCreator(null),
     closeSave: () => setSaveTargets(null),
     closeRemove: () => setRemoveTargets(null),

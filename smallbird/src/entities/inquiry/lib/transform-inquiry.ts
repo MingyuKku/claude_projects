@@ -175,17 +175,22 @@ export function transformInquiryMessageToViewModel(
   };
 }
 
-const MANUSCRIPT_SUBMIT = "MANUSCRIPT_SUBMIT";
+// 원고 카드 메시지 종류 → 내려받는 버전: 크리에이터 제출은 원본, 광고주 직권 수정 완료(ref = 광고주 수정본)는 수정본.
+const MANUSCRIPT_CARD_VERSIONS: Record<string, string> = {
+  MANUSCRIPT_SUBMIT: "ORIGINAL",
+  REVISION_REQUEST: "CLIENT_EDIT",
+};
 const PROPOSAL_OFFER = "PROPOSAL_OFFER";
 
 function parseManuscriptCard(
   message: InquiryMessage,
 ): InquiryManuscriptCard | null {
-  if (message.messageType !== MANUSCRIPT_SUBMIT || message.refId == null)
-    return null;
+  const version = MANUSCRIPT_CARD_VERSIONS[message.messageType ?? ""];
+  if (!version || message.refId == null) return null;
   return {
     manuscriptMapId: message.refId,
     title: message.manuscriptTitle ?? null,
+    version,
   };
 }
 

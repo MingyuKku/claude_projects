@@ -1031,8 +1031,25 @@ describe("transformInquiryMessageToViewModel: 원고·제안 카드", () => {
     expect(viewModel.manuscript).toEqual({
       manuscriptMapId: 5801,
       title: "1회차 원고",
+      version: "ORIGINAL",
     });
     expect(viewModel.proposal).toBeNull();
+  });
+
+  it("광고주 직권 수정 완료 메시지도 원고 카드이고 수정본을 내려받는다", () => {
+    const viewModel = transformInquiryMessageToViewModel(
+      message({
+        messageType: "REVISION_REQUEST",
+        refType: "MANUSCRIPT_MAP",
+        refId: 5890,
+        manuscriptTitle: "제목",
+      }),
+    );
+    expect(viewModel.manuscript).toEqual({
+      manuscriptMapId: 5890,
+      title: "제목",
+      version: "CLIENT_EDIT",
+    });
   });
 
   it("제안 카드 메시지에 라운드 값을 담는다", () => {

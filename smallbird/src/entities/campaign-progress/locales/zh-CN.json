@@ -11,7 +11,7 @@
       "original": "原稿",
       "edited": "修改稿"
     },
-    "item": "以{{format}}下载{{version}}"
+    "item": "{{format}} 下载"
   },
   "offer": {
     "badge": {

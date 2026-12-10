@@ -14,6 +14,7 @@ import {
   useRowSelection,
   useCreatorTerms,
 } from "@/entities/creator";
+import { limitCreatorList, useCreatorAccess } from "@/features/creator-access";
 import {
   BasicFilterPanel,
   BasicFilterSelects,
@@ -57,7 +58,9 @@ export function CreatorSearchPage() {
   const { term } = useCreatorTerms();
   const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   const isDesktop = useMediaQuery(MEDIA_QUERY.desktop);
-  const session = useOutletContext<SessionViewModel>();
+  // 비회원은 로그인 없는 검색을 여는 때(`IS_GUEST_CREATOR_SEARCH_ENABLED`)만 들어옴.
+  const session = useOutletContext<SessionViewModel | null>();
+  const access = useCreatorAccess(session);
   const params = useSearchPageParams();
   const platformOptions = useMatchingPlatforms();
   const categoryOptions = useMatchingCategories();
@@ -99,24 +102,28 @@ export function CreatorSearchPage() {
   );
   const isOptionsLoading =
     platformOptions.isLoading || categoryOptions.isLoading;
-  const list: CreatorListView = {
-    ...search,
-    isLoading: search.isLoading || isOptionsLoading,
-    isError:
-      search.isError || platformOptions.isError || categoryOptions.isError,
-    reload: () =>
-      Promise.all([
-        search.reload(),
-        platformOptions.reload(),
-        categoryOptions.reload(),
-      ]),
-  };
+  const list: CreatorListView = limitCreatorList(
+    {
+      ...search,
+      isLoading: search.isLoading || isOptionsLoading,
+      isError:
+        search.isError || platformOptions.isError || categoryOptions.isError,
+      reload: () =>
+        Promise.all([
+          search.reload(),
+          platformOptions.reload(),
+          categoryOptions.reload(),
+        ]),
+    },
+    access,
+  );
 
   const selection = useRowSelection(
     list.items,
     `${platform?.platformIdx}:${categoryIdxs.join(",")}:${params.keyword}:${JSON.stringify({ ...detailFilter, ...cost })}`,
   );
   const overlays = useCreatorOverlays({
+    access,
     folderIdx: null,
     onReloadList: () => void list.reload(),
     onDeselect: selection.deselect,
@@ -192,7 +199,7 @@ export function CreatorSearchPage() {
   return (
     <div className="relative mx-auto h-full w-full max-w-336 desktop:flex desktop:ds-gap-5">
       <title>{t("title")}</title>
-      {isDesktop && (
+      {isDesktop && session && (
         <div className="flex w-69.5 shrink-0 pt-5">
           <RecommendAssistant
             userName={session.displayName}
@@ -250,7 +257,7 @@ export function CreatorSearchPage() {
               {creatorList}
             </ScrollPanel>
           )}
-          {!isDesktop && (
+          {!isDesktop && session && (
             <RecommendAssistantButton
               onClick={() => setOpenPanel("assistant")}
             />
@@ -277,7 +284,7 @@ export function CreatorSearchPage() {
           />
         </CreatorFullScreen>
       )}
-      {isAssistantFullScreen && (
+      {isAssistantFullScreen && session && (
         <RecommendAssistantFullScreen
           userName={session.displayName}
           onClose={() => setOpenPanel(null)}

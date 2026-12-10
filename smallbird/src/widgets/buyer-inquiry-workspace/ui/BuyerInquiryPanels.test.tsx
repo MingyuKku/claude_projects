@@ -261,6 +261,68 @@ describe("크리에이터 문의 상담 종료", () => {
   });
 });
 
+describe("크리에이터 문의 답장 입력창", () => {
+  const creator: BuyerInquiryViewModel = {
+    ...inquiry,
+    key: "creator-2092",
+    inquiryIdx: 2092,
+    source: "creator",
+  };
+
+  // 문의 inquiryIdx = 제안 threadIdx로 매칭 채팅함 목록의 제안을 찾음.
+  const mockProposal = (status: string) =>
+    vi.mocked(serverApiV3.get).mockImplementation(async (path: string) => {
+      if (path === "/help/thread") return threadOf([], 2092);
+      if (path === "/matching/influencer/proposal")
+        return {
+          result: true,
+          data: [
+            {
+              proposalIdx: 9,
+              threadIdx: 2092,
+              campaignIdx: 10,
+              platformIdx: 1,
+              platformId: "haru",
+              nickname: "김하루",
+              profileImageUrl: null,
+              targetIsMember: true,
+              status,
+              awaitingResponseFrom: null,
+              round: 0,
+              amount: 300000,
+              responseDeadline: null,
+              lastMessageAt: null,
+              lastMessageBody: null,
+              hasUnread: false,
+            },
+          ],
+        };
+      return detail;
+    });
+
+  it.each(["REJECTED", "NEGOTIATING"])(
+    "제안이 %s이면 답장 입력창이 없다",
+    async (status) => {
+      mockProposal(status);
+      renderPanels(77, creator);
+      await screen.findByText("김하루");
+      await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+    },
+  );
+
+  it("결제 전 수락 제안이면 답장 입력창이 있다", async () => {
+    mockProposal("ACCEPTED");
+    renderPanels(77, creator);
+    await waitFor(() =>
+      expect(serverApiV3.get).toHaveBeenCalledWith(
+        "/matching/influencer/proposal",
+        expect.anything(),
+      ),
+    );
+    expect(await screen.findByRole("textbox")).toBeInTheDocument();
+  });
+});
+
 describe("구매자 문의 오른쪽 패널", () => {
   it("안 읽은 문의를 열어 대화를 받으면 읽음 처리된 뒤 목록을 한 번 다시 받게 한다", async () => {
     const onRead = vi.fn();

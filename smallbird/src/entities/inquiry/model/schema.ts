@@ -331,6 +331,8 @@ export interface InquiryAttachment {
 export interface InquiryManuscriptCard {
   manuscriptMapId: number;
   title: string | null;
+  /** 이 카드가 내려받는 버전: 크리에이터 제출은 원본(ORIGINAL), 광고주 직권 수정 완료는 수정본(CLIENT_EDIT). */
+  version: string;
 }
 
 export interface InquiryProposalCard {

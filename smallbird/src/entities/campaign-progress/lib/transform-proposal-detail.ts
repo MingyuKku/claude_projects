@@ -1,4 +1,5 @@
 import { isProposalStatus } from "../model/proposal";
+import { toManuscriptCardVersion } from "./manuscript-card-version";
 import { isResultType } from "./round-status";
 
 import type {
@@ -10,12 +11,22 @@ import type {
   ProposalMessagesResponse,
 } from "../model/proposal-detail-schema";
 
-const MANUSCRIPT_SUBMIT = "MANUSCRIPT_SUBMIT";
 const PROPOSAL_OFFER = "PROPOSAL_OFFER";
 const OFFER_MESSAGE_TYPES = new Set([
   "PROPOSAL_INITIAL",
   "PROPOSAL_RENEGOTIATE",
 ]);
+
+function toManuscript(message: ProposalMessagesResponse["messages"][number]) {
+  const version = toManuscriptCardVersion(message.messageType);
+  return version && message.refId !== null
+    ? {
+        manuscriptMapId: message.refId,
+        title: message.manuscriptTitle,
+        version,
+      }
+    : null;
+}
 
 export function transformProposalConversation(
   response: ProposalMessagesResponse,
@@ -49,10 +60,7 @@ export function transformProposalConversation(
                 fileSize: message.fileSize,
                 fileType: message.fileType,
               },
-        manuscript:
-          message.messageType === MANUSCRIPT_SUBMIT && message.refId !== null
-            ? { manuscriptMapId: message.refId, title: message.manuscriptTitle }
-            : null,
+        manuscript: toManuscript(message),
         proposal:
           message.refType === PROPOSAL_OFFER && message.proposalRound !== null
             ? {

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { useNavigateToLogin } from "@/entities/session";
+import { IS_GUEST_CREATOR_SEARCH_ENABLED } from "@/features/creator-access";
 import { MainCard } from "@/shared/components/cards";
 import { LoginRequiredAlert } from "@/shared/components/login-required-alert";
 import { MEDIA_QUERY } from "@/shared/config";
@@ -20,7 +21,11 @@ import type { SessionViewModel } from "@/entities/session";
 // 요금 안내는 비로그인도 볼 수 있는 구독 상품 화면으로 감(마이페이지 QA 2026-11-16).
 // isMasterOnly 카드는 Sub ID가 들어갈 수 없는 화면이라 LNB 구독 메뉴처럼 비활성(툴팁 없음).
 const CARDS = [
-  { key: "recommend", to: ROUTES.creatorSearch, isLoginRequired: true },
+  {
+    key: "recommend",
+    to: ROUTES.creatorSearch,
+    ...(IS_GUEST_CREATOR_SEARCH_ENABLED ? {} : { isLoginRequired: true }),
+  },
   { key: "campaign", to: ROUTES.campaign, isLoginRequired: true },
   { key: "pricing", to: ROUTES.mypageSubscribe, isMasterOnly: true },
 ] as const;
@@ -50,8 +55,9 @@ interface FeatureCardsProps {
   className?: string;
 }
 
-// 카드 3개. 크리에이터 추천은 로그인하면 이동하고, 요금 안내는 비로그인·Master면 구독 화면으로 이동함(Sub ID는 비활성).
-// 캠페인 등록/운영은 대상 화면이 생길 때까지 비활성. 크리에이터 추천·캠페인 등록/운영은 비로그인이 누르면 로그인 안내 알럿을 띄움.
+// 카드 3개. 요금 안내는 비로그인·Master면 구독 화면으로 이동함(Sub ID는 비활성).
+// 캠페인 등록/운영은 대상 화면이 생길 때까지 비활성. 캠페인 등록/운영은 비로그인이 누르면 로그인 안내 알럿을 띄움.
+// 크리에이터 추천은 비로그인 검색 미리보기가 켜져 있으면 비로그인도 바로 이동하고, 꺼져 있으면 로그인 안내 알럿을 띄움.
 export function FeatureCards({ session, className }: FeatureCardsProps) {
   const { t } = useTranslation("pages/home");
   const isMobile = useMediaQuery(MEDIA_QUERY.mobile);

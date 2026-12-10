@@ -11,7 +11,7 @@
       "original": "原本",
       "edited": "修正版"
     },
-    "item": "{{version}}を{{format}}でダウンロード"
+    "item": "{{format}} ダウンロード"
   },
   "offer": {
     "badge": {

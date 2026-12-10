@@ -12,6 +12,8 @@ interface ManuscriptCardProps {
   manuscriptMapId: number;
   /** 원고 제목(없으면 기본 문구). */
   title: string | null;
+  /** 내려받는 버전(크리에이터 제출은 ORIGINAL, 광고주 직권 수정 완료는 CLIENT_EDIT). */
+  version: string;
   /** MO는 내려받기 메뉴를 드로어로. */
   isMobile: boolean;
   /** 내 메시지 아래면 오른쪽에 붙임. */
@@ -26,6 +28,7 @@ export function ManuscriptCard({
   campaignIdx,
   manuscriptMapId,
   title,
+  version,
   isMobile,
   isMine,
   className,
@@ -46,6 +49,7 @@ export function ManuscriptCard({
             campaignIdx={campaignIdx}
             manuscriptMapId={manuscriptMapId}
             isDrawer={isMobile}
+            version={version}
           />
         </div>
         {children}

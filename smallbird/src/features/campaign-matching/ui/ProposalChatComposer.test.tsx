@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { serverApiV3 } from "@/shared/api";
 
-import { CreatorChatComposer } from "./CreatorChatComposer";
+import { ProposalChatComposer } from "./ProposalChatComposer";
 
 import type * as SharedApi from "@/shared/api";
 
@@ -17,7 +17,7 @@ vi.mock("@/shared/api", async (importOriginal) => ({
 const post = vi.mocked(serverApiV3.post);
 const isUpload = (url: string) => url.startsWith("/help/message/");
 
-describe("CreatorChatComposer", () => {
+describe("ProposalChatComposer", () => {
   beforeEach(() => {
     URL.createObjectURL = vi.fn(() => "blob:preview");
     URL.revokeObjectURL = vi.fn();
@@ -42,7 +42,7 @@ describe("CreatorChatComposer", () => {
         fileSize: 1,
       };
     });
-    render(<CreatorChatComposer proposalIdx={9} onSent={onSent} />);
+    render(<ProposalChatComposer proposalIdx={9} onSent={onSent} />);
 
     const input = screen.getByRole("textbox");
     await user.type(input, "안녕하세요");

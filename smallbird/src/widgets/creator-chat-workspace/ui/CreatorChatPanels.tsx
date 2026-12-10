@@ -2,7 +2,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useSWRConfig } from "swr";
 
-import { CreatorInfoPanel } from "@/features/campaign-matching";
+import { isProposalChatBlocked } from "@/entities/campaign-progress";
+import {
+  CreatorInfoPanel,
+  ProposalChatComposer,
+} from "@/features/campaign-matching";
 import { FullTextHint } from "@/shared/components/full-text-hint";
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
@@ -17,7 +21,6 @@ import {
   STATUS_BADGE_CLASS_NAME,
   STATUS_BADGE_VARIANT,
 } from "../model/constants";
-import { CreatorChatComposer } from "./CreatorChatComposer";
 import { CreatorChatConversation } from "./CreatorChatConversation";
 
 import type { CreatorChatViewModel } from "../model/types";
@@ -48,9 +51,8 @@ export function CreatorChatPanels({
   const { mutate } = useSWRConfig();
   const isDetail = searchParams.get("panel") === "detail";
   const { proposal } = chat;
-  // 자유 채팅은 결제가 끝난 뒤(캠페인 진행 중·원고 컨펌)만 열림.
   const isChatOpen =
-    chat.status === "inProgress" || chat.status === "contentConfirm";
+    chat.status !== "ended" && !isProposalChatBlocked(proposal.status);
 
   function setPanel(value: "detail" | null) {
     setSearchParams((params) => {
@@ -153,7 +155,7 @@ export function CreatorChatPanels({
         </ScrollArea>
         {isChatOpen && (
           // key로 채팅방마다 입력 중인 글·첨부를 분리함. 없으면 A에 쓰던 내용이 B로 잘못 갈 수 있음.
-          <CreatorChatComposer
+          <ProposalChatComposer
             key={chat.key}
             proposalIdx={proposal.proposalIdx}
             isRevision={chat.status === "contentConfirm"}

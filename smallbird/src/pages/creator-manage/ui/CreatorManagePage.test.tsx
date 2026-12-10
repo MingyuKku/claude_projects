@@ -115,12 +115,15 @@ function LocationProbe() {
   return <output data-testid="search">{search}</output>;
 }
 
-function setup(path = "/creators/manage") {
+function setup(
+  path = "/creators/manage",
+  context: unknown = { displayName: "김빅링크" },
+) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
         <Routes>
-          <Route element={<Outlet context={{ displayName: "김빅링크" }} />}>
+          <Route element={<Outlet context={context} />}>
             <Route path="/creators/manage" element={<CreatorManagePage />} />
           </Route>
         </Routes>
@@ -687,5 +690,91 @@ describe("CreatorManagePage", () => {
       expect(screen.getByTestId("search").textContent).toContain("q="),
     );
     expect(screen.getByRole("searchbox")).toHaveFocus();
+  });
+});
+
+describe("CreatorManagePage 이용 등급", () => {
+  it("체험이 끝난 미구독 회원은 저장한 목록을 읽지 않고 구독 안내를 본다", async () => {
+    const base = vi.mocked(serverApiV3.get).getMockImplementation()!;
+    vi.mocked(serverApiV3.get).mockImplementation(((
+      path: string,
+      ...rest: unknown[]
+    ) => {
+      if (path === "/mypage/subscription/subscriptions")
+        return Promise.resolve([]);
+      if (path === "/mypage/account/master")
+        return Promise.resolve({
+          result: true,
+          user: {
+            identifier: "tester",
+            email: "tester@example.com",
+            certification: { certIdx: 1, name: "홍길동", phoneNumber: "010" },
+            created: "2020-01-01 00:00",
+          },
+        });
+      return (base as (...args: unknown[]) => unknown)(path, ...rest);
+    }) as never);
+    const user = setup("/creators/manage", {
+      displayName: "김빅링크",
+      authority: "MASTER",
+    });
+
+    expect(
+      await screen.findByText("이용 중인 멤버십 없음"),
+    ).toBeInTheDocument();
+    expect(
+      vi
+        .mocked(serverApiV3.get)
+        .mock.calls.filter(([path]) => path === "/matching/bookmark"),
+    ).toHaveLength(0);
+
+    await user.click(screen.getByRole("button", { name: "취소" }));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText("이용 중인 멤버십 없음"),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("이용 등급을 읽는 동안에는 저장한 목록을 읽지 않고 스켈레톤을 보인다", async () => {
+    let openGate = () => {};
+    const gate = new Promise<void>((resolve) => {
+      openGate = resolve;
+    });
+    const base = vi.mocked(serverApiV3.get).getMockImplementation()!;
+    vi.mocked(serverApiV3.get).mockImplementation(((
+      path: string,
+      ...rest: unknown[]
+    ) => {
+      if (path === "/mypage/subscription/subscriptions")
+        return Promise.resolve([]);
+      if (path === "/mypage/account/master")
+        return gate.then(() => ({
+          result: true,
+          user: {
+            identifier: "tester",
+            email: "tester@example.com",
+            certification: { certIdx: 1, name: "홍길동", phoneNumber: "010" },
+            created: "2020-01-01 00:00",
+          },
+        }));
+      return (base as (...args: unknown[]) => unknown)(path, ...rest);
+    }) as never);
+    setup("/creators/manage", { displayName: "김빅링크", authority: "MASTER" });
+
+    expect((await screen.findAllByRole("status")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("이용 중인 멤버십 없음")).not.toBeInTheDocument();
+    expect(
+      vi
+        .mocked(serverApiV3.get)
+        .mock.calls.filter(([path]) => path === "/matching/bookmark"),
+    ).toHaveLength(0);
+
+    openGate();
+
+    expect(
+      await screen.findByText("이용 중인 멤버십 없음"),
+    ).toBeInTheDocument();
   });
 });

@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import {
   ManuscriptCard,
   ProposalRoundCard,
-  toFallbackOffer,
 } from "@/entities/campaign-progress";
 import {
   ConversationFiles,
@@ -148,7 +147,6 @@ function PurchaserConversation({
       message.proposal ? [message.proposal.round] : [],
     ),
   );
-  const baseOffer = offer ?? toFallbackOffer(proposal, inquiry.campaignName);
   if (rows.length === 0) {
     return (
       <EmptyState
@@ -234,7 +232,7 @@ function PurchaserConversation({
                 // 제안 결정은 크리에이터 채팅·매칭 상세에서 하므로 여기서는 보기만.
                 <ProposalRoundCard
                   round={row.message.proposal}
-                  offer={baseOffer}
+                  offer={offer}
                   isLatest={row.message.proposal.round === lastRound}
                   proposal={proposal}
                   size={isMobile ? "sm" : "md"}
@@ -261,6 +259,7 @@ function PurchaserConversation({
                       campaignIdx={inquiry.campaignIdx}
                       manuscriptMapId={row.message.manuscript.manuscriptMapId}
                       title={row.message.manuscript.title}
+                      version={row.message.manuscript.version}
                       isMobile={isMobile}
                       isMine={isMine}
                       className={manuscriptIndent(isMine, isTablet)}

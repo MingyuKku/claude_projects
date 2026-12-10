@@ -16,7 +16,12 @@ export interface ProposalMessage {
     fileType: string | null;
   } | null;
   /** 원고 제출 메시지일 때만 있음. */
-  manuscript: { manuscriptMapId: number; title: string | null } | null;
+  manuscript: {
+    manuscriptMapId: number;
+    title: string | null;
+    /** 내려받는 버전: 제출은 ORIGINAL, 광고주 직권 수정 완료는 CLIENT_EDIT. */
+    version: string;
+  } | null;
   /** 제안 카드 메시지(제안·재제안·수락·거절)일 때만 있음. */
   proposal: ProposalRound | null;
 }

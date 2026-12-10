@@ -3,6 +3,7 @@ import {
   FocusLayer,
   toTargetsKey,
 } from "@/entities/creator";
+import { CreatorAccessAlert } from "@/features/creator-access";
 import { ProposePanel, ProposeSheet } from "@/features/propose-campaign";
 import { RemoveBookmarkDialog } from "@/features/remove-bookmark";
 import { SaveBookmarkPanel, SaveBookmarkSheet } from "@/features/save-bookmark";
@@ -129,6 +130,11 @@ export function CreatorOverlays({
         folderIdx={overlays.removeFolderIdx}
         onClose={overlays.closeRemove}
         onRemoved={overlays.handleRemoved}
+      />
+      <CreatorAccessAlert
+        open={overlays.isAccessAlertOpen}
+        isGuest={overlays.isGuestAccess}
+        onClose={overlays.closeAccessAlert}
       />
     </>
   );

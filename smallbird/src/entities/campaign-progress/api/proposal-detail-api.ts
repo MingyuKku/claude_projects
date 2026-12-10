@@ -50,7 +50,7 @@ export async function saveProposalMemo(proposalIdx: number, memo: string) {
   });
 }
 
-/** 매칭 완료(결제 끝) 뒤 자유 채팅 한 건. 서버가 결제 전·캠페인 완료면 막음. 첨부는 한 건에 하나. */
+/** 제안 자유 채팅 한 건. 서버가 허용하지 않는 상태(지금은 결제 전)·캠페인 완료면 409. 첨부는 한 건에 하나. */
 export async function sendProposalMessage(
   proposalIdx: number,
   message: { body: string; attachmentIdx: number | null },

@@ -203,6 +203,20 @@ describe("루트 메인과 공통 메뉴", () => {
     expect(support).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("크리에이터 검색은 비로그인이 눌러도 로그인 없이 검색 화면으로 이동한다", async () => {
+    mockSessionError(new ApiError(401, { result: false }));
+    const user = userEvent.setup();
+    const router = await renderRoute(ROUTES.main);
+    const nav = await screen.findByRole("navigation", { name: "주 메뉴" });
+    await openNavGroup(user, nav, "크리에이터 매칭");
+    const link = within(nav).getByRole("link", { name: "크리에이터 검색" });
+    expect(link).toHaveAttribute("href", ROUTES.creatorSearch);
+    await user.click(link);
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(ROUTES.creatorSearch),
+    );
+  });
+
   it("크리에이터 관리는 비로그인이 누르면 로그인으로 이동한다", async () => {
     mockSessionError(new ApiError(401, { result: false }));
     const user = userEvent.setup();
@@ -572,12 +586,14 @@ describe("홈 본문과 검색 경로", () => {
     );
   });
 
-  it("비로그인이 검색을 제출하면 로그인으로 보낸다", async () => {
+  it("비로그인이 검색을 제출하면 검색 화면으로 보낸다", async () => {
     mockSessionError(new ApiError(401, { result: false }));
     const user = userEvent.setup();
     const router = await renderRoute(ROUTES.main);
     await user.type(await screen.findByRole("textbox"), "스킨케어");
     await user.click(screen.getByRole("button", { name: "크리에이터 탐색" }));
-    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(ROUTES.creatorSearch),
+    );
   });
 });

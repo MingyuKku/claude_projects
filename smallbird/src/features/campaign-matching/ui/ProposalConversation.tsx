@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import {
   getDisplayStatus,
   isAwaitingAdvertiser,
+  isProposalChatBlocked,
   ManuscriptCard,
   ProposalOfferCard,
   ProposalRoundCard,
@@ -22,6 +23,7 @@ import { getProposalName } from "../lib/selection";
 import { useProposalDecision } from "../lib/use-proposal-decision";
 import { useProposalFormat } from "../lib/use-proposal-format";
 import { CounterOfferForm } from "./CounterOfferForm";
+import { ProposalChatComposer } from "./ProposalChatComposer";
 import { ProposalDecisionDialogs } from "./ProposalDecisionDialogs";
 
 import type { TimelineItem } from "../lib/conversation-timeline";
@@ -36,6 +38,8 @@ interface ProposalConversationProps {
   /** 내 메시지 이름(광고주 계정 이름). */
   myName: string;
   isReadOnly: boolean;
+  /** 최종 종료: 매칭 완료 건의 자유 채팅도 닫음. */
+  isChatClosed: boolean;
   /** MO는 작은 카드. */
   isCompact: boolean;
   /** 수락·거절·다시 제안 뒤 목록을 다시 읽음. */
@@ -49,6 +53,7 @@ export function ProposalConversation({
   proposal,
   myName,
   isReadOnly,
+  isChatClosed,
   isCompact,
   onChanged,
   onPayNow,
@@ -78,6 +83,8 @@ export function ProposalConversation({
   const actionClassName = isCompact ? "flex-1" : "w-20";
   // 재제안을 다 쓴 경우(남은 횟수 0) 다시 제안은 끔.
   const canCounter = offer?.remainingRenegotiations !== 0;
+  const isMatched = proposal.status === "PAID";
+  const canChat = !isProposalChatBlocked(proposal.status) && !isChatClosed;
   const decisionActions = (
     <>
       <Button
@@ -170,6 +177,7 @@ export function ProposalConversation({
                 campaignIdx={campaignIdx}
                 manuscriptMapId={source.manuscript.manuscriptMapId}
                 title={source.manuscript.title}
+                version={source.manuscript.version}
                 isMobile={isCompact}
                 isMine={isMine}
               />
@@ -234,20 +242,35 @@ export function ProposalConversation({
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-muted">
       <ScrollPanel
         className="flex-1"
-        contentClassName="flex flex-col gap-3 px-4 pb-4 tablet:gap-4 tablet:px-5 tablet:pb-5"
+        contentClassName={cn(
+          "flex flex-col gap-3 px-4 pb-4 tablet:gap-4 tablet:px-5 tablet:pb-5",
+          isMatched && "pt-4 tablet:pt-5",
+        )}
       >
         {/* 위쪽 여백까지 같은 배경으로 함께 고정해, 스크롤된 말풍선이 카드 위 틈으로 비치지 않게 함. */}
-        <div className="sticky top-0 z-1 bg-muted pt-4 tablet:pt-5">
-          <MessageAlert
-            status="loading"
-            icon={<Handshake aria-hidden className="size-5" />}
-            title={t("detail.notice.title")}
-            description={t("detail.notice.description")}
-            caption={t("detail.notice.caption")}
-          />
-        </div>
+        {!isMatched && (
+          <div className="sticky top-0 z-1 bg-muted pt-4 tablet:pt-5">
+            <MessageAlert
+              status="loading"
+              icon={<Handshake aria-hidden className="size-5" />}
+              title={t("detail.notice.title")}
+              description={t("detail.notice.description")}
+              caption={t("detail.notice.caption")}
+            />
+          </div>
+        )}
         {renderBody()}
       </ScrollPanel>
+      {canChat && (
+        <ProposalChatComposer
+          key={proposal.proposalIdx}
+          proposalIdx={proposal.proposalIdx}
+          onSent={() => {
+            void mutate();
+            onChanged();
+          }}
+        />
+      )}
       {isCounterOpen && offer && canDecide && (
         <div className="shrink-0 px-4 pb-4 tablet:px-5 tablet:pb-5">
           <CounterOfferForm

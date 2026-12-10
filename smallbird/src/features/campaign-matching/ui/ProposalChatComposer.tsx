@@ -13,7 +13,7 @@ import { Button } from "@/shared/ui/button";
 
 const MAX_LENGTH = 3000;
 
-interface CreatorChatComposerProps {
+interface ProposalChatComposerProps {
   proposalIdx: number;
   /** 원고 컨펌 단계 채팅방이면 수정 요청 안내 문구(시안 14104:218298). */
   isRevision?: boolean;
@@ -22,15 +22,15 @@ interface CreatorChatComposerProps {
 }
 
 /**
- * 매칭 완료 뒤 자유 채팅 입력창. 매칭 API로 보내야 결제 전·캠페인 완료 때 서버가 막고 채팅방 스레드가 바뀌지 않음.
+ * 제안 자유 채팅 입력창. 매칭 API로 보내야 서버가 제안 상태·캠페인 완료로 막고 채팅방 스레드가 바뀌지 않음.
  * 이 API는 한 메시지에 첨부 하나라 글을 먼저 보내고 파일은 한 건씩 올려 보냄.
  */
-export function CreatorChatComposer({
+export function ProposalChatComposer({
   proposalIdx,
   isRevision = false,
   onSent,
-}: CreatorChatComposerProps) {
-  const { t } = useTranslation("widgets/creator-chat-workspace");
+}: ProposalChatComposerProps) {
+  const { t } = useTranslation("features/campaign-matching");
   const [text, setText] = useState("");
   const [isSending, setIsSending] = useState(false);
   const attachments = useInquiryAttachments();
@@ -57,7 +57,7 @@ export function CreatorChatComposer({
     setIsSending(false);
     if (error) {
       console.error("크리에이터 채팅 전송 실패", error);
-      toast.error(t("sendFailed"));
+      toast.error(t("composer.sendFailed"));
     }
     onSent();
   }
@@ -87,13 +87,15 @@ export function CreatorChatComposer({
             void handleSubmit();
           }
         }}
-        aria-label={t("messagePlaceholder")}
+        aria-label={t("composer.messagePlaceholder")}
         placeholder={t(
-          isRevision ? "revisionPlaceholder" : "messagePlaceholder",
+          isRevision
+            ? "composer.revisionPlaceholder"
+            : "composer.messagePlaceholder",
         )}
         submit={
           <Button type="submit" size="sm" disabled={!canSend}>
-            {t("send")}
+            {t("composer.send")}
           </Button>
         }
       />

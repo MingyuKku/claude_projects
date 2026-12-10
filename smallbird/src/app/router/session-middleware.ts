@@ -12,6 +12,7 @@ import {
   fetchSession,
   takeSessionRefreshRequest,
 } from "@/entities/session";
+import { IS_GUEST_CREATOR_SEARCH_ENABLED } from "@/features/creator-access";
 import { isApiError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 
@@ -50,7 +51,11 @@ const MASTER_ONLY_PATHS: readonly string[] = [
 
 // 마이페이지 안에서도 비로그인이 들어올 수 있는 화면. 구독 상품 목록은 비로그인도 봄(마이페이지 QA 2026-11-16).
 // 로그인한 사용자는 다른 보호 화면과 같이 확인함(Sub ID의 구독은 계정 설정으로 보냄).
-const GUEST_ALLOWED_PATHS: readonly string[] = [ROUTES.mypageSubscribe];
+// `IS_GUEST_CREATOR_SEARCH_ENABLED`가 켜져 있으면 크리에이터 검색은 비로그인도 들어와 상위 10명을 봄.
+const GUEST_ALLOWED_PATHS: readonly string[] = [
+  ROUTES.mypageSubscribe,
+  ...(IS_GUEST_CREATOR_SEARCH_ENABLED ? [ROUTES.creatorSearch] : []),
+];
 
 // 인플루언서 앱의 "가이드보기"는 서버가 발급한 token을 붙여 열고, 화면은 로그인 없는 공개 API를 부름.
 function isPublicGuidePreview(url: URL) {

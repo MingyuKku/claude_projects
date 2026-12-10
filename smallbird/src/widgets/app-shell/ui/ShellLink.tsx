@@ -2,6 +2,7 @@ import { use } from "react";
 import { Link, useNavigation, useResolvedPath } from "react-router";
 
 import { buildLoginHref } from "@/entities/session";
+import { IS_GUEST_CREATOR_SEARCH_ENABLED } from "@/features/creator-access";
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
@@ -34,7 +35,7 @@ const LOGIN_REQUIRED_HREFS = new Set<string>([
   ROUTES.customerCenterBigbird,
   ROUTES.customerCenterBuyer,
   ROUTES.customerCenterCreator,
-  ROUTES.creatorSearch,
+  ...(IS_GUEST_CREATOR_SEARCH_ENABLED ? [] : [ROUTES.creatorSearch]),
   ROUTES.creatorManage,
   ROUTES.creatorChat,
   ROUTES.mypageAccount,

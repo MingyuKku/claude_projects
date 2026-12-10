@@ -13,6 +13,16 @@ export function isProposalStatus(value: string): value is ProposalStatus {
   return PROPOSAL_STATUSES.some((status) => status === value);
 }
 
+const CHAT_BLOCKED_STATUSES: readonly ProposalStatus[] = [
+  "REJECTED",
+  "NEGOTIATING",
+];
+
+/** 거절·재협상 중인 제안은 자유 채팅을 막음. */
+export function isProposalChatBlocked(status: ProposalStatus | null) {
+  return status !== null && CHAT_BLOCKED_STATUSES.includes(status);
+}
+
 /** 매칭 목록 한 줄. 상태가 모르는 값이면 `status`가 null이고 `rawStatus`를 그대로 보임. */
 export interface CampaignProposal {
   proposalIdx: number;

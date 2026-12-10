@@ -4,6 +4,7 @@ import { SWRConfig } from "swr";
 import { useCreatorOverlays } from "./use-creator-overlays";
 
 import type { CreatorViewModel } from "@/entities/creator";
+import type { CreatorAccess } from "@/features/creator-access";
 import type { ReactNode } from "react";
 
 function creator(key: string, isBookmarked: boolean): CreatorViewModel {
@@ -34,11 +35,36 @@ function wrapper({ children }: { children: ReactNode }) {
   );
 }
 
-function setup(folderIdx: number | null) {
+const SUBSCRIBED: CreatorAccess = {
+  level: "subscribed",
+  listLimit: null,
+  canViewDetail: true,
+  canBookmark: true,
+  canPropose: true,
+  isLoading: false,
+};
+const RESTRICTED: CreatorAccess = {
+  level: "restricted",
+  listLimit: 10,
+  canViewDetail: true,
+  canBookmark: false,
+  canPropose: false,
+  isLoading: false,
+};
+const GUEST: CreatorAccess = {
+  level: "guest",
+  listLimit: 10,
+  canViewDetail: false,
+  canBookmark: false,
+  canPropose: false,
+  isLoading: false,
+};
+
+function setup(folderIdx: number | null, access = SUBSCRIBED) {
   const onReloadList = vi.fn();
   const onDeselect = vi.fn();
   const { result } = renderHook(
-    () => useCreatorOverlays({ folderIdx, onReloadList, onDeselect }),
+    () => useCreatorOverlays({ access, folderIdx, onReloadList, onDeselect }),
     { wrapper },
   );
   return { result, onReloadList, onDeselect };
@@ -107,5 +133,54 @@ describe("useCreatorOverlays", () => {
     act(() => result.current.openSave([OTHER]));
     act(() => lateSaved());
     expect(result.current.saveTargets).toEqual([OTHER]);
+  });
+
+  it("구독 중이 아니면 즐겨찾기·제안 대신 안내를 열고 상세는 연다", () => {
+    const { result } = setup(null, RESTRICTED);
+
+    act(() => result.current.openDetail(OTHER));
+    expect(result.current.detailCreator).toEqual(OTHER);
+    expect(result.current.isAccessAlertOpen).toBe(false);
+
+    act(() => result.current.toggleBookmark(OTHER));
+    expect(result.current.saveTargets).toBeNull();
+    expect(result.current.isAccessAlertOpen).toBe(true);
+    expect(result.current.isGuestAccess).toBe(false);
+
+    act(() => result.current.closeAccessAlert());
+    act(() => result.current.openPropose?.([OTHER]));
+    expect(result.current.proposeTargets).toBeNull();
+    expect(result.current.isAccessAlertOpen).toBe(true);
+
+    act(() => result.current.closeAccessAlert());
+    act(() => result.current.toggleBookmark(SAVED));
+    expect(result.current.removeTargets).toBeNull();
+    expect(result.current.isAccessAlertOpen).toBe(true);
+  });
+
+  it("비회원은 상세도 열지 않고 회원가입 안내를 연다", () => {
+    const { result } = setup(null, GUEST);
+
+    act(() => result.current.openDetail(OTHER));
+
+    expect(result.current.detailCreator).toBeNull();
+    expect(result.current.isAccessAlertOpen).toBe(true);
+    expect(result.current.isGuestAccess).toBe(true);
+  });
+
+  it("제안이 꺼진 화면은 등급과 상관없이 제안 열기가 없다", () => {
+    const { result } = renderHook(
+      () =>
+        useCreatorOverlays({
+          access: SUBSCRIBED,
+          folderIdx: null,
+          onReloadList: vi.fn(),
+          onDeselect: vi.fn(),
+          isProposalEnabled: false,
+        }),
+      { wrapper },
+    );
+
+    expect(result.current.openPropose).toBeUndefined();
   });
 });

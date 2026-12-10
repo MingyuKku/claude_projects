@@ -30,25 +30,29 @@ interface ManuscriptDownloadMenuProps {
   manuscriptMapId: number;
   /** MO: 메뉴 대신 아래에서 올라오는 드로어. */
   isDrawer: boolean;
+  /** 이 버전(ORIGINAL·CLIENT_EDIT)의 PDF·Word만 보임. */
+  version: string;
 }
 
 const DRAWER_ITEM_CLASS_NAME =
   "flex h-9 w-full cursor-pointer items-center truncate rounded-sm p-2 text-left ds-text-sm-none-normal outline-hidden hover:bg-accent focus-visible:bg-accent";
 
-// 원고 내려받기(REQ-14-0102): 아이콘을 누르면 원본·수정본의 PDF·Word 줄이 뜨고, 줄을 눌러 받음.
-// 시안은 PDF·Word 두 줄이지만 서버에 원본·직권 수정본이 따로 있어 버전마다 두 줄(사용자 2026-12-04). MO는 드로어.
+// 원고 내려받기(REQ-14-0102): 아이콘을 누르면 PDF·Word 줄이 뜨고, 줄을 눌러 받음. MO는 드로어.
+// 카드마다 한 버전만: 크리에이터 제출 카드는 원본, 광고주 직권 수정 완료 카드는 수정본(사용자 2026-12-09).
 export function ManuscriptDownloadMenu({
   campaignIdx,
   manuscriptMapId,
   isDrawer,
+  version,
 }: ManuscriptDownloadMenuProps) {
   const { t } = useTranslation("entities/campaign-progress");
   const [isOpen, setIsOpen] = useState(false);
-  const { files, isError, reload } = useManuscriptFiles(
-    campaignIdx,
-    manuscriptMapId,
-    isOpen,
-  );
+  const {
+    files: allFiles,
+    isError,
+    reload,
+  } = useManuscriptFiles(campaignIdx, manuscriptMapId, isOpen);
+  const files = allFiles?.filter((file) => file.version === version);
 
   const versionLabel = (file: ManuscriptFile) =>
     t(
@@ -88,10 +92,8 @@ export function ManuscriptDownloadMenu({
       ? [{ key: "loading", label: t("download.loading") }]
       : files.map((file) => ({
           key: `${file.version}-${file.format}`,
-          label: t("download.item", {
-            version: versionLabel(file),
-            format: formatLabel(file),
-          }),
+          // 카드마다 한 버전만 보여서 문구에 원본·수정본을 붙이지 않음(사용자 2026-12-09).
+          label: t("download.item", { format: formatLabel(file) }),
           onSelect: () => void download(file),
         }));
 

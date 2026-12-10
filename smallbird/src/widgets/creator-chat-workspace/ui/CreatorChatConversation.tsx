@@ -211,6 +211,7 @@ export function CreatorChatConversation({
           campaignIdx={chat.campaignIdx}
           manuscriptMapId={manuscript.manuscriptMapId}
           title={manuscript.title}
+          version={manuscript.version}
           isMobile={!isTabletUp}
           isMine={isMine}
           className={isMine ? "tablet:pr-13" : undefined}

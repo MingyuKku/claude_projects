@@ -161,10 +161,18 @@ describe("HomePage", () => {
       );
     });
 
-    it.each([
-      { name: /크리에이터 추천/, to: ROUTES.creatorSearch },
-      { name: /캠페인 등록\/운영/, to: ROUTES.campaign },
-    ])(
+    it("크리에이터 추천 카드는 알럿 없이 검색 화면으로 이동한다", async () => {
+      const user = userEvent.setup();
+      renderHome();
+      await screen.findByRole("heading", { level: 2 });
+      await user.click(screen.getByRole("button", { name: /크리에이터 추천/ }));
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        "/creators/search",
+      );
+    });
+
+    it.each([{ name: /캠페인 등록\/운영/, to: ROUTES.campaign }])(
       "$name 카드를 누르면 이동하지 않고 로그인 안내 알럿을 띄우고, 로그인하러 가면 카드 화면을 실어 보낸다",
       async ({ name, to }) => {
         const user = userEvent.setup();
@@ -199,7 +207,9 @@ describe("HomePage", () => {
       const user = userEvent.setup();
       renderHome();
       await screen.findByRole("heading", { level: 2 });
-      await user.click(screen.getByRole("button", { name: /크리에이터 추천/ }));
+      await user.click(
+        screen.getByRole("button", { name: /캠페인 등록\/운영/ }),
+      );
       await user.click(
         within(await screen.findByRole("alertdialog")).getByRole("button", {
           name: "취소",

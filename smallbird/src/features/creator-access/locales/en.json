@@ -1,0 +1,12 @@
+{
+  "guest": {
+    "title": "Sign-up required",
+    "description": "Sign up to use this feature.",
+    "action": "Sign up free"
+  },
+  "member": {
+    "title": "No active membership",
+    "description": "Subscribe to PICK to use this feature.",
+    "action": "Subscribe"
+  }
+}

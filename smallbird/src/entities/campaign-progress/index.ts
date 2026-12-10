@@ -47,6 +47,7 @@ export {
   getDisplayStatus,
   isAwaitingAdvertiser,
   isPayableProposal,
+  isProposalChatBlocked,
   isProposalStatus,
 } from "./model/proposal";
 export type {
@@ -201,3 +202,4 @@ export { ProposalOfferCard } from "./ui/ProposalOfferCard";
 export { ProposalRoundCard } from "./ui/ProposalRoundCard";
 export { toFallbackOffer } from "./lib/fallback-offer";
 export { isResultType, toRoundStatus } from "./lib/round-status";
+export { toManuscriptCardVersion } from "./lib/manuscript-card-version";

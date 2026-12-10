@@ -11,10 +11,6 @@
   "closeDetail": "Close creator info",
   "advertiser": "Advertiser",
   "deletedMessage": "Message deleted.",
-  "messagePlaceholder": "Enter your message (up to 3,000 characters)",
-  "revisionPlaceholder": "Enter your revision request (up to 3,000 characters)",
-  "send": "Send",
-  "sendFailed": "Something went wrong. Please try again.",
   "status": {
     "negotiation": "Negotiating",
     "inProgress": "In progress",

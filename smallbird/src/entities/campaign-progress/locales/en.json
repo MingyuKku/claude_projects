@@ -11,7 +11,7 @@
       "original": "Original",
       "edited": "Edited"
     },
-    "item": "Download {{version}} {{format}}"
+    "item": "Download {{format}}"
   },
   "offer": {
     "badge": {

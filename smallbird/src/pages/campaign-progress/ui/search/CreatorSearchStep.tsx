@@ -11,6 +11,11 @@ import {
   useRowSelection,
 } from "@/entities/creator";
 import {
+  allowEndedCampaign,
+  limitCreatorList,
+  useCreatorAccess,
+} from "@/features/creator-access";
+import {
   BasicFilterSelects,
   EMPTY_COST_FILTER,
   EMPTY_DETAIL_FILTER,
@@ -38,6 +43,7 @@ import type {
   SearchSort,
   SearchSortKey,
 } from "@/entities/creator";
+import type { SessionViewModel } from "@/entities/session";
 import type {
   BasicFilterValue,
   DetailFilterValue,
@@ -58,9 +64,11 @@ const SORTABLE_KEYS: readonly SearchSortKey[] = ["FOLLOWER"];
 
 interface CreatorSearchStepProps {
   campaignIdx: number;
-  userName: string;
-  /** 종료된 캠페인: 조회만(제안 비활성). */
+  session: SessionViewModel;
+  /** 후속 처리 기간부터: 신규 제안만 막음(제안 비활성). */
   isReadOnly: boolean;
+  /** 최종 종료: 이용 등급과 관계없이 탐색·즐겨찾기만 열고 제안은 막음. */
+  isFinalEnded: boolean;
   /** MO 서브 헤더(단계 이름). */
   mobileHeader: ReactNode;
   /** 즐겨찾기 탭을 캠페인 플랫폼으로 거름(매칭 platformIdx). */
@@ -75,8 +83,9 @@ interface CreatorSearchStepProps {
 // 즐겨찾기 탭은 매칭 관리와 같은 bookmark API에 폴더 칩. 두 탭은 검색어·필터를 함께 씀. 캠페인 제안은 이 캠페인 하나로 고정.
 export function CreatorSearchStep({
   campaignIdx,
-  userName,
+  session,
   isReadOnly,
+  isFinalEnded,
   mobileHeader,
   bookmarkPlatformIdx,
   groupBuyMetrics,
@@ -88,8 +97,13 @@ export function CreatorSearchStep({
   const isDesktop = useMediaQuery(MEDIA_QUERY.desktop);
   const params = useSearchStepParams();
   const categoryOptions = useMatchingCategories();
-  const [tab, setTab] = useState<SearchTab>("all");
+  const [selectedTab, setSelectedTab] = useState<SearchTab>("all");
   const [folderIdx, setFolderIdx] = useSelectedFolder();
+  const memberAccess = useCreatorAccess(session);
+  const access = isFinalEnded ? allowEndedCampaign(memberAccess) : memberAccess;
+  // 등급이 늦게 정해져 즐겨찾기를 막게 되면 눌러 둔 탭도 전체로 돌아옴.
+  const tab: SearchTab =
+    selectedTab === "bookmark" && access.canBookmark ? "bookmark" : "all";
   const isBookmarkTab = tab === "bookmark";
   const [detailFilter, setDetailFilter] =
     useState<DetailFilterValue>(EMPTY_DETAIL_FILTER);
@@ -100,26 +114,30 @@ export function CreatorSearchStep({
   const categoryIdxs = params.categoryIdxs.filter((idx) =>
     categoryOptions.categories.some((category) => category.categoryIdx === idx),
   );
-  const list = useSearchStepList({
-    campaignIdx,
-    isBookmarkTab,
-    folderIdx,
-    bookmarkPlatformIdx,
-    filters: {
-      ...detailFilter,
-      ...cost,
-      keyword: params.keyword,
-      categoryIdxs,
-    },
-    sort,
-    categoryOptions,
-  });
+  const list = limitCreatorList(
+    useSearchStepList({
+      campaignIdx,
+      isBookmarkTab,
+      folderIdx,
+      bookmarkPlatformIdx,
+      filters: {
+        ...detailFilter,
+        ...cost,
+        keyword: params.keyword,
+        categoryIdxs,
+      },
+      sort,
+      categoryOptions,
+    }),
+    access,
+  );
 
   const selection = useRowSelection(
     list.items,
     `${tab}:${folderIdx ?? "all"}:${categoryIdxs.join(",")}:${params.keyword}:${JSON.stringify({ ...detailFilter, ...cost })}`,
   );
   const overlays = useCreatorOverlays({
+    access,
     // 종료 캠페인(후속 처리 기간부터)은 신규 제안을 막음.
     isProposalEnabled: !isReadOnly,
     // 즐겨찾기 탭에서 폴더를 골랐으면 해제는 그 폴더에서만.
@@ -263,9 +281,13 @@ export function CreatorSearchStep({
           </h2>
           <Tabs
             value={tab}
-            onValueChange={(value) =>
-              setTab(value === "bookmark" ? "bookmark" : "all")
-            }
+            onValueChange={(value) => {
+              if (value === "bookmark" && !access.canBookmark) {
+                overlays.openAccessAlert();
+                return;
+              }
+              setSelectedTab(value === "bookmark" ? "bookmark" : "all");
+            }}
             className="flex min-h-0 flex-1 flex-col tablet:gap-0 desktop:gap-3"
           >
             <SearchTabBar
@@ -289,7 +311,7 @@ export function CreatorSearchStep({
             </TabsContent>
           </Tabs>
           {isDesktop ? (
-            <RecommendAssistantPip userName={userName} />
+            <RecommendAssistantPip userName={session.displayName} />
           ) : (
             <RecommendAssistantButton
               // TAB 시안은 왼쪽 사이드바 아래에 둠(목록 아래 선택 바를 가리지 않게).
@@ -317,7 +339,7 @@ export function CreatorSearchStep({
         openPanel={openPanel}
         isTabletUp={isTabletUp}
         isDesktop={isDesktop}
-        userName={userName}
+        userName={session.displayName}
         categories={categoryOptions.categories}
         allCategoryName={categoryOptions.allCategoryName}
         categoryIdxs={categoryIdxs}

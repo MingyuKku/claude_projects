@@ -163,5 +163,11 @@
     "conflict": "Some creators can't be paid. Please check the amount again.",
     "failed": "Payment failed. Please try again later.",
     "backToList": "Back to list"
+  },
+  "composer": {
+    "messagePlaceholder": "Enter your message (up to 3,000 characters)",
+    "revisionPlaceholder": "Enter your revision request (up to 3,000 characters)",
+    "send": "Send",
+    "sendFailed": "Something went wrong. Please try again."
   }
 }

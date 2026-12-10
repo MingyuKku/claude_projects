@@ -53,6 +53,8 @@ interface MatchingStepProps {
   myName: string;
   /** 종료된 캠페인: 조회만. */
   isReadOnly: boolean;
+  /** 최종 종료: 매칭 완료 건의 자유 채팅도 닫음. */
+  isChatClosed: boolean;
   /** MO 서브 헤더. 제목이 없으면 단계 이름(결제 화면은 "크리에이터 매칭 결제"). */
   renderMobileHeader: (actions: ReactNode, title?: string) => ReactNode;
   /** 공구형이면 결제 안내에 공구 수수료 줄. */
@@ -66,6 +68,7 @@ export function MatchingStep({
   campaignIdx,
   myName,
   isReadOnly,
+  isChatClosed,
   renderMobileHeader,
   isGroupBuy,
   renderCharge,
@@ -179,6 +182,7 @@ export function MatchingStep({
       proposal={detailProposal}
       myName={myName}
       isReadOnly={isReadOnly}
+      isChatClosed={isChatClosed}
       layout={isDesktop ? "desktop" : isTabletUp ? "tablet" : "mobile"}
       onClose={() => setIsDetailOpen(false)}
       onChanged={() => void mutate()}

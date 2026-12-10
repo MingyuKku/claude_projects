@@ -428,6 +428,8 @@ describe("크리에이터 문의 대화의 원고·제안 카드", () => {
     vi.mocked(serverApiV3.get).mockImplementation(async (url: string) => {
       if (url === "/matching/influencer/proposal") return proposals;
       if (url.startsWith("/matching/")) throw new Error("대화 없음");
+      if (url.startsWith("/help/thread/campaign/"))
+        return { result: true, campaignType: "구매평 체험단" };
       return thread;
     });
     renderConversation(inquiry);
@@ -440,5 +442,12 @@ describe("크리에이터 문의 대화의 원고·제안 카드", () => {
     // 제안 카드는 제안한 광고주 쪽(오른쪽), 수락 카드는 보낸 크리에이터 쪽(왼쪽).
     expect(offerCard?.parentElement).toHaveClass("justify-end");
     expect(acceptCard?.parentElement).toHaveClass("justify-start");
+    // 진행 내용은 고객센터 캠페인 정보에서, 매칭 대화 API(조회가 곧 읽음 처리)는 부르지 않음.
+    await waitFor(() => expect(offerCard).toHaveTextContent("구매평 체험단"));
+    expect(
+      vi
+        .mocked(serverApiV3.get)
+        .mock.calls.some(([url]) => /\/proposal\/\d+\/messages/.test(url)),
+    ).toBe(false);
   });
 });

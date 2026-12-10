@@ -163,5 +163,11 @@
     "conflict": "결제할 수 없는 크리에이터가 있습니다. 금액을 다시 확인해 주세요.",
     "failed": "결제하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "backToList": "목록으로"
+  },
+  "composer": {
+    "messagePlaceholder": "문의 내용을 입력하세요. (최대 3,000자)",
+    "revisionPlaceholder": "수정 요청 사항을 입력하세요. (최대 3,000자)",
+    "send": "전송",
+    "sendFailed": "처리하지 못했습니다. 다시 시도해 주세요."
   }
 }

@@ -78,6 +78,7 @@ function renderSlot(entry: string) {
             campaignIdx={20}
             myName="tester"
             isReadOnly={false}
+            isChatClosed={false}
             isGroupBuy={false}
             renderMobileHeader={(actions) => actions}
           />

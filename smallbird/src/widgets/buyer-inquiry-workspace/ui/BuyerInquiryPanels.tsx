@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
+import { isProposalChatBlocked } from "@/entities/campaign-progress";
 import {
   closeBigbirdInquiry,
   useConsultationSync,
@@ -20,6 +21,7 @@ import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 
 import { STATUS_BADGE_VARIANT } from "../lib/format";
+import { useCreatorProposal } from "../lib/use-creator-proposal";
 import { INQUIRY_MENU, isQnaSource, toInquiryMenu } from "../model/menu";
 import { getRealtimeInquiryIdx } from "../model/realtime-inquiry-idx";
 import { BuyerConversation } from "./BuyerConversation";
@@ -66,6 +68,8 @@ export function BuyerInquiryPanels({
   const { isRealtime: isThreadRealtime } = usePurchaserConversation(inquiry);
   // 상담 중이면 상담 문서를 구독해 새 메시지·연결·종료를 받음. 연결은 광고주가 첫 메시지를 보낼 때 이뤄져 열기만 해서는 수락하지 않음.
   const { isOtherDevice } = useConsultationSync(inquiry, onChangeStatus);
+  const { proposal } = useCreatorProposal(inquiry, !isOtherDevice);
+  const isReplyBlocked = isProposalChatBlocked(proposal?.status ?? null);
 
   function setPanel(value: "detail" | null) {
     setSearchParams((params) => {
@@ -157,7 +161,9 @@ export function BuyerInquiryPanels({
       {isQnaSource(inquiry.source) ? (
         <QnaReplyComposer key={inquiry.key} inquiry={inquiry} />
       ) : (
-        <BuyerReplyComposer key={inquiry.key} inquiry={inquiry} />
+        !isReplyBlocked && (
+          <BuyerReplyComposer key={inquiry.key} inquiry={inquiry} />
+        )
       )}
     </section>
   );

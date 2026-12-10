@@ -1,4 +1,4 @@
-import { getDisplayStatus } from "./proposal";
+import { getDisplayStatus, isProposalChatBlocked } from "./proposal";
 
 import type { CampaignProposal } from "./proposal";
 
@@ -44,5 +44,21 @@ describe("getDisplayStatus", () => {
       "ACCEPTED",
     );
     expect(getDisplayStatus(proposal(null, null))).toBeNull();
+  });
+});
+
+describe("isProposalChatBlocked", () => {
+  it("거절·재협상만 채팅을 막고 나머지(모르는 값 포함)는 연다", () => {
+    expect(isProposalChatBlocked("REJECTED")).toBe(true);
+    expect(isProposalChatBlocked("NEGOTIATING")).toBe(true);
+    for (const status of [
+      "PROPOSED",
+      "ACCEPTED",
+      "PAID",
+      "EXPIRED",
+      null,
+    ] as const) {
+      expect(isProposalChatBlocked(status)).toBe(false);
+    }
   });
 });

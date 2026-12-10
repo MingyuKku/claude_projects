@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useOutletContext } from "react-router";
+import { useNavigate, useOutletContext } from "react-router";
 
 import {
   CreatorFullScreen,
@@ -12,6 +12,10 @@ import {
   useRowSelection,
   useCreatorTerms,
 } from "@/entities/creator";
+import {
+  CreatorAccessAlert,
+  useCreatorAccess,
+} from "@/features/creator-access";
 import {
   BasicFilterPanel,
   DetailFilterPanel,
@@ -31,7 +35,11 @@ import {
   RecommendAssistantFullScreen,
 } from "@/features/recommend-creators";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
-import { MEDIA_QUERY } from "@/shared/config";
+import {
+  SkeletonGroup,
+  TableSkeleton,
+} from "@/shared/components/skeleton-presets";
+import { MEDIA_QUERY, ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { useMediaQuery, pullRefreshAreaProps } from "@/shared/lib";
 import { CreatorOverlays, useCreatorOverlays } from "@/widgets/creator-detail";
@@ -47,6 +55,7 @@ import type {
   MatchingPlatform,
 } from "@/entities/creator";
 import type { SessionViewModel } from "@/entities/session";
+import type { CreatorAccess } from "@/features/creator-access";
 import type {
   BasicFilterValue,
   DetailFilterValue,
@@ -54,14 +63,50 @@ import type {
 
 type OpenPanel = "basic" | "detail" | "folders" | "assistant";
 
+// 이용 등급을 읽는 동안 목록 자리만 스켈레톤으로 그림(저장한 목록은 아직 읽지 않음).
+function AccessLoadingSkeleton() {
+  return (
+    <SkeletonGroup className="p-4">
+      <TableSkeleton
+        columnClassNames={["w-6", "w-40", "w-24", "w-16"]}
+        rowCount={8}
+        size="xs"
+      />
+    </SkeletonGroup>
+  );
+}
+
+// 저장한 즐겨찾기를 쓸 수 없는 이용 등급이면 목록을 그리지 않고 안내만 띄움.
+export function CreatorManagePage() {
+  const session = useOutletContext<SessionViewModel>();
+  const access = useCreatorAccess(session);
+  const navigate = useNavigate();
+
+  if (access.isLoading) return <AccessLoadingSkeleton />;
+  if (!access.canBookmark) {
+    return (
+      <CreatorAccessAlert
+        open
+        isGuest={false}
+        onClose={() => void navigate(ROUTES.creatorSearch, { replace: true })}
+      />
+    );
+  }
+  return <CreatorManageContent session={session} access={access} />;
+}
+
+interface CreatorManageContentProps {
+  session: SessionViewModel;
+  access: CreatorAccess;
+}
+
 // 폴더·검색어·플랫폼·카테고리는 주소 쿼리가 소유함.
 // 상세의 다른 플랫폼은 저장 안 됐을 수 있어 저장 창도 둠.
-export function CreatorManagePage() {
+function CreatorManageContent({ session, access }: CreatorManageContentProps) {
   const { t } = useTranslation("pages/creator-manage");
   const { term } = useCreatorTerms();
   const isTabletUp = useMediaQuery(MEDIA_QUERY.tabletUp);
   const isDesktop = useMediaQuery(MEDIA_QUERY.desktop);
-  const session = useOutletContext<SessionViewModel>();
   const params = useManageParams();
   const folders = useBookmarkFolders();
   const [detailFilter, setDetailFilter] = useState(EMPTY_DETAIL_FILTER);
@@ -124,6 +169,7 @@ export function CreatorManagePage() {
     `${folderIdx ?? "all"}:${params.keyword}:${platform?.platformIdx}:${categoryIdxs.join(",")}:${JSON.stringify({ ...detailFilter, ...cost })}`,
   );
   const overlays = useCreatorOverlays({
+    access,
     folderIdx,
     onReloadList: () => void list.reload(),
     onDeselect: selection.deselect,

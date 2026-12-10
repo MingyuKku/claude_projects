@@ -9,6 +9,8 @@ import { MEDIA_QUERY } from "@/shared/config";
 
 import { CreatorSearchStep } from "./CreatorSearchStep";
 
+import type { SessionViewModel } from "@/entities/session";
+
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   serverApiV3: {
@@ -23,6 +25,29 @@ vi.mock("sonner", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   toast: Object.assign(vi.fn(), { error: vi.fn(), dismiss: vi.fn() }),
 }));
+
+// Sub ID는 구독·가입일을 읽지 않고 제한 없이 열려 있어, 이용 등급 판단은 따로 시험함.
+const SESSION: SessionViewModel = {
+  isAllowed: true,
+  userIdx: 1,
+  accountIdx: 1,
+  threadUserIdx: 1,
+  authority: "SUB",
+  service: "bigbird",
+  displayName: "테스터",
+  identifier: "tester",
+  email: "tester@example.com",
+  profileImageUrl: null,
+  permissions: {
+    campaign: true,
+    creatorMatching: true,
+    creatorMarket: true,
+    commerce: true,
+    bigbirdMoney: true,
+    purchaserQuestion: true,
+    creatorQuestion: true,
+  },
+};
 
 const ALL_CATEGORY_IDX = 178;
 const SEARCH_PATH = "/campaign/20/influencer-search";
@@ -95,6 +120,11 @@ const FOLDERS = [
   { folderIdx: null, name: "전체", count: 1, avatarUrls: [] },
   { folderIdx: 7, name: "뷰티 후보군", count: 1, avatarUrls: [] },
 ];
+// Sub ID가 아닌 회원은 구독 목록과 가입일로 이용 등급을 가림.
+let subscriptionList: unknown[] = [];
+let joinedAt = "2020-01-01 00:00";
+// 가입일 응답을 늦춰 등급이 정해지기 전 상태를 만듦.
+let masterGate: Promise<void> | null = null;
 let searchList: unknown[] = [HARU];
 let folderList: unknown[] = FOLDERS;
 let bookmarkList: unknown[] = [
@@ -104,6 +134,9 @@ let bookmarkList: unknown[] = [
 afterEach(() => vi.useRealTimers());
 
 beforeEach(() => {
+  subscriptionList = [];
+  joinedAt = "2020-01-01 00:00";
+  masterGate = null;
   searchList = [HARU];
   folderList = FOLDERS;
   bookmarkList = [{ ...HARU, nickname: "즐겨찾기하루", bookmarked: true }];
@@ -129,6 +162,22 @@ beforeEach(() => {
         });
       if (path === "/matching/bookmark/folder")
         return Promise.resolve(folderList);
+      if (path === "/mypage/subscription/subscriptions")
+        return Promise.resolve(subscriptionList);
+      if (path === "/mypage/account/master") {
+        const response = () => ({
+          result: true,
+          user: {
+            identifier: "tester",
+            email: "tester@example.com",
+            certification: { certIdx: 1, name: "홍길동", phoneNumber: "010" },
+            created: joinedAt,
+          },
+        });
+        return masterGate
+          ? masterGate.then(response)
+          : Promise.resolve(response());
+      }
       if (path === "/matching/category")
         return Promise.resolve({
           result: true,
@@ -156,14 +205,18 @@ beforeEach(() => {
 // 페이지가 넣는 MO 서브 헤더는 자리만 그림.
 function renderStep({
   entry = "/",
+  session = SESSION,
   isReadOnly = false,
+  isFinalEnded = false,
   groupBuyMetrics,
   proposalCampaignSummary,
   bookmarkPlatformIdx,
 }: {
   entry?: string;
+  session?: SessionViewModel;
   bookmarkPlatformIdx?: number;
   isReadOnly?: boolean;
+  isFinalEnded?: boolean;
   groupBuyMetrics?: "social" | "video" | "blog";
   proposalCampaignSummary?: {
     brandName: string | null;
@@ -176,8 +229,9 @@ function renderStep({
       <MemoryRouter initialEntries={[entry]}>
         <CreatorSearchStep
           campaignIdx={20}
-          userName="테스터"
+          session={session}
           isReadOnly={isReadOnly}
+          isFinalEnded={isFinalEnded}
           mobileHeader={<p>단계 헤더</p>}
           groupBuyMetrics={groupBuyMetrics}
           proposalCampaignSummary={proposalCampaignSummary}
@@ -580,5 +634,117 @@ describe("크리에이터 탐색 단계", () => {
     await user.click(rows[0]!);
     expect(rows[0]).toBeChecked();
     expect(rows[1]).not.toBeChecked();
+  });
+});
+
+describe("크리에이터 탐색 단계의 이용 등급 제한", () => {
+  const MASTER: SessionViewModel = { ...SESSION, authority: "MASTER" };
+
+  it("체험이 끝난 미구독 회원은 상위 10명만 보고 즐겨찾기 탭 대신 안내를 본다", async () => {
+    searchList = Array.from({ length: 12 }, (_, index) => ({
+      ...HARU,
+      userIdx: index + 10,
+      platformId: `creator_${index}`,
+      nickname: `크리에이터${index}`,
+    }));
+    const user = userEvent.setup();
+    await renderStep({ session: MASTER });
+
+    expect((await screen.findAllByText("크리에이터9")).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryAllByText("크리에이터10")).toHaveLength(0);
+
+    await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
+
+    expect(
+      await screen.findByText("이용 중인 멤버십 없음"),
+    ).toBeInTheDocument();
+    // 알럿이 열려 있으면 뒤 화면은 접근성 트리에서 숨겨짐.
+    expect(
+      screen.getByRole("tab", { name: "즐겨찾기", hidden: true }),
+    ).toHaveAttribute("aria-selected", "false");
+    expect(bookmarkCalls()).toHaveLength(0);
+  });
+
+  it("무료체험 중이면 목록을 다 보고 즐겨찾기 탭도 연다", async () => {
+    // 지금 시각만 고정하고 타이머는 그대로 둠.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 10, 12, 0, 0));
+    joinedAt = "2026-12-08 10:00";
+    const user = userEvent.setup();
+    await renderStep({ session: MASTER });
+
+    expect((await screen.findAllByText("하루뷰티")).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
+
+    expect((await screen.findAllByText("즐겨찾기하루")).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryByText("이용 중인 멤버십 없음")).not.toBeInTheDocument();
+  });
+
+  it("종료된 캠페인은 미구독 회원도 전체 목록과 즐겨찾기 탭을 쓴다", async () => {
+    searchList = Array.from({ length: 12 }, (_, index) => ({
+      ...HARU,
+      userIdx: index + 10,
+      platformId: `creator_${index}`,
+      nickname: `크리에이터${index}`,
+    }));
+    const user = userEvent.setup();
+    await renderStep({
+      session: MASTER,
+      isReadOnly: true,
+      isFinalEnded: true,
+    });
+
+    expect((await screen.findAllByText("크리에이터11")).length).toBeGreaterThan(
+      0,
+    );
+    await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
+
+    expect((await screen.findAllByText("즐겨찾기하루")).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryByText("이용 중인 멤버십 없음")).not.toBeInTheDocument();
+  });
+
+  it("후속 처리 기간(최종 종료 전)에는 미구독 회원의 제한이 풀리지 않는다", async () => {
+    searchList = Array.from({ length: 12 }, (_, index) => ({
+      ...HARU,
+      userIdx: index + 10,
+      platformId: `creator_${index}`,
+      nickname: `크리에이터${index}`,
+    }));
+    await renderStep({ session: MASTER, isReadOnly: true });
+
+    expect((await screen.findAllByText("크리에이터9")).length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryAllByText("크리에이터10")).toHaveLength(0);
+  });
+
+  it("등급이 정해지기 전에 눌러 둔 즐겨찾기 탭은 미구독으로 정해지면 전체 탭으로 돌아온다", async () => {
+    let openGate = () => {};
+    masterGate = new Promise<void>((resolve) => {
+      openGate = resolve;
+    });
+    const user = userEvent.setup();
+    await renderStep({ session: MASTER });
+
+    await user.click(screen.getByRole("tab", { name: "즐겨찾기" }));
+    expect(screen.getByRole("tab", { name: "즐겨찾기" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    openGate();
+
+    await waitFor(() =>
+      expect(screen.getByRole("tab", { name: "전체" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      ),
+    );
   });
 });

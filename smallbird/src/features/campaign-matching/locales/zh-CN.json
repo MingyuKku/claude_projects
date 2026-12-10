@@ -163,5 +163,11 @@
     "conflict": "有无法支付的创作者，请重新确认金额。",
     "failed": "支付失败，请稍后再试。",
     "backToList": "返回列表"
+  },
+  "composer": {
+    "messagePlaceholder": "输入咨询内容（最多3,000字）",
+    "revisionPlaceholder": "输入修改要求（最多3,000字）",
+    "send": "发送",
+    "sendFailed": "处理失败，请重试。"
   }
 }
