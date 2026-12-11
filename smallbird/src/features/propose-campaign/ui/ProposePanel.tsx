@@ -67,21 +67,31 @@ export function ProposePanel({
   const { t } = useTranslation("features/propose-campaign");
   const { term } = useCreatorTerms();
   const { t: tCommon } = useTranslation();
-  const { panel, isError, reload } = useProposalPanel(
-    targets,
-    fixedCampaignIdx,
-  );
   const { checkedKeys, checkedTargets, changeChecked } =
     useCheckedTargets(targets);
+  const { panel, isLoading, isError, reload } = useProposalPanel(
+    checkedTargets,
+    fixedCampaignIdx,
+  );
   const refreshCampaignDetail = useRefreshCampaignDetail(fixedCampaignIdx);
   const [pickedForm, setForm] = useState(EMPTY_PROPOSAL_FORM);
+  // 체크를 바꿔 목록이 달라지면 목록에서 사라진 캠페인은 고른 것으로 보지 않음.
+  const isPickedCampaignListed =
+    !pickedForm.campaign ||
+    !panel ||
+    panel.campaigns.some(
+      ({ campaignIdx }) => campaignIdx === pickedForm.campaign?.campaignIdx,
+    );
+  const listedForm = isPickedCampaignListed
+    ? pickedForm
+    : { ...pickedForm, campaign: null };
   // 고정 캠페인은 고를 것이 없어 처음부터 그 카드를 고른 것으로 봄.
   const fixedCampaign =
     fixedCampaignIdx === undefined ? undefined : panel?.campaigns[0];
   const form =
-    fixedCampaign && !pickedForm.campaign
-      ? { ...pickedForm, campaign: fixedCampaign }
-      : pickedForm;
+    fixedCampaign && !listedForm.campaign
+      ? { ...listedForm, campaign: fixedCampaign }
+      : listedForm;
   const [isWriting, setIsWriting] = useState(false);
   const [isSending, setIsSending] = useState(false);
 
@@ -100,6 +110,8 @@ export function ProposePanel({
     />
   );
   const values = toProposalValues(form);
+  const isProposeDisabled =
+    !values || checkedTargets.length === 0 || isLoading || isError || isSending;
   const [firstInfo] = panel?.creators ?? [];
 
   async function handleClickPropose() {
@@ -227,7 +239,7 @@ export function ProposePanel({
               "tablet:h-9.5 tablet:justify-self-end desktop:h-10 desktop:justify-self-auto",
               isBatch && "desktop:ml-1",
             )}
-            disabled={!values || checkedTargets.length === 0 || isSending}
+            disabled={isProposeDisabled}
             onClick={() => void handleClickPropose()}
           >
             <Mail />

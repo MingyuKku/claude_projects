@@ -51,11 +51,10 @@ const VIEWPORT_RING_ROOM_CLASS_NAME =
   "[&_[data-slot=carousel-content]]:-m-1 [&_[data-slot=carousel-content]]:p-1";
 
 // 공통 이전·다음 버튼은 슬라이드 바깥에 겹쳐 놓는 위치 지정이라, 시안처럼 줄 안에 두려고 흐름으로 되돌림.
-const ARROW_CLASS_NAME = "static translate-y-0";
+const ARROW_CLASS_NAME = "static";
 
-// MO는 목록이 카드 오른쪽 끝까지 이어지고 다음 화살표가 그 위에 겹침. 누를 때 공통 버튼의 이동이 세로 가운데 정렬을 덮지 않게 함.
-const NEXT_ARROW_CLASS_NAME =
-  "max-tablet:right-3 max-tablet:active:not-aria-[haspopup]:-translate-y-1/2 tablet:static tablet:translate-y-0";
+// MO는 목록이 카드 오른쪽 끝까지 이어지고 다음 화살표가 그 위에 겹침.
+const NEXT_ARROW_CLASS_NAME = "max-tablet:right-3 tablet:static";
 
 // 슬라이드 폭에는 왼쪽 간격 8px이 들어 있어 시안 버튼 폭(MO 130·PC 200)에 8을 더함. TAB은 3개가 폭을 나눠 가짐.
 // MO 마지막 폴더는 겹쳐 놓인 다음 화살표에 가리지 않게 뒤를 비움.

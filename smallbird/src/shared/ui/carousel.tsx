@@ -187,8 +187,9 @@ function CarouselPrevious({
       className={cn(
         // Figma Carousel Base / Button(543:5707): 32px 원형, 비활성은 투명도만 낮춤.
         "absolute rounded-full disabled:text-foreground",
+        // 가로 가운데 정렬을 transform으로 하면 Button의 누름 이동(translate-y-px)이 덮어써 누를 때 내려감. 버튼 높이(32px)의 절반만큼 top으로 올림.
         orientation === "horizontal"
-          ? "top-1/2 -left-12 -translate-y-1/2"
+          ? "top-[calc(50%-1rem)] -left-12"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       )}
@@ -220,7 +221,7 @@ function CarouselNext({
         // Figma Carousel Base / Button(543:5707): 32px 원형, 비활성은 투명도만 낮춤.
         "absolute rounded-full disabled:text-foreground",
         orientation === "horizontal"
-          ? "top-1/2 -right-12 -translate-y-1/2"
+          ? "top-[calc(50%-1rem)] -right-12"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       )}

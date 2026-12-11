@@ -88,10 +88,13 @@ cmd_rm() {
   # 슬래시 경계로 비교해야 이름이 비슷한 다른 워크트리(-a / -ab)를 오탐하지 않고, -P 로 링크 경로도 실제 경로로 맞춘다
   [[ "$(pwd -P)/" != "$dir/"* ]] || die "지울 워크트리 안에서는 실행할 수 없음. 메인 폴더에서 실행해."
   git -C "$MAIN" fetch origin
-  local branch; branch="$(git -C "$dir" branch --show-current)"
+  local branch head
+  branch="$(git -C "$dir" branch --show-current)"
+  # detached HEAD 면 브랜치 이름이 비므로 현재 커밋으로 머지 여부를 확인한다
+  head="${branch:-$(git -C "$dir" rev-parse --short HEAD)}"
   [[ -z "$(git -C "$dir" status --porcelain)" ]] || die "커밋 안 된 변경이 있음: $dir"
-  if ! git -C "$MAIN" merge-base --is-ancestor "$branch" origin/stage; then
-    die "$branch 가 origin/stage 에 머지되지 않음 (squash 머지면 직접 확인 후 git worktree remove -f)"
+  if ! git -C "$MAIN" merge-base --is-ancestor "$head" origin/stage; then
+    die "$head 가 origin/stage 에 머지되지 않음 (squash 머지면 직접 확인 후 git worktree remove -f)"
   fi
   # 링크 목록 밖의 gitignore 파일은 워크트리와 함께 사라지므로, 아무것도 지우기 전에 중단한다
   local extras=() p skip l
@@ -114,9 +117,11 @@ cmd_rm() {
   for f in "${LINKS[@]}"; do [[ -L "$dir/$f" ]] && rm "$dir/$f"; done
   rm -rf "$dir/node_modules/.vite" "$dir/.vite" 2>/dev/null || true
   git -C "$MAIN" worktree remove "$dir"
-  git -C "$MAIN" branch -d "$branch" 2>/dev/null || git -C "$MAIN" branch -D "$branch"
+  if [[ -n "$branch" ]]; then
+    git -C "$MAIN" branch -d "$branch" 2>/dev/null || git -C "$MAIN" branch -D "$branch"
+  fi
   git -C "$MAIN" worktree prune
-  echo "정리 완료: $1 ($branch)"
+  echo "정리 완료: $1 (${branch:-detached $head})"
 }
 
 case "${1:-}" in
