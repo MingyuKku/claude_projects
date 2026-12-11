@@ -372,11 +372,7 @@
   "conditions": {
     "period": {
       "label": "投稿維持期間",
-      "months_other": "{{count}}か月",
-      "direct": "直接入力",
-      "unit": "か月",
-      "placeholder": "期間を入力してください。",
-      "rangeError": "1〜999か月の範囲で入力してください。"
+      "months_other": "{{count}}か月"
     },
     "copyright": {
       "label": "二次著作権の使用",

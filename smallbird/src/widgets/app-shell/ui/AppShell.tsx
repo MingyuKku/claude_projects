@@ -135,7 +135,7 @@ export function AppShell({
   );
 
   const isAdmin = session?.authority === "ADMIN";
-  // 할당된 Sub ID는 캠페인을 만들 수 없어 "캠페인 등록하기" 버튼을 숨김(스펙 campaign/status P-3).
+  // 할당된 Sub ID는 캠페인을 만들 수 없어 "캠페인 등록하기" 버튼을 숨김(스펙 status P-3).
   const isSubAccount = session?.authority === "SUB";
   const isCustomerCenterPath = CUSTOMER_CENTER_PATH_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix),

@@ -12,6 +12,8 @@ import { cn } from "@/shared/lib/utils"
 // 가로로 넘치면 첫 열은 고정(sticky)하고 나머지만 스크롤함. 고정 칸은 아래로 지나가는 내용을 가려야 해서 불투명 배경이
 // 필요한데, 행 배경(메뉴 열림·선택)과 머리글 배경이 반투명이라 그대로 쓰면 비침. 그래서 배경을 바탕색과 섞은 불투명 색을
 // CSS 변수로 두고, 행은 --table-row-bg를 바꾸며 고정 칸은 같은 변수를 읽어 행과 같은 색이 됨.
+// 고정 칸은 따로 그려져, 표가 소수 픽셀 위치에 놓이면(화면 배율·확대 비율) 칸 배경이 행 경계선의 절반을 덮어 첫 열만
+// 선이 옅어짐(Chrome). 그래서 고정은 실제로 넘칠 때만, 불투명 배경은 가로로 스크롤한 동안만 둠.
 // Header Gray 배경은 머리글 줄과 칸의 muted 배경이 두 겹으로 쌓인 색임.
 const TABLE_COLOR_VARIABLES =
   "[--table-row-hover:color-mix(in_oklab,var(--color-muted)_50%,var(--color-background))] [--table-row-selected:var(--color-muted)] data-[header-tone=gray]:[--table-header-bg:color-mix(in_oklab,var(--color-muted)_64%,var(--color-background))]"
@@ -25,6 +27,32 @@ const STICKY_FIRST_CELL = [
   "group-data-[first-column-sticky=true]/table:first:after:pointer-events-none group-data-[first-column-sticky=true]/table:first:after:absolute group-data-[first-column-sticky=true]/table:first:after:inset-y-0 group-data-[first-column-sticky=true]/table:first:after:right-0 group-data-[first-column-sticky=true]/table:first:after:w-7.5 group-data-[first-column-sticky=true]/table:first:after:translate-x-full group-data-[first-column-sticky=true]/table:first:after:shadow-[inset_10px_0_8px_-8px_rgb(0_0_0/0.15)] group-data-[first-column-sticky=true]/table:first:after:opacity-0 group-data-[first-column-sticky=true]/table:first:after:transition-opacity group-data-[first-column-sticky=true]/table:first:after:duration-300 group-data-[first-column-sticky=true]/table:first:after:ease-out group-data-[first-column-sticky=true]/table:first:after:motion-reduce:transition-none group-data-[first-column-sticky=true]/table:first:after:content-['']",
   "group-data-[first-column-sticky=true]/table:group-data-[scrolled=true]/table:first:after:opacity-100",
 ].join(" ")
+
+function readIsHorizontallyOverflowing(container: HTMLElement | null) {
+  return container !== null && container.scrollWidth > container.clientWidth
+}
+
+// 컨테이너 폭(창 폭)이나 표 폭(행·문구 변화)이 바뀔 때 다시 잼.
+function useIsHorizontallyOverflowing(container: HTMLElement | null) {
+  const subscribe = React.useCallback(
+    (onChange: () => void) => {
+      if (container === null || typeof ResizeObserver === "undefined") {
+        return () => {}
+      }
+      const observer = new ResizeObserver(onChange)
+      observer.observe(container)
+      if (container.firstElementChild) observer.observe(container.firstElementChild)
+      return () => observer.disconnect()
+    },
+    [container]
+  )
+
+  return React.useSyncExternalStore(
+    subscribe,
+    () => readIsHorizontallyOverflowing(container),
+    () => false
+  )
+}
 
 type TableProps = React.ComponentProps<"table"> & {
   size?: "xs" | "sm" | "md" | "lg"
@@ -46,9 +74,13 @@ function Table({
   // 첫 열 그림자를 스크롤한 동안만 보이려고 가로 스크롤 위치를 따름. CSS만으로는 스크롤 여부를 고를 방법이
   // 브라우저마다 갖춰지지 않음(scroll-driven animation은 Firefox 미지원).
   const [isScrolled, setIsScrolled] = React.useState(false)
+  // 넘치는지 재려면 그려진 컨테이너가 필요해 ref 대신 state로 잡음.
+  const [container, setContainer] = React.useState<HTMLDivElement | null>(null)
+  const isOverflowing = useIsHorizontallyOverflowing(container)
 
   return (
     <div
+      ref={setContainer}
       data-slot="table-container"
       className={cn(
         "relative w-full overflow-x-auto rounded-lg border border-border",
@@ -60,7 +92,7 @@ function Table({
         data-slot="table"
         data-size={size}
         data-header-tone={headerTone}
-        data-first-column-sticky={isFirstColumnSticky}
+        data-first-column-sticky={isFirstColumnSticky && isOverflowing}
         data-scrolled={isScrolled}
         className={cn(
           "group/table w-full caption-bottom text-sm",
@@ -115,8 +147,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        // 호버는 본문 행만(머리글 행은 누를 수 없음). 배경은 --table-row-bg로 정해 고정 첫 칸이 같은 색을 씀.
-        "border-b bg-(--table-row-bg) transition-colors has-aria-expanded:[--table-row-bg:var(--table-row-hover)] data-[state=selected]:[--table-row-bg:var(--table-row-selected)]",
+        // 마우스를 올려도 색이 바뀌지 않고, 행 안의 메뉴가 열려 있을 때만 바뀜. 팝오버(말줄임 안내 등)는 메뉴가 아니라 제외함.
+        // 배경은 --table-row-bg로 정해 고정 첫 칸이 같은 색을 씀.
+        "border-b bg-(--table-row-bg) transition-colors has-[[aria-haspopup=menu][aria-expanded=true]]:[--table-row-bg:var(--table-row-hover)] data-[state=selected]:[--table-row-bg:var(--table-row-selected)]",
         className
       )}
       {...props}
@@ -131,7 +164,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       className={cn(
         "px-4 py-3 text-left align-middle text-sm leading-6 font-medium whitespace-nowrap text-muted-foreground has-[[role=checkbox]]:py-4",
         STICKY_FIRST_CELL,
-        "group-data-[first-column-sticky=true]/table:first:bg-(--table-header-bg,var(--color-background))",
+        "group-data-[first-column-sticky=true]/table:group-data-[scrolled=true]/table:first:bg-(--table-header-bg,var(--color-background))",
         className
       )}
       {...props}
@@ -152,8 +185,9 @@ function TableCell({ className, colSpan, ...props }: React.ComponentProps<"td">)
         "h-14 px-4 align-middle text-sm leading-5 whitespace-nowrap text-foreground group-data-[size=lg]/table:h-24 group-data-[size=md]/table:h-19 group-data-[size=xs]/table:h-12 in-[tfoot]:font-medium",
         !isSpanning && [
           STICKY_FIRST_CELL,
-          // 고정 칸은 행 배경 대신 자기 배경을 칠하므로 행(TableRow)과 같은 전환을 둬 호버 색이 함께 바뀜.
-          "group-data-[first-column-sticky=true]/table:first:bg-(--table-row-bg,var(--color-background)) group-data-[first-column-sticky=true]/table:first:transition-colors",
+          // 스크롤하는 동안만 행 배경과 같은 색을 직접 칠함. 전환을 두면 스크롤을 시작할 때 배경이 서서히 차오르며 밑으로
+          // 지나가는 내용이 비쳐서 두지 않음.
+          "group-data-[first-column-sticky=true]/table:group-data-[scrolled=true]/table:first:bg-(--table-row-bg,var(--color-background))",
         ],
         className
       )}

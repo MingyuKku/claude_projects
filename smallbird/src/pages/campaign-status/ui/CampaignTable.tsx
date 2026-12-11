@@ -1,5 +1,6 @@
 import {
   CampaignDemoTag,
+  CampaignPlatformText,
   CampaignStageBadge,
   CampaignTypeText,
 } from "@/entities/campaign";
@@ -34,7 +35,6 @@ interface CampaignTableProps {
   emptyContent?: ReactNode;
 }
 
-// Figma 캠페인 현황 표(PC): 진행 단계·캠페인 명(썸네일·부제)·캠페인 유형·캠페인 기간·바로 가기·아이콘. 행 높이 76.
 // 데모 캠페인은 캠페인 명 칸 오른쪽 끝에 DEMO 태그(3.0.3).
 export function CampaignTable({
   records,
@@ -49,14 +49,15 @@ export function CampaignTable({
   const header = (
     <TableHeader>
       <TableRow>
-        <TableHead className="w-25.5 text-center">
+        <TableHead className="w-27.5 text-center">
           {t("column.stage")}
         </TableHead>
         <TableHead>{t("column.name")}</TableHead>
-        <TableHead className="w-40">{t("column.type")}</TableHead>
-        <TableHead className="w-65">{t("column.period")}</TableHead>
-        <TableHead className="w-35">{t("column.shortcut")}</TableHead>
-        <TableHead className="w-22.5">
+        <TableHead className="w-35">{t("column.platform")}</TableHead>
+        <TableHead className="w-35">{t("column.type")}</TableHead>
+        <TableHead className="w-50">{t("column.period")}</TableHead>
+        <TableHead className="w-36.5">{t("column.shortcut")}</TableHead>
+        <TableHead className="w-17">
           <span className="sr-only">{t("column.action")}</span>
         </TableHead>
       </TableRow>
@@ -116,6 +117,9 @@ export function CampaignTable({
                   </div>
                   {campaign.isDemo && <CampaignDemoTag />}
                 </div>
+              </TableCell>
+              <TableCell>
+                <CampaignPlatformText campaign={campaign} />
               </TableCell>
               <TableCell>
                 <CampaignTypeText campaign={campaign} />

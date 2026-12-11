@@ -12,5 +12,15 @@
     "pickBrand": "PICK型品牌型",
     "pickGroupBuy": "PICK型团购型"
   },
+  "platform": {
+    "INSTAGRAM": "Instagram",
+    "NAVER_BLOG": "Naver 博客",
+    "FACEBOOK": "Facebook",
+    "YOUTUBE": "YouTube",
+    "TIKTOK": "TikTok",
+    "X": "X",
+    "SHORTS": "Shorts",
+    "REELS": "Reels"
+  },
   "demo": "DEMO"
 }

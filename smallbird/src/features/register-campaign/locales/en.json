@@ -374,11 +374,7 @@
     "period": {
       "label": "Posting period",
       "months_one": "{{count}} month",
-      "months_other": "{{count}} months",
-      "direct": "Custom",
-      "unit": "months",
-      "placeholder": "Enter a period.",
-      "rangeError": "Enter 1–999 months."
+      "months_other": "{{count}} months"
     },
     "copyright": {
       "label": "Secondary copyright use",

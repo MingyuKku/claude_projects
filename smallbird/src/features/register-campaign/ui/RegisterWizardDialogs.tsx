@@ -23,8 +23,8 @@ interface RegisterWizardDialogsProps {
 }
 
 // 마법사 공통 알럿.
-// - 필수 항목 미입력(1단계 "다음", 시안 13320:115538): "확인"으로 닫기만 함(디자인 확답 D-11).
-// - 수정할 수 없는 상태(저장이 `NOT_EDITABLE`로 막힘, 문구는 스펙 §6 확정 대기 초안): "확인"으로 등록 내역으로 감(D-11).
+// - 필수 항목 미입력(1단계 "다음", 시안 13320:115538): "확인"으로 닫기만 함.
+// - 수정할 수 없는 상태(저장이 `NOT_EDITABLE`로 막힘, 문구는 스펙 §6 확정 대기 초안): "확인"으로 등록 내역으로 감.
 // - 작성 화면 떠나기(헤더 "<"·브라우저 뒤로가기): 시안이 없어 기존 알럿 스타일로 "저장"·"나가기"·"취소"를 둠.
 export function RegisterWizardDialogs({ leave }: RegisterWizardDialogsProps) {
   const { t } = useTranslation("features/register-campaign");

@@ -25,8 +25,8 @@ export const GROUP_BUY_PRODUCT_NAME_MAX_LENGTH = 100;
 export const INTRO_TEXT_MAX_LENGTH = 1000;
 /** 소개서 상세 이미지·동영상 최대 개수. */
 export const DETAIL_MEDIA_MAX_COUNT = 5;
-/** 포스팅 유지기간 직접 입력 범위(개월). */
-export const POSTING_PERIOD_RANGE = { min: 1, max: 999 } as const;
+/** 포스팅 유지기간 선택지(개월). 하나만 고름. */
+export const POSTING_PERIOD_MONTHS = [3, 6, 12] as const;
 /** 제목·본문 해시태그를 따로 받는 플랫폼. 그 밖은 본문 한 칸(REQ-10-0063~0065). */
 export const TITLE_HASHTAG_PLATFORMS: readonly CampaignPlatform[] = [
   "NAVER_BLOG",
@@ -120,9 +120,7 @@ function isIntroComplete({ creator, intro }: CampaignDraft) {
 const conditionsSchema = z.object({
   postingPeriodMonths: z
     .number()
-    .int()
-    .min(POSTING_PERIOD_RANGE.min)
-    .max(POSTING_PERIOD_RANGE.max),
+    .refine((months) => POSTING_PERIOD_MONTHS.some((m) => m === months)),
   secondaryCopyright: z.boolean(),
 });
 
@@ -226,7 +224,7 @@ const STEPS_RESET_BY_TYPE_CHANGE: readonly CampaignDraftStep[] = [
   "policy",
 ];
 
-/** 입력한 값이 하나라도 있는지. 있을 때만 이전 캠페인 불러오기 덮어쓰기 알럿을 띄움(P-33 답 전 처리). */
+/** 입력한 값이 하나라도 있는지. 있을 때만 이전 캠페인 불러오기 덮어쓰기 알럿을 띄움(스펙 register P-33 답 전 처리). */
 export function hasAnyInput(draft: CampaignDraft) {
   return (
     isStepStarted("info", draft) ||

@@ -783,7 +783,7 @@ describe("현황 바로 가기의 구독 만료 안내", () => {
     const name = await screen.findByText("비글로우 신제품 런칭 캠페인");
     const card = name.closest("li");
     if (!card) throw new Error("campaign card not found");
-    await user.click(within(card).getByRole("button", { name: "작성하기" }));
+    await user.click(within(card).getByRole("button", { name: "이어서 하기" }));
     return user;
   }
 
@@ -878,7 +878,7 @@ describe("현황 바로 가기의 구독 만료 안내", () => {
     expect(countReads(SUBSCRIPTIONS_PATH)).toBe(subscriptionReadsBefore);
   });
 
-  it("작성을 마친 데모의 작성하기는 작성 화면을 거치지 않고 기본 정보로 간다", async () => {
+  it("작성을 마친 데모의 이어서 하기는 작성 화면을 거치지 않고 기본 정보로 간다", async () => {
     const user = userEvent.setup();
     const router = await renderRoute(`${ROUTES.campaign}?tab=draft`);
     const card = (await screen.findByText("초록숲 비건 스킨케어")).closest(
@@ -892,7 +892,7 @@ describe("현황 바로 가기의 구독 만료 안내", () => {
         .mock.calls.filter(([path]) => path === "/campaign/3").length;
     const readsBefore = countDetailReads();
 
-    await user.click(within(card).getByRole("button", { name: "작성하기" }));
+    await user.click(within(card).getByRole("button", { name: "이어서 하기" }));
     await waitFor(() =>
       expect(router.state.location.pathname).toBe("/campaign/3"),
     );

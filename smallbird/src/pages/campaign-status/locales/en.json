@@ -23,6 +23,7 @@
   "column": {
     "stage": "Status",
     "name": "Campaign",
+    "platform": "Platform",
     "type": "Type",
     "period": "Period",
     "shortcut": "Shortcut",

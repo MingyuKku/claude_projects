@@ -77,6 +77,24 @@ describe("transformCampaignList", () => {
     });
   });
 
+  it("플랫폼 코드는 알려진 값만 platform에 담고 서버 값은 rawPlatform에 남긴다", () => {
+    const { records } = transformCampaignList(
+      response([
+        item({ platform: "NAVER_BLOG" }),
+        item({ platform: "THREADS" }),
+        item({ platform: null }),
+      ]),
+    );
+
+    expect(
+      records.map(({ platform, rawPlatform }) => [platform, rawPlatform]),
+    ).toEqual([
+      ["NAVER_BLOG", "NAVER_BLOG"],
+      [null, "THREADS"],
+      [null, null],
+    ]);
+  });
+
   it("이름이나 유형이 없는 항목은 빈 이름과 유형 없음으로 둔다", () => {
     const { records } = transformCampaignList(
       response([item({ name: null, serviceType: null, productType: null })]),

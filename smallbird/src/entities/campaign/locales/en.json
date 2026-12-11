@@ -12,5 +12,15 @@
     "pickBrand": "PICK Brand",
     "pickGroupBuy": "PICK Group Buy"
   },
+  "platform": {
+    "INSTAGRAM": "Instagram",
+    "NAVER_BLOG": "Naver Blog",
+    "FACEBOOK": "Facebook",
+    "YOUTUBE": "YouTube",
+    "TIKTOK": "TikTok",
+    "X": "X",
+    "SHORTS": "Shorts",
+    "REELS": "Reels"
+  },
   "demo": "DEMO"
 }

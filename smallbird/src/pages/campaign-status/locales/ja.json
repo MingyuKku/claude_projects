@@ -23,6 +23,7 @@
   "column": {
     "stage": "進行段階",
     "name": "企画名",
+    "platform": "プラットフォーム",
     "type": "種別",
     "period": "期間",
     "shortcut": "ショートカット",
@@ -33,7 +34,7 @@
     "detail": "登録内容",
     "rejectReason": "差し戻し理由",
     "manage": "管理",
-    "result": "結果確認"
+    "result": "結果"
   },
   "empty": {
     "account": {

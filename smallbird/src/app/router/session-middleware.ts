@@ -42,7 +42,7 @@ let hasForbiddenNotice = false;
 
 // Sub ID는 권한과 관계없이 들어갈 수 없는 화면. 서버도 403으로 막으며, 안내 없이 계정 설정으로 보냄(스펙 main.md).
 // 하위 경로도 막도록 접두사로 비교함.
-// 등록 내역(`/campaign/:campaignIdx`)은 할당된 Sub ID도 보므로 막지 않음(스펙 register P-18).
+// 등록 내역(`/campaign/:campaignIdx`)은 할당된 Sub ID도 보므로 막지 않음(스펙 register §4).
 const MASTER_ONLY_PATHS: readonly string[] = [
   ROUTES.mypageSubscribe,
   ROUTES.campaignCreate,

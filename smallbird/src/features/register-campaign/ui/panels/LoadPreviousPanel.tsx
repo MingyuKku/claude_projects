@@ -29,7 +29,7 @@ import { PanelLayout } from "./PanelLayout";
 
 // 이전 캠페인 불러오기(시안 13320:115656, 빈 상태 115789·115800, 덮어쓰기 알럿 133198).
 // 같은 서비스·상품 유형 캠페인(등록 중·취소·반려·데모 포함, 서버가 거름)을 검색하고 1개를 골라 불러옴.
-// 지금 캠페인에 입력한 값이 있을 때만 덮어쓰기 알럿을 먼저 띄움(P-33 답 전 처리).
+// 지금 캠페인에 입력한 값이 있을 때만 덮어쓰기 알럿을 먼저 띄움(스펙 register P-33 답 전 처리).
 export function LoadPreviousPanel() {
   const { t } = useTranslation("features/register-campaign");
   const { t: tCommon } = useTranslation();

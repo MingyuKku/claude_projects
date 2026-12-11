@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  findPlatformByIdx,
   transformCategories,
   transformCreatorDetail,
   transformCreatorMetrics,
@@ -45,6 +46,29 @@ describe("transformPlatform", () => {
     expect(transformPlatform({ platformIdx: 11, name: "페이스북" }).code).toBe(
       "facebook",
     );
+  });
+});
+
+describe("findPlatformByIdx", () => {
+  const platforms = [
+    transformPlatform({ platformIdx: 1, name: "인스타그램" }),
+    transformPlatform({ platformIdx: 11, name: "페이스북" }),
+  ];
+
+  it("서버 옵션에 있는 번호는 그대로 찾음", () => {
+    expect(findPlatformByIdx(platforms, 1)?.name).toBe("인스타그램");
+    expect(findPlatformByIdx(platforms, 11)?.name).toBe("페이스북");
+  });
+
+  it("페이스북 번호 6은 옵션에 없어도 페이스북 옵션으로 찾음", () => {
+    expect(findPlatformByIdx(platforms, 6)).toMatchObject({
+      platformIdx: 11,
+      code: "facebook",
+    });
+  });
+
+  it("모르는 번호는 찾지 못함", () => {
+    expect(findPlatformByIdx(platforms, 9)).toBeUndefined();
   });
 });
 

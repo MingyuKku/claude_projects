@@ -372,11 +372,7 @@
   "conditions": {
     "period": {
       "label": "帖子保留期限",
-      "months_other": "{{count}}个月",
-      "direct": "直接输入",
-      "unit": "个月",
-      "placeholder": "请输入期限。",
-      "rangeError": "请输入1~999个月。"
+      "months_other": "{{count}}个月"
     },
     "copyright": {
       "label": "二次著作权使用",

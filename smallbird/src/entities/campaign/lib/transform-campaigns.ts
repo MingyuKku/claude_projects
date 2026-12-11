@@ -3,6 +3,7 @@ import {
   toCampaignStage,
   toCampaignTypeFilter,
 } from "../model/codes";
+import { CAMPAIGN_PLATFORMS, toKnownCode } from "../model/input-codes";
 
 import type { CampaignListResponse } from "../model/schema";
 import type { CampaignPage } from "../model/types";
@@ -26,6 +27,8 @@ export function transformCampaignList(
       rawTypeText: [item.serviceType, item.productType]
         .filter(Boolean)
         .join(" "),
+      platform: toKnownCode(CAMPAIGN_PLATFORMS, item.platform),
+      rawPlatform: item.platform || null,
       startDate: item.startDate || null,
       endDate: item.endDate || null,
       isDemo: item.demo,

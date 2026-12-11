@@ -1,3 +1,4 @@
+import { findPlatformByIdx } from "../lib/transform";
 import { useMatchingCategories, useMatchingPlatforms } from "./use-matching";
 
 import type { CreatorViewModel } from "../model/types";
@@ -10,7 +11,7 @@ export function useCreatorLabels() {
 
   return {
     findPlatform: (platformIdx: number) =>
-      platforms.find((platform) => platform.platformIdx === platformIdx),
+      findPlatformByIdx(platforms, platformIdx),
     /**
      * 크리에이터가 속한 카테고리 이름들(카테고리 메뉴 순서, 서버 순서는 보장되지 않음).
      * 목록이 없으면(즐겨찾기 행·상세에서 다른 플랫폼) 조회 카테고리 하나, 그것이 '전체'면 '전체'.

@@ -372,11 +372,7 @@
   "conditions": {
     "period": {
       "label": "포스팅 유지기간",
-      "months_other": "{{count}}개월",
-      "direct": "직접 입력",
-      "unit": "개월",
-      "placeholder": "기간을 입력해 주세요.",
-      "rangeError": "1~999개월 사이로 입력해 주세요."
+      "months_other": "{{count}}개월"
     },
     "copyright": {
       "label": "2차 저작권 사용 여부",

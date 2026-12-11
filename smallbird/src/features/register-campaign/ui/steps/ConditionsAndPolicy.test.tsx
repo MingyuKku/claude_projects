@@ -42,27 +42,22 @@ function renderStep(step: ReactNode, detail = createDetail()) {
 }
 
 describe("ConditionsStep", () => {
-  it("직접 입력은 1~999개월만 받고, 벗어나면 입력 아래에 오류를 보인다", async () => {
+  it("포스팅 유지기간은 3·6·12개월 중 하나만 고른다", async () => {
     const user = userEvent.setup();
     renderStep(<ConditionsStep />);
 
-    await user.click(screen.getByRole("radio", { name: "직접 입력" }));
-    const input = screen.getByRole("textbox", { name: "포스팅 유지기간" });
-    await user.type(input, "1000");
+    expect(screen.getAllByRole("radio", { name: /개월$/ })).toHaveLength(3);
+    expect(screen.queryByRole("radio", { name: "직접 입력" })).toBeNull();
 
-    expect(input).toHaveAccessibleDescription(
-      "1~999개월 사이로 입력해 주세요.",
-    );
+    await user.click(screen.getByRole("radio", { name: "6개월" }));
+    expect(screen.getByRole("radio", { name: "6개월" })).toBeChecked();
 
-    await user.clear(input);
-    await user.type(input, "24");
-
-    expect(
-      screen.queryByText("1~999개월 사이로 입력해 주세요."),
-    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "12개월" }));
+    expect(screen.getByRole("radio", { name: "6개월" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "12개월" })).toBeChecked();
   });
 
-  it("고정 선택지 밖의 값이면 직접 입력으로 연다", () => {
+  it("선택지 밖의 값(옛 직접 입력)이 저장돼 있으면 아무것도 고르지 않은 것으로 보인다", () => {
     renderStep(
       <ConditionsStep />,
       createDetail((draft) => {
@@ -70,10 +65,9 @@ describe("ConditionsStep", () => {
       }),
     );
 
-    expect(screen.getByRole("radio", { name: "직접 입력" })).toBeChecked();
-    expect(
-      screen.getByRole("textbox", { name: "포스팅 유지기간" }),
-    ).toHaveValue("24");
+    for (const radio of screen.getAllByRole("radio", { name: /개월$/ })) {
+      expect(radio).not.toBeChecked();
+    }
   });
 });
 

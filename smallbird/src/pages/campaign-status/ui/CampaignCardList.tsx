@@ -1,5 +1,6 @@
 import {
   CampaignDemoTag,
+  CampaignPlatformText,
   CampaignStageBadge,
   CampaignTypeText,
 } from "@/entities/campaign";
@@ -41,7 +42,7 @@ function CardRow({ label, children }: CardRowProps) {
   );
 }
 
-// Figma 캠페인 카드(TAB 2열·MO 1열): 썸네일·이름·부제 → 바로 가기(넓게) + 아이콘 → 구분선 → 진행 단계·캠페인 유형(데모는 DEMO 태그)·캠페인 기간.
+// 데모 캠페인은 캠페인 유형 행에 DEMO 태그를 붙임.
 export function CampaignCardList({
   records,
   isSubAccount,
@@ -110,6 +111,9 @@ export function CampaignCardList({
                   stage={campaign.stage}
                   rawStatus={campaign.rawStatus}
                 />
+              </CardRow>
+              <CardRow label={t("column.platform")}>
+                <CampaignPlatformText campaign={campaign} />
               </CardRow>
               <CardRow label={t("column.type")}>
                 <CampaignTypeText campaign={campaign} />

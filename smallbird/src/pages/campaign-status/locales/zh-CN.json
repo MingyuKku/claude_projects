@@ -23,6 +23,7 @@
   "column": {
     "stage": "进度",
     "name": "活动名称",
+    "platform": "平台",
     "type": "活动类型",
     "period": "活动期间",
     "shortcut": "快捷入口",
@@ -33,7 +34,7 @@
     "detail": "注册详情",
     "rejectReason": "驳回原因",
     "manage": "活动管理",
-    "result": "查看结果"
+    "result": "活动结果"
   },
   "empty": {
     "account": {

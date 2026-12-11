@@ -136,14 +136,16 @@ describe("단계 필수값", () => {
     expect(isStepComplete("intro", draft)).toBe(true);
   });
 
-  it("진행 조건 유지기간은 1~999개월 정수다", () => {
+  it("진행 조건 유지기간은 3·6·12개월 중 하나다", () => {
     const draft = draftWithInfo((value) => {
       value.conditions.secondaryCopyright = false;
-      value.conditions.postingPeriodMonths = 1000;
+      value.conditions.postingPeriodMonths = 5;
     });
     expect(isStepComplete("conditions", draft)).toBe(false);
-    draft.conditions.postingPeriodMonths = 999;
-    expect(isStepComplete("conditions", draft)).toBe(true);
+    for (const months of [3, 6, 12]) {
+      draft.conditions.postingPeriodMonths = months;
+      expect(isStepComplete("conditions", draft)).toBe(true);
+    }
   });
 });
 

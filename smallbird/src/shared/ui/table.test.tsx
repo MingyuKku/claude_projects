@@ -22,15 +22,35 @@ function scrollTo(container: HTMLElement, left: number) {
   fireEvent.scroll(container);
 }
 
+function mockHorizontalOverflow() {
+  vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(800);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+}
+
 describe("Table", () => {
-  it("기본으로 첫 열을 고정한다", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("가로로 넘치지 않으면 첫 열을 고정하지 않는다", () => {
+    expect(renderTable().table).toHaveAttribute(
+      "data-first-column-sticky",
+      "false",
+    );
+  });
+
+  it("가로로 넘치면 첫 열을 고정한다", () => {
+    mockHorizontalOverflow();
+
     expect(renderTable().table).toHaveAttribute(
       "data-first-column-sticky",
       "true",
     );
   });
 
-  it("끄면 첫 열을 고정하지 않는다", () => {
+  it("끄면 넘쳐도 첫 열을 고정하지 않는다", () => {
+    mockHorizontalOverflow();
+
     expect(
       renderTable({ isFirstColumnSticky: false }).table,
     ).toHaveAttribute("data-first-column-sticky", "false");

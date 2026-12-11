@@ -1,13 +1,16 @@
 import { Fragment } from "react";
 
-import { POSTING_GUIDE_PRICE } from "@/entities/campaign";
+import {
+  CAMPAIGN_PLATFORM_ICON_NAMES,
+  POSTING_GUIDE_PRICE,
+} from "@/entities/campaign";
 import { PlatformIcon } from "@/shared/components/platform-icon";
 import { formatNumber, formatNumericDate, useTranslation } from "@/shared/i18n";
 import { fromIsoDate } from "@/shared/lib";
 
 import { getAvailableAddOns } from "../../model/add-ons";
 import { CAMPAIGN_TYPE_LABEL_KEYS } from "../../model/campaign-type-labels";
-import { getPlatformLabelKey, PLATFORM_ICON_NAMES } from "../../model/platform";
+import { getPlatformLabelKey } from "../../model/platform";
 import { getTopicLabelKey } from "../../model/topics";
 import { DetailGroupBuySection } from "./DetailGroupBuySection";
 import { DetailIntroSection } from "./DetailIntroSection";
@@ -160,7 +163,7 @@ export function DetailSections({
           {creator.platform ? (
             <span className="flex items-center gap-2">
               <PlatformIcon
-                platform={PLATFORM_ICON_NAMES[creator.platform]}
+                platform={CAMPAIGN_PLATFORM_ICON_NAMES[creator.platform]}
                 className="size-6"
               />
               {t(getPlatformLabelKey(creator.platform, productType))}

@@ -66,11 +66,11 @@ export function CampaignStatusPage() {
     rememberSearch(rest ? `?${rest}` : "", locationKey);
   }, [search, locationKey, rememberSearch]);
 
-  // 할당된 Sub ID는 "+ 캠페인 등록하기"·"작성하기"·삭제를 쓰지 못함(스펙 P-3).
+  // 할당된 Sub ID는 "+ 캠페인 등록하기"·"이어서 하기"·삭제를 쓰지 못함(스펙 status P-3).
   const isSubAccount = session.authority === "SUB";
   const [isSubscribeAlertOpen, setIsSubscribeAlertOpen] = useState(false);
-  // Sub ID는 구독 API가 403이라 읽지 않음("작성하기"도 못 씀).
-  // "작성하기"를 누를 때만 쓰므로 돌아올 때마다 다시 읽지 않고, 캐시로 막힐 때만 새로 읽어 확인함.
+  // Sub ID는 구독 API가 403이라 읽지 않음("이어서 하기"도 못 씀).
+  // "이어서 하기"를 누를 때만 쓰므로 돌아올 때마다 다시 읽지 않고, 캐시로 막힐 때만 새로 읽어 확인함.
   const subscriptions = useSubscriptions({
     isEnabled: !isSubAccount,
     revalidateIfStale: false,

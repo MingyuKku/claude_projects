@@ -96,6 +96,7 @@ export type {
   CreatorGender,
   PostingTopic,
 } from "./model/input-codes";
+export { CAMPAIGN_PLATFORM_ICON_NAMES } from "./model/platform-icons";
 export { getCampaignEndDate, getCampaignPeriodDays } from "./model/period";
 export {
   CAMPAIGN_REGISTER_DEMO_PARAM,
@@ -136,6 +137,7 @@ export type {
 } from "./model/types";
 export { CampaignDemoTag } from "./ui/CampaignDemoTag";
 export { CampaignStageBadge } from "./ui/CampaignStageBadge";
+export { CampaignPlatformText } from "./ui/CampaignPlatformText";
 export { CampaignTypeText } from "./ui/CampaignTypeText";
 export { getProgressLocks } from "./lib/progress-locks";
 export { uploadCampaignFile } from "./api/upload-campaign-file";

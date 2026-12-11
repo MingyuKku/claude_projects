@@ -29,7 +29,7 @@ interface DeleteCampaignButtonProps {
 const NOT_DELETABLE_STATUS = 409;
 
 // 휴지통 아이콘 → 확인 알럿 → 삭제 → 목록 다시 읽기 → 토스트. 삭제할 수 있는 캠페인(등록 중)에만 그리는 것은 호출하는 쪽이 정함.
-// 알럿은 시안 3.0.2(MO)를 모든 기기에 씀(PC·TAB 시안 없음, 스펙 D-2).
+// 알럿은 시안 3.0.2(MO)를 모든 기기에 씀(PC·TAB 시안 없음, 스펙 status D-2).
 export function DeleteCampaignButton({
   campaignIdx,
   onDeleted,

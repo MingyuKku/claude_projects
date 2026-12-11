@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import {
+  CAMPAIGN_PLATFORM_ICON_NAMES,
   CREATOR_AGE_GROUPS,
   CREATOR_GENDERS,
   usePostingTopics,
@@ -18,7 +19,6 @@ import {
 import {
   CAMPAIGN_PLATFORM_OPTIONS,
   getPlatformLabelKey,
-  PLATFORM_ICON_NAMES,
 } from "../../../model/platform";
 import { needsTitleHashtags } from "../../../model/step-completion";
 import { getTopicLabelKey } from "../../../model/topics";
@@ -30,8 +30,8 @@ import { MultiChoiceField } from "../../fields/MultiChoiceField";
 import type { CampaignPlatform } from "@/entities/campaign";
 
 // 3단계 크리에이터 조건. 플랫폼·성별은 하나, 연령대·주제는 여러 개.
-// 숏츠·릴스는 브랜드형·공구형 모두 보임. 주제는 서버가 받는 9개(브랜드형 시안과 다름, P-25).
-// 플랫폼은 5단계 필수 해시태그 칸을 정해서, 제목 칸이 없는 플랫폼으로 바꾸면 입력해 둔 제목 해시태그를 지움(P-22 ② 답 전 처리).
+// 숏츠·릴스는 브랜드형·공구형 모두 보임. 주제는 서버가 받는 9개(브랜드형 시안과 다름).
+// 플랫폼은 5단계 필수 해시태그 칸을 정해서, 제목 칸이 없는 플랫폼으로 바꾸면 입력해 둔 제목 해시태그를 지움(스펙 register P-22 ② 답 전 처리).
 export function CreatorStep() {
   const { t } = useTranslation("features/register-campaign");
   const creator = useRegisterWizardStore((state) => state.draft.creator);
@@ -75,7 +75,7 @@ export function CreatorStep() {
           label: t(getPlatformLabelKey(platform, productType)),
           icon: (
             <PlatformIcon
-              platform={PLATFORM_ICON_NAMES[platform]}
+              platform={CAMPAIGN_PLATFORM_ICON_NAMES[platform]}
               className="size-4"
             />
           ),

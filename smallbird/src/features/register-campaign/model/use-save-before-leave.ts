@@ -51,7 +51,7 @@ export function useSaveBeforeLeave() {
       store.getState().openDialog("leaveConfirm");
       return;
     }
-    // 헤더 "<"·브라우저 뒤로가기가 아닌 이동도 피드백을 받게 "다음"에 Loading을 표시함.
+    // 헤더 "<"·브라우저 뒤로가기가 아닌 이동도 저장 중임을 알 수 있게 "다음"을 막고 aria-busy로 알림.
     store.getState().startPendingSave("leave");
     void saver.save().then((result) => {
       const canLeave = result.ok || handleFailedSave(result);

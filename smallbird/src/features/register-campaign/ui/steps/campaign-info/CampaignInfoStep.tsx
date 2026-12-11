@@ -14,7 +14,7 @@ import { BrandSelect } from "./BrandSelect";
 import { CampaignPeriodField } from "./CampaignPeriodField";
 import { CampaignTypeField } from "./CampaignTypeField";
 
-/** 캠페인명 최대 글자 수(API A-5.1, 화면 시안에는 제한 표시 없음 P-11). */
+/** 캠페인명 최대 글자 수(API A-5.1, 화면 시안에는 제한 표시 없음). */
 const CAMPAIGN_NAME_MAX_LENGTH = 255;
 
 // 1단계 캠페인 정보 입력(시안 13320:115396). PC는 2열(캠페인명·유형 | 브랜드·기간), TAB·MO는 1열.

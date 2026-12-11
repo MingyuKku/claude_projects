@@ -12,5 +12,15 @@
     "pickBrand": "PICK형 브랜드형",
     "pickGroupBuy": "PICK형 공구형"
   },
+  "platform": {
+    "INSTAGRAM": "인스타그램",
+    "NAVER_BLOG": "네이버 블로그",
+    "FACEBOOK": "페이스북",
+    "YOUTUBE": "유튜브",
+    "TIKTOK": "틱톡",
+    "X": "엑스",
+    "SHORTS": "숏츠",
+    "REELS": "릴스"
+  },
   "demo": "DEMO"
 }

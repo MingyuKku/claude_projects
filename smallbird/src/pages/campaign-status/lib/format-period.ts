@@ -9,7 +9,7 @@ function formatDay(value: string | null) {
 }
 
 /**
- * "YYYY-MM-DD ~ YYYY-MM-DD". 승인 전에는 서버가 주는 희망 일정을 그대로 보이고(스펙 P-6, 답 전 처리), 희망 시작일도 없으면 "-"임.
+ * "YYYY-MM-DD ~ YYYY-MM-DD". 승인 전에는 서버가 주는 희망 일정을 그대로 보이고(스펙 status P-6 답 전 처리), 희망 시작일도 없으면 "-"임.
  */
 export function formatCampaignPeriod(
   campaign: Pick<CampaignSummary, "startDate" | "endDate">,

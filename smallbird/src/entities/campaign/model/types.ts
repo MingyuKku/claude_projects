@@ -18,6 +18,9 @@ export interface CampaignSummary {
   /** 모르는 서비스·상품 코드면 null이고 표시는 `rawTypeText`. */
   type: CampaignTypeFilter | null;
   rawTypeText: string;
+  /** 모르는 코드나 입력 전이면 null이고 표시는 `rawPlatform`(없으면 "-"). */
+  platform: CampaignPlatform | null;
+  rawPlatform: string | null;
   startDate: string | null;
   endDate: string | null;
   isDemo: boolean;

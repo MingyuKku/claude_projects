@@ -114,7 +114,7 @@ export function createFilledDetailResponse(
     conditions: {
       headcount: null,
       rewardPerInfluencer: null,
-      postingPeriodMonths: 1,
+      postingPeriodMonths: 3,
       secondaryCopyright: true,
     },
     ...patch,

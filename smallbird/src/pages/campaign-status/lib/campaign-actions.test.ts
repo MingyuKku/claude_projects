@@ -26,7 +26,7 @@ describe("getRowActions", () => {
     },
   );
 
-  it("작성을 마친 데모도 작성하기·삭제다(작성 화면이 기본 정보로 보냄, 데모 시안 3.0.0)", () => {
+  it("작성을 마친 데모도 이어서 하기·삭제다(작성 화면이 기본 정보로 보냄, 데모 시안 3.0.0)", () => {
     expect(actionsOf("DRAFT", { isDemoCompleted: true })).toEqual({
       shortcut: "write",
       iconAction: "delete",

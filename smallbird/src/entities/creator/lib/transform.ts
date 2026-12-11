@@ -90,6 +90,18 @@ export function getPlatformCode(platformIdx: number) {
   return MATCHING_PLATFORM_CODE_BY_IDX[platformIdx] ?? null;
 }
 
+/** 옵션 목록(서버는 페이스북을 11로만 줌)에 없는 번호도 같은 코드의 옵션으로 찾음. */
+export function findPlatformByIdx(
+  platforms: MatchingPlatform[],
+  platformIdx: number,
+) {
+  const code = getPlatformCode(platformIdx);
+  return (
+    platforms.find((platform) => platform.platformIdx === platformIdx) ??
+    platforms.find((platform) => code !== null && platform.code === code)
+  );
+}
+
 function getDetailOrder(platformIdx: number) {
   const code = getPlatformCode(platformIdx);
   const order = code ? DETAIL_PLATFORM_ORDER.indexOf(code) : -1;

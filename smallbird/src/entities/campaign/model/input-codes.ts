@@ -37,7 +37,7 @@ export function isVideoOnlyPlatform(platform: string | null) {
 export const CREATOR_GENDERS = ["FEMALE", "MALE", "ALL"] as const;
 export type CreatorGender = (typeof CREATOR_GENDERS)[number];
 
-/** "무관"(`ALL`)은 서버가 5개 연령대를 모두 고른 것으로 저장하고 조회에서 `["ALL"]` 하나로 줌. 공구형 시안에만 있음. */
+/** "무관"(`ALL`)은 서버가 5개 연령대를 모두 고른 것으로 저장하고 조회에서 `["ALL"]` 하나로 줌. */
 export const CREATOR_AGE_GROUPS = [
   "ALL",
   "AGE_10S",

@@ -1,4 +1,4 @@
-/** 서버 platformIdx 고정값과 매칭 플랫폼 코드. 페이스북은 번호가 이어지지 않음. */
+/** 서버 platformIdx 고정값과 매칭 플랫폼 코드. 페이스북은 6과 11 두 번호로 오고 번호가 이어지지 않음. */
 export const MATCHING_PLATFORM_CODE_BY_IDX: Readonly<
   Record<number, MatchingPlatformCode>
 > = {
@@ -7,6 +7,7 @@ export const MATCHING_PLATFORM_CODE_BY_IDX: Readonly<
   3: "youtube",
   4: "x",
   5: "tiktok",
+  6: "facebook",
   11: "facebook",
 };
 

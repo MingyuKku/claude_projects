@@ -1,3 +1,4 @@
+import { CAMPAIGN_PLATFORM_ICON_NAMES } from "@/entities/campaign";
 import {
   InfiniteScrollSentinel,
   LoadMoreSpinner,
@@ -9,7 +10,7 @@ import { cn } from "@/shared/lib/utils";
 import { Checkbox } from "@/shared/ui/checkbox";
 
 import { CAMPAIGN_TYPE_LABEL_KEYS } from "../../model/campaign-type-labels";
-import { PLATFORM_ICON_NAMES, PLATFORM_LABEL_KEYS } from "../../model/platform";
+import { PLATFORM_LABEL_KEYS } from "../../model/platform";
 
 import type { CopySourceCampaign } from "@/entities/campaign";
 import type { ReactNode } from "react";
@@ -49,7 +50,9 @@ export function CopySourceList({
     if (!record.platform) return "-";
     return (
       <span className="flex items-center gap-2">
-        <PlatformIcon platform={PLATFORM_ICON_NAMES[record.platform]} />
+        <PlatformIcon
+          platform={CAMPAIGN_PLATFORM_ICON_NAMES[record.platform]}
+        />
         <span className={cn(isIconOnly && "sr-only")}>
           {t(PLATFORM_LABEL_KEYS[record.platform])}
         </span>

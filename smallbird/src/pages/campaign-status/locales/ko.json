@@ -23,17 +23,18 @@
   "column": {
     "stage": "진행 단계",
     "name": "캠페인 명",
+    "platform": "플랫폼",
     "type": "캠페인 유형",
     "period": "캠페인 기간",
     "shortcut": "바로 가기",
     "action": "더보기"
   },
   "shortcut": {
-    "write": "작성하기",
+    "write": "이어서 하기",
     "detail": "등록 내역",
     "rejectReason": "반려 사유",
     "manage": "캠페인 관리",
-    "result": "결과 확인"
+    "result": "캠페인 결과"
   },
   "empty": {
     "account": {
