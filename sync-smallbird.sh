@@ -42,7 +42,7 @@ git -C "$SRC" archive "$SRC_REF" | tar -x -C "$DEST"
 # .env.local 은 비밀값이 들어 있어 public 레포에 올리면 안 되므로 목록에 넣지 않는다.
 # .claude/figma-cache 는 재생성 가능한 캐시(39MB, 사내 디자인 스크린샷)라서 제외한다.
 SRC_MAIN="$(cd "$SRC" && cd "$(git rev-parse --git-common-dir)/.." && pwd)"
-LOCAL_FILES=(.claude/settings.local.json CLAUDE.local.md NOTES.local.md .claude/device-test)
+LOCAL_FILES=(.claude/settings.local.json CLAUDE.local.md NOTES.local.md .claude/device-test .claude/handlus)
 
 COPIED_LOCAL=()
 for f in "${LOCAL_FILES[@]}"; do
