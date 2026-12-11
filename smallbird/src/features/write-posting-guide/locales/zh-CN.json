@@ -67,6 +67,10 @@
     "confirm": {
       "title": "发帖指南登记完成",
       "description": "您撰写的发帖指南已成功登记。"
+    },
+    "aiUnpaid": {
+      "title": "AI发帖指南付款提示",
+      "description": "使用AI发帖指南需先付款。离开后未保存的内容将丢失。是否前往付款页面？"
     }
   },
   "examples": {

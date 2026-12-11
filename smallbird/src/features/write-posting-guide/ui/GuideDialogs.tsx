@@ -10,38 +10,47 @@ import {
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
 
-export type GuideDialog = "skip" | "confirm";
+export type GuideDialog = "skip" | "confirm" | "aiUnpaid";
 
 interface GuideDialogsProps {
   dialog: GuideDialog | null;
   onClose: () => void;
   onSkip: () => void;
   onConfirm: () => void;
+  onPay: () => void;
 }
 
-// 건너뛰기(시안 14165:271830)·확정(시안 14165:272914) 알럿. 둘 다 취소/실행이고, 확정 알럿은 확정 전에 묻는 창(사용자 2026-11-26).
+// 확정 알럿은 확정 뒤 안내가 아니라 확정 전에 묻는 창임.
 export function GuideDialogs({
   dialog,
   onClose,
   onSkip,
   onConfirm,
+  onPay,
 }: GuideDialogsProps) {
   const { t } = useTranslation("features/write-posting-guide");
   const { t: tCommon } = useTranslation();
-  const content =
-    dialog === "skip"
-      ? {
-          title: t("dialog.skip.title"),
-          description: t("dialog.skip.description"),
-          action: t("dialog.skip.action"),
-          onAction: onSkip,
-        }
-      : {
-          title: t("dialog.confirm.title"),
-          description: t("dialog.confirm.description"),
-          action: tCommon("action.confirm"),
-          onAction: onConfirm,
-        };
+  const contents = {
+    skip: {
+      title: t("dialog.skip.title"),
+      description: t("dialog.skip.description"),
+      action: t("dialog.skip.action"),
+      onAction: onSkip,
+    },
+    confirm: {
+      title: t("dialog.confirm.title"),
+      description: t("dialog.confirm.description"),
+      action: tCommon("action.confirm"),
+      onAction: onConfirm,
+    },
+    aiUnpaid: {
+      title: t("dialog.aiUnpaid.title"),
+      description: t("dialog.aiUnpaid.description"),
+      action: tCommon("action.confirm"),
+      onAction: onPay,
+    },
+  };
+  const content = contents[dialog ?? "confirm"];
 
   return (
     <AlertDialog

@@ -1,10 +1,11 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { toast } from "sonner";
 import { SWRConfig } from "swr";
 
 import { ApiError, serverApiV3 } from "@/shared/api";
+import { ROUTES } from "@/shared/config";
 
 import { PostingGuideStep } from "./PostingGuideStep";
 
@@ -126,6 +127,10 @@ beforeEach(() => {
   vi.mocked(toast.error).mockClear();
 });
 
+function LocationProbe() {
+  return <output aria-label="현재 주소">{useLocation().pathname}</output>;
+}
+
 function renderStep({
   campaignIdx = 20,
   isReadOnly = false,
@@ -134,6 +139,7 @@ function renderStep({
   render(
     <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
       <MemoryRouter initialEntries={["/"]}>
+        <LocationProbe />
         <PostingGuideStep
           campaignIdx={campaignIdx}
           isReadOnly={isReadOnly}
@@ -328,6 +334,72 @@ describe("PostingGuideStep", () => {
 
     expect(toast).toHaveBeenCalledWith("준비 중인 기능입니다.");
     expect(serverApiV3.post).not.toHaveBeenCalled();
+  });
+
+  it("AI를 결제하지 않았으면 AI를 골라도 방식을 바꾸지 않고 결제 안내를 띄운다", async () => {
+    const user = userEvent.setup();
+    renderStep();
+
+    await user.click(
+      await screen.findByRole("radio", { name: /AI 포스팅 가이드 작성/ }),
+    );
+
+    expect(
+      await screen.findByRole("alertdialog", {
+        name: "AI 포스팅 가이드 결제 안내",
+      }),
+    ).toBeInTheDocument();
+    // 알럿이 열려 있으면 뒤쪽 화면이 aria-hidden이라 숨김 요소까지 찾음
+    expect(
+      screen.getByRole("radio", { name: /직접 작성하기/, hidden: true }),
+    ).toBeChecked();
+  });
+
+  it("결제 안내에서 취소하면 그 자리에 머문다", async () => {
+    const user = userEvent.setup();
+    renderStep();
+    await user.click(
+      await screen.findByRole("radio", { name: /AI 포스팅 가이드 작성/ }),
+    );
+
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "취소" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByLabelText("현재 주소")).toHaveTextContent("/");
+    expect(screen.getByRole("radio", { name: /직접 작성하기/ })).toBeChecked();
+  });
+
+  it("결제 안내에서 확인하면 구독 페이지로 이동한다", async () => {
+    const user = userEvent.setup();
+    renderStep();
+    await user.click(
+      await screen.findByRole("radio", { name: /AI 포스팅 가이드 작성/ }),
+    );
+
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "확인" }));
+
+    expect(await screen.findByLabelText("현재 주소")).toHaveTextContent(
+      ROUTES.mypageSubscribe,
+    );
+  });
+
+  it("AI를 결제했으면 직접 작성에서 AI로 바꿀 때 안내 없이 바뀐다", async () => {
+    const user = userEvent.setup();
+    isAiPaid = true;
+    guide = guideResponse({ creationMethod: "MANUAL" });
+    renderStep();
+    await user.click(
+      await screen.findByRole("radio", { name: /AI 포스팅 가이드 작성/ }),
+    );
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: /AI 포스팅 가이드 작성/ }),
+    ).toBeChecked();
   });
 
   it("종료된 캠페인은 조회만 한다", async () => {

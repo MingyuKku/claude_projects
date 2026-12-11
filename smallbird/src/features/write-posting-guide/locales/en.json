@@ -67,6 +67,10 @@
     "confirm": {
       "title": "Posting guide registered",
       "description": "Your posting guide has been registered."
+    },
+    "aiUnpaid": {
+      "title": "AI Posting Guide payment",
+      "description": "Payment is required to use the AI Posting Guide. Unsaved changes will be lost if you leave. Go to the payment page?"
     }
   },
   "examples": {

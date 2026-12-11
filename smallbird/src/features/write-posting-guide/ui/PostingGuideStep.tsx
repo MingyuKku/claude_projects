@@ -1,5 +1,6 @@
 import { PenLine, WandSparkles } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { isVideoOnlyPlatform } from "@/entities/campaign";
@@ -10,6 +11,7 @@ import {
 } from "@/entities/campaign-progress";
 import { ChoiceCardGroup } from "@/shared/components/choice-card-group";
 import { ScrollPanel } from "@/shared/components/scroll-panel";
+import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { Badge } from "@/shared/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -47,7 +49,7 @@ interface PostingGuideStepProps {
 }
 
 // 캠페인 진행 1단계 포스팅 가이드(스펙 campaign/progress §1): 방식 카드, 기본 조건, 예시 탭의 콘텐츠 개요, 미리보기(새 탭).
-// AI 생성·AI 결제는 준비 중(서버가 아직 임시 문구만 채움).
+// AI 생성은 준비 중(서버가 아직 임시 문구만 채움).
 export function PostingGuideStep({
   campaignIdx,
   isReadOnly,
@@ -117,6 +119,7 @@ function PostingGuideEditor({
   const examples = guide?.examples ?? [];
   const { t } = useTranslation("features/write-posting-guide");
   const { t: tCommon } = useTranslation();
+  const navigate = useNavigate();
   const form = usePostingGuideForm({
     campaignIdx,
     guide,
@@ -140,6 +143,17 @@ function PostingGuideEditor({
 
   function showComingSoon() {
     toast(tCommon("status.comingSoon"));
+  }
+
+  function handleChangeMethod(value: string) {
+    if (!isGuideMethod(value)) return;
+    if (value === "AI" && !isAiPaid) setDialog("aiUnpaid");
+    else form.setMethod(value);
+  }
+
+  function handlePay() {
+    setDialog(null);
+    void navigate(ROUTES.mypageSubscribe);
   }
 
   async function handleSaveDraft() {
@@ -219,9 +233,7 @@ function PostingGuideEditor({
           isLabelHidden
           isCompactOnMobile={false}
           value={form.method}
-          onValueChange={(value) => {
-            if (isGuideMethod(value)) form.setMethod(value);
-          }}
+          onValueChange={handleChangeMethod}
           disabled={isLocked}
           className="auto-rows-fr gap-4 desktop:grid-cols-[repeat(2,--spacing(90.375))]"
           options={[
@@ -278,6 +290,7 @@ function PostingGuideEditor({
         onClose={() => setDialog(null)}
         onSkip={() => void handleSkip()}
         onConfirm={() => void handleConfirm()}
+        onPay={handlePay}
       />
     </div>
   );
