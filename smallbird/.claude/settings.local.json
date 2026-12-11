@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(//Users/biglink/Workspace/frontend/bigbird-client-fe/**)",
+      "Read(//Users/biglink/Workspace/frontend/bigbird-client-fe/**/.env)",
+      "Read(//Users/biglink/Workspace/frontend/bigbird-client-fe/**/.env.*)"
+    ],
+    "allow": [
+      "Bash(curl https://api.stage.client.bigbird.co.kr:38443/*)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "figma",
+    "playwright"
+  ]
+}

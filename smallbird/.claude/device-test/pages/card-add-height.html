@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+  새 실기기 테스트 페이지 골격. 복사해서 쓴다:
+    cp pages/_template.html pages/<주제>.html
+    python3 proxy.py --port 8099 --page pages/<주제>.html
+  [바꿀 곳] 표시를 찾아 고친다. 작성 규칙은 README.md "페이지 작성 규칙" 참고.
+-->
+<html lang="ko"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>카드 추가 높이</title><!-- [바꿀 곳] 제목 -->
+<style>
+#panel{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:12px;z-index:1;font:14px -apple-system,sans-serif}
+#state{font-weight:700;margin:6px 0}
+#log{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;background:#f1f5f9;padding:8px;height:26vh;overflow:auto}
+button,a.v{font-size:15px;padding:8px 10px;margin:0 4px 6px 0;display:inline-block;border:1px solid #ccc;border-radius:6px;color:#000;text-decoration:none;background:#f8fafc}
+a.v.on{background:#1e293b;color:#fff}
+</style></head><body>
+<div id="root"></div>
+<div id="panel">
+  <!-- [바꿀 곳] 변형 링크. v 값은 proxy.py PATCHES 의 variant 또는 페이지 안 분기 이름과 맞춘다 -->
+  <div><a class="v" href="/?v=base">기존</a><a class="v" href="/?v=a1">A1</a><a class="v" href="/?v=a2">A2</a></div>
+  <div id="variant"></div>
+  <button id="run">측정</button><button id="clear">로그 지우기</button>
+  <div id="state">대기 중</div><div id="log"></div>
+</div>
+<script>
+// React Fast Refresh 프리앰블 스텁: @vitejs/plugin-react 가 변환한 .tsx 는 이 값이 없으면 오류를 낸다
+window.__vite_plugin_react_preamble_installed__=true;
+window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>t=>t;
+window.__VARIANT__=new URLSearchParams(location.search).get('v')||'base';
+document.querySelectorAll('a.v').forEach(a=>{if(a.getAttribute('href').endsWith('='+window.__VARIANT__))a.classList.add('on')});
+// eruda(모바일용 개발자도구 패널): ?eruda=1 로 열 때만 CDN 에서 불러온다. 폰에 설치하는 것은 없다.
+// 패널이 DOM 에 들어가므로 이벤트·hit-test 를 정밀하게 재는 조사에서는 켜지 말고 아래 화면 로그만 쓴다.
+// 변형 링크는 ?v= 만 가지므로 eruda 를 유지하려면 주소에 &eruda=1 을 직접 붙인다.
+if(new URLSearchParams(location.search).get('eruda')==='1'){
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/eruda';
+  s.onload=()=>window.eruda.init();
+  document.head.appendChild(s);
+}
+</script>
+<script type="module">
+// deps URL 의 ?v=<해시> 는 Vite 가 의존성을 다시 최적화하면 바뀐다(하드코딩하면 504).
+// 그 deps 를 import 하는 앱 소스의 변환 결과에서 매번 찾아 쓴다.
+const pick=(txt,name)=>{
+  const m=txt.match(new RegExp('"(/node_modules/\\.vite/deps/'+name+'\\.js\\?v=\\w+)"'));
+  if(!m)throw new Error('deps URL 못 찾음: '+name);
+  return m[1];
+};
+const log=document.getElementById('log'),st=document.getElementById('state');
+let t0=Date.now();const ts=()=>((Date.now()-t0)/1000).toFixed(2)+'s';
+const L=m=>{log.textContent=ts()+' '+m+'\n'+log.textContent};
+window.addEventListener('error',e=>L('오류: '+e.message));
+window.addEventListener('unhandledrejection',e=>L('오류: '+(e.reason?.message||e.reason)));
+
+const mainTxt=await (await fetch('/src/app/main.tsx')).text();
+// react-dom·jsx-dev-runtime 은 CJS 라 Vite 가 default export 로 감싼다 → default 로 받는다
+const {default:RD}=await import(pick(mainTxt,'react-dom_client'));
+const {default:JR}=await import(pick(mainTxt,'react_jsx-dev-runtime'));
+await import('/src/app/styles/index.css');
+
+const {PayCard,PayCardAddButton}=await import('/src/shared/components/cards/PayCard.tsx');
+const {Badge}=await import('/src/shared/ui/badge.tsx');
+const {Button}=await import('/src/shared/ui/button.tsx');
+const V=window.__VARIANT__;
+const SIZE="w-full max-tablet:aspect-186/100 max-tablet:h-auto tablet:w-46.5";
+const h=(type,props,...ch)=>JR.jsxDEV(type,ch.length?{...props,children:ch.length>1?ch:ch[0]}:props,void 0,ch.length>1,{},this);
+// 변형 a1: 카드 추가 칸의 비율 지정을 빼고 그리드 stretch 로 카드 높이를 따라가게 함(최소 높이만 둠)
+const addStyle=V==='a1'?{aspectRatio:'auto',minHeight:'92px'}:undefined;
+const menu=h(Button,{variant:'ghost',size:'icon-xss',className:'shrink-0 text-primary-foreground'},'⋮');
+// 변형 a2: 비율은 패딩 없는 li 래퍼가 갖고, 카드·추가 칸은 래퍼를 꽉 채움(h-full w-full)
+const A2=V==='a2';
+const liCls=A2?'max-tablet:aspect-186/100 tablet:contents':'contents';
+const SZ=A2?'w-full max-tablet:h-full tablet:w-46.5':SIZE;
+const App=()=>h('div',{className:'p-4'},
+  h('ul',{id:'grid',className:'grid grid-cols-2 gap-4 tablet:flex tablet:flex-wrap tablet:gap-5'},
+    h('li',{className:liCls},h(PayCard,{id:'card',name:'BC카드',number:'5585-03**-****-***5',className:SZ+' ring-2 ring-primary ring-offset-2',badge:h(Badge,{size:'sm'},'기본 카드'),menu})),
+    h('li',{className:liCls},h(PayCardAddButton,{id:'add',label:'카드 추가',className:SZ,style:addStyle}))),
+  h('div',{className:'mt-4 text-xs'},'(위: 실제 PayCard·PayCardAddButton, 모바일 클래스 그대로)'));
+RD.createRoot(document.getElementById('root')).render(h(App,{}));
+
+document.getElementById('variant').textContent='변형: '+V+(V==='a1'?' (카드 추가 칸 비율 제거 + stretch)':V==='a2'?' (비율은 li 래퍼, 자식은 h-full)':' (현재 앱 그대로)');
+const r=id=>{const e=document.getElementById(id);if(!e)return id+' 없음';const b=e.getBoundingClientRect();return id+' '+b.width.toFixed(1)+'×'+b.height.toFixed(1)};
+const measure=()=>{
+  const c=document.getElementById('card');
+  const inner=c?[...c.querySelectorAll('p,button,span,div')].map(e=>e.tagName.toLowerCase()+' h='+e.getBoundingClientRect().height.toFixed(1)).join(' | '):'';
+  L(r('card')+' / '+r('add')+' / vw '+innerWidth+' dpr '+devicePixelRatio+' / '+(c&&c.getBoundingClientRect().height.toFixed(1)===document.getElementById('add').getBoundingClientRect().height.toFixed(1)?'높이 같음':'높이 다름'));
+  L('카드 내부: '+inner);
+};
+const iv=setInterval(()=>{if(document.getElementById('card')&&document.getElementById('add')){clearInterval(iv);setTimeout(measure,300)}},100);
+st.textContent='측정 버튼으로 다시 잴 수 있음';
+document.getElementById('run').onclick=()=>{t0=Date.now();log.textContent='';measure()};
+document.getElementById('clear').onclick=()=>log.textContent='';
+</script></body></html>

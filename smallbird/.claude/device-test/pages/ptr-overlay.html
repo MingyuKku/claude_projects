@@ -1,0 +1,191 @@
+<!doctype html>
+<!--
+  당겨서 새로고침 스피너 위치 재현 (2026-12-09).
+  증상 1: 당기는 동안 스피너가 본문(카드) 위쪽 경계에 걸쳐 보임(특정 화면만, iOS)
+  증상 3: 놓으면 본문은 원위치로 돌아오는데 스피너는 96px 아래에 남아 본문을 가림(iOS)
+  구조(s): campaign = 탭 아래 <main>이 스크롤(당길 자리 없음) / search = 고정 툴바 + 실제 ScrollPanel(당길 자리 표시)
+  변형(v): base 지금 코드 / sync 위치 갱신을 프레임 지연 없이 / h40 갱신 중 스피너를 틀 높이(40)만큼만 내림 / h64 64
+  실제 앱 컴포넌트: PullToRefresh(+usePullToRefresh), ScrollPanel. 나머지는 구조만 비슷하게 만든 흉내.
+-->
+<html lang="ko"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>당겨서 새로고침 위치</title>
+<style>
+html,body{margin:0}
+#shell{display:flex;flex-direction:column;overflow:hidden;background:#fff;font:14px -apple-system,sans-serif}
+#appbar{flex:none;height:56px;display:flex;align-items:center;padding:0 16px;font-weight:700;font-size:17px;border-bottom:1px solid #e2e8f0}
+#topslot{flex:none}
+.tabs{display:flex;gap:18px;padding:0 16px;height:46px;align-items:center;border-bottom:1px solid #e2e8f0;font-size:15px}
+.tabs b{border-bottom:3px solid #2563eb;padding:12px 0}
+#content{position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+#main{flex:1 1 0;min-height:0;overflow:auto;padding:20px;display:flex;flex-direction:column}
+.btn{height:48px;border-radius:8px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-weight:600}
+.box{height:48px;border:1px solid #cbd5e1;border-radius:8px;display:flex;align-items:center;padding:0 12px;color:#94a3b8;flex:none}
+.card{border:1px solid #cbd5e1;border-radius:12px;background:#fff;padding:14px;height:120px;margin-bottom:12px;flex:none;box-sizing:border-box;color:#0f172a}
+#panelMount{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+#panel{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:8px 10px;z-index:50;font:13px -apple-system,sans-serif}
+#state{font-weight:700;margin:4px 0}
+#log{white-space:pre-wrap;font:11px/1.4 ui-monospace,monospace;background:#f1f5f9;padding:6px;height:30vh;overflow:auto}
+#log.big{height:55vh}
+button.cl,a.v{font-size:13px;padding:6px 8px;margin:0 4px 4px 0;display:inline-block;border:1px solid #ccc;border-radius:6px;color:#000;text-decoration:none;background:#f8fafc}
+a.v.on{background:#1e293b;color:#fff}
+</style></head><body>
+<div id="shell" data-viewport-shell>
+  <div id="appbar">당겨서 새로고침 위치 재현</div>
+  <div id="topslot"></div>
+  <div id="content">
+    <div id="ptrMount"></div>
+    <main id="main" class="scrollbar-hidden"></main>
+  </div>
+</div>
+<div id="panel">
+  <div id="sLinks">구조: </div>
+  <div id="vLinks">변형: </div>
+  <div id="variant"></div>
+  <button class="cl" id="clear">로그 지우기</button><button class="cl" id="grow">로그 크게</button>
+  <div id="state">당겨 보세요</div><div id="log"></div>
+</div>
+<script>
+window.__vite_plugin_react_preamble_installed__=true;
+window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>t=>t;
+const Q=new URLSearchParams(location.search);
+window.__VARIANT__=Q.get('v')||'base';
+window.__STRUCT__=Q.get('s')||'campaign';
+</script>
+<script type="module">
+const pick=(txt,name)=>{
+  const m=txt.match(new RegExp('"(/node_modules/\\.vite/deps/'+name+'\\.js\\?v=\\w+)"'));
+  if(!m)throw new Error('deps URL 못 찾음: '+name);
+  return m[1];
+};
+const log=document.getElementById('log'),st=document.getElementById('state');
+let t0=Date.now();const ts=()=>((Date.now()-t0)/1000).toFixed(2)+'s';
+const L=m=>{log.textContent=ts()+' '+m+'\n'+log.textContent};
+window.addEventListener('error',e=>L('오류: '+e.message));
+window.addEventListener('unhandledrejection',e=>L('오류: '+(e.reason?.message||e.reason)));
+
+const V=window.__VARIANT__, S=window.__STRUCT__;
+// 링크: 구조·변형을 서로 유지한 채 바꾼다
+const mk=(wrap,key,vals,cur)=>{
+  const el=document.getElementById(wrap);
+  for(const v of vals){
+    const a=document.createElement('a');a.className='v'+(v===cur?' on':'');a.textContent=v;
+    const q=new URLSearchParams({s:S,v:V});q.set(key,v);a.href='/?'+q;el.append(a);
+  }
+};
+mk('sLinks','s',['campaign','search'],S);
+mk('vLinks','v',['base','hyb','sync','h40','h64'],V);
+
+const fit=()=>{document.getElementById('shell').style.height=(innerHeight-document.getElementById('panel').offsetHeight)+'px'};
+fit();addEventListener('resize',fit);
+
+const mainTxt=await (await fetch('/src/app/main.tsx')).text();
+const {default:RD}=await import(pick(mainTxt,'react-dom_client'));
+const {default:JR}=await import(pick(mainTxt,'react_jsx-dev-runtime'));
+await import('/src/app/styles/index.css');
+const h=(type,props,...children)=>JR.jsxDEV(type,{...props,children:children.length<2?children[0]:children},void 0,false,{},this);
+
+const {PullToRefresh}=await import('/src/shared/components/pull-to-refresh/PullToRefresh.tsx');
+const {ScrollPanel}=await import('/src/shared/components/scroll-panel/ScrollPanel.tsx');
+const {pullRefreshAreaProps}=await import('/src/shared/lib/use-pull-to-refresh.ts');
+
+const content=document.getElementById('content'), main=document.getElementById('main'), topslot=document.getElementById('topslot');
+const cardEls=(n,withFirst)=>Array.from({length:n},(_,i)=>JR.jsxDEV('div',{className:'card',...(withFirst&&i===0?{'data-first':''}:{}),children:'크리에이터 '+(i+1)},i,false,{},this));
+
+if(S==='campaign'){
+  topslot.innerHTML='<div class="tabs"><b>전체</b><span>등록 중</span><span>승인 대기</span><span>진행 중</span><span>종료</span></div>';
+  main.innerHTML='<div class="btn" data-first>+ 캠페인 등록</div><div class="box" style="margin:12px 0">원하는 조건을 입력해 보세요.</div>'+
+    Array.from({length:10},(_,i)=>'<div class="card">캠페인 '+(i+1)+'</div>').join('');
+}else{
+  main.style.padding='20px';
+  main.innerHTML='<div id="sec" style="display:flex;flex-direction:column;flex:1 1 0;min-height:0"><div class="box" style="margin-bottom:8px">원하는 조건을 입력해 보세요.</div><div style="display:flex;gap:8px"><div class="box" style="flex:1">기본 필터</div><div class="box" style="flex:1">상세 필터</div></div><div id="panelMount" style="margin:12px -20px 0"></div></div>';
+  RD.createRoot(document.getElementById('panelMount')).render(
+    h(ScrollPanel,{...pullRefreshAreaProps,className:'flex-1',contentClassName:'flex flex-col px-5'},...cardEls(10,true)));
+}
+
+// 실제 PullToRefresh. 갱신은 1.8초 걸리는 것처럼 흉내 낸다(캡처할 시간).
+RD.createRoot(document.getElementById('ptrMount')).render(
+  h(PullToRefresh,{containerRef:{current:content},isEnabled:true,onRefresh:()=>new Promise(r=>setTimeout(r,1800))}));
+
+const patchedExpected=V!=='base';
+const gv=globalThis.__ptrVariant;
+document.getElementById('variant').textContent=`구조: ${S} / 변형: ${V} / 패치 적용: ${patchedExpected?(gv===V?'예':'아니오'):'해당 없음'}`;
+
+// ---- 측정: 이벤트 리스너는 document 에 capture·passive 로만 단다(대상 요소에 달지 않음) ----
+// 제스처 하나(touchstart~놓은 뒤 1.7초)마다 요약 한 줄 묶음을 찍는다. 다음 당김은 요약이 찍힌 뒤에 한다.
+const q=s=>document.querySelector(s);
+const scroller=()=>S==='search'?q('#panelMount [data-slot=scroll-area-viewport]'):main;
+const svg=()=>q('#ptrMount svg');
+const first=()=>q('[data-first]');
+const areaTopRel=()=>{const a=q('[data-pull-refresh-area]');return a?a.getBoundingClientRect().top-content.getBoundingClientRect().top:0};
+const snap=()=>{
+  const sv=svg(),f=first(),sc=scroller();
+  if(!sv||!f||!sc)return null;
+  const ind=sv.closest('[aria-hidden]');
+  return {st:sc.scrollTop,d:parseFloat(ind.style.getPropertyValue('--ptr-distance')||'0'),
+          gap:f.getBoundingClientRect().top-sv.getBoundingClientRect().bottom,
+          cardRel:f.getBoundingClientRect().top-content.getBoundingClientRect().top};
+};
+const r1=n=>Math.round(n*10)/10;
+// hook 의 dragToDistance 와 같은 식(손가락만 따라갈 때의 예상 거리)
+const fingerD=m=>{const x=Math.max(0,m-8)*0.5;return x<=96?x:Math.min(136,96+(x-96)*0.4)};
+let g=null,raf=0,count=0;
+const flush=()=>{
+  if(!g)return;
+  const p=g.pull,o=p.ov,m=p.mis;
+  L(`#${g.n} ${S}/${V}${p.maxD<96?' (기준 미만, 새로고침 안 됨)':''}\n`+
+    `  당기는 중: 최대 겹침 ${o?r1(o.v)+'px (d='+r1(o.d)+' st='+r1(o.st)+')':'없음'}\n`+
+    `  최대 불일치 |-st-d| ${m?r1(m.v)+'px (d='+r1(m.d)+' st='+r1(m.st)+' 손가락='+r1(m.moved)+' 손가락예상d='+r1(m.exp)+')':'없음'}\n`+
+    `  d를 따른 것: 손가락 ${p.finger}프레임 / 본문 늘어남 ${p.ovs}프레임 / 최대 d ${r1(p.maxD)}\n`+
+    `  놓은 뒤: ${g.after.join(' | ')||'기록 없음'}\n`+
+    `  시작 어긋남(첫 요소-자리 위): ${r1(g.startOff)}px`);
+  g=null;
+};
+const loop=()=>{
+  const gg=g;
+  if(!gg){raf=0;return}
+  const s=snap();
+  if(s){
+    if(gg.touching){
+      const p=gg.pull;p.maxD=Math.max(p.maxD,s.d);
+      if(s.st<=0&&s.d>0){
+        const ov=-s.gap;
+        if(!p.ov||ov>p.ov.v)p.ov={v:ov,d:s.d,st:s.st};
+        const mis=Math.abs(-s.st-s.d);
+        if(!p.mis||mis>p.mis.v)p.mis={v:mis,d:s.d,st:s.st,moved:gg.moved,exp:fingerD(gg.moved)};
+        const byF=Math.abs(s.d-fingerD(gg.moved))<3,byO=Math.abs(s.d+s.st)<3;
+        if(byF&&!byO)p.finger++;else if(byO&&!byF)p.ovs++;
+      }
+    }else{
+      const el=performance.now()-gg.endAt;
+      for(const t of [150,400,900,1500])if(el>=t&&!gg.done.includes(t)){gg.done.push(t);gg.after.push(`+${t} d=${r1(s.d)} st=${r1(s.st)} gap=${r1(s.gap)}`)}
+    }
+  }
+  if(!gg.touching&&performance.now()-gg.endAt>1700){flush();st.textContent='측정 끝 — 로그 확인';raf=0;return}
+  raf=requestAnimationFrame(loop);
+};
+const cap={capture:true,passive:true};
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  if(g&&g.touching)return;
+  flush();
+  g={n:++count,touching:true,startY:e.touches[0].clientY,moved:0,endAt:0,done:[],after:[],startOff:0,
+     pull:{ov:null,mis:null,finger:0,ovs:0,maxD:0}};
+  // 컴포넌트가 자리 위치(--ptr-top)를 잡은 다음 프레임에 첫 요소와 자리 위쪽의 차이를 잼
+  const mine=g;requestAnimationFrame(()=>{const s=snap();if(s&&mine===g)mine.startOff=s.cardRel-areaTopRel()});
+  st.textContent='측정 중…';
+  if(!raf)raf=requestAnimationFrame(loop);
+},cap);
+document.addEventListener('touchmove',e=>{if(g&&g.touching&&e.touches[0])g.moved=e.touches[0].clientY-g.startY},cap);
+const end=()=>{if(g&&g.touching){g.touching=false;g.endAt=performance.now()}};
+document.addEventListener('touchend',end,cap);
+document.addEventListener('touchcancel',end,cap);
+document.getElementById('clear').onclick=()=>{log.textContent=''};
+// 로그 크기 전환: 크게 하면 당기는 영역이 줄어들므로, 읽을 때만 키우고 당길 때는 줄인다
+document.getElementById('grow').onclick=e=>{
+  const big=log.classList.toggle('big');
+  e.target.textContent=big?'로그 작게':'로그 크게';
+  fit();
+};
+L('준비됨 — 아래로 당겼다가 놓고, 요약이 찍힐 때까지(약 2초) 기다린 뒤 다음 당김을 해 주세요. 손가락으로 목록을 위로 스크롤하지는 마세요.');
+</script></body></html>

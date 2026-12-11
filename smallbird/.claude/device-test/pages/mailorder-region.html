@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+  통신판매 신고번호 지역 칸 iOS 입력 확인. 실행:
+    python3 proxy.py --port 8299 --page pages/mailorder-region.html
+  변형: new = 지금 로컬 MailorderNumberField, old = stage 의 옛 필터·조합 처리 재현, raw = React 없는 기본 input(대조군)
+-->
+<html lang="ko"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>지역 칸 입력 확인</title>
+<style>
+#panel{position:sticky;top:0;background:#fff;border-bottom:1px solid #ccc;padding:10px;z-index:1;font:14px -apple-system,sans-serif}
+#state{font-weight:700;margin:6px 0;word-break:break-all}
+#log{white-space:pre-wrap;font:11px/1.4 ui-monospace,monospace;background:#f1f5f9;padding:6px;height:22vh;overflow:auto}
+#stage{padding:16px}
+button,a.v{font-size:15px;padding:8px 10px;margin:0 4px 6px 0;display:inline-block;border:1px solid #ccc;border-radius:6px;color:#000;text-decoration:none;background:#f8fafc}
+a.v.on{background:#1e293b;color:#fff}
+</style></head><body>
+<div id="panel">
+  <div><a class="v" href="/?v=new">new</a><a class="v" href="/?v=old">old</a><a class="v" href="/?v=raw">raw</a></div>
+  <div id="variant"></div>
+  <button id="clear">로그 지우기</button>
+  <div id="state">값: (없음)</div><div id="log"></div>
+</div>
+<div id="stage"><div id="root"></div></div>
+<script>
+window.__vite_plugin_react_preamble_installed__=true;
+window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>t=>t;
+window.__VARIANT__=new URLSearchParams(location.search).get('v')||'new';
+document.querySelectorAll('a.v').forEach(a=>{if(a.getAttribute('href').endsWith('='+window.__VARIANT__))a.classList.add('on')});
+if(new URLSearchParams(location.search).get('eruda')==='1'){
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/eruda';
+  s.onload=()=>window.eruda.init();
+  document.head.appendChild(s);
+}
+</script>
+<script type="module">
+const pick=(txt,name)=>{
+  const m=txt.match(new RegExp('"(/node_modules/\\.vite/deps/'+name+'\\.js\\?v=\\w+)"'));
+  if(!m)throw new Error('deps URL 못 찾음: '+name);
+  return m[1];
+};
+const log=document.getElementById('log'),st=document.getElementById('state');
+const t0=Date.now();const ts=()=>((Date.now()-t0)/1000).toFixed(2);
+const L=m=>{log.textContent=ts()+' '+m+'\n'+log.textContent};
+window.addEventListener('error',e=>L('오류: '+e.message));
+window.addEventListener('unhandledrejection',e=>L('오류: '+(e.reason?.message||e.reason)));
+document.getElementById('clear').onclick=()=>log.textContent='';
+
+const V=window.__VARIANT__;
+document.getElementById('variant').textContent='변형: '+V+(V==='raw'?' (React 없는 기본 input)':V==='old'?' (stage 옛 코드 재현)':' (로컬 새 코드)');
+
+const target=()=>document.querySelector('input[aria-label="regionTest"],input[data-region]');
+// 대상 input 에 리스너를 달지 않고 document capture 로만 본다
+for(const type of ['beforeinput','input','compositionstart','compositionupdate','compositionend']){
+  document.addEventListener(type,e=>{
+    const el=e.target;
+    if(!(el instanceof HTMLInputElement)||!el.hasAttribute('data-region'))return;
+    L(type+' data='+JSON.stringify(e.data)+' isComposing='+e.isComposing+' value='+JSON.stringify(el.value));
+  },true);
+}
+setInterval(()=>{const el=document.querySelector('input[data-region]');st.textContent='값: '+(el?JSON.stringify(el.value):'(없음)')},200);
+
+if(V==='raw'){
+  const i=document.createElement('input');
+  i.setAttribute('data-region','');i.placeholder='raw 입력';i.style.cssText='font-size:16px;padding:10px;width:100%;border:1px solid #888;border-radius:8px';
+  document.getElementById('root').appendChild(i);
+}else{
+  const mainTxt=await (await fetch('/src/app/main.tsx')).text();
+  const {default:RD}=await import(pick(mainTxt,'react-dom_client'));
+  const {default:JR}=await import(pick(mainTxt,'react_jsx-dev-runtime'));
+  const {default:React}=await import(pick(mainTxt,'react'));
+  await import('/src/app/styles/index.css');
+  const h=(t,p)=>JR.jsxDEV(t,p,void 0,false,{},undefined);
+
+  if(V==='new'){
+    const {MailorderNumberField}=await import('/src/features/join/ui/MailorderNumberField.tsx');
+    function Holder(){
+      const [parts,setParts]=React.useState(['','','']);
+      return h(MailorderNumberField,{parts,onChangeParts:setParts});
+    }
+    RD.createRoot(document.getElementById('root')).render(h(Holder,{}));
+    // 지역 칸에 식별 속성 부착(리스너 아님)
+    const mark=()=>{const el=document.querySelectorAll('#root input')[1];if(el)el.setAttribute('data-region','')};
+    new MutationObserver(mark).observe(document.getElementById('root'),{childList:true,subtree:true});
+  }else{
+    const {AuthInput}=await import('/src/shared/components/auth/index.ts');
+    // stage 의 옛 MailorderNumberField 지역 칸 로직(git HEAD)을 그대로 옮김
+    const san=v=>v.replace(/[^가-힣]/g,'').slice(0,4);
+    const composing=n=>n instanceof InputEvent&&n.isComposing;
+    function OldRegion(){
+      const [v,setV]=React.useState('');
+      return h(AuthInput,{
+        'data-region':'',placeholder:'old 지역',value:v,
+        onChange:e=>composing(e.nativeEvent)?setV(e.target.value):setV(san(e.target.value)),
+        onCompositionEnd:e=>setV(san(e.currentTarget.value)),
+      });
+    }
+    RD.createRoot(document.getElementById('root')).render(h(OldRegion,{}));
+  }
+}
+L('준비됨: '+V);
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>당겨서 새로고침 기준 거리</title>
+<style>
+  body { margin: 0; padding: 20px 16px; font: 16px/1.5 -apple-system, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  .cur { font-weight: 700; color: #2563eb; }
+  a.v { display: block; padding: 12px 14px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 10px; color: #0f172a; text-decoration: none; }
+  a.v.cur { border-color: #2563eb; background: #eff6ff; }
+  a.go { display: block; margin-top: 20px; padding: 14px; text-align: center; background: #2563eb; color: #fff; border-radius: 10px; text-decoration: none; font-weight: 600; }
+  p { color: #475569; font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1>당겨서 새로고침 기준 거리 비교</h1>
+  <p>변형을 고른 뒤 아래 버튼으로 캠페인 현황을 열어 같은 조작을 해 봐. 현재 변형: <span id="cur" class="cur"></span></p>
+  <a class="v" id="v-base" href="/?v=base">base · 기준 72px (지금 코드)</a>
+  <a class="v" id="v-t96" href="/?v=t96">t96 · 기준 96px</a>
+  <a class="v" id="v-t120" href="/?v=t120">t120 · 기준 120px</a>
+  <a class="go" href="/campaign">캠페인 현황 열기</a>
+  <script>
+    const v = new URLSearchParams(location.search).get("v") || "base";
+    document.getElementById("cur").textContent = v;
+    document.getElementById("v-" + v)?.classList.add("cur");
+  </script>
+</body>
+</html>

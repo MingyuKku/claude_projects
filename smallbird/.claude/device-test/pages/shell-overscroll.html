@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+<title>셸 overscroll</title>
+<style>
+  /* 앱 index.css 와 같은 규칙. fix 변형에서만 셸에 data-viewport-shell 이 붙음 */
+  html:has([data-viewport-shell]) { overscroll-behavior-y: none; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 -apple-system, sans-serif; background: #fff; }
+  .shell { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  header { flex: none; background: #1e3a8a; color: #fff; padding: 8px 12px; }
+  header a { color: #fde68a; margin-right: 12px; font-weight: 600; }
+  header .cur { color: #fff; text-decoration: none; border-bottom: 2px solid #fff; }
+  #info { font-size: 12px; margin-top: 4px; }
+  #log { font: 11px/1.35 ui-monospace, monospace; background: #0f172a; color: #e2e8f0; height: 96px; overflow: hidden; padding: 4px 6px; margin-top: 6px; white-space: pre; }
+  main { flex: 1; min-height: 0; overflow: auto; }
+  .row { padding: 14px 16px; border-bottom: 1px solid #e5e7eb; }
+  .row:nth-child(odd) { background: #f8fafc; }
+  footer { flex: none; display: flex; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #e5e7eb; background: #fff; }
+  footer button { flex: 1; height: 44px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f1f5f9; font-size: 15px; }
+  footer button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <header>
+    <div>
+      <a href="/?v=base" id="l-base">base(지금)</a>
+      <a href="/?v=fix" id="l-fix">fix(수정)</a>
+    </div>
+    <div id="info"></div>
+    <div id="log"></div>
+  </header>
+  <main id="main"></main>
+  <footer><button>이전</button><button class="primary">다음</button></footer>
+</div>
+<script>
+  const v = new URLSearchParams(location.search).get("v") || "base";
+  const shell = document.getElementById("shell");
+  if (v === "fix") shell.setAttribute("data-viewport-shell", "");
+  document.getElementById("l-" + v)?.classList.add("cur");
+
+  const main = document.getElementById("main");
+  main.innerHTML = Array.from({ length: 60 }, (_, i) => `<div class="row">목록 항목 ${i + 1}</div>`).join("");
+
+  const iosMatch = navigator.userAgent.match(/OS (\d+)_(\d+)(?:_(\d+))?/);
+  const ios = iosMatch ? iosMatch.slice(1).filter(Boolean).join(".") : "알 수 없음";
+  document.getElementById("info").textContent =
+    `변형: ${v} · html overscroll-behavior-y: ${getComputedStyle(document.documentElement).overscrollBehaviorY} · iOS ${ios}`;
+
+  const logEl = document.getElementById("log");
+  const lines = [];
+  const t0 = performance.now();
+  function log(msg) {
+    lines.unshift(`${((performance.now() - t0) / 1000).toFixed(1)}s ${msg}`);
+    lines.length = Math.min(lines.length, 7);
+    logEl.textContent = lines.join("\n");
+  }
+  window.onerror = (m) => log("에러 " + m);
+
+  // 제스처마다: 안쪽 목록이 움직인 거리, 문서(창)가 움직인 최대 폭. 손을 뗀 뒤 관성 1초까지 봄.
+  const vv = window.visualViewport;
+  let g = null, n = 0, endTimer = 0;
+  function docPos() { return Math.round((window.scrollY || 0) * 10) / 10; }
+  function vvPos() { return vv ? Math.round(vv.pageTop * 10) / 10 : 0; }
+  function sample() {
+    if (!g) return;
+    const d = docPos(), p = vvPos();
+    g.docMin = Math.min(g.docMin, d); g.docMax = Math.max(g.docMax, d);
+    g.vvMin = Math.min(g.vvMin, p); g.vvMax = Math.max(g.vvMax, p);
+  }
+  function finish() {
+    if (!g) return;
+    const inner = Math.round(main.scrollTop - g.innerStart);
+    const docSpan = Math.round(g.docMax - g.docMin);
+    const vvSpan = Math.round(g.vvMax - g.vvMin);
+    log(`#${g.n} 안쪽Δ ${inner} · 문서 흔들림 ${docSpan} · 보이는창 ${vvSpan}`);
+    g = null;
+  }
+  document.addEventListener("touchstart", (e) => {
+    if (e.target.closest("header a")) return;
+    clearTimeout(endTimer);
+    if (g) finish();
+    g = { n: ++n, innerStart: main.scrollTop, docMin: docPos(), docMax: docPos(), vvMin: vvPos(), vvMax: vvPos() };
+  }, { capture: true, passive: true });
+  document.addEventListener("touchend", () => { endTimer = setTimeout(finish, 1000); }, { capture: true, passive: true });
+  window.addEventListener("scroll", sample, { passive: true });
+  vv?.addEventListener("scroll", sample);
+  // 문서 튕김은 scroll 이벤트가 안 올 수 있어 프레임마다도 잼
+  (function loop() { sample(); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>

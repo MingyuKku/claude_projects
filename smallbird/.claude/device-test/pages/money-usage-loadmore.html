@@ -1,0 +1,120 @@
+<!doctype html>
+<!--
+  새 실기기 테스트 페이지 골격. 복사해서 쓴다:
+    cp pages/_template.html pages/<주제>.html
+    python3 proxy.py --port 8099 --page pages/<주제>.html
+  [바꿀 곳] 표시를 찾아 고친다. 작성 규칙은 README.md "페이지 작성 규칙" 참고.
+-->
+<html lang="ko"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>머니 사용내역 더보기</title><!-- [바꿀 곳] 제목 -->
+<style>
+#panel{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:12px;z-index:1;font:14px -apple-system,sans-serif}
+#state{font-weight:700;margin:6px 0}
+#log{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;background:#f1f5f9;padding:8px;height:26vh;overflow:auto}
+button,a.v{font-size:15px;padding:8px 10px;margin:0 4px 6px 0;display:inline-block;border:1px solid #ccc;border-radius:6px;color:#000;text-decoration:none;background:#f8fafc}
+a.v.on{background:#1e293b;color:#fff}
+</style></head><body>
+<div id="root"></div>
+<div id="panel">
+  <!-- [바꿀 곳] 변형 링크. v 값은 proxy.py PATCHES 의 variant 또는 페이지 안 분기 이름과 맞춘다 -->
+  <div><a class="v" href="/?v=base">문서 스크롤</a><a class="v" href="/?v=base&long=1">긴 이름</a><a class="v" href="/?v=inner">내부 스크롤(main)</a><a class="v" href="/?v=shell">+셸 훅(문서)</a><a class="v" href="/?v=shellinner">+셸 훅(main)</a><a class="v" href="/?v=pay">결제내역(문서)</a><a class="v" href="/?v=payinner">결제내역(main)</a></div>
+  <div id="variant"></div>
+  <button id="run">측정</button><button id="clear">로그 지우기</button>
+  <div id="state">대기 중</div><div id="log"></div>
+</div>
+<script>
+// React Fast Refresh 프리앰블 스텁: @vitejs/plugin-react 가 변환한 .tsx 는 이 값이 없으면 오류를 낸다
+window.__vite_plugin_react_preamble_installed__=true;
+window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>t=>t;
+window.__VARIANT__=new URLSearchParams(location.search).get('v')||'base';
+document.querySelectorAll('a.v').forEach(a=>{if(a.getAttribute('href').endsWith('='+window.__VARIANT__))a.classList.add('on')});
+// eruda(모바일용 개발자도구 패널): ?eruda=1 로 열 때만 CDN 에서 불러온다. 폰에 설치하는 것은 없다.
+// 패널이 DOM 에 들어가므로 이벤트·hit-test 를 정밀하게 재는 조사에서는 켜지 말고 아래 화면 로그만 쓴다.
+// 변형 링크는 ?v= 만 가지므로 eruda 를 유지하려면 주소에 &eruda=1 을 직접 붙인다.
+if(new URLSearchParams(location.search).get('eruda')==='1'){
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/eruda';
+  s.onload=()=>window.eruda.init();
+  document.head.appendChild(s);
+}
+</script>
+<script type="module">
+// deps URL 의 ?v=<해시> 는 Vite 가 의존성을 다시 최적화하면 바뀐다(하드코딩하면 504).
+// 그 deps 를 import 하는 앱 소스의 변환 결과에서 매번 찾아 쓴다.
+const pick=(txt,name)=>{
+  const m=txt.match(new RegExp('"(/node_modules/\\.vite/deps/'+name+'\\.js\\?v=\\w+)"'));
+  if(!m)throw new Error('deps URL 못 찾음: '+name);
+  return m[1];
+};
+const log=document.getElementById('log'),st=document.getElementById('state');
+let t0=Date.now();const ts=()=>((Date.now()-t0)/1000).toFixed(2)+'s';
+const L=m=>{log.textContent=ts()+' '+m+'\n'+log.textContent};
+window.addEventListener('error',e=>L('오류: '+e.message));
+window.addEventListener('unhandledrejection',e=>L('오류: '+(e.reason?.message||e.reason)));
+
+const mainTxt=await (await fetch('/src/app/main.tsx')).text();
+// react-dom·jsx-dev-runtime 은 CJS 라 Vite 가 default export 로 감싼다 → default 로 받는다
+const {default:RD}=await import(pick(mainTxt,'react-dom_client'));
+const {default:JR}=await import(pick(mainTxt,'react_jsx-dev-runtime'));
+await import('/src/app/styles/index.css');
+const V=window.__VARIANT__;
+const {setupI18n}=await import('/src/app/i18n/index.ts');
+await setupI18n();
+const {HistoryScrollList}=await import('/src/features/bigbird-money-history/ui/HistoryScrollList.tsx');
+const {UsageCardList}=await import('/src/features/bigbird-money-history/ui/UsageCardList.tsx');
+const {UsageListSkeleton}=await import('/src/features/bigbird-money-history/ui/UsageListSkeleton.tsx');
+const {useInfinitePages}=await import('/src/shared/lib/useInfinitePages.ts');
+const {useKeyboardAwareShell}=await import('/src/widgets/app-shell/model/useKeyboardAwareShell.ts');
+const {PaymentScrollList}=await import('/src/features/payment-history/ui/PaymentScrollList.tsx');
+const {useListSync}=await import('/src/shared/lib/list-sync.ts');
+const React=(await import(pick(mainTxt,'react'))).default;
+const h=(type,props,...ch)=>JR.jsxDEV(type,ch.length?{...props,children:ch.length>1?ch:ch[0]}:props,void 0,ch.length>1,{},this);
+
+// 서버 대신 가짜 응답: 한 쪽 10건, 총 6쪽, 600ms 지연. 앱의 실제 useInfinitePages·HistoryScrollList·UsageCardList 를 그대로 씀.
+const TYPES=['use','refund','charge','withdraw'];
+const fetchPage=async page=>{
+  L('요청 page='+page);await new Promise(r=>setTimeout(r,600));
+  const records=Array.from({length:10},(_,i)=>{const n=(page-1)*10+i+1,type=TYPES[n%4];
+    return {id:'u'+n,type,typeText:type,usedAt:new Date(2026,10,30,10,n%60),usedAtText:'',campaignName:type==='use'||type==='refund'?(new URLSearchParams(location.search).get('long')==='1'?'[브랜드 협찬] 겨울 신상 롱패딩 체험단 모집 캠페인 안내 - 리얼 후기 필수 '+n:'캠페인 '+n):'',campaignCode:'',campaignImageUrl:null,campaignType:type==='use'?'pick':null,campaignTypeText:'',usageDetail:type==='use'?'postingGuide':null,usageDetailText:'',amount:type==='refund'?1000*n:-1000*n,remainingAmount:1000000-n*1000,contractTarget:null}});
+  return {records,totalCount:60,totalPages:6};
+};
+const List=()=>{
+  const s=useInfinitePages(['repro','usage'],fetchPage);
+  React.useEffect(()=>{L('records='+s.records.length+' hasMore='+s.hasMore+' loadingMore='+s.isLoadingMore)},[s.records.length,s.hasMore,s.isLoadingMore]);
+  return h(HistoryScrollList,{records:s.records,totalCount:s.totalCount,hasMore:s.hasMore,isLoading:s.isLoading,isLoadingMore:s.isLoadingMore,isError:s.isError,isLoadMoreError:s.isLoadMoreError,onLoadMore:s.loadMore,onRetry:()=>s.reload(),skeleton:h(UsageListSkeleton,{isTable:false,rowCount:10}),emptyContent:h('div',{},'비어 있음'),renderCards:rs=>h(UsageCardList,{records:rs,onClickDetail:()=>{}})});
+};
+
+// 변형 pay*: 구독 결제내역(MO)의 실제 PaymentScrollList·PaymentCardList. 데이터 층도 usePaymentScrollList 와 같게
+// (totalPages 를 건수로 계산, useListSync 사용). 서버 대신 가짜 응답: 10건씩 총 60건.
+const PAY=V.startsWith('pay');
+const STATUS=['paid','paid','failed','refunded'],METHODS=['card','card','card'];
+const fetchPay=async page=>{
+  L('결제 요청 page='+page);await new Promise(r=>setTimeout(r,600));
+  const records=Array.from({length:10},(_,i)=>{const n=(page-1)*10+i+1;
+    return {id:'p'+n,paidAt:'2026-11-'+String(1+n%28).padStart(2,'0')+'T10:'+String(n%60).padStart(2,'0')+':00+09:00',name:'모집형 월 구독 '+n,productType:'recruit',billingPeriod:'monthly',amount:99000,method:METHODS[n%3],cardKind:'credit',status:STATUS[n%4],receiptUrl:n%4<2?'https://example.com/r/'+n:null}});
+  return {records,totalCount:60};
+};
+const PayList=()=>{
+  const baseQuery={size:10,from:undefined,to:undefined,method:undefined,status:undefined};
+  const s=useInfinitePages(['repro','payments-scroll',baseQuery],async page=>{const r=await fetchPay(page);return {...r,totalPages:Math.ceil(r.totalCount/baseQuery.size)}},{isEnabled:true});
+  useListSync('repro-payments',JSON.stringify(baseQuery),{isEnabled:true,hasData:s.hasData,reload:s.reload});
+  React.useEffect(()=>{L('records='+s.records.length+' hasMore='+s.hasMore+' loadingMore='+s.isLoadingMore)},[s.records.length,s.hasMore,s.isLoadingMore]);
+  if(s.isLoading)return h('div',{},'로딩');
+  return h(PaymentScrollList,{records:s.records,hasMore:s.hasMore,isLoadingMore:s.isLoadingMore,isLoadMoreError:s.isLoadMoreError,onLoadMore:s.loadMore,onRetry:()=>s.reload()});
+};
+// 변형 shell*: 앱 셸이 쓰는 useKeyboardAwareShell(true)(visualViewport 구독)을 그대로 얹음
+const Shell=({children})=>{const {rootProps}=useKeyboardAwareShell(true);return h('div',rootProps,children)};
+const Content=()=>PAY?h(PayList,{}):h(List,{});
+const Inner=()=>h('main',{style:{position:'fixed',inset:'0 0 30vh 0',overflowY:'auto'},className:'p-4'},h(Content,{}));
+const Doc=()=>h('div',{className:'p-4',style:{paddingBottom:'32vh'}},h(Content,{}));
+const useShell=V.startsWith('shell');
+const Body=V.endsWith('inner')?Inner:Doc;
+const App=()=>useShell?h(Shell,{},h(Body,{})):h(Body,{});
+RD.createRoot(document.getElementById('root')).render(h(App,{}));
+document.getElementById('variant').textContent='변형: '+V+(V.endsWith('inner')?' (main 안에서 스크롤)':' (문서 스크롤)')+(V.startsWith('shell')?' + useKeyboardAwareShell':'')+' / UA: '+navigator.userAgent.match(/OS [\d_]+/)?.[0];
+st.textContent='아래로 스크롤해 더보기가 열리는지 본다. 오류는 로그에 스택과 함께 찍힘';
+window.addEventListener('error',e=>L('스택: '+(e.error&&e.error.stack||'').split('\n').slice(0,4).join(' | ')));
+document.getElementById('run').onclick=()=>{t0=Date.now();log.textContent='';L('시각 초기화')};
+document.getElementById('clear').onclick=()=>log.textContent='';
+</script></body></html>
